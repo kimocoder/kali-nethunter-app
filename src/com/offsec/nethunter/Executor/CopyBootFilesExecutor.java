@@ -106,15 +106,29 @@ public class CopyBootFilesExecutor {
     public void execute() {
         mainHandler.post(() -> {
             onPreExecute();
-            if (!shouldRun) {
-                onPostExecute("");
-                return;
-            }
+            // All root work runs off the main thread. Every su call costs a
+            // process start (more with Magisk logging on, or on a slow device
+            // such as a watch), and the symlink checks alone are ~15 of them:
+            // on the main thread that froze the UI long enough for an ANR.
             executor.execute(() -> {
-                String res = doInBackground();
+                String res = shouldRun ? doInBackground() : refreshSymlinks();
                 mainHandler.post(() -> onPostExecute(res));
             });
         });
+    }
+
+    // Symlink anyway, as some phones remove symlinks after reboot
+    private String refreshSymlinks() {
+        SymlinkScriptsToSystemBin();
+        Symlink("bootkali");
+        Symlink("bootkali_bash");
+        Symlink("bootkali_init");
+        Symlink("bootkali_login");
+        Symlink("killkali");
+        Symlink("busybox_nh");
+        Symlink("curl");
+        Symlink("iw");
+        return "";
     }
 
     private void onPreExecute() {
@@ -143,16 +157,7 @@ public class CopyBootFilesExecutor {
             setProgressDialog(dialog);
         } else {
             logDebug(TAG, "NO NEW FILES TO COPY. Skipping file copy.", null);
-            // Symlink anyway, as some phones remove symlinks after reboot
-            SymlinkScriptsToSystemBin();
-            Symlink("bootkali");
-            Symlink("bootkali_bash");
-            Symlink("bootkali_init");
-            Symlink("bootkali_login");
-            Symlink("killkali");
-            Symlink("busybox_nh");
-            Symlink("curl");
-            Symlink("iw");
+            // The symlinks are still refreshed, in the background (refreshSymlinks)
             shouldRun = false;
         }
         if (listener != null) {
@@ -698,7 +703,9 @@ public class CopyBootFilesExecutor {
         if (progressDialog != null && progressDialog.isShowing()) {
             progressDialog.dismiss();
         }
-        if (listener != null) {
+        // The activity may have been closed while the background work ran;
+        // building its views then would fail (fragment commit on a destroyed activity).
+        if (listener != null && !activity.isFinishing() && !activity.isDestroyed()) {
             listener.onExecutorFinished(objects);
         }
         // Prevent thread leaks

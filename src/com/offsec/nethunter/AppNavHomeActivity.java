@@ -749,11 +749,15 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
         // Enable chroot-dependent group
         setChrootMenuEnabled(true);
 
-        // Check for protocol-id issue
-        String protocol_id;
-        if (exe.RunAsRootReturnValue(NhPaths.APP_SCRIPTS_PATH + "/chrootmgr -c \"status\"") == 0) {
-            protocol_id = exe.RunAsChrootOutput("grep -qE \"[mM]achine-id.*[pP]rotocol driver not attached\" /var/log/apt/term.log 2>/dev/null && echo 1 || echo 0"); {}
-            if (protocol_id.equals("1")) {
+        // Check for protocol-id issue. Both checks are root calls into the chroot,
+        // so they run in the background and cannot hold the main thread (ANR).
+        new Thread(() -> {
+            ShellExecuter shell = new ShellExecuter();
+            if (shell.RunAsRootReturnValue(NhPaths.APP_SCRIPTS_PATH + "/chrootmgr -c \"status\"") != 0) return;
+            String protocol_id = shell.RunAsChrootOutput("grep -qE \"[mM]achine-id.*[pP]rotocol driver not attached\" /var/log/apt/term.log 2>/dev/null && echo 1 || echo 0");
+            if (!"1".equals(protocol_id)) return;
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
                 MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(this, R.style.DialogStyleCompat);
                 builder.setTitle("Systemd issue detected");
                 builder.setMessage("Apply the recommended workaround? This patch will force apt to skip a broken systemd configuration step so that your package manager can finish installing or fixing updates.");
@@ -766,8 +770,8 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
                     dialogInterface.cancel();
                 });
                 builder.show();
-            }
-        }
+            });
+        }, "nh-protocol-id-check").start();
 
         // Open drawer on first launch
         boolean seenNav = prefs.getBoolean("seenNav", false);
