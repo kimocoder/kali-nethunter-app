@@ -1,0 +1,101 @@
+<com.offsec.nethunter.WatchTopSheetLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/drawer_layout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- Faint background logo, scaled to fit inside the round screen: on watches the
+         drawable is the logo alone (drawable-watch-mdpi), and the padding keeps its
+         corners within the circle -->
+    <androidx.appcompat.widget.AppCompatImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:padding="30dp"
+        android:alpha="0.05"
+        android:contentDescription="@string/app_name"
+        android:src="@drawable/kali_newnh"
+        android:scaleType="fitCenter" />
+
+    <!-- Watch: content inset for the round screen, top controls on the arc -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:paddingTop="@dimen/watch_content_top"
+            android:paddingLeft="@dimen/watch_content_side"
+            android:paddingRight="@dimen/watch_content_side"
+            android:paddingBottom="@dimen/watch_content_bottom"
+            android:clipToPadding="true">
+
+            <!-- hidden: still the action bar (titles, options menus) -->
+            <com.offsec.nethunter.WatchToolbar
+                android:id="@+id/toolbar"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:visibility="gone"
+                app:popupTheme="@style/PopupMenuDark" />
+
+            <!-- centred section title under the arc controls -->
+            <TextView
+                android:id="@+id/watch_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:textColor="#FFFFFF"
+                android:paddingBottom="4dp" />
+
+            <FrameLayout
+                android:id="@+id/container"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:contentDescription="@string/app_name" />
+        </LinearLayout>
+
+        <!-- watch: the section menu is a full-screen sheet that drops down from the ☰ button -->
+        <com.google.android.material.navigation.NavigationView
+            android:id="@+id/navigation_view"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone"
+            app:itemTextColor="@drawable/activated_color"
+            app:itemIconTint="@drawable/activated_color"
+            app:menu="@menu/sidebar" />
+
+        <ImageButton
+            android:id="@+id/watch_nav_btn"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_gravity="top|center_horizontal"
+            android:layout_marginTop="14dp"
+            android:padding="5dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_watch_menu"
+            android:contentDescription="@string/drawer_opened" />
+
+        <ImageButton
+            android:id="@+id/watch_menu_btn"
+            android:visibility="gone"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_gravity="top|end"
+            android:layout_marginEnd="62dp"
+            android:layout_marginTop="14dp"
+            android:padding="5dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_watch_overflow"
+            android:contentDescription="@string/app_name" />
+    </FrameLayout>
+
+
+</com.offsec.nethunter.WatchTopSheetLayout>

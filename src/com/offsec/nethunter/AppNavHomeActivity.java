@@ -16,6 +16,8 @@ import android.graphics.Color;
 import android.nfc.NfcAdapter;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.IBinder;
 import android.text.SpannableString;
 import android.text.method.LinkMovementMethod;
@@ -25,6 +27,7 @@ import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -61,7 +64,9 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.ColorInt;
 import androidx.annotation.ColorRes;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
+import androidx.appcompat.widget.Toolbar;
 import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
@@ -110,7 +115,64 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // Watch (Wear OS): round-screen layouts come from res/layout-watch; they carry their own
+        // toolbar, so the window action bar goes, and the screen does not rotate on tilt.
+        watchUi = com.offsec.nethunter.utils.WatchUi.isWatch(this);
+        if (watchUi) {
+            setTheme(R.style.Theme_Nethunter_Watch);
+            setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_NOSENSOR);
+        }
         super.onCreate(savedInstanceState);
+        if (watchUi) {
+            // Watch: the app has no ambient (AOD) mode of its own, so Wear OS drew a stock clock over it
+            // when the screen dozed. Go to the watch face instead, so its own AOD shows.
+            // When the screen comes back on soon after, bring the app back to the front, so waking the
+            // watch returns to NetHunter (like stock Wear OS) instead of leaving the user on the face.
+            // Stepping aside starts the home screen at once (root `am start` as a fallback); coming
+            // back goes through root `am start`, as a background app may not start activities itself.
+            screenOffReceiver = new android.content.BroadcastReceiver() {
+                @Override public void onReceive(Context c, Intent i) {
+                    if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) {
+                        if (isFinishing() || !hasWindowFocusAtScreenOff()) return;
+                        steppedAsideAt = android.os.SystemClock.elapsedRealtime();
+                        // Wear has just put its stock "ambient lite" clock over us and is about to
+                        // pin NetHunter as the task to auto-resume. Bring the watch face (Wear's home)
+                        // up at once: within that short window SysUI re-checks the top task, sees
+                        // home and shows the watch face's own AOD instead. Moving our task back alone
+                        // would expose whatever app was open behind NetHunter. Waking brings us back
+                        // below (SCREEN_ON).
+                        try {
+                            startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                        } catch (Exception e) {
+                            new Thread(() -> new com.offsec.nethunter.utils.ShellExecuter().RunAsRoot(
+                                    "am start -a android.intent.action.MAIN -c android.intent.category.HOME")).start();
+                        }
+                    } else if (Intent.ACTION_SCREEN_ON.equals(i.getAction()) && steppedAsideAt > 0) {
+                        long away = android.os.SystemClock.elapsedRealtime() - steppedAsideAt;
+                        steppedAsideAt = 0;
+                        if (away < 5 * 60 * 1000L) {
+                            new Thread(() -> new com.offsec.nethunter.utils.ShellExecuter().RunAsRoot(
+                                    "am start --activity-reorder-to-front -n " + getPackageName() + "/" + AppNavHomeActivity.class.getName()))
+                                    .start();
+                        }
+                    }
+                }
+            };
+            android.content.IntentFilter screenFilter = new android.content.IntentFilter(Intent.ACTION_SCREEN_OFF);
+            screenFilter.addAction(Intent.ACTION_SCREEN_ON);
+            registerReceiver(screenOffReceiver, screenFilter);
+            // Watch: fit every section's view to the round screen as it is created
+            getSupportFragmentManager().registerFragmentLifecycleCallbacks(
+                    new FragmentManager.FragmentLifecycleCallbacks() {
+                        @Override
+                        public void onFragmentViewCreated(@NonNull FragmentManager fm, @NonNull androidx.fragment.app.Fragment f,
+                                                          @NonNull View v, @Nullable Bundle state) {
+                            com.offsec.nethunter.utils.WatchUi.adapt(v);
+                            if (f instanceof BTFragment) com.offsec.nethunter.utils.WatchUi.adaptForm(v);
+                        }
+                    }, true);
+        }
 
         desiredFragment = getIntent().getBooleanExtra("open_wifi", false)
                 ? R.id.wifi_item : getIntent().getIntExtra("menuFragment", -1);
@@ -133,6 +195,11 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
+                // watch: back / swipe-to-dismiss first slides the menu sheet up
+                if (watchUi && mDrawerLayout != null && mDrawerLayout.isDrawerOpen(GravityCompat.START)) {
+                    mDrawerLayout.closeDrawers();
+                    return;
+                }
                 if (isBackPressEnabled) {
                     FragmentManager fm = getSupportFragmentManager();
                     if (fm.getBackStackEntryCount() > (titles.size() - 1)) {
@@ -434,6 +501,7 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
     @Override
     protected void onResume() {
         super.onResume();
+        resumedNow = true;
         Boolean iswatch = getBaseContext().getPackageManager().hasSystemFeature(PackageManager.FEATURE_WATCH);
         if (!iswatch) {
             if (nfcAdapter != null) {
@@ -454,6 +522,7 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
 
     @Override
     protected void onDestroy() {
+        if (screenOffReceiver != null) { try { unregisterReceiver(screenOffReceiver); } catch (IllegalArgumentException ignored) { } }
         super.onDestroy();
         if (permissionWaitThread != null) {
             permissionWaitThread.interrupt();
@@ -482,6 +551,8 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
     @Override
     protected void onPause() {
         super.onPause();
+        resumedNow = false;
+        pausedAt = android.os.SystemClock.elapsedRealtime();
         Boolean iswatch = getBaseContext().getPackageManager().hasSystemFeature(PackageManager.FEATURE_WATCH);
         if (!iswatch) {
             if (nfcAdapter != null) {
@@ -572,6 +643,13 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
             return;
         }
 
+        // Watch: use an in-layout Toolbar so the top controls sit inside the round screen
+        if (watchUi) {
+            Toolbar toolbar = findViewById(R.id.toolbar);
+            if (toolbar != null) setSupportActionBar(toolbar);
+            setupWatchChrome(toolbar);
+        }
+
         // Action bar
         ActionBar ab = getSupportActionBar();
         if (ab != null) {
@@ -616,6 +694,9 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
             snowfall = prefs.getBoolean("snowfall_enabled", true);
         }
 
+        // watch: "Settings" at the end of the section menu stands in for the overflow button
+        navigationView.getMenu().setGroupVisible(R.id.watchSettingsGroup, iswatch);
+
         View SnowfallView = findViewById(R.id.snowfall);
         if (SnowfallView != null) {
             SnowfallView.setVisibility(snowfall ? View.VISIBLE : View.GONE);
@@ -630,6 +711,12 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
         LayoutInflater inflater = (LayoutInflater) getSystemService(Context.LAYOUT_INFLATER_SERVICE);
         LinearLayout navigationHeadView = (LinearLayout) inflater.inflate(R.layout.sidenav_header, navigationView, false);
         navigationView.addHeaderView(navigationHeadView);
+        if (iswatch && navigationHeadView.getChildCount() > 0) {
+            navigationHeadView.getChildAt(0).setVisibility(View.GONE);   // big image + info FAB
+            float hdp = getResources().getDisplayMetrics().density;
+            navigationHeadView.setPadding((int) (40 * hdp), (int) (34 * hdp), (int) (40 * hdp), 0);
+            navigationHeadView.setBackgroundColor(0x00000000);
+        }
 
         FloatingActionButton readmeButton = navigationHeadView.findViewById(R.id.info_fab);
         if (readmeButton != null) {
@@ -698,11 +785,25 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
         mDrawerLayout.addDrawerListener(mDrawerToggle);
         mDrawerToggle.syncState();
 
-        startService(new Intent(context, CompatCheckService.class));
+        // The watch screen can doze while the root checks run; starting a
+        // service from the background then throws on Android 12+.
+        try {
+            startService(new Intent(context, CompatCheckService.class));
+        } catch (IllegalStateException e) {
+            Log.w(TAG, "CompatCheckService not started (app in background)", e);
+        }
 
         if (desiredFragment != -1) {
             if (desiredFragment == R.id.wifi_item) openWifiScreen();
-            else changeDrawer(desiredFragment);
+            else {
+                MenuItem wanted = navigationView.getMenu().findItem(desiredFragment);
+                if (watchUi && wanted != null && wanted.getTitle() != null) {
+                    mTitle = wanted.getTitle();
+                    titles.push(mTitle.toString());
+                    restoreActionBar();
+                }
+                changeDrawer(desiredFragment);
+            }
             desiredFragment = -1;
         }
     }
@@ -739,6 +840,10 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
     private void setupDrawerContent(NavigationView navigationView) {
         navigationView.setNavigationItemSelectedListener(
                 menuItem -> {
+                    if (menuItem.getItemId() == R.id.watch_settings_item) {
+                        openWatchSectionSettings();
+                        return false;
+                    }
                     // only change it if is not the same as the last one
                     if (lastSelectedMenuItem != menuItem) {
                         //remove last
@@ -764,6 +869,10 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
     private void setupDrawerContentWear(NavigationView navigationViewWear) {
         navigationViewWear.setNavigationItemSelectedListener(
                 menuItem -> {
+                    if (menuItem.getItemId() == R.id.watch_settings_item) {
+                        openWatchSectionSettings();
+                        return false;
+                    }
                     // only change it if is not the same as the last one
                     if (lastSelectedMenuItem != menuItem) {
                         //remove last
@@ -877,6 +986,91 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
         } else if (itemId == R.id.set_item) {
             changeFragment(fragmentManager, SETFragment.newInstance(itemId));
         }
+    }
+
+    // ---- Watch (round screen) chrome -------------------------------------------
+    private boolean watchUi;
+    private Toolbar watchToolbar;
+    private android.content.BroadcastReceiver screenOffReceiver;
+    private long steppedAsideAt = 0;
+    private boolean resumedNow = false;
+    private long pausedAt = 0;
+    // only step aside if NetHunter itself was on screen when the display went off (onPause may arrive just before)
+    private boolean hasWindowFocusAtScreenOff() {
+        return resumedNow || android.os.SystemClock.elapsedRealtime() - pausedAt < 3000;
+    }
+
+    // Watch: the header has no overflow button; "Settings" at the end of the drawer shows
+    // the options of the section that is open right now.
+    private void openWatchSectionSettings() {
+        if (mDrawerLayout != null) mDrawerLayout.closeDrawers();
+        Menu m = watchToolbar != null ? watchToolbar.getMenu() : null;
+        CharSequence section = mTitle != null ? mTitle : "NetHunter";
+        // let the drawer finish closing before the full-screen list appears
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            if (!com.offsec.nethunter.utils.WatchUi.showMenu(this, m, getString(R.string.watch_section_settings, section))) {
+                Toast.makeText(this, getString(R.string.watch_no_settings, section), Toast.LENGTH_SHORT).show();
+            }
+        }, 250);
+    }
+
+    private void setupWatchChrome(Toolbar toolbar) {
+        watchToolbar = toolbar;
+        TextView title = findViewById(R.id.watch_title);
+        if (toolbar instanceof WatchToolbar && title != null) {
+            ((WatchToolbar) toolbar).setTitleListener(t -> title.setText(t));
+        }
+        View nav = findViewById(R.id.watch_nav_btn);
+        // the menu is a sheet that drops down from this button; the button turns into ⌃ to close it
+        if (mDrawerLayout instanceof WatchTopSheetLayout && navigationView != null) {
+            WatchTopSheetLayout sheet = (WatchTopSheetLayout) mDrawerLayout;
+            sheet.setTopSheet(navigationView);
+            sheet.setSheetListener(open -> {
+                if (nav instanceof android.widget.ImageView) {
+                    ((android.widget.ImageView) nav).setImageResource(
+                            open ? R.drawable.ic_watch_menu_up : R.drawable.ic_watch_menu);
+                }
+            });
+        }
+        if (nav != null) nav.setOnClickListener(v -> {
+            if (mDrawerLayout == null) return;
+            if (mDrawerLayout.isDrawerOpen(GravityCompat.START)) {
+                mDrawerLayout.closeDrawers();
+            } else if (mDrawerLayout.getDrawerLockMode(GravityCompat.START) == DrawerLayout.LOCK_MODE_UNLOCKED) {
+                mDrawerLayout.openDrawer(GravityCompat.START);
+            }
+        });
+        View menuBtn = findViewById(R.id.watch_menu_btn);
+        if (menuBtn != null) menuBtn.setOnClickListener(v ->
+                com.offsec.nethunter.utils.WatchUi.showMenu(this, toolbar != null ? toolbar.getMenu() : null));
+        // drawer: full screen, items kept inside the circle, compact header
+        if (navigationView != null && navigationView.getChildCount() > 0) {
+            View menuList = navigationView.getChildAt(0);
+            float dp = getResources().getDisplayMetrics().density;
+            if (menuList instanceof ViewGroup) ((ViewGroup) menuList).setClipToPadding(false);
+            if (menuList instanceof androidx.recyclerview.widget.RecyclerView)
+                com.offsec.nethunter.utils.WatchUi.scaleFromCentre((androidx.recyclerview.widget.RecyclerView) menuList, true);
+            menuList.setPadding((int) (32 * dp), 0, (int) (32 * dp),
+                    getResources().getDisplayMetrics().heightPixels / 2 - (int) (28 * dp));
+        }
+        // DrawerLayout caps match_parent at (width - 64dp); give it the whole round screen
+        if (navigationView != null) {
+            ViewGroup.LayoutParams lp = navigationView.getLayoutParams();
+            lp.width = getResources().getDisplayMetrics().widthPixels;
+            navigationView.setLayoutParams(lp);
+        }
+    }
+
+    // Watch: the crown scrolls the open drawer, otherwise the current section.
+    @Override
+    public boolean dispatchGenericMotionEvent(android.view.MotionEvent ev) {
+        if (watchUi && com.offsec.nethunter.utils.WatchUi.isRotary(ev)) {
+            View root = (mDrawerLayout != null && mDrawerLayout.isDrawerOpen(GravityCompat.START))
+                    ? navigationView : findViewById(R.id.container);
+            View target = com.offsec.nethunter.utils.WatchUi.findScrollable(root);
+            if (target != null && com.offsec.nethunter.utils.WatchUi.scroll(target, ev, this)) return true;
+        }
+        return super.dispatchGenericMotionEvent(ev);
     }
 
     public void restoreActionBar() {

@@ -128,6 +128,14 @@ public class NetHunterFragment extends Fragment {
 
         RecyclerView recyclerView = view.findViewById(R.id.f_nethunter_recyclerview);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        // watch: rows scale/fade around the screen centre like the section menu;
+        // top/bottom room lets the first and last block reach the centre
+        if (com.offsec.nethunter.utils.WatchUi.isWatch(requireContext())) {
+            float dp = getResources().getDisplayMetrics().density;
+            recyclerView.setPadding(0, (int) (12 * dp), 0,
+                    getResources().getDisplayMetrics().heightPixels / 2 - (int) (40 * dp));
+            com.offsec.nethunter.utils.WatchUi.scaleFromCentre(recyclerView, true);
+        }
         List<NethunterModel> initList = NethunterData.getInstance().getNethunterModels(requireContext()).getValue();
         if (initList == null) initList = new ArrayList<>();
         nethunterRecyclerViewAdapter = new NethunterRecyclerViewAdapter(getContext(), initList);

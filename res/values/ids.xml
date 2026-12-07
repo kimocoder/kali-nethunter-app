@@ -25,4 +25,7 @@
     <item name="btn_custom_command" type="id" />
     <item name="terminal_copy_selected" type="id" />
     <item name="fab_copy_terminal" type="id" />
+    <!-- snowfall view removed from base_layout on the watch; keep the id so the
+         optional lookup in AppNavHomeActivity still compiles (returns null) -->
+    <item name="snowfall" type="id" />
 </resources>

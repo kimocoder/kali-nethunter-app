@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Watch (Wear OS): keep dialogs inside the round screen -->
+    <style name="NhAlertDialog" parent="@style/MaterialAlertDialog.Material3">
+        <item name="backgroundInsetStart">26dp</item>
+        <item name="backgroundInsetEnd">26dp</item>
+        <item name="backgroundInsetTop">34dp</item>
+        <item name="backgroundInsetBottom">34dp</item>
+    </style>
+</resources>

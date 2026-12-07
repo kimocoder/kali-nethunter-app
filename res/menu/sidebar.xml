@@ -121,4 +121,11 @@
             android:icon="@drawable/ic_wearhunter"
             android:title="@string/drawertitlewearhunter" />
      </group>
+    <!-- watch: the current section's options (replaces the overflow button in the header) -->
+    <group android:id="@+id/watchSettingsGroup">
+        <item
+            android:id="@+id/watch_settings_item"
+            android:icon="@drawable/ic_watch_settings"
+            android:title="@string/watch_settings" />
+    </group>
 </menu>

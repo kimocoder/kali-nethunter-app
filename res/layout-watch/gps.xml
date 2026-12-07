@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Watch (Wear OS): Wardriving laid out for the round screen. Same view ids and types as
+     layout/gps.xml (KaliGpsServiceFragment); no card, the rows scroll under the section
+     title like the other sections: satellites and signal on top, the two switches, both
+     interfaces in one row, the Kismet button, then the GPS log and the permission hint. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center_horizontal"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp"
+        android:paddingTop="10dp">
+
+        <!-- the code shows this on watches; here it takes no room -->
+        <View
+            android:id="@+id/watch_padding"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:visibility="gone" />
+
+        <!-- satellites in view and the average signal -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/gps_current_satellites"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="0dp"
+                android:background="@null"
+                android:textSize="15sp"
+                android:textColor="@color/md_theme_dark_onSurface"
+                android:cursorVisible="false"
+                android:focusable="false"
+                android:inputType="textNoSuggestions"
+                android:text="@string/gps_current_satellites_null" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:textSize="15sp"
+                android:textColor="@color/md_theme_dark_onSurface"
+                android:text="@string/watch_gps_satellites" />
+        </LinearLayout>
+
+        <ProgressBar
+            android:id="@+id/gps_signal_strength"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="110dp"
+            android:layout_height="4dp"
+            android:layout_marginTop="5dp"
+            android:layout_marginBottom="8dp"
+            android:max="100"
+            android:progress="0"
+            android:progressTint="@color/blue"
+            android:progressBackgroundTint="#55FFFFFF" />
+
+        <com.google.android.material.switchmaterial.SwitchMaterial
+            android:id="@+id/switch_gps_provider"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="40dp"
+            android:textSize="14sp"
+            android:text="@string/switch_gps_provider" />
+
+        <com.google.android.material.switchmaterial.SwitchMaterial
+            android:id="@+id/switch_gpsd"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="40dp"
+            android:textSize="14sp"
+            android:text="@string/switch_gpsd" />
+
+        <!-- both interfaces in one row -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="horizontal"
+            android:baselineAligned="false">
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginEnd="4dp"
+                android:hint="@string/watch_gps_wlan_hint"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
+                app:boxStrokeColor="@color/box_stroke_color"
+                app:boxBackgroundColor="@color/transparent"
+                app:hintTextColor="@color/ifc_hint_text"
+                app:hintTextAppearance="@style/WatchHintText">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/wlan_interface"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:autofillHints="none"
+                    android:textSize="13sp"
+                    android:textColor="@color/ifc_text"
+                    android:inputType="text"
+                    android:singleLine="true"
+                    android:text="@string/gps_wlan_interface_text" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="4dp"
+                android:hint="@string/watch_gps_bt_hint"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
+                app:boxStrokeColor="@color/box_stroke_color"
+                app:boxBackgroundColor="@color/transparent"
+                app:hintTextColor="@color/ifc_hint_text"
+                app:hintTextAppearance="@style/WatchHintText">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/bt_interface"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textSize="13sp"
+                    android:textColor="@color/ifc_text"
+                    android:inputType="text"
+                    android:singleLine="true"
+                    android:text="@string/gps_bluetooth_device_text" />
+            </com.google.android.material.textfield.TextInputLayout>
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/gps_button_launch_app"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:layout_marginTop="10dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="18dp"
+            android:textSize="13sp"
+            android:textColor="@color/white"
+            android:text="@string/launch_kismet"
+            android:contentDescription="@string/gps_button_launch_app"
+            app:cornerRadius="22dp"
+            app:icon="@drawable/ic_kismet"
+            app:iconTint="@color/orange"
+            app:iconSize="20dp"
+            app:iconPadding="8dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/gps_button_settings"
+            style="@style/Widget.Material3.Button.Outlined"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="@string/gps_button_settings_description"
+            android:visibility="gone" />
+
+        <!-- GPS log -->
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/gps_scroll"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/watch_log_bg"
+            android:padding="8dp"
+            android:scrollbars="none">
+
+            <TextView
+                android:id="@+id/gps_textview"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:maxHeight="120dp"
+                android:fontFamily="monospace"
+                android:textSize="10sp"
+                android:textColor="@android:color/holo_green_light"
+                android:focusable="true"
+                android:focusableInTouchMode="true"
+                android:gravity="bottom" />
+        </androidx.core.widget.NestedScrollView>
+
+        <TextView
+            android:id="@+id/gps_help"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:gravity="center"
+            android:textSize="10sp"
+            android:textColor="#99FFFFFF"
+            android:text="@string/gps_help" />
+    </LinearLayout>
+</ScrollView>

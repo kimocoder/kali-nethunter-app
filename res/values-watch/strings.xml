@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Watch (Wear OS): shorter text so it fits beside the switch on the round screen -->
+    <string name="switch_gps_provider">Android GPS</string>
+</resources>
