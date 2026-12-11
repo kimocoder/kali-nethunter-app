@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- AGENT:s-bt-tools -->
+    <!-- Round screen: the SDP console stays inside the usable circle -->
+    <dimen name="nh_bttools_console_height">120dp</dimen>
+    <!-- END AGENT:s-bt-tools -->
+</resources>
