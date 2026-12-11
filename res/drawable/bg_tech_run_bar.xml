@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sticky bottom bar surface: system_card_bg with a 1dp hairline on top only
+     (STYLE.md run bar contract). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/md_theme_dark_outlineVariant" />
+        </shape>
+    </item>
+    <item android:top="@dimen/system_stroke">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/system_card_bg" />
+        </shape>
+    </item>
+</layer-list>
