@@ -44,7 +44,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:text="@string/terminal_setup_desc"
-            android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
+            android:textAppearance="@style/Tech.Text.Base" />
 
         <com.google.android.material.chip.ChipGroup
             android:id="@+id/chips"

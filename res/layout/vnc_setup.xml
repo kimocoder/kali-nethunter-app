@@ -29,7 +29,7 @@
             android:textColor="#ffffffff"
             android:layout_marginBottom="12dp"
             android:minHeight="48dp"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
+            style="@style/Tech.Button.Outlined.Legacy" />
 
         <LinearLayout
             android:layout_width="match_parent"

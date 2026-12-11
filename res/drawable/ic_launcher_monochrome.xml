@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Monochrome (themed icon) layer: a simplified single-color silhouette of the
+     Kali dragon head, kept inside the adaptive-icon safe zone so Android 13+
+     launchers can tint it. Solid white; the system applies the theme tint. -->
+<vector
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108"
+    xmlns:android="http://schemas.android.com/apk/res/android">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M44,28 C54,24 63,28 66,38 C74,36 79,42 78,49 C78,53 74,55 70,55 C72,59 70,63 64,63 C58,63 53,60 51,56 C47,62 39,68 32,66 C36,58 38,50 40,44 C36,38 38,32 44,28 Z M55.5,44 a2.5,2.5 0 1 0 5,0 a2.5,2.5 0 1 0 -5,0 Z" />
+</vector>

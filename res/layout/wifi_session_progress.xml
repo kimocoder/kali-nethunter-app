@@ -21,7 +21,7 @@
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:text="@string/wifi_target_client_label" android:textAppearance="@style/WifiCaption" />
             <TextView android:id="@+id/wifi_session_client" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="4dp" android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                android:layout_marginTop="4dp" android:textAppearance="@style/Tech.Text.Base"
                 android:fontFamily="monospace" android:textIsSelectable="true" />
             <TextView android:id="@+id/wifi_session_adapter" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="12dp" android:textAppearance="@style/WifiCaption" />

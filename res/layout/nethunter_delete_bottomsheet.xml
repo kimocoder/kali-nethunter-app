@@ -21,7 +21,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Select items to delete"
-        android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
+        android:textAppearance="@style/Tech.Text.Base" />
 
     <ScrollView
         android:layout_width="match_parent"
@@ -50,7 +50,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/delete_confirm_btn"
-            style="@style/Widget.Material3.Button.Filled"
+            style="@style/Tech.Button.BottomSheet"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Delete"

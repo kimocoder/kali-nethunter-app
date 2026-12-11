@@ -14,9 +14,10 @@
     </style>
 
     <style name="Theme.Nethunter" parent="@style/Theme.Material3.Dark">
-        <item name="colorPrimary">@color/colorPrimary</item>
-        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
-        <item name="colorAccent">@color/colorAccent</item>
+        <item name="colorPrimary">@color/system_accent</item>
+        <item name="colorPrimaryDark">@color/system_bg</item>
+        <item name="colorAccent">@color/system_accent</item>
+        <item name="android:windowBackground">@color/system_bg</item>
         <item name="materialAlertDialogTheme">@style/DialogStyle</item>
         <item name="spinnerStyle">@style/Widget.AppCompat.Spinner</item>
         <item name="checkboxStyle">@style/checkbox_theme</item>
@@ -24,6 +25,33 @@
         <item name="materialButtonStyle">@style/button_style</item>
         <item name="android:textColor">#FFFFFF</item>
         <item name="android:textColorPrimary">#FFFFFF</item>
+        <item name="popupMenuStyle">@style/WhitePopupMenu</item>
+    </style>
+
+    <!-- System splash screen: AndroidManifest points AppNavHomeActivity at this; the
+         splashscreen library draws it and swaps in the postSplashScreenTheme. The watch
+         path then setTheme()s Theme.Nethunter.Watch on top, as before. -->
+    <style name="Theme.Nethunter.Splash" parent="@style/Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/system_bg</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.Nethunter</item>
+    </style>
+
+    <!-- Light counterpart: same token wiring, Material3 light structure. The
+         md_theme_dark_* / system_* color names resolve to their light values
+         in day mode (values/ vs values-night/ split). -->
+    <style name="Theme.Nethunter.Light" parent="@style/Theme.Material3.Light">
+        <item name="colorPrimary">@color/system_accent</item>
+        <item name="colorPrimaryDark">@color/system_bg</item>
+        <item name="colorAccent">@color/system_accent</item>
+        <item name="android:windowBackground">@color/system_bg</item>
+        <item name="materialAlertDialogTheme">@style/DialogStyle</item>
+        <item name="spinnerStyle">@style/Widget.AppCompat.Spinner</item>
+        <item name="checkboxStyle">@style/checkbox_theme</item>
+        <item name="drawerArrowStyle">@style/DrawerArrowStyle</item>
+        <item name="materialButtonStyle">@style/button_style</item>
+        <item name="android:textColor">@color/md_theme_dark_onSurface</item>
+        <item name="android:textColorPrimary">@color/md_theme_dark_onSurface</item>
         <item name="popupMenuStyle">@style/WhitePopupMenu</item>
     </style>
 
@@ -142,9 +170,9 @@
 
     <style name="NHAudio.Theme.Notification" parent="Theme.AppCompat.DayNight" />
 
-    <style name="Widget.MaterialComponents.CircularProgressIndicator.Indeterminate" parent="Widget.MaterialComponents.CircularProgressIndicator">
-        <item name="indicatorColor">@color/cyan_400</item>
-        <item name="trackColor">@color/black</item>
+    <style name="Tech.Progress.Indeterminate" parent="Widget.MaterialComponents.CircularProgressIndicator">
+        <item name="indicatorColor">@color/system_accent</item>
+        <item name="trackColor">@color/md_theme_dark_outlineVariant</item>
         <item name="trackThickness">6dp</item>
         <item name="indicatorSize">64dp</item>
     </style>
@@ -154,47 +182,19 @@
         <item name="windowNoTitle">true</item>
     </style>
 
-    <style name="Theme.KaliNetHunterTech" parent="@style/Theme.Material3.Dark">
-        <item name="colorPrimary">@color/colorPrimary</item>
-        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
-        <item name="colorAccent">@color/colorAccent</item>
-        <item name="materialAlertDialogTheme">@style/DialogStyle</item>
-        <item name="spinnerStyle">@style/Widget.AppCompat.Spinner</item>
-        <item name="checkboxStyle">@style/checkbox_theme</item>
-        <item name="drawerArrowStyle">@style/DrawerArrowStyle</item>
-        <item name="materialButtonStyle">@style/button_style</item>
-        <item name="android:textColor">#FFFFFF</item>
-        <item name="android:textColorPrimary">#FFFFFF</item>
-    </style>
-
-    <style name="Widget.Material3.Button.Filled" parent="Widget.Material3.Button">
+    <style name="Tech.Button.BottomSheet" parent="Widget.Material3.Button">
         <item name="android:backgroundTint">?attr/colorPrimary</item>
         <item name="android:textColor">?android:attr/textColorPrimaryInverse</item>
         <item name="android:elevation">2dp</item>
         <item name="cornerRadius">16dp</item>
     </style>
 
-    <style name="Widget.Material3.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+    <style name="Tech.Button.Outlined.Card" parent="Widget.Material3.Button.OutlinedButton">
         <item name="android:backgroundTint">@android:color/transparent</item>
         <item name="strokeColor">?attr/colorPrimary</item>
         <item name="strokeWidth">2dp</item>
         <item name="android:textColor">?attr/colorPrimary</item>
         <item name="cornerRadius">16dp</item>
-    </style>
-
-    <style name="Widget.Material3.Button.FilledTonalButton" parent="Widget.Material3.Button">
-        <item name="backgroundTint">@color/orange</item>
-        <item name="cornerRadius">12dp</item>
-        <item name="android:textColor">@color/black</item>
-        <item name="iconTint">@color/orange</item>
-    </style>
-
-    <style name="Widget.MaterialComponents.Spinner.Underlined" parent="Widget.AppCompat.Spinner">
-        <item name="android:background">@android:color/transparent</item>
-        <item name="android:paddingBottom">4dp</item>
-        <item name="android:popupBackground">@color/design_default_color_surface</item>
-        <item name="android:layout_marginBottom">8dp</item>
-        <item name="android:foreground">@drawable/material_spinner_underline</item>
     </style>
 
     <style name="PopupMenuTextStyle" parent="TextAppearance.AppCompat.Body1">
@@ -205,7 +205,7 @@
         <item name="android:textAppearance">@style/PopupMenuTextStyle</item>
     </style>
 
-    <style name="Widget.MaterialComponents.Button.OutlinedButton" parent="Widget.MaterialComponents.Button">
+    <style name="Tech.Button.Outlined.Legacy" parent="Widget.MaterialComponents.Button">
         <item name="android:backgroundTint">@android:color/transparent</item>
         <item name="strokeColor">?attr/colorPrimary</item>
         <item name="strokeWidth">2dp</item>
@@ -214,50 +214,11 @@
         <item name="android:elevation">0dp</item>
     </style>
 
-    <style name="Widget.Material3.TextInputLayout.FilledBox" parent="Widget.MaterialComponents.TextInputLayout.FilledBox">
-        <item name="boxBackgroundColor">@color/system_card_bg</item>
-        <item name="boxStrokeColor">@color/system_accent</item>
-        <item name="boxCornerRadiusTopStart">12dp</item>
-        <item name="boxCornerRadiusTopEnd">12dp</item>
-        <item name="boxCornerRadiusBottomStart">12dp</item>
-        <item name="boxCornerRadiusBottomEnd">12dp</item>
-        <item name="android:textColor">@color/system_tab_text</item>
-        <item name="android:textColorHint">@color/system_tab_text</item>
-    </style>
-
-    <style name="Widget.Material3.Button.Icon" parent="Widget.Material3.Button">
-        <item name="android:backgroundTint">?attr/colorPrimary</item>
-        <item name="android:padding">8dp</item>
-        <item name="android:minWidth">40dp</item>
-        <item name="android:minHeight">40dp</item>
-        <item name="cornerRadius">20dp</item>
-        <item name="iconTint">@color/system_tab_text</item>
-        <item name="android:elevation">2dp</item>
-        <item name="android:textColor">@android:color/transparent</item>
-    </style>
-
-    <style name="TextAppearance.Material3.BodyMedium" parent="TextAppearance.AppCompat.Body1">
+    <style name="Tech.Text.Base" parent="TextAppearance.AppCompat.Body1">
         <item name="android:textSize">16sp</item>
         <item name="android:textColor">?android:textColorPrimary</item>
         <item name="android:fontFamily">sans-serif</item>
         <item name="android:textStyle">normal</item>
-    </style>
-
-    <style name="TextAppearance.Material3.Body1" parent="TextAppearance.AppCompat.Body1">
-        <item name="android:textSize">16sp</item>
-        <item name="android:textColor">?android:textColorPrimary</item>
-        <item name="android:fontFamily">sans-serif</item>
-        <item name="android:textStyle">normal</item>
-    </style>
-
-    <style name="Widget.Material3.Button.Tonal" parent="Widget.Material3.Button">
-        <item name="android:backgroundTint">@color/system_card_button_bg</item>
-        <item name="android:textColor">@color/system_accent</item>
-        <item name="iconTint">@color/system_accent</item>
-        <item name="cornerRadius">12dp</item>
-        <item name="elevation">4dp</item>
-        <item name="android:fontFamily">@font/roboto_medium</item>
-        <item name="android:textStyle">bold</item>
     </style>
 
     <style name="PopupMenuStyle" parent="Widget.AppCompat.PopupMenu.Overflow">
@@ -281,13 +242,29 @@
         <item name="android:paddingBottom">8dp</item>
     </style>
 
-    <style name="Tech.Button.Outlined" parent="Widget.Material3.Button.Outlined">
+    <style name="Tech.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
         <item name="strokeColor">@color/system_accent</item>
         <item name="strokeWidth">1dp</item>
         <item name="android:textColor">@color/system_accent</item>
         <item name="cornerRadius">0dp</item>
         <item name="android:fontFamily">@font/roboto_medium</item>
         <item name="android:textAllCaps">false</item>
+    </style>
+
+    <style name="Tech.Button.Danger" parent="Widget.Material3.Button">
+        <item name="android:backgroundTint">@color/system_card_button_bg</item>
+        <item name="android:textColor">@color/system_status_error</item>
+        <item name="iconTint">@color/system_status_error</item>
+        <item name="cornerRadius">0dp</item>
+        <item name="strokeColor">@color/system_status_error</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="android:elevation">2dp</item>
+        <item name="android:fontFamily">@font/roboto_medium</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:paddingTop">8dp</item>
+        <item name="android:paddingBottom">8dp</item>
     </style>
 
     <style name="Tech.Text.Caption" parent="TextAppearance.Material3.BodyMedium">
@@ -297,10 +274,42 @@
         <item name="android:letterSpacing">0.03</item>
     </style>
 
-    <style name="Tech.Text.Mono" parent="TextAppearance.Material3.Body1">
+    <style name="Tech.Text.Display" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textSize">28sp</item>
+        <item name="android:textColor">@color/md_theme_dark_onSurface</item>
+    </style>
+
+    <style name="Tech.Text.Headline" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textSize">22sp</item>
+        <item name="android:textColor">@color/md_theme_dark_onSurface</item>
+    </style>
+
+    <style name="Tech.Text.Title" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textSize">17sp</item>
+        <item name="android:textColor">@color/md_theme_dark_onSurface</item>
+        <item name="android:fontFamily">@font/roboto_medium</item>
+    </style>
+
+    <style name="Tech.Text.Body" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/md_theme_dark_onSurfaceVariant</item>
+    </style>
+
+    <style name="Tech.Text.Label" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/system_tab_text</item>
+        <item name="android:fontFamily">@font/roboto_medium</item>
+        <item name="android:letterSpacing">0.03</item>
+    </style>
+
+    <style name="Tech.Text.Mono" parent="TextAppearance.AppCompat.Body1">
         <item name="android:fontFamily">monospace</item>
         <item name="android:textColor">@color/md_theme_dark_onSurface</item>
         <item name="android:textSize">12sp</item>
+    </style>
+
+    <style name="Tech.Text.Mono.Large">
+        <item name="android:textSize">15sp</item>
     </style>
 
     <style name="Tech.Card" parent="">
@@ -330,9 +339,6 @@
         <item name="android:textSize">12sp</item>
         <item name="iconPadding">4dp</item>
     </style>
-
-    <color name="settings_accent_color">#00BCD4</color>
-    <color name="settings_font_color">#000000</color>
 
     <!-- watch: small floating label of the narrow side-by-side fields (Wardriving) -->
     <style name="WatchHintText" parent="@style/TextAppearance.Material3.BodySmall">

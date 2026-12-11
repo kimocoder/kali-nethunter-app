@@ -44,7 +44,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="@string/terminal_initial_command_desc"
-            android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
+            android:textAppearance="@style/Tech.Text.Base" />
 
         <com.google.android.material.materialswitch.MaterialSwitch
             android:id="@+id/switch_enable"
