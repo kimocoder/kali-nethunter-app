@@ -2,13 +2,15 @@
 <!-- Bluetooth Arsenal scan results row: a "address,class,name" line is
      machine text, so monospace per STYLE.md. Root must stay a TextView for
      ArrayAdapter's two-argument constructor. watch_focus_title lets the
-     crown-centred row accent land on it (WATCH.md, list rows only). -->
+     crown-centred row accent land on it (WATCH.md, list rows only). The
+     activated background marks the row the user selected as target. -->
 <com.google.android.material.textview.MaterialTextView
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/text1"
     android:tag="watch_focus_title"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:background="?android:attr/activatedBackgroundIndicator"
     android:ellipsize="end"
     android:gravity="center_vertical"
     android:maxLines="1"
