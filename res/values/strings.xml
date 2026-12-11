@@ -2137,4 +2137,103 @@
     <string name="nh_badusb_console_empty_title">No output yet</string>
     <string name="nh_badusb_console_empty_detail">Start the attack, or refresh the log, to see its output here.</string>
     <!-- END AGENT:s-badusb -->
+
+    <!-- AGENT:s-usbexfil -->
+    <!-- USB exfiltration screen (UsbExfiltrationFragment + loot sheets) -->
+    <string name="nh_exfil_title">USB exfiltration</string>
+    <string name="nh_exfil_status_listener">Exfil listener</string>
+    <string name="nh_exfil_status_tether">USB tether</string>
+    <string name="nh_exfil_target_title">Target OS</string>
+    <string name="nh_exfil_target_linux">Linux</string>
+    <string name="nh_exfil_target_windows">Windows</string>
+    <string name="nh_exfil_script_linux_hint">Linux loot script</string>
+    <string name="nh_exfil_script_windows_hint">Windows loot script</string>
+    <string name="nh_exfil_script_custom">Custom...</string>
+    <string name="nh_exfil_script_custom_loaded">Custom</string>
+    <string name="nh_exfil_launch_keys_hint">Payload trigger</string>
+    <string-array name="nh_exfil_launch_keys">
+        <item>Run dialog (Alt + F2 / Win + R)</item>
+        <item>Terminal (Ctrl + Alt + T)</item>
+        <item>Terminal (Super + T)</item>
+    </string-array>
+    <string name="nh_exfil_stealth_label">Stealth mode</string>
+    <string name="nh_exfil_stealth_desc">Hide the terminal window while the payload runs</string>
+    <string name="nh_exfil_auto_inject_label">Auto-inject payload</string>
+    <string name="nh_exfil_auto_inject_desc">Inject automatically once the target gets an IP address</string>
+    <string name="nh_exfil_actions_title">Actions</string>
+    <string name="nh_exfil_action_ducky">Inject ducky payload (HID)</string>
+    <string name="nh_exfil_action_loot">View collected loot</string>
+    <string name="nh_exfil_run_start">Start exfil</string>
+    <string name="nh_exfil_run_stop">Stop exfil</string>
+    <string name="nh_exfil_clear">Clear</string>
+    <string name="nh_exfil_console_title">Logs</string>
+    <string name="nh_exfil_console_empty_title">No output yet</string>
+    <string name="nh_exfil_console_empty_detail">Log lines appear once the exfiltration scripts run.</string>
+    <string name="nh_exfil_console_error_title">Log unavailable</string>
+    <string name="nh_exfil_console_error_detail">The log file could not be read. Check root access and retry.</string>
+    <string name="nh_exfil_logs_empty">No log lines to copy yet</string>
+    <!-- Run bar states; dot color comes from TechStatus -->
+    <string name="nh_exfil_state_starting">Starting...</string>
+    <string name="nh_exfil_state_stopping">Stopping...</string>
+    <string name="nh_exfil_state_injecting">Injecting payload...</string>
+    <string name="nh_exfil_state_active">Exfil running</string>
+    <string name="nh_exfil_state_idle">Idle</string>
+    <string name="nh_exfil_state_listener_error">Listener error</string>
+    <string name="nh_exfil_state_start_failed">Start failed</string>
+    <string name="nh_exfil_state_stop_failed">Stop failed</string>
+    <string name="nh_exfil_state_inject_failed">Injection failed</string>
+    <!-- Console narration (machine text, [*]/[+]/[-] prefixes kept) -->
+    <string name="nh_exfil_log_starting">[*] Starting USB exfiltration attack...</string>
+    <string name="nh_exfil_log_executing">[*] Executing: %1$s</string>
+    <string name="nh_exfil_log_listen_missing">[-] Error: listen.py not found in %1$s</string>
+    <string name="nh_exfil_log_sync_hint">[!] Restart the app to sync the exfiltration files.</string>
+    <string name="nh_exfil_log_rndis_active">[*] RNDIS should be active.</string>
+    <string name="nh_exfil_log_listener_starting">[*] Python listener should be starting in the chroot.</string>
+    <string name="nh_exfil_log_gateway_found">[+] Gateway IP from usbtethering: %1$s</string>
+    <string name="nh_exfil_log_gateway_default">[-] Warning: could not read the gateway IP from the logs, using default %1$s</string>
+    <string name="nh_exfil_log_using_script">[*] Using script: %1$s</string>
+    <string name="nh_exfil_log_using_custom">[*] Using custom script</string>
+    <string name="nh_exfil_log_ip_injected">[+] Injected IP %1$s into script</string>
+    <string name="nh_exfil_log_script_missing">[-] Script file not found: %1$s</string>
+    <string name="nh_exfil_log_ip_error">[-] Error injecting IP into script: %1$s</string>
+    <string name="nh_exfil_log_monitoring">[*] Monitoring %1$s...</string>
+    <string name="nh_exfil_log_stopping">[*] Stopping attack...</string>
+    <string name="nh_exfil_log_stopped">[+] Stopped.</string>
+    <string name="nh_exfil_log_auto_inject">[*] Auto-injecting ducky payload (target IP address detected)...</string>
+    <string name="nh_exfil_log_injecting">[*] Injecting ducky payload for %1$s (stealth: %2$s)...</string>
+    <string name="nh_exfil_log_hid_missing">[-] Error: /dev/hidg0 not found. Is HID enabled?</string>
+    <string name="nh_exfil_log_template_error">[-] Error reading template: %1$s</string>
+    <string name="nh_exfil_log_cache_error">[-] Error reading cache: %1$s</string>
+    <string name="nh_exfil_log_cache_changed">[*] Script content changed. Regenerating...</string>
+    <string name="nh_exfil_log_cache_missing">[*] Cache missing or invalid.</string>
+    <string name="nh_exfil_log_cache_hit">[*] Cache hit: skipping conversion.</string>
+    <string name="nh_exfil_log_payload_error">[-] Error writing payload: %1$s</string>
+    <string name="nh_exfil_log_generated">[*] Generated payload with trigger: %1$s</string>
+    <string name="nh_exfil_log_converting">[*] Converting payload...</string>
+    <string name="nh_exfil_log_injecting_run">[*] Executing payload...</string>
+    <string name="nh_exfil_log_inject_done">[+] Payload execution finished.</string>
+    <string name="nh_exfil_log_custom_loaded">[*] Custom script loaded successfully</string>
+    <string name="nh_exfil_log_custom_error">[-] Error loading custom script: %1$s</string>
+    <string name="nh_exfil_log_scripts_missing">[!] Script directory not found. Restart the app to sync scripts.</string>
+    <string name="nh_exfil_log_loot_deleted">[+] Deleted loot archive %1$s</string>
+    <!-- Loot viewer sheets -->
+    <string name="nh_exfil_loot_title">Collected loot</string>
+    <string name="nh_exfil_loot_empty_title">No loot yet</string>
+    <string name="nh_exfil_loot_empty_detail">Archives appear here once a target delivers files over USB.</string>
+    <string name="nh_exfil_loot_size">Size: %1$s</string>
+    <string name="nh_exfil_loot_date">Collected: %1$s</string>
+    <string name="nh_exfil_loot_view">View contents</string>
+    <string name="nh_exfil_loot_delete">Delete</string>
+    <string name="nh_exfil_loot_close">Close</string>
+    <string name="nh_exfil_loot_delete_title">Delete archive</string>
+    <string name="nh_exfil_loot_delete_message">Delete %1$s from collected loot? This cannot be undone.</string>
+    <string name="nh_exfil_loot_delete_failed">Failed to delete archive</string>
+    <string name="nh_exfil_archive_title">Archive: %1$s</string>
+    <string name="nh_exfil_archive_info">%1$d files · %2$s</string>
+    <string name="nh_exfil_archive_entry_dir">Directory</string>
+    <string name="nh_exfil_archive_entry_file">File</string>
+    <string name="nh_exfil_archive_unsupported">Unsupported archive format</string>
+    <string name="nh_exfil_archive_read_failed">Failed to read the archive</string>
+    <string name="nh_exfil_file_view_truncated">Showing first %1$d characters.</string>
+    <!-- END AGENT:s-usbexfil -->
 </resources>

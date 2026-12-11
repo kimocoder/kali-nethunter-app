@@ -87,4 +87,12 @@
     <!-- Kernel modules screen: monospace dialog body cap (modinfo / dmesg) -->
     <dimen name="nh_mod_dialog_scroll_max">280dp</dimen>
     <!-- END AGENT:s-modules -->
+
+    <!-- AGENT:s-usbexfil -->
+    <!-- USB exfiltration: log console cap (wrap_content + maxHeight; the watch
+         build overrides this with its own 120dp cap inside TechConsoleView) -->
+    <dimen name="nh_exfil_console_max">280dp</dimen>
+    <!-- Loot sheets: fixed list height so bottom sheets stay predictable -->
+    <dimen name="nh_exfil_sheet_list_height">420dp</dimen>
+    <!-- END AGENT:s-usbexfil -->
 </resources>

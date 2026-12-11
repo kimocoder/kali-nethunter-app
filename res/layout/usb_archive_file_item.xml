@@ -1,22 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- One path row inside the archive contents sheet: monospace path (machine
+     text) + type caption. watch_focus_title lands the crown-row accent. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:background="@drawable/ripple_tech"
+    android:clickable="true"
+    android:focusable="true"
+    android:minHeight="@dimen/system_touch_target"
     android:orientation="vertical"
-    android:padding="8dp"
-    android:background="?attr/selectableItemBackground">
+    android:paddingStart="@dimen/system_space_md"
+    android:paddingEnd="@dimen/system_space_md"
+    android:paddingTop="@dimen/system_space_xs"
+    android:paddingBottom="@dimen/system_space_xs">
 
-    <TextView
+    <com.google.android.material.textview.MaterialTextView
         android:id="@+id/tv_file_name"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textAppearance="?attr/textAppearanceBodyMedium"
-        android:textStyle="bold" />
+        android:ellipsize="middle"
+        android:singleLine="true"
+        android:tag="watch_focus_title"
+        android:textAppearance="@style/Tech.Text.Mono" />
 
-    <TextView
+    <com.google.android.material.textview.MaterialTextView
         android:id="@+id/tv_file_size"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textAppearance="?attr/textAppearanceBodySmall"
-        android:textColor="?android:attr/textColorSecondary" />
+        android:textAppearance="@style/Tech.Text.Caption" />
 </LinearLayout>
