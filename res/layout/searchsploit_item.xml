@@ -1,139 +1,179 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- One exploit row: Tech card, labeled platform/type/author/date lines,
+     monospace file path, icon-only actions (contentDescriptions carry the
+     labels). longClickable kept from the legacy row. -->
+<com.offsec.nethunter.components.TechCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="8dp"
-    app:cardCornerRadius="8dp"
-    app:cardElevation="4dp"
+    android:layout_marginBottom="@dimen/system_space_sm"
     android:longClickable="true">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/description"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="16dp">
+        android:tag="watch_focus_title"
+        android:textAppearance="@style/Tech.Text.Title" />
 
-        <TextView
-            android:id="@+id/description"
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/system_space_xs"
+        android:orientation="horizontal">
+
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="description"
-            android:textAppearance="?android:attr/textAppearanceLarge"
-            android:textColor="@android:color/white"
-            android:layout_marginBottom="8dp"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toStartOf="@+id/searchsploit_sendhid_button"
-            app:layout_constraintTop_toTopOf="parent" />
+            android:layout_marginEnd="@dimen/system_space_sm"
+            android:layout_weight="1"
+            android:orientation="vertical">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/searchsploit_sendhid_button"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="SEND HID"
-            app:backgroundTint="@android:color/holo_red_dark"
-            app:icon="@android:drawable/ic_menu_send"
-            app:iconGravity="textStart"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/nh_ss_platform_label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:labelFor="@+id/platform"
+                android:text="@string/nh_ss_filter_platform"
+                android:textAppearance="@style/Tech.Text.Label" />
 
-        <TextView
-            android:id="@+id/textView4"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="TYPE: "
-            android:textAppearance="?android:attr/textAppearanceSmall"
-            android:textColor="@color/accent_material_dark"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/description" />
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/platform"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:singleLine="true"
+                android:ellipsize="end"
+                android:textAppearance="@style/Tech.Text.Mono" />
+        </LinearLayout>
 
-        <TextView
-            android:id="@+id/type"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="type"
-            android:textColor="@color/accent_material_light"
-            app:layout_constraintStart_toEndOf="@+id/textView4"
-            app:layout_constraintTop_toTopOf="@+id/textView4" />
+            android:layout_weight="1"
+            android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/textView8"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="PLATFORM: "
-            android:textAppearance="?android:attr/textAppearanceSmall"
-            android:textColor="@color/accent_material_dark"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/textView4" />
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/nh_ss_type_label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:labelFor="@+id/type"
+                android:text="@string/nh_ss_filter_type"
+                android:textAppearance="@style/Tech.Text.Label" />
 
-        <TextView
-            android:id="@+id/platform"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="platform"
-            android:textColor="@color/accent_material_light"
-            app:layout_constraintStart_toEndOf="@+id/textView8"
-            app:layout_constraintTop_toTopOf="@+id/textView8" />
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/type"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:singleLine="true"
+                android:ellipsize="end"
+                android:textAppearance="@style/Tech.Text.Mono" />
+        </LinearLayout>
+    </LinearLayout>
 
-        <TextView
-            android:id="@+id/textView9"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="AUTHOR: "
-            android:textAppearance="?android:attr/textAppearanceSmall"
-            android:textColor="@color/accent_material_dark"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/textView8" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/system_space_xs"
+        android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/author"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="YES/NO"
-            android:textColor="@color/accent_material_light"
-            app:layout_constraintStart_toEndOf="@+id/textView9"
-            app:layout_constraintTop_toTopOf="@+id/textView9" />
+            android:layout_marginEnd="@dimen/system_space_sm"
+            android:layout_weight="1"
+            android:orientation="vertical">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="DATE: "
-            android:textAppearance="?android:attr/textAppearanceSmall"
-            android:textColor="@color/accent_material_dark"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/textView9" />
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/nh_ss_author_label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:labelFor="@+id/author"
+                android:text="@string/nh_ss_author"
+                android:textAppearance="@style/Tech.Text.Label" />
 
-        <TextView
-            android:id="@+id/exploit_date"
-            android:layout_width="wrap_content"
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/author"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:singleLine="true"
+                android:ellipsize="end"
+                android:textAppearance="@style/Tech.Text.Body" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="date"
-            android:textColor="@color/accent_material_light"
-            app:layout_constraintStart_toEndOf="@+id/textView9"
-            app:layout_constraintTop_toBottomOf="@+id/textView9" />
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/nh_ss_date_label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:labelFor="@+id/exploit_date"
+                android:text="@string/nh_ss_date"
+                android:textAppearance="@style/Tech.Text.Label" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/exploit_date"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:singleLine="true"
+                android:ellipsize="end"
+                android:textAppearance="@style/Tech.Text.Mono" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/nh_ss_file"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/system_space_xs"
+        android:ellipsize="start"
+        android:singleLine="true"
+        android:textAppearance="@style/Tech.Text.Mono"
+        android:textColor="@color/system_tab_text" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/system_space_sm"
+        android:gravity="end"
+        android:orientation="horizontal">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/viewSource"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="View Source"
-            app:backgroundTint="@android:color/holo_blue_dark"
-            app:icon="@android:drawable/ic_menu_agenda"
+            style="@style/Tech.Button.Outlined"
+            android:layout_width="@dimen/system_touch_target"
+            android:layout_height="@dimen/system_touch_target"
+            android:contentDescription="@string/nh_ss_a11y_view_source"
+            android:minWidth="@dimen/system_touch_target"
+            app:icon="@drawable/nh_ss_ic_source"
             app:iconGravity="textStart"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/exploit_date"
-            app:layout_constraintBottom_toBottomOf="parent" />
+            app:iconPadding="0dp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/openWeb"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="View in www"
-            app:backgroundTint="@android:color/holo_green_dark"
-            app:icon="@android:drawable/ic_menu_view"
+            style="@style/Tech.Button.Outlined"
+            android:layout_width="@dimen/system_touch_target"
+            android:layout_height="@dimen/system_touch_target"
+            android:layout_marginStart="@dimen/system_space_xs"
+            android:contentDescription="@string/nh_ss_a11y_open_web"
+            android:minWidth="@dimen/system_touch_target"
+            app:icon="@drawable/nh_ss_ic_web"
             app:iconGravity="textStart"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/exploit_date"
-            app:layout_constraintBottom_toBottomOf="parent" />
+            app:iconPadding="0dp" />
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
-</com.google.android.material.card.MaterialCardView>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/searchsploit_sendhid_button"
+            style="@style/Tech.Button.Outlined"
+            android:layout_width="@dimen/system_touch_target"
+            android:layout_height="@dimen/system_touch_target"
+            android:layout_marginStart="@dimen/system_space_xs"
+            android:contentDescription="@string/nh_ss_a11y_send_hid"
+            android:minWidth="@dimen/system_touch_target"
+            app:icon="@drawable/nh_ss_ic_hid"
+            app:iconGravity="textStart"
+            app:iconPadding="0dp" />
+    </LinearLayout>
+</com.offsec.nethunter.components.TechCardView>

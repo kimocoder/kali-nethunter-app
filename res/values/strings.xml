@@ -1802,4 +1802,53 @@
     <string name="nh_wh_err_text">Enter the text to send first.</string>
     <string name="nh_wh_err_apk">Enter the APK path first.</string>
     <!-- END AGENT:s-wearhunter -->
+=======
+
+    <!-- AGENT:s-searchsploit -->
+    <!-- Menu (the raw-search title flips at runtime) -->
+    <string name="nh_ss_menu_raw_enable">Enable raw search</string>
+    <string name="nh_ss_menu_raw_disable">Disable raw search</string>
+    <string name="nh_ss_menu_install_deps">Install dependencies</string>
+    <string name="nh_ss_reload">Reload database</string>
+    <!-- Filters + result count -->
+    <string name="nh_ss_filter_platform">Platform</string>
+    <string name="nh_ss_filter_type">Type</string>
+    <string name="nh_ss_author">Author</string>
+    <string name="nh_ss_date">Date</string>
+    <string name="nh_ss_results_count">%1$d results</string>
+    <!-- Empty + error states -->
+    <string name="nh_ss_reading_title">Reading database</string>
+    <string name="nh_ss_reading_detail">Checking the local SearchSploit database.</string>
+    <string name="nh_ss_importing_title">Importing database</string>
+    <string name="nh_ss_importing_detail">Converting the chroot files_exploits.csv with csv2sqlite. This can take a minute.</string>
+    <string name="nh_ss_db_not_loaded_title">Database not loaded</string>
+    <string name="nh_ss_db_not_loaded_detail">SearchSploit needs the exploitdb and python3-six packages inside the Kali chroot. Install the dependencies, then reload the database.</string>
+    <string name="nh_ss_empty_no_results_title">No exploits found</string>
+    <string name="nh_ss_empty_no_results_detail">Try another search term or different filters.</string>
+    <!-- Run bar status -->
+    <string name="nh_ss_importing">Importing database</string>
+    <string name="nh_ss_import_failed">Import failed</string>
+    <string name="nh_ss_status_loaded">%1$d exploits</string>
+    <string name="nh_ss_status_not_loaded">Database not loaded</string>
+    <string name="nh_ss_hid_sending">Sending file to HID</string>
+    <string name="nh_ss_hid_sent">Sent to HID</string>
+    <string name="nh_ss_hid_failed">Send to HID failed</string>
+    <!-- Import console lines -->
+    <string name="nh_ss_console_import_start">Feeding the database from the chroot CSV</string>
+    <string name="nh_ss_console_import_done">Import complete: %1$d exploits</string>
+    <string name="nh_ss_console_import_failed_csv">files_exploits.csv not found — install exploitdb in the chroot</string>
+    <string name="nh_ss_console_import_failed_copy">Copying the database failed: %1$s</string>
+    <!-- Dialogs -->
+    <string name="nh_ss_raw_warning_title">Raw search warning</string>
+    <string name="nh_ss_raw_warning_message">The exploit database is large (over 30,000 exploits); raw search is slow.\nIt is useful for global searches when a filtered search finds nothing.</string>
+    <string name="nh_ss_raw_enable">Enable</string>
+    <string name="nh_ss_setup_title">SearchSploit setup</string>
+    <string name="nh_ss_setup_message">SearchSploit needs two dependencies to work. Install them in the chroot now?\nThis will run:\napt update &amp;&amp; apt install exploitdb python3-six -y</string>
+    <!-- Row actions (icon-only buttons) -->
+    <string name="nh_ss_a11y_view_source">View source</string>
+    <string name="nh_ss_a11y_open_web">View on Exploit-DB</string>
+    <string name="nh_ss_a11y_send_hid">Send file to HID attack</string>
+    <!-- Run bar secondary -->
+    <string name="nh_ss_clear">Clear</string>
+    <!-- END AGENT:s-searchsploit -->
 </resources>

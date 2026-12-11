@@ -38,6 +38,7 @@
     <!-- END AGENT:foundation-components -->
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
     <!-- AGENT:s-pineapple -->
     <!-- Pineapple connector: phone console cap inside the scrolling content
          (the round screen swaps itself to the watch cap on its own) -->
@@ -57,4 +58,11 @@
     <dimen name="nh_wh_console_height">220dp</dimen>
     <!-- END AGENT:s-wearhunter -->
 >>>>>>> wt/s-wearhunter
+=======
+
+    <!-- AGENT:s-searchsploit -->
+    <!-- Import/HID console: capped height so it never starves the results list -->
+    <dimen name="nh_ss_console_max">160dp</dimen>
+    <!-- END AGENT:s-searchsploit -->
+>>>>>>> wt/s-searchsploit
 </resources>
