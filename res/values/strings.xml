@@ -2236,4 +2236,89 @@
     <string name="nh_exfil_archive_read_failed">Failed to read the archive</string>
     <string name="nh_exfil_file_view_truncated">Showing first %1$d characters.</string>
     <!-- END AGENT:s-usbexfil -->
+
+    <!-- AGENT:s-carsenal-main -->
+    <!-- CARsenal Main + Tools tabs (CarsenalMain/ToolsFragment, layouts, dialogs) -->
+    <!-- Status card (both tabs) -->
+    <string name="nh_canmain_section_status">Status</string>
+    <string name="nh_canmain_iface_label">CAN interface</string>
+    <string name="nh_canmain_action_label">Last action</string>
+    <string name="nh_canmain_word_idle">Idle</string>
+    <string name="nh_canmain_word_none">None</string>
+    <string name="nh_canmain_word_up">Up</string>
+    <string name="nh_canmain_word_started">Started</string>
+    <string name="nh_canmain_word_saved">Saved</string>
+    <!-- Interface bring-up sequence (RootCommand LiveData; stage words + results) -->
+    <string name="nh_canmain_start">Start interface</string>
+    <string name="nh_canmain_reset">Reset interface</string>
+    <string name="nh_canmain_iface_type">Type</string>
+    <string name="nh_canmain_stage_add">Adding %1$s</string>
+    <string name="nh_canmain_stage_scan">Scanning for devices</string>
+    <string name="nh_canmain_stage_mtu">Setting MTU</string>
+    <string name="nh_canmain_stage_txq">Setting txqueuelen</string>
+    <string name="nh_canmain_stage_up">Bringing up</string>
+    <string name="nh_canmain_stage_reset">Resetting</string>
+    <string name="nh_canmain_word_reset">Reset</string>
+    <string name="nh_canmain_seq_start">Bringing up %1$s (%2$s).</string>
+    <string name="nh_canmain_seq_done">%1$s (%2$s) is up.</string>
+    <string name="nh_canmain_err_add">Failed to add %1$s — it may already exist.</string>
+    <string name="nh_canmain_err_no_hw">No CAN hardware detected. Connect the CAN adapter and try again.</string>
+    <string name="nh_canmain_err_up">Failed to bring up %1$s.</string>
+    <string name="nh_canmain_reset_start">Resetting the CAN interfaces.</string>
+    <string name="nh_canmain_reset_done">Interface reset completed.</string>
+    <string name="nh_canmain_reset_failed">Interface reset failed.</string>
+    <!-- Inline validation (Main) -->
+    <string name="nh_canmain_err_iface_empty">Enter a CAN interface name.</string>
+    <string name="nh_canmain_err_iface_pattern">Names look like can0, vcan0 or slcan0.</string>
+    <string name="nh_canmain_err_type">Pick an interface type.</string>
+    <string name="nh_canmain_err_number">MTU and txqueuelen must be numbers.</string>
+    <string name="nh_canmain_err_start">Could not start the interface: %1$s</string>
+    <!-- VIN lookups -->
+    <string name="nh_canmain_vin_word_show">VIN show</string>
+    <string name="nh_canmain_vin_word_check">VIN check</string>
+    <string name="nh_canmain_vin_start">Running vininfo %1$s on %2$s.</string>
+    <string name="nh_canmain_vin_done">VIN lookup finished.</string>
+    <string name="nh_canmain_vin_failed">VIN lookup failed.</string>
+    <string name="nh_canmain_vin_empty">vininfo returned no output.</string>
+    <string name="nh_canmain_err_vin">A VIN is exactly 17 characters.</string>
+    <!-- Command rows (daemons + tools): tap runs in the terminal, hold edits -->
+    <string name="nh_canmain_section_daemons">CAN daemons</string>
+    <string name="nh_canmain_rows_hint">Tap to run in the terminal, hold to edit the command.</string>
+    <string name="nh_canmain_launched_note">%1$s is running in the terminal. Press CTRL+C there to stop it.</string>
+    <string name="nh_canmain_cmd_saved">%1$s command saved.</string>
+    <string name="nh_canmain_cmd_auto">From settings</string>
+    <string name="nh_canmain_word_custom">Custom</string>
+    <string name="nh_canmain_cmd_not_set">Not set — hold to edit</string>
+    <string name="nh_canmain_err_empty_cmd">Set the %1$s command first; hold its row to edit.</string>
+    <string name="nh_canmain_edit_title">Edit %1$s command</string>
+    <string name="nh_canmain_cmd_label">Command</string>
+    <!-- Console empty state (both tabs) -->
+    <string name="nh_canmain_console_empty_title">No output yet</string>
+    <string name="nh_canmain_console_empty_detail">Command output and results appear here.</string>
+    <!-- Main settings dialog (MTU / txqueuelen) -->
+    <string name="nh_canmain_settings_title">Interface settings</string>
+    <string name="nh_canmain_mtu_hint">MTU (optional)</string>
+    <string name="nh_canmain_txq_hint">txqueuelen (optional)</string>
+    <string name="nh_canmain_apply">Apply</string>
+    <string name="nh_canmain_err_number_field">Numbers only.</string>
+    <!-- Tools tab -->
+    <string name="nh_canmain_section_tools">CAN tools</string>
+    <string name="nh_canmain_section_custom">Custom command</string>
+    <string name="nh_canmain_err_iface">Select a CAN interface first.</string>
+    <string name="nh_canmain_err_output">Set an output file first.</string>
+    <string name="nh_canmain_err_sequence">Set a CAN sequence first.</string>
+    <string name="nh_canmain_err_input">Set an input file first.</string>
+    <string name="nh_canmain_err_io">Set the input and output files first.</string>
+    <string name="nh_canmain_err_iface_io">Set the interface and the input and output files first.</string>
+    <string name="nh_canmain_err_custom">Type a command first.</string>
+    <string name="nh_canmain_err_rhost">RHOST must be an IP address, e.g. 192.168.1.100.</string>
+    <string name="nh_canmain_err_ports">Ports must be numbers from 1 to 65535.</string>
+    <!-- Tools settings dialog -->
+    <string name="nh_canmain_tools_settings_title">Tools settings</string>
+    <string name="nh_canmain_cfg_canutils">CAN-Utils</string>
+    <string name="nh_canmain_cfg_cannelloni">Cannelloni</string>
+    <string name="nh_canmain_browse_input">Browse for the input file</string>
+    <string name="nh_canmain_browse_output">Browse for the output file</string>
+    <string name="nh_canmain_settings_saved">Tools settings saved.</string>
+    <!-- END AGENT:s-carsenal-main -->
 </resources>

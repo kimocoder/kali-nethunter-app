@@ -1,594 +1,422 @@
 package com.offsec.nethunter;
 
-import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.SharedPreferences;
-import android.graphics.Color;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
-import android.widget.EditText;
-import android.widget.ImageButton;
-import android.widget.Spinner;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
-import androidx.annotation.Nullable;
-import androidx.appcompat.widget.SwitchCompat;
-import androidx.core.content.ContextCompat;
+import androidx.annotation.StringRes;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
+import com.offsec.nethunter.databinding.CarsenalToolsBinding;
+import com.offsec.nethunter.databinding.CarsenalToolsDialogBinding;
 import com.offsec.nethunter.utils.ShellExecuter;
 
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class CarsenalToolsFragment extends CarsenalShared {
-    final ShellExecuter exe = new ShellExecuter();
-    private final ExecutorService executorService = Executors.newCachedThreadPool();
-    private Activity activity;
-    private boolean isInteractiveEnabled = false;
-    private boolean isVerboseEnabled = false;
-    private boolean isDisableLoopbackEnabled = false;
-    private String selected_caniface;
-    private final String[] canGenCmd = {""};
-    private final String[] canSnifferCmd = {""};
-    private final String[] canDumpCmd = {""};
-    private final String[] canSendCmd = {""};
-    private final String[] canPlayerCmd = {""};
-    private final String[] sequenceFinderCmd = {""};
-    private final String[] freediagCmd = {""};
-    private final String[] diagTestCmd = {""};
-    private final String[] cannelloniCmd = {""};
-    private final String[] asc2logCmd = {""};
-    private final String[] log2ascCmd = {""};
 
-    @Override
-    public void onCreate(@Nullable Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        activity = getActivity();
+    private static final String IFACE_HINT = "Interfaces";   // SpinnerUtils sentinel row
+    private static final String IP_PATTERN =
+            "^((25[0-5]|2[0-4]\\d|1\\d{2}|[1-9]?\\d)\\.){3}(25[0-5]|2[0-4]\\d|1\\d{2}|[1-9]?\\d)$";
+
+    /** One tool row: the command from current settings, and its field check. */
+    private interface ToolCommand {
+        String build();
+
+        /** Reports the inline error itself when fields are missing. */
+        boolean ready();
     }
+
+    private final ShellExecuter exe = new ShellExecuter();
+    private final ExecutorService executorService = Executors.newCachedThreadPool();
+
+    private CarsenalToolsBinding binding;
+    private CarsenalToolsViewModel model;
+    private SharedPreferences prefs;
+    private String selectedCaniface = IFACE_HINT;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        View rootView = inflater.inflate(R.layout.carsenal_tools, container, false);
-        View dialogView = inflater.inflate(R.layout.carsenal_tools_dialog, container, false);
+        binding = CarsenalToolsBinding.inflate(inflater, container, false);
+        model = new ViewModelProvider(this).get(CarsenalToolsViewModel.class);
+        prefs = PreferenceManager.getDefaultSharedPreferences(requireContext());
 
-        final EditText cansend_sequence = dialogView.findViewById(R.id.cansend_sequence);
-        final EditText SelectedRHost = dialogView.findViewById(R.id.cannelloni_rhost);
-        final EditText SelectedRPort = dialogView.findViewById(R.id.cannelloni_rport);
-        final EditText SelectedLPort = dialogView.findViewById(R.id.cannelloni_lport);
-        final EditText CustomCmd = rootView.findViewById(R.id.customcmd);
-
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(requireContext());
-        activity = getActivity();
-
-        // Load saved commands or empty strings
-        canGenCmd[0] = prefs.getString("canGen_cmd", "");
-        canSnifferCmd[0] = prefs.getString("canSniffer_cmd", "");
-        canDumpCmd[0] = prefs.getString("canDump_cmd", "");
-        canSendCmd[0] = prefs.getString("canSend_cmd", "");
-        canPlayerCmd[0] = prefs.getString("canPlayer_cmd", "");
-        sequenceFinderCmd[0] = prefs.getString("sequenceFinder_cmd", "");
-        freediagCmd[0] = prefs.getString("freediag_cmd", "");
-        diagTestCmd[0] = prefs.getString("diagTest_cmd", "");
-        cannelloniCmd[0] = prefs.getString("cannelloni_cmd", "");
-        asc2logCmd[0] = prefs.getString("asc2log_cmd", "");
-        log2ascCmd[0] = prefs.getString("log2asc_cmd", "");
-
-        // Interfaces
-        Spinner spinner = rootView.findViewById(R.id.device_interface);
-        ImageButton refreshBtn = rootView.findViewById(R.id.refreshUSB);
+        // Real state: probed interface + last action; console holds the notes
+        model.state().observe(getViewLifecycleOwner(), this::renderState);
+        binding.console.attachTo(model.console());
+        binding.consoleEmpty.setDetail(getString(R.string.nh_canmain_console_empty_detail));
+        model.console().live().observe(getViewLifecycleOwner(), this::renderConsoleState);
 
         SpinnerUtils.setupDeviceInterfaceSpinner(
                 requireContext(),
                 executorService,
                 exe,
-                spinner,
-                refreshBtn,
+                binding.deviceInterface,
+                binding.refreshUSB,
                 sharedpreferences,
                 "selected_usb",
                 false,
-                iface -> selected_caniface = iface
-        );
+                iface -> {
+                    selectedCaniface = iface == null ? IFACE_HINT : iface;
+                    model.noteInterface(selectedCaniface);
+                    if (binding != null) clearInlineError();
+                });
 
-        // Interactive Switch
-        SwitchCompat switchInteractive = dialogView.findViewById(R.id.btn_toggle_interactive);
-        switchInteractive.setChecked(isInteractiveEnabled);
-
-        switchInteractive.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            isInteractiveEnabled = isChecked;
-
-            int color = isInteractiveEnabled ? android.R.color.holo_green_light : android.R.color.holo_red_light;
-            switchInteractive.setTextColor(ContextCompat.getColorStateList(requireContext(), color));
-        });
-
-        // Verbose Switch
-        SwitchCompat switchVerbose = dialogView.findViewById(R.id.btn_toggle_verbose);
-        switchVerbose.setChecked(isVerboseEnabled);
-
-        switchVerbose.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            isVerboseEnabled = isChecked;
-
-            int color = isVerboseEnabled ? android.R.color.holo_green_light : android.R.color.holo_red_light;
-            switchVerbose.setTextColor(ContextCompat.getColorStateList(requireContext(), color));
-        });
-
-        // Loopback Switch (inverted logic)
-        SwitchCompat switchLoopback = dialogView.findViewById(R.id.btn_toggle_loopback);
-        switchLoopback.setChecked(!isDisableLoopbackEnabled);
-
-        switchLoopback.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            isDisableLoopbackEnabled = !isChecked; // invert logic here
-
-            int color = isDisableLoopbackEnabled ? android.R.color.holo_red_light : android.R.color.holo_green_light; //invert color
-            switchLoopback.setTextColor(ContextCompat.getColorStateList(requireContext(), color));
-        });
-
-        // Input File browse button
-        ImageButton inputfilebrowse = dialogView.findViewById(R.id.inputfilebrowse);
-        TextInputEditText inputfilepath = dialogView.findViewById(R.id.inputfilepath);
-
-        inputfilebrowse.setOnClickListener(v -> {
-            RootFileBrowserDialog dialog = new RootFileBrowserDialog(requireContext(), inputfilepath::setText);
-            dialog.show();
-        });
-
-        // Output File browse button
-        ImageButton outputfilebrowse = dialogView.findViewById(R.id.outputfilebrowse);
-        TextInputEditText outputfilepath = dialogView.findViewById(R.id.outputfilepath);
-
-        outputfilebrowse.setOnClickListener(v -> {
-            RootFileBrowserDialog dialog = new RootFileBrowserDialog(requireContext(), outputfilepath::setText);
-            dialog.show();
-        });
-
-        // Tools
-        // CanGen
-        Button CanGenButton = rootView.findViewById(R.id.start_cangen);
-        CanGenButton.setOnClickListener(v -> {
-            String verboseEnabled = prefs.getBoolean("verbose_enabled", isVerboseEnabled) ? " -v" : "";
-            String disableLoopbackEnabled = !prefs.getBoolean("disable_loopback", !isDisableLoopbackEnabled) ? " -x" : "";
-
-            if (!canGenCmd[0].isEmpty()) {
-                run_cmd(canGenCmd[0]);
-            } else if (!selected_caniface.isEmpty() && !selected_caniface.equals("None")) {
-                run_cmd("cangen " + selected_caniface + verboseEnabled + disableLoopbackEnabled);
-            } else {
-                showToast("Please ensure your CAN Interface field is set!");
+        wireToolRow(binding.startCangen, binding.cmdCangen, "canGen_cmd", R.string.CanGen, new ToolCommand() {
+            @Override public String build() {
+                return "cangen " + selectedCaniface + verboseFlag() + loopbackFlag();
             }
 
-            activity.invalidateOptionsMenu();
-        });
-        CanGenButton.setOnLongClickListener(v -> {
-            String verboseEnabled = prefs.getBoolean("verbose_enabled", isVerboseEnabled) ? " -v" : "";
-            String disableLoopbackEnabled = !prefs.getBoolean("disable_loopback", !isDisableLoopbackEnabled) ? " -x" : "";
-            String defaultCmd = "cangen " + selected_caniface + verboseEnabled + disableLoopbackEnabled;
-
-            showEditCommandDialog("Edit CanGen Command", canGenCmd, "canGen_cmd", defaultCmd);
-            return true;
-        });
-
-        // CanSniffer
-        Button CanSnifferButton = rootView.findViewById(R.id.start_cansniffer);
-        CanSnifferButton.setOnClickListener(v -> {
-            if (!canSnifferCmd[0].isEmpty()) {
-                run_cmd(canSnifferCmd[0]);
-            } else if (!selected_caniface.isEmpty() && !selected_caniface.equals("None")) {
-                run_cmd("cansniffer " + selected_caniface);
-            } else {
-                showToast("Please ensure your CAN Interface field is set!");
+            @Override public boolean ready() {
+                return requireIface();
             }
-            activity.invalidateOptionsMenu();
         });
-        CanSnifferButton.setOnLongClickListener(v -> {
-            String defaultCmd = "cansniffer " + selected_caniface;
-            showEditCommandDialog("Edit CanSniffer Command", canSnifferCmd, "canSniffer_cmd", defaultCmd);
-            return true;
-        });
-
-        // CanDump
-        Button CanDumpButton = rootView.findViewById(R.id.start_candump);
-        CanDumpButton.setOnClickListener(v -> {
-            String outputfile = prefs.getString(
-                    "output_file",
-                    (outputfilepath != null && outputfilepath.getText() != null) ? outputfilepath.getText().toString() : ""
-            );
-
-            if (!canDumpCmd[0].isEmpty()) {
-                run_cmd(canDumpCmd[0]);
-            } else if (!selected_caniface.isEmpty() && !selected_caniface.equals("Interfaces") && !outputfile.isEmpty()) {
-                run_cmd("candump " + selected_caniface + " -f " + outputfile);
-            } else {
-                showToast("Please ensure your CAN Interface and Output File fields are set!");
+        wireToolRow(binding.startCansniffer, binding.cmdCansniffer, "canSniffer_cmd", R.string.CanSniffer, new ToolCommand() {
+            @Override public String build() {
+                return "cansniffer " + selectedCaniface;
             }
 
-            activity.invalidateOptionsMenu();
+            @Override public boolean ready() {
+                return requireIface();
+            }
         });
-        CanDumpButton.setOnLongClickListener(v -> {
-            String outputfile = prefs.getString(
-                    "output_file",
-                    (outputfilepath != null && outputfilepath.getText() != null) ? outputfilepath.getText().toString() : ""
-            );
-            String defaultCmd = "candump " + selected_caniface + " -f " + outputfile;
-
-            showEditCommandDialog("Edit CanDump Command", canDumpCmd, "canDump_cmd", defaultCmd);
-            return true;
-        });
-
-        // CanSend
-        Button CanSendButton = rootView.findViewById(R.id.start_cansend);
-        CanSendButton.setOnClickListener(v -> {
-            String sequence = prefs.getString("cansend_sequence", cansend_sequence.getText().toString());
-
-            if (!canSendCmd[0].isEmpty()) {
-                run_cmd(canSendCmd[0]);
-            } else if (!selected_caniface.equals("Interfaces") && !sequence.isEmpty()) {
-                run_cmd("cansend " + selected_caniface + " " + sequence);
-            } else {
-                showToast("Please ensure your CAN Interface and Sequence fields are set!");
+        wireToolRow(binding.startCandump, binding.cmdCandump, "canDump_cmd", R.string.CanDump, new ToolCommand() {
+            @Override public String build() {
+                return "candump " + selectedCaniface + " -f " + outputFile();
             }
 
-            activity.invalidateOptionsMenu();
+            @Override public boolean ready() {
+                return requireIface() && requireOutputFile();
+            }
         });
-        CanSendButton.setOnLongClickListener(v -> {
-            String savedSequence = prefs.getString("cansend_sequence", "");
-            String defaultCmd = "cansend " + selected_caniface + " " + savedSequence;
-
-            showEditCommandDialog("Edit CanSend Command", canSendCmd, "canSend_cmd", defaultCmd);
-            return true;
-        });
-
-        // CanPlayer
-        Button CanPlayerButton = rootView.findViewById(R.id.start_canplayer);
-        CanPlayerButton.setOnClickListener(v -> {
-            String inputfile = prefs.getString(
-                    "input_file",
-                    (inputfilepath != null && inputfilepath.getText() != null) ? inputfilepath.getText().toString() : ""
-            );
-            String interactiveEnabled = prefs.getBoolean("interactive_enabled", isInteractiveEnabled) ? " -i" : "";
-            String verboseEnabled = prefs.getBoolean("verbose_enabled", isVerboseEnabled) ? " -v" : "";
-            String disableLoopbackEnabled = !prefs.getBoolean("disable_loopback", !isDisableLoopbackEnabled) ? " -x" : "";
-
-            if (!canPlayerCmd[0].isEmpty()) {
-                run_cmd(canPlayerCmd[0]);
-            } else if (!inputfile.isEmpty()) {
-                run_cmd("canplayer -I " + inputfile + interactiveEnabled + verboseEnabled + disableLoopbackEnabled);
-            } else {
-                showToast("Please ensure your Input File field is set!");
+        wireToolRow(binding.startCansend, binding.cmdCansend, "canSend_cmd", R.string.CanSend, new ToolCommand() {
+            @Override public String build() {
+                return "cansend " + selectedCaniface + " " + sequence();
             }
 
-            activity.invalidateOptionsMenu();
+            @Override public boolean ready() {
+                return requireIface() && requireSequence();
+            }
         });
-        CanPlayerButton.setOnLongClickListener(v -> {
-            String inputfile = prefs.getString(
-                    "input_file",
-                    (inputfilepath != null && inputfilepath.getText() != null) ? inputfilepath.getText().toString() : ""
-            );
-            String interactiveEnabled = prefs.getBoolean("interactive_enabled", isInteractiveEnabled) ? " -i" : "";
-            String verboseEnabled = prefs.getBoolean("verbose_enabled", isVerboseEnabled) ? " -v" : "";
-            String disableLoopbackEnabled = !prefs.getBoolean("disable_loopback", !isDisableLoopbackEnabled) ? " -x" : "";
-
-            String defaultCmd = "canplayer -I " + inputfile + interactiveEnabled + verboseEnabled + disableLoopbackEnabled;
-
-            showEditCommandDialog("Edit CanPlayer Command", canPlayerCmd, "canPlayer_cmd", defaultCmd);
-            return true;
-        });
-
-        // SequenceFinder
-        Button SequenceFinderButton = rootView.findViewById(R.id.start_sequencefinder);
-        SequenceFinderButton.setOnClickListener(v -> {
-            String inputfile = prefs.getString(
-                    "input_file",
-                    (inputfilepath != null && inputfilepath.getText() != null) ? inputfilepath.getText().toString() : ""
-            );
-
-            if (!sequenceFinderCmd[0].isEmpty()) {
-                run_cmd(sequenceFinderCmd[0]);
-            } else if (!inputfile.isEmpty()) {
-                run_cmd("/opt/car_hacking/sequence_finder.sh " + inputfile);
-            } else {
-                showToast("Please ensure your Input File field is set!");
+        wireToolRow(binding.startCanplayer, binding.cmdCanplayer, "canPlayer_cmd", R.string.CanPlayer, new ToolCommand() {
+            @Override public String build() {
+                return "canplayer -I " + inputFile() + interactiveFlag() + verboseFlag() + loopbackFlag();
             }
 
-            activity.invalidateOptionsMenu();
-        });
-        SequenceFinderButton.setOnLongClickListener(v -> {
-            String inputfile = prefs.getString(
-                    "input_file",
-                    (inputfilepath != null && inputfilepath.getText() != null) ? inputfilepath.getText().toString() : ""
-            );
-            String defaultCmd = "/opt/car_hacking/sequence_finder.sh " + inputfile;
-
-            showEditCommandDialog("Edit SequenceFinder Command", sequenceFinderCmd, "sequenceFinder_cmd", defaultCmd);
-            return true;
-        });
-
-        // Freediag
-        Button FreediagButton = rootView.findViewById(R.id.start_freediag);
-        FreediagButton.setOnClickListener(v -> {
-            if (!freediagCmd[0].isEmpty()) {
-                run_cmd(freediagCmd[0]);
-            } else {
-                run_cmd("cd /opt/car_hacking/freediag/build/scantool && freediag");
+            @Override public boolean ready() {
+                return requireInputFile();
             }
-            activity.invalidateOptionsMenu();
         });
-        FreediagButton.setOnLongClickListener(v -> {
-            String defaultCmd = "cd /opt/car_hacking/freediag/build/scantool && freediag";
-            showEditCommandDialog("Edit Freediag Command", freediagCmd, "freediag_cmd", defaultCmd);
-            return true;
-        });
-
-        // diagTest
-        Button diagTestButton = rootView.findViewById(R.id.start_diagtest);
-        diagTestButton.setOnClickListener(v -> {
-            if (!diagTestCmd[0].isEmpty()) {
-                run_cmd(diagTestCmd[0]);
-            } else {
-                run_cmd("cd /opt/car_hacking/freediag/build/scantool && diag_test");
-            }
-            activity.invalidateOptionsMenu();
-        });
-        diagTestButton.setOnLongClickListener(v -> {
-            String defaultCmd = "cd /opt/car_hacking/freediag/build/scantool && diag_test";
-            showEditCommandDialog("Edit diag_test Command", diagTestCmd, "diagTest_cmd", defaultCmd);
-            return true;
-        });
-
-        // Cannelloni
-        Button CannelloniButton = rootView.findViewById(R.id.start_cannelloni);
-        CannelloniButton.setOnClickListener(v -> {
-            String rhost = prefs.getString("cannelloni_rhost", SelectedRHost.getText().toString());
-            String rport = prefs.getString("cannelloni_rport", SelectedRPort.getText().toString());
-            String lport = prefs.getString("cannelloni_lport", SelectedLPort.getText().toString());
-
-            if (!cannelloniCmd[0].isEmpty()) {
-                run_cmd(cannelloniCmd[0]);
-            } else {
-                if (selected_caniface.isEmpty() || selected_caniface.equals("Interfaces")) {
-                    showToast("Please select a CAN Interface!");
-                    return;
-                }
-
-                // Check IP address (basic validation)
-                if (!rhost.matches(
-                        "^((25[0-5]|2[0-4]\\d|1\\d{2}|[1-9]?\\d)\\.){3}" +
-                                "(25[0-5]|2[0-4]\\d|1\\d{2}|[1-9]?\\d)$")) {
-                    showToast("RHOST must be a valid IP address (e.g., 192.168.1.100)");
-                    return;
-                }
-
-                // Check ports (valid range 1-65535)
-                try {
-                    int rPortInt = Integer.parseInt(rport);
-                    int lPortInt = Integer.parseInt(lport);
-                    if (rPortInt < 1 || rPortInt > 65535) {
-                        showToast("RPORT must be between 1 and 65535");
-                        return;
-                    }
-                    if (lPortInt < 1 || lPortInt > 65535) {
-                        showToast("LPORT must be between 1 and 65535");
-                        return;
-                    }
-                } catch (NumberFormatException e) {
-                    showToast("Ports must be numeric");
-                    return;
-                }
-
-                run_cmd("sudo cannelloni -I " + selected_caniface + " -R " + rhost + " -r " + rport + " -l " + lport);
-            }
-            activity.invalidateOptionsMenu();
-        });
-        CannelloniButton.setOnLongClickListener(v -> {
-            String rhost = prefs.getString("cannelloni_rhost", SelectedRHost.getText().toString());
-            String rport = prefs.getString("cannelloni_rport", SelectedRPort.getText().toString());
-            String lport = prefs.getString("cannelloni_lport", SelectedLPort.getText().toString());
-
-            String defaultCmd = "sudo cannelloni -I " + selected_caniface + " -R " + rhost + " -r " + rport + " -l " + lport;
-            showEditCommandDialog("Edit Cannelloni Command", cannelloniCmd, "cannelloni_cmd", defaultCmd);
-            return true;
-        });
-
-        // Asc2Log
-        Button Asc2LogButton = rootView.findViewById(R.id.start_asc2log);
-        Asc2LogButton.setOnClickListener(v -> {
-            String inputfile = prefs.getString(
-                    "input_file",
-                    (inputfilepath != null && inputfilepath.getText() != null) ? inputfilepath.getText().toString() : ""
-            );
-
-            String outputfile = prefs.getString(
-                    "output_file",
-                    (outputfilepath != null && outputfilepath.getText() != null) ? outputfilepath.getText().toString() : ""
-            );
-
-            if (!asc2logCmd[0].isEmpty()) {
-                run_cmd(asc2logCmd[0]);
-            } else if (!inputfile.isEmpty() && !outputfile.isEmpty()) {
-                run_cmd("asc2log -I " + inputfile + " -O " + outputfile);
-            } else {
-                showToast("Please ensure your Input and Output File fields are set!");
-            }
-            activity.invalidateOptionsMenu();
-        });
-        Asc2LogButton.setOnLongClickListener(v -> {
-            String inputfile = prefs.getString(
-                    "input_file",
-                    (inputfilepath != null && inputfilepath.getText() != null) ? inputfilepath.getText().toString() : ""
-            );
-
-            String outputfile = prefs.getString(
-                    "output_file",
-                    (outputfilepath != null && outputfilepath.getText() != null) ? outputfilepath.getText().toString() : ""
-            );
-
-            String defaultCmd = "asc2log -I " + inputfile + " -O " + outputfile;
-            showEditCommandDialog("Edit Asc2Log Command", asc2logCmd, "asc2log_cmd", defaultCmd);
-            return true;
-        });
-
-        // Log2Asc
-        Button Log2AscButton = rootView.findViewById(R.id.start_log2asc);
-        Log2AscButton.setOnClickListener(v -> {
-            String inputfile = prefs.getString(
-                    "input_file",
-                    (inputfilepath != null && inputfilepath.getText() != null) ? inputfilepath.getText().toString() : ""
-            );
-
-            String outputfile = prefs.getString(
-                    "output_file",
-                    (outputfilepath != null && outputfilepath.getText() != null) ? outputfilepath.getText().toString() : ""
-            );
-
-            if (!log2ascCmd[0].isEmpty()) {
-                run_cmd(log2ascCmd[0]);
-            } else if (!selected_caniface.isEmpty() && !selected_caniface.equals("Interfaces") && !inputfile.isEmpty() && !outputfile.isEmpty()) {
-                run_cmd("log2asc -I " + inputfile + " -O " + outputfile + " " + selected_caniface);
-            } else {
-                showToast("Please ensure your CAN Interface, Input and Output File fields are set!");
-            }
-            activity.invalidateOptionsMenu();
-        });
-        Log2AscButton.setOnLongClickListener(v -> {
-            String inputfile = prefs.getString(
-                    "input_file",
-                    (inputfilepath != null && inputfilepath.getText() != null) ? inputfilepath.getText().toString() : ""
-            );
-
-            String outputfile = prefs.getString(
-                    "output_file",
-                    (outputfilepath != null && outputfilepath.getText() != null) ? outputfilepath.getText().toString() : ""
-            );
-
-            String defaultCmd = "log2asc -I " + inputfile + " -O " + outputfile + " " + selected_caniface;
-            showEditCommandDialog("Edit Log2asc Command", log2ascCmd, "log2asc_cmd", defaultCmd);
-            return true;
-        });
-
-        // Start CustomCommand
-        Button CustomCmdButton = rootView.findViewById(R.id.start_customcmd);
-
-        CustomCmdButton.setOnClickListener(v -> {
-            String command = CustomCmd.getText().toString();
-
-            if (!command.isEmpty()) {
-                run_cmd(command);
-            } else {
-                showToast("Please ensure your Custom Command field is set!");
+        wireToolRow(binding.startSequencefinder, binding.cmdSequencefinder, "sequenceFinder_cmd", R.string.SequenceFinder, new ToolCommand() {
+            @Override public String build() {
+                return "/opt/car_hacking/sequence_finder.sh " + inputFile();
             }
 
-            activity.invalidateOptionsMenu();
+            @Override public boolean ready() {
+                return requireInputFile();
+            }
+        });
+        wireToolRow(binding.startAsc2log, binding.cmdAsc2log, "asc2log_cmd", R.string.Asc2Log, new ToolCommand() {
+            @Override public String build() {
+                return "asc2log -I " + inputFile() + " -O " + outputFile();
+            }
+
+            @Override public boolean ready() {
+                return requireInputFile() && requireOutputFile();
+            }
+        });
+        wireToolRow(binding.startLog2asc, binding.cmdLog2asc, "log2asc_cmd", R.string.Log2Asc, new ToolCommand() {
+            @Override public String build() {
+                return "log2asc -I " + inputFile() + " -O " + outputFile() + " " + selectedCaniface;
+            }
+
+            @Override public boolean ready() {
+                return requireIface() && requireInputFile() && requireOutputFile();
+            }
+        });
+        wireToolRow(binding.startCannelloni, binding.cmdCannelloni, "cannelloni_cmd", R.string.Cannelloni, new ToolCommand() {
+            @Override public String build() {
+                return "sudo cannelloni -I " + selectedCaniface
+                        + " -R " + rhost() + " -r " + rport() + " -l " + lport();
+            }
+
+            @Override public boolean ready() {
+                return requireIface() && requireCannelloniEndpoint();
+            }
+        });
+        wireToolRow(binding.startFreediag, binding.cmdFreediag, "freediag_cmd", R.string.Freediag, new ToolCommand() {
+            @Override public String build() {
+                return "cd /opt/car_hacking/freediag/build/scantool && freediag";
+            }
+
+            @Override public boolean ready() {
+                return true;
+            }
+        });
+        wireToolRow(binding.startDiagtest, binding.cmdDiagtest, "diagTest_cmd", R.string.DiagTest, new ToolCommand() {
+            @Override public String build() {
+                return "cd /opt/car_hacking/freediag/build/scantool && diag_test";
+            }
+
+            @Override public boolean ready() {
+                return true;
+            }
         });
 
-        return rootView;
+        binding.startCustomcmd.setOnClickListener(v -> runCustomCommand());
+
+        return binding.getRoot();
     }
-    public void showToolsConfig() {
-        LayoutInflater inflater = LayoutInflater.from(requireContext());
-        View dialogView = inflater.inflate(R.layout.carsenal_tools_dialog, null);
 
-        // Text fields
-        TextInputEditText cansendSequence = dialogView.findViewById(R.id.cansend_sequence);
-        TextInputEditText rhost = dialogView.findViewById(R.id.cannelloni_rhost);
-        TextInputEditText rport = dialogView.findViewById(R.id.cannelloni_rport);
-        TextInputEditText lport = dialogView.findViewById(R.id.cannelloni_lport);
-        TextInputEditText inputFile = dialogView.findViewById(R.id.inputfilepath);
-        TextInputEditText outputFile = dialogView.findViewById(R.id.outputfilepath);
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
+    }
 
-        // Switches
-        SwitchCompat switchInteractive = dialogView.findViewById(R.id.btn_toggle_interactive);
-        SwitchCompat switchVerbose = dialogView.findViewById(R.id.btn_toggle_verbose);
-        SwitchCompat switchLoopback = dialogView.findViewById(R.id.btn_toggle_loopback);
+    @Override
+    public void onDestroy() {
+        executorService.shutdown();
+        super.onDestroy();
+    }
 
-        // Load saved values
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(requireContext());
-        cansendSequence.setText(prefs.getString("cansend_sequence", ""));
-        rhost.setText(prefs.getString("cannelloni_rhost", ""));
-        rport.setText(prefs.getString("cannelloni_rport", ""));
-        lport.setText(prefs.getString("cannelloni_lport", ""));
-        inputFile.setText(prefs.getString("input_file", ""));
-        outputFile.setText(prefs.getString("output_file", ""));
-        switchInteractive.setChecked(isInteractiveEnabled);
-        switchVerbose.setChecked(isVerboseEnabled);
-        switchLoopback.setChecked(!isDisableLoopbackEnabled);
+    private void renderState(CarsenalToolsViewModel.State state) {
+        binding.statusIface.setStatus(state.ifaceStatus, state.ifaceWord);
+        binding.statusCmd.setStatus(state.cmdStatus, state.cmdWord);
+    }
 
-        // Browse buttons — use dialogView.getContext() to ensure proper context
-        ImageButton inputfilebrowse = dialogView.findViewById(R.id.inputfilebrowse);
-        inputfilebrowse.setOnClickListener(v -> {
-            RootFileBrowserDialog browserDialog = new RootFileBrowserDialog(dialogView.getContext(), inputFile::setText);
-            browserDialog.show();
+    private void renderConsoleState(List<String> lines) {
+        binding.consoleEmpty.setVisibility(
+                lines == null || lines.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
+    // ---- tool rows ----------------------------------------------------------
+
+    /** Tap runs the saved command (or the settings-built default) in the terminal; hold edits. */
+    private void wireToolRow(View row, TextView subtitle, String prefKey,
+                             @StringRes int nameRes, ToolCommand tool) {
+        String[] cmd = {prefs.getString(prefKey, "")};
+        String name = getString(nameRes);
+        renderCommand(subtitle, cmd[0]);
+
+        row.setOnClickListener(v -> {
+            clearInlineError();
+            if (!cmd[0].trim().isEmpty()) {
+                launch(name, cmd[0]);
+            } else if (tool.ready()) {
+                launch(name, tool.build());
+            }
         });
-
-        ImageButton outputfilebrowse = dialogView.findViewById(R.id.outputfilebrowse);
-        outputfilebrowse.setOnClickListener(v -> {
-            RootFileBrowserDialog browserDialog = new RootFileBrowserDialog(dialogView.getContext(), outputFile::setText);
-            browserDialog.show();
+        row.setOnLongClickListener(v -> {
+            editCommand(name, prefKey, cmd, subtitle, tool.build());
+            return true;
         });
+    }
 
-        // Build the dialog
+    private void launch(String name, String command) {
+        run_cmd(command);
+        model.noteLaunched(name);
+    }
+
+    private void renderCommand(TextView subtitle, String command) {
+        subtitle.setText(command.trim().isEmpty()
+                ? getString(R.string.nh_canmain_cmd_auto) : command);
+    }
+
+    /** Edit dialog on the shared Tech field layout; saves to prefs and the row subtitle. */
+    private void editCommand(String name, String prefKey, String[] cmd,
+                             TextView subtitle, String defaultCmd) {
+        LinearLayout field = (LinearLayout) LayoutInflater.from(requireContext())
+                .inflate(R.layout.view_tech_dialog_field, null);
+        TextInputLayout layout = field.findViewById(R.id.tech_dialog_text_layout);
+        TextInputEditText edit = field.findViewById(R.id.tech_dialog_text);
+        layout.setHint(getString(R.string.nh_canmain_cmd_label));
+        edit.setText(cmd[0].isEmpty() ? defaultCmd : cmd[0]);
+
         new MaterialAlertDialogBuilder(requireContext(), R.style.DialogStyleCompat)
-                .setTitle("Tools Settings")
-                .setView(dialogView)
-                .setPositiveButton("Save", (dialog, which) -> {
-                    prefs.edit()
-                            .putString("cansend_sequence", cansendSequence.getText() != null
-                                    ? cansendSequence.getText().toString()
-                                    : "")
-                            .putString("cannelloni_rhost", rhost.getText() != null
-                                    ? rhost.getText().toString()
-                                    : "")
-                            .putString("cannelloni_rport", rport.getText() != null
-                                    ? rport.getText().toString()
-                                    : "")
-                            .putString("cannelloni_lport", lport.getText() != null
-                                    ? lport.getText().toString()
-                                    : "")
-                            .putString("input_file", inputFile.getText() != null
-                                    ? inputFile.getText().toString()
-                                    : "")
-                            .putString("output_file", outputFile.getText() != null
-                                    ? outputFile.getText().toString()
-                                    : "")
-                            .putBoolean("interactive_enabled", switchInteractive.isChecked())
-                            .putBoolean("verbose_enabled", switchVerbose.isChecked())
-                            .putBoolean("disable_loopback", !switchLoopback.isChecked())
-                            .apply();
-                    showToast("Settings saved!");
+                .setTitle(getString(R.string.nh_canmain_edit_title, name))
+                .setView(field)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.save, (dialog, which) -> {
+                    String newCmd = textOf(edit);
+                    cmd[0] = newCmd;
+                    prefs.edit().putString(prefKey, newCmd).apply();
+                    renderCommand(subtitle, newCmd);
+                    model.noteSaved(name);
                 })
-                .setNegativeButton("Cancel", null)
                 .show();
     }
 
-    private void showEditCommandDialog(String title, String[] cmdHolder, String prefKey, String defaultCmd) {
-        AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
-        builder.setTitle(title);
+    private void runCustomCommand() {
+        String command = textOf(binding.customcmd).trim();
+        if (command.isEmpty()) {
+            binding.customcmdLayout.setError(getString(R.string.nh_canmain_err_custom));
+            model.noteError(getString(R.string.nh_canmain_err_custom));
+            return;
+        }
+        binding.customcmdLayout.setError(null);
+        clearInlineError();
+        run_cmd(command);
+        model.noteLaunched(getString(R.string.nh_canmain_word_custom));
+    }
 
-        final EditText input = new EditText(requireContext());
-        String textToShow = cmdHolder[0].isEmpty() ? defaultCmd : cmdHolder[0];
-        input.setText(textToShow);
-        builder.setView(input);
+    // ---- inline validation (was toasts) --------------------------------------
 
-        builder.setPositiveButton("Save", (dialog, which) -> {
-            String newCmd = input.getText().toString();
-            cmdHolder[0] = newCmd;
+    private void failValidation(int messageRes) {
+        String message = getString(messageRes);
+        binding.inlineError.setText(message);
+        binding.inlineError.setVisibility(View.VISIBLE);
+        model.noteError(message);
+    }
 
-            SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(requireContext());
-            SharedPreferences.Editor editor = prefs.edit();
-            editor.putString(prefKey, newCmd);
-            editor.apply();
+    private void clearInlineError() {
+        binding.inlineError.setVisibility(View.GONE);
+    }
 
-            showToast("Command updated!");
-        });
+    private boolean requireIface() {
+        if (selectedCaniface.trim().isEmpty()
+                || IFACE_HINT.equals(selectedCaniface) || "None".equals(selectedCaniface)) {
+            failValidation(R.string.nh_canmain_err_iface);
+            return false;
+        }
+        return true;
+    }
 
-        builder.setNegativeButton("Cancel", (dialog, which) -> dialog.cancel());
+    private boolean requireInputFile() {
+        if (inputFile().trim().isEmpty()) {
+            failValidation(R.string.nh_canmain_err_input);
+            return false;
+        }
+        return true;
+    }
 
-        AlertDialog dialog = builder.create();
-        dialog.setOnShowListener(d -> {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(Color.WHITE);
-            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(Color.WHITE);
-        });
-        dialog.show();
+    private boolean requireOutputFile() {
+        if (outputFile().trim().isEmpty()) {
+            failValidation(R.string.nh_canmain_err_output);
+            return false;
+        }
+        return true;
+    }
+
+    private boolean requireSequence() {
+        if (sequence().trim().isEmpty()) {
+            failValidation(R.string.nh_canmain_err_sequence);
+            return false;
+        }
+        return true;
+    }
+
+    private boolean requireCannelloniEndpoint() {
+        String rhost = rhost().trim();
+        if (!rhost.matches(IP_PATTERN)) {
+            failValidation(R.string.nh_canmain_err_rhost);
+            return false;
+        }
+        try {
+            int rport = Integer.parseInt(rport().trim());
+            int lport = Integer.parseInt(lport().trim());
+            if (rport < 1 || rport > 65535 || lport < 1 || lport > 65535) {
+                failValidation(R.string.nh_canmain_err_ports);
+                return false;
+            }
+        } catch (NumberFormatException e) {
+            failValidation(R.string.nh_canmain_err_ports);
+            return false;
+        }
+        return true;
+    }
+
+    // ---- settings values (the dialog shows the same effective values) --------
+
+    private String inputFile() {
+        return prefs.getString("input_file", getString(R.string.CanLogPath));
+    }
+
+    private String outputFile() {
+        return prefs.getString("output_file", getString(R.string.CanLogPath));
+    }
+
+    private String sequence() {
+        return prefs.getString("cansend_sequence", "");
+    }
+
+    private String rhost() {
+        return prefs.getString("cannelloni_rhost", getString(R.string.RHOSTValue));
+    }
+
+    private String rport() {
+        return prefs.getString("cannelloni_rport", getString(R.string.PORTValue));
+    }
+
+    private String lport() {
+        return prefs.getString("cannelloni_lport", getString(R.string.PORTValue));
+    }
+
+    private String interactiveFlag() {
+        return prefs.getBoolean("interactive_enabled", false) ? " -i" : "";
+    }
+
+    private String verboseFlag() {
+        return prefs.getBoolean("verbose_enabled", false) ? " -v" : "";
+    }
+
+    private String loopbackFlag() {
+        return prefs.getBoolean("disable_loopback", false) ? " -x" : "";
+    }
+
+    // ---- settings dialog (menu: Tools settings) -------------------------------
+
+    public void showToolsConfig() {
+        CarsenalToolsDialogBinding dialogBinding =
+                CarsenalToolsDialogBinding.inflate(LayoutInflater.from(requireContext()));
+        dialogBinding.cansendSequence.setText(sequence());
+        dialogBinding.cannelloniRhost.setText(rhost());
+        dialogBinding.cannelloniRport.setText(rport());
+        dialogBinding.cannelloniLport.setText(lport());
+        dialogBinding.inputfilepath.setText(inputFile());
+        dialogBinding.outputfilepath.setText(outputFile());
+        dialogBinding.btnToggleInteractive.setCheckedQuietly(prefs.getBoolean("interactive_enabled", false));
+        dialogBinding.btnToggleVerbose.setCheckedQuietly(prefs.getBoolean("verbose_enabled", false));
+        dialogBinding.btnToggleLoopback.setCheckedQuietly(!prefs.getBoolean("disable_loopback", false));
+
+        dialogBinding.inputfilebrowse.setOnClickListener(v ->
+                new RootFileBrowserDialog(v.getContext(), dialogBinding.inputfilepath::setText).show());
+        dialogBinding.outputfilebrowse.setOnClickListener(v ->
+                new RootFileBrowserDialog(v.getContext(), dialogBinding.outputfilepath::setText).show());
+
+        new MaterialAlertDialogBuilder(requireContext(), R.style.DialogStyleCompat)
+                .setTitle(R.string.nh_canmain_tools_settings_title)
+                .setView(dialogBinding.getRoot())
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.save, (dialog, which) -> {
+                    prefs.edit()
+                            .putString("cansend_sequence", textOf(dialogBinding.cansendSequence))
+                            .putString("cannelloni_rhost", textOf(dialogBinding.cannelloniRhost))
+                            .putString("cannelloni_rport", textOf(dialogBinding.cannelloniRport))
+                            .putString("cannelloni_lport", textOf(dialogBinding.cannelloniLport))
+                            .putString("input_file", textOf(dialogBinding.inputfilepath))
+                            .putString("output_file", textOf(dialogBinding.outputfilepath))
+                            .putBoolean("interactive_enabled", dialogBinding.btnToggleInteractive.isChecked())
+                            .putBoolean("verbose_enabled", dialogBinding.btnToggleVerbose.isChecked())
+                            .putBoolean("disable_loopback", !dialogBinding.btnToggleLoopback.isChecked())
+                            .apply();
+                    model.noteSettingsSaved();
+                })
+                .show();
+    }
+
+    private static String textOf(TextInputEditText edit) {
+        CharSequence text = edit.getText();
+        return text == null ? "" : text.toString();
     }
 }

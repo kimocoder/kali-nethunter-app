@@ -95,4 +95,9 @@
     <!-- Loot sheets: fixed list height so bottom sheets stay predictable -->
     <dimen name="nh_exfil_sheet_list_height">420dp</dimen>
     <!-- END AGENT:s-usbexfil -->
+
+    <!-- AGENT:s-carsenal-main -->
+    <!-- CARsenal Main/Tools tab consoles (phone); values-watch caps it for the round screen -->
+    <dimen name="nh_canmain_console_height">220dp</dimen>
+    <!-- END AGENT:s-carsenal-main -->
 </resources>
