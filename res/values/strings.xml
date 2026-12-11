@@ -2831,4 +2831,48 @@
         <item quantity="other">Copied %1$d lines</item>
     </plurals>
     <!-- END AGENT:s-terminal -->
+    <!-- AGENT:s-bt-main -->
+    <!-- Bluetooth Arsenal main tab (BTMainFragment + bt_main.xml) -->
+    <string name="nh_btmain_services">Services</string>
+    <string name="nh_btmain_binder">Bluebinder</string>
+    <string name="nh_btmain_dbus">Dbus</string>
+    <string name="nh_btmain_bt_service">Bluetooth service</string>
+    <string name="nh_btmain_iface_label">Bluetooth interface</string>
+    <string name="nh_btmain_iface_none">None</string>
+    <string name="nh_btmain_scan">Scan for devices</string>
+    <string name="nh_btmain_scan_title">Scan</string>
+    <string name="nh_btmain_iface_prompt">Choose a Bluetooth interface</string>
+    <string name="nh_btmain_scan_time_hint">Scan time (seconds)</string>
+    <string name="nh_btmain_scan_time_default">10</string>
+    <string name="nh_btmain_targets_title">Targets</string>
+    <string name="nh_btmain_targets_empty_title">No devices yet</string>
+    <string name="nh_btmain_targets_empty_detail">Run a scan to list nearby Bluetooth devices.</string>
+    <string name="nh_btmain_targets_none_found">No devices found.</string>
+    <string name="nh_btmain_status_scanning">Scanning</string>
+    <string name="nh_btmain_status_devices_found">Devices found: %1$d</string>
+    <string name="nh_btmain_scan_started">Scanning %1$s for %2$s seconds</string>
+    <string name="nh_btmain_scan_failed">Scan failed</string>
+    <string name="nh_btmain_scan_cancelled">Scan cancelled</string>
+    <string name="nh_btmain_clear">Clear</string>
+    <string name="nh_btmain_toggle_failed">%1$s command failed</string>
+    <string name="nh_btmain_no_iface">No interface selected</string>
+    <string name="nh_btmain_no_iface_refresh">No interface, please refresh or check connections</string>
+    <string name="nh_btmain_iface_missing">Selected interface not present</string>
+    <string name="nh_btmain_iface_down">Interface is down</string>
+    <string name="nh_btmain_dbus_first">Enable the dbus service first</string>
+    <string name="nh_btmain_target_selected">Target selected</string>
+    <string name="nh_btmain_target_invalid">Not a target line</string>
+    <string name="nh_btmain_binder_starting">Starting bluebinder</string>
+    <string name="nh_btmain_binder_missing">Bluebinder is not installed, launching setup</string>
+    <string name="nh_btmain_binder_unsupported_title">Internal bluetooth support disabled</string>
+    <string name="nh_btmain_binder_unsupported_message">Your device does not support hwbinder, vhci, or bt_smd. Make sure your kernel config has the recommended drivers enabled in order to use internal bluetooth.</string>
+    <string name="nh_btmain_binder_unsupported_sure">Sure</string>
+    <string name="nh_btmain_binder_unsupported_try">Try anyway</string>
+    <string name="nh_btmain_airplane_busy">BT Arsenal is busy, disable bluebinder first</string>
+    <string name="nh_btmain_airplane_failed">Airplane toggle failed: %1$s</string>
+    <string name="nh_btmain_airplane_restored">Airplane mode off; Wi-Fi and data restored</string>
+    <string name="nh_btmain_refresh_cd">Refresh service status</string>
+    <string name="nh_btmain_airplane_cd_on">Airplane mode is on</string>
+    <string name="nh_btmain_airplane_cd_off">Airplane mode is off</string>
+    <!-- END AGENT:s-bt-main -->
 </resources>

@@ -122,4 +122,11 @@
     <!-- Scrollable checkbox list in the delete-items sheet -->
     <dimen name="nh_home_sheet_list_height">320dp</dimen>
     <!-- END AGENT:s-home -->
+
+    <!-- AGENT:s-bt-main -->
+    <!-- Bluetooth Arsenal main tab: scan results list height inside the scroller -->
+    <dimen name="nh_btmain_targets_height">168dp</dimen>
+    <!-- Bluetooth Arsenal main tab: output console height inside the scroller -->
+    <dimen name="nh_btmain_console_height">140dp</dimen>
+    <!-- END AGENT:s-bt-main -->
 </resources>
