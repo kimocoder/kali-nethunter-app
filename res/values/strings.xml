@@ -1662,4 +1662,66 @@
         <item>[ 0.999 ] copy action is on the toolbar and the row below</item>
     </string-array>
     <!-- END AGENT:foundation-components -->
+
+    <!-- AGENT:s-carsenal-simmsf -->
+    <!-- CARsenal Simulator tab -->
+    <string name="nh_cansim_status_title">Simulator status</string>
+    <string name="nh_cansim_icsim_row">ICSim service</string>
+    <string name="nh_cansim_udsim_row">UDSim service</string>
+    <string name="nh_cansim_start">Start simulators</string>
+    <string name="nh_cansim_stop">Stop simulators</string>
+    <string name="nh_cansim_floating">Floating</string>
+    <string name="nh_cansim_starting">Starting ICSim and UDSim...</string>
+    <string name="nh_cansim_stopping">Stopping ICSim and UDSim...</string>
+    <string name="nh_cansim_start_failed">Simulators did not come up. Check the terminal output.</string>
+    <string name="nh_cansim_stop_failed">Simulators are still running. Check the terminal output.</string>
+    <string name="nh_cansim_select_iface">Select a CAN interface first.</string>
+    <string name="nh_cansim_restored">Restored running simulator sessions.</string>
+    <string name="nh_cansim_options_title">Simulator options</string>
+    <string name="nh_cansim_level_label">ICSim level</string>
+    <string-array name="nh_cansim_level_options">
+        <item>Level</item>
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+    <string name="nh_cansim_browse">Browse for a UDSim config file</string>
+    <string name="nh_cansim_pane_icsim">ICSim display</string>
+    <string name="nh_cansim_pane_udsim">UDSim display</string>
+    <string name="nh_cansim_pane_empty_title">Not running</string>
+    <string name="nh_cansim_pane_empty_detail">Start the simulators to see the live display here.</string>
+    <string name="nh_cansim_close_floating">Close floating window</string>
+    <string name="nh_cansim_floating_needs_perm">Allow the display-over-other-apps permission to use the floating window.</string>
+    <string name="nh_cansim_floating_needs_o">Floating windows need Android 8 or newer.</string>
+    <!-- CARsenal MSF tab -->
+    <string name="nh_cansim_msf_elm_title">ELM327 relay</string>
+    <string name="nh_cansim_msf_title">Metasploit</string>
+    <string name="nh_cansim_msf_modules_row">Modules</string>
+    <string name="nh_cansim_msf_modules_loading">Loading</string>
+    <string name="nh_cansim_msf_modules_count">%1$d modules</string>
+    <string name="nh_cansim_msf_modules_none">None</string>
+    <string name="nh_cansim_msf_modules_failed">Unavailable</string>
+    <string name="nh_cansim_msf_spinner_prompt">MSF modules</string>
+    <string name="nh_cansim_msf_loading_item">Loading modules...</string>
+    <string name="nh_cansim_msf_module_none">None</string>
+    <string name="nh_cansim_msf_info">Info</string>
+    <string name="nh_cansim_msf_set">Set options</string>
+    <string name="nh_cansim_msf_run">Run module</string>
+    <string name="nh_cansim_msf_console">Start msfconsole</string>
+    <string name="nh_cansim_msf_select_module">Select a module first.</string>
+    <string name="nh_cansim_msf_no_info">No info available for this module.</string>
+    <string name="nh_cansim_msf_set_first">Set options before running the module.</string>
+    <string name="nh_cansim_msf_options_title">Module options</string>
+    <string name="nh_cansim_msf_options_empty_title">No options loaded</string>
+    <string name="nh_cansim_msf_options_empty_detail">Choose a module and press Set options to load its fields.</string>
+    <string name="nh_cansim_msf_info_title">Module information</string>
+    <string name="nh_cansim_msf_close">Close</string>
+    <string name="nh_cansim_option_label">%1$s (%2$s)</string>
+    <string name="nh_cansim_msf_launching">Launching msfconsole...</string>
+    <string name="nh_cansim_msf_launched">msfconsole is running in the terminal.</string>
+    <string name="nh_cansim_msf_sending">Sending module commands...</string>
+    <string name="nh_cansim_msf_sent">Module commands were sent to the terminal.</string>
+    <string name="nh_cansim_relay_launching">Launching ELM327 relay...</string>
+    <string name="nh_cansim_relay_launched">ELM327 relay is running in the terminal.</string>
+    <!-- END AGENT:s-carsenal-simmsf -->
 </resources>

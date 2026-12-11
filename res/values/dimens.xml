@@ -36,4 +36,13 @@
     <!-- Component gallery demo console height -->
     <dimen name="nh_ui_gallery_console_height">220dp</dimen>
     <!-- END AGENT:foundation-components -->
+
+    <!-- AGENT:s-carsenal-simmsf -->
+    <!-- CARsenal Simulator/MSF tabs -->
+    <!-- noVNC pane height inside the display cards -->
+    <dimen name="nh_cansim_vnc_pane_height">200dp</dimen>
+    <!-- floating overlay initial size (drag/pinch resizes from here) -->
+    <dimen name="nh_cansim_floating_width">360dp</dimen>
+    <dimen name="nh_cansim_floating_height">280dp</dimen>
+    <!-- END AGENT:s-carsenal-simmsf -->
 </resources>
