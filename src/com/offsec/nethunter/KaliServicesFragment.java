@@ -1,10 +1,6 @@
 package com.offsec.nethunter;
 
-import android.app.Activity;
 import android.content.Context;
-import android.content.DialogInterface;
-import android.content.SharedPreferences;
-import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -12,50 +8,50 @@ import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
-import android.widget.Button;
-import android.widget.CheckBox;
-import android.widget.EditText;
-import android.widget.HorizontalScrollView;
-import android.widget.Spinner;
-import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.appcompat.widget.SearchView;
+import androidx.core.view.MenuHost;
+import androidx.core.view.MenuProvider;
+import androidx.fragment.app.Fragment;
+import androidx.lifecycle.Lifecycle;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.offsec.nethunter.RecyclerViewAdapter.KaliServicesRecyclerViewAdapter;
-import com.offsec.nethunter.RecyclerViewAdapter.KaliServicesRecyclerViewAdapterDeleteItems;
 import com.offsec.nethunter.RecyclerViewData.KaliServicesData;
 import com.offsec.nethunter.SQL.KaliServicesSQL;
+import com.offsec.nethunter.command.CommandState;
+import com.offsec.nethunter.command.CommandResult;
+import com.offsec.nethunter.command.RootCommand;
+import com.offsec.nethunter.components.TechListDialogs;
+import com.offsec.nethunter.components.TechStatus;
+import com.offsec.nethunter.databinding.KaliservicesBinding;
 import com.offsec.nethunter.models.KaliServicesModel;
 import com.offsec.nethunter.utils.NhPaths;
+import com.offsec.nethunter.utils.WatchUi;
 import com.offsec.nethunter.viewmodels.KaliServicesViewModel;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.widget.SearchView;
-import androidx.core.view.MenuHost;
-import androidx.core.view.MenuProvider;
-import androidx.fragment.app.Fragment;
-import androidx.lifecycle.ViewModelProvider;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
-
+/**
+ * Kali Services screen. Every switch position and status word is set from a
+ * ServiceProbe re-check of the service's own check command — never from the
+ * start/stop exit code or the switch position (issue #372). CRUD dialogs come
+ * from TechListDialogs; the run bar's Recheck action re-probes the whole list.
+ */
 public class KaliServicesFragment extends Fragment {
     public static final String TAG = "KaliServicesFragment";
     private static final String ARG_SECTION_NUMBER = "section_number";
-    private Activity activity;
-    private Context context;
-    private Button refreshButton;
-    private Button addButton;
-    private Button deleteButton;
-    private Button moveButton;
+    private static final String DEFAULT_BACKUP_PATH = "%s/FragmentKaliServices";
+
+    private KaliservicesBinding binding;
     private KaliServicesRecyclerViewAdapter kaliServicesRecyclerViewAdapter;
-    private static int targetPositionId;
+    private KaliServicesViewModel kaliServicesViewModel;
 
     public static KaliServicesFragment newInstance(int sectionNumber) {
         KaliServicesFragment fragment = new KaliServicesFragment();
@@ -66,48 +62,85 @@ public class KaliServicesFragment extends Fragment {
     }
 
     @Override
-    public void onCreate(@Nullable Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        this.context = getContext();
-        this.activity = getActivity();
-    }
-
-    @Override
     public View onCreateView(@NonNull final LayoutInflater inflater, final ViewGroup parent, Bundle savedInstanceState) {
-        return inflater.inflate(R.layout.kaliservices, parent, false);
+        binding = KaliservicesBinding.inflate(inflater, parent, false);
+        return binding.getRoot();
     }
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        KaliServicesViewModel kaliServicesViewModel = new ViewModelProvider(this).get(KaliServicesViewModel.class);
-        kaliServicesViewModel.init(context);
-        kaliServicesViewModel.getLiveDataKaliServicesModelList().observe(getViewLifecycleOwner(), kaliServicesModelList -> kaliServicesRecyclerViewAdapter.notifyDataSetChanged());
+        RootCommand.init(requireContext());
 
-        kaliServicesRecyclerViewAdapter = new KaliServicesRecyclerViewAdapter(context, kaliServicesViewModel.getLiveDataKaliServicesModelList().getValue());
-        RecyclerView recyclerViewServiceTitle = view.findViewById(R.id.f_kaliservices_recyclerviewServiceTitle);
-        LinearLayoutManager linearLayoutManager = new LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false);
-        recyclerViewServiceTitle.setLayoutManager(linearLayoutManager);
+        kaliServicesViewModel = new ViewModelProvider(this).get(KaliServicesViewModel.class);
+        kaliServicesViewModel.init(requireContext());
+        kaliServicesRecyclerViewAdapter = new KaliServicesRecyclerViewAdapter(requireContext(),
+                kaliServicesViewModel.getLiveDataKaliServicesModelList().getValue());
+        kaliServicesRecyclerViewAdapter.setListener(new KaliServicesRecyclerViewAdapter.Listener() {
+            @Override
+            public void onServiceToggle(KaliServicesModel service, boolean start) {
+                // KaliServicesData runs the command, then re-probes: the row and
+                // the switch follow whatever the system reports.
+                KaliServicesData.getInstance().toggleService(service, start);
+            }
+
+            @Override
+            public void onServiceEdit(KaliServicesModel service) {
+                showEditDialog(service);
+            }
+
+            @Override
+            public void onRunOnChrootStartChanged(KaliServicesModel service, boolean checked) {
+                KaliServicesData.getInstance().updateRunOnChrootStart(service, checked,
+                        KaliServicesSQL.getInstance(requireContext()));
+            }
+        });
+
+        RecyclerView recyclerViewServiceTitle = binding.fKaliservicesRecyclerviewServiceTitle;
+        recyclerViewServiceTitle.setLayoutManager(new LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false));
         recyclerViewServiceTitle.setAdapter(kaliServicesRecyclerViewAdapter);
+        kaliServicesRecyclerViewAdapter.registerAdapterDataObserver(new RecyclerView.AdapterDataObserver() {
+            @Override
+            public void onChanged() {
+                updateDerivedState();
+            }
+        });
 
-        refreshButton = view.findViewById(R.id.f_kaliservices_refreshButton);
-        addButton = view.findViewById(R.id.f_kaliservices_addItemButton);
-        deleteButton = view.findViewById(R.id.f_kaliservices_deleteItemButton);
-        moveButton = view.findViewById(R.id.f_kaliservices_moveItemButton);
-        TextView servicesDesc = view.findViewById(R.id.f_kaliservices_banner);
-        HorizontalScrollView servicesButtons = view.findViewById(R.id.f_kaliservices_btn_scrollView);
+        kaliServicesViewModel.getLiveDataKaliServicesModelList().observe(getViewLifecycleOwner(),
+                kaliServicesModelList -> {
+                    if (kaliServicesRecyclerViewAdapter != null) {
+                        kaliServicesRecyclerViewAdapter.notifyDataSetChanged();
+                    }
+                });
 
-        onRefreshItemSetup();
-        onAddItemSetup();
-        onDeleteItemSetup();
-        onMoveItemSetup();
+        KaliServicesData.getInstance().isProbing().observe(getViewLifecycleOwner(), busy -> {
+            if (binding == null || busy == null) return;
+            binding.fKaliservicesRunbar.setBusy(busy);
+            binding.fKaliservicesRunbar.setRunEnabled(!busy);
+        });
 
-        // WearOS optimisation
-        SharedPreferences sharedpreferences = activity.getSharedPreferences("com.offsec.nethunter", Context.MODE_PRIVATE);
-        Boolean iswatch = sharedpreferences.getBoolean("running_on_wearos", false);
-        if (iswatch) {
-            servicesDesc.setVisibility(View.GONE);
-            servicesButtons.setVisibility(View.GONE);
+        KaliServicesData.getInstance().getLastToggle().observe(getViewLifecycleOwner(), state -> {
+            if (binding == null || state == null) return;
+            if (state.isRunning()) {
+                binding.fKaliservicesStatusAction.setStatus(TechStatus.RUNNING);
+            } else if (state instanceof CommandState.Succeeded) {
+                binding.fKaliservicesStatusAction.setStatus(TechStatus.ON, getString(R.string.nh_ksvc_action_done));
+            } else if (state instanceof CommandState.Failed) {
+                CommandResult result = state.result();
+                binding.fKaliservicesStatusAction.setStatus(TechStatus.ERROR, getString(R.string.nh_ksvc_action_failed,
+                        result == null ? -1 : result.exitCode));
+            } else {
+                binding.fKaliservicesStatusAction.setStatus(TechStatus.UNKNOWN, getString(R.string.nh_ksvc_action_none));
+            }
+        });
+
+        binding.fKaliservicesStatusAction.setStatus(TechStatus.UNKNOWN, getString(R.string.nh_ksvc_action_none));
+        binding.fKaliservicesRunbar.setOnRunListener(() -> KaliServicesData.getInstance().refreshData());
+        binding.fKaliservicesRunbar.setSecondaryListener(this::showAddDialog);
+
+        // WearOS optimisation: the description does not fit the round screen
+        if (WatchUi.isWatch(requireContext())) {
+            binding.fKaliservicesBanner.setVisibility(View.GONE);
         }
 
         MenuHost menuHost = requireActivity();
@@ -117,9 +150,9 @@ public class KaliServicesFragment extends Fragment {
                 inflater.inflate(R.menu.kaliservices, menu);
                 MenuItem searchItem = menu.findItem(R.id.f_kaliservices_action_search);
                 SearchView searchView = (SearchView) searchItem.getActionView();
-                boolean isWatch = requireActivity().getPackageManager().hasSystemFeature(PackageManager.FEATURE_WATCH);
-                if (isWatch) searchItem.setVisible(false);
+                if (WatchUi.isWatch(requireActivity())) searchItem.setVisible(false);
                 if (searchView != null) {
+                    searchView.setQueryHint(getString(R.string.nh_ksvc_search_hint));
                     searchView.setOnSearchClickListener(v -> menu.setGroupVisible(R.id.f_kaliservices_menu_group1, false));
                     searchView.setOnCloseListener(() -> {
                         menu.setGroupVisible(R.id.f_kaliservices_menu_group1, true);
@@ -139,71 +172,28 @@ public class KaliServicesFragment extends Fragment {
 
             @Override
             public boolean onMenuItemSelected(@NonNull MenuItem item) {
-                LayoutInflater li = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
                 int id = item.getItemId();
-                View promptView = li.inflate(R.layout.kaliservices_custom_dialog_view, null);
-                TextView titleTextView = promptView.findViewById(R.id.f_kaliservices_adb_tv_title1);
-                EditText storedpathEditText = promptView.findViewById(R.id.f_kaliservices_adb_et_storedpath);
-
-                if (id == R.id.f_kaliservices_menu_backupDB) {
-                    titleTextView.setText(R.string.kaliservices_full_path_save_db);
-                    storedpathEditText.setText(String.format("%s/FragmentKaliServices", NhPaths.APP_SD_SQLBACKUP_PATH));
-                    AlertDialog dlg = new MaterialAlertDialogBuilder(activity, R.style.DialogStyleCompat)
-                            .setView(promptView)
-                            .setNegativeButton("Cancel", (d,w)->d.dismiss())
-                            .setPositiveButton("OK", (d,w)->{})
-                            .create();
-                    dlg.setOnShowListener(dd -> {
-                        Button ok = dlg.getButton(DialogInterface.BUTTON_POSITIVE);
-                        ok.setOnClickListener(v -> {
-                            String res = KaliServicesData.getInstance()
-                                    .backupData(KaliServicesSQL.getInstance(context), storedpathEditText.getText().toString());
-                            if (res == null) {
-                                NhPaths.showMessage(context, "db is successfully backup to " + storedpathEditText.getText());
-                                dlg.dismiss();
-                            } else {
-                                new MaterialAlertDialogBuilder(context, R.style.DialogStyleCompat)
-                                        .setTitle("Failed to backup the DB.")
-                                        .setMessage(res)
-                                        .create().show();
-                            }
-                        });
-                    });
-                    dlg.show();
+                if (id == R.id.f_kaliservices_menu_deleteItems) {
+                    showDeleteDialog();
                     return true;
-                } else if (id == R.id.f_kaliservices_menu_restoreDB) {
-                    titleTextView.setText(R.string.kaliservices_full_path_restore_db);
-                    storedpathEditText.setText(String.format("%s/FragmentKaliServices", NhPaths.APP_SD_SQLBACKUP_PATH));
-                    AlertDialog dlg = new MaterialAlertDialogBuilder(activity, R.style.DialogStyleCompat)
-                            .setView(promptView)
-                            .setNegativeButton("Cancel", (d,w)->d.dismiss())
-                            .setPositiveButton("OK", (d,w)->{})
-                            .create();
-                    dlg.setOnShowListener(dd -> {
-                        Button ok = dlg.getButton(DialogInterface.BUTTON_POSITIVE);
-                        ok.setOnClickListener(v -> {
-                            String res = KaliServicesData.getInstance()
-                                    .restoreData(KaliServicesSQL.getInstance(context), storedpathEditText.getText().toString());
-                            if (res == null) {
-                                NhPaths.showMessage(context, "db is successfully restored to " + storedpathEditText.getText());
-                                dlg.dismiss();
-                            } else {
-                                new MaterialAlertDialogBuilder(context, R.style.DialogStyleCompat)
-                                        .setTitle("Failed to restore the DB.")
-                                        .setMessage(res)
-                                        .create().show();
-                            }
-                        });
-                    });
-                    dlg.show();
+                } else if (id == R.id.f_kaliservices_menu_moveItem) {
+                    showMoveDialog();
+                    return true;
+                } else if (id == R.id.f_kaliservices_menu_backupRestore) {
+                    showBackupRestoreDialog();
                     return true;
                 } else if (id == R.id.f_kaliservices_menu_ResetToDefault) {
-                    KaliServicesData.getInstance().resetData(KaliServicesSQL.getInstance(context));
+                    confirmReset();
+                    return true;
+                } else if (id == R.id.f_kaliservices_menu_help) {
+                    showHelpDialog();
                     return true;
                 }
                 return false;
             }
-        }, getViewLifecycleOwner(), androidx.lifecycle.Lifecycle.State.RESUMED);
+        }, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
+
+        updateDerivedState();
     }
 
     @Override
@@ -215,265 +205,234 @@ public class KaliServicesFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        refreshButton = null;
-        addButton = null;
-        deleteButton = null;
-        moveButton = null;
+        binding = null;
         kaliServicesRecyclerViewAdapter = null;
     }
 
-    private void onRefreshItemSetup(){
-        refreshButton.setOnClickListener(v -> KaliServicesData.getInstance().refreshData());
+    /** Aggregate status row + empty state, both derived from probed row state. */
+    private void updateDerivedState() {
+        if (binding == null || kaliServicesRecyclerViewAdapter == null) return;
+
+        List<KaliServicesModel> full = KaliServicesData.getInstance().kaliServicesModelListFull;
+        if (full == null || full.isEmpty()) {
+            binding.fKaliservicesStatusServices.setStatus(TechStatus.UNKNOWN, getString(R.string.nh_ksvc_action_none));
+        } else {
+            int running = 0;
+            int unknown = 0;
+            for (KaliServicesModel model : full) {
+                TechStatus status = KaliServicesRecyclerViewAdapter.techStatusOf(model);
+                if (status == TechStatus.ON) running++;
+                else if (status == TechStatus.UNKNOWN) unknown++;
+            }
+            TechStatus aggregate = running > 0 ? TechStatus.ON
+                    : (unknown == full.size() ? TechStatus.UNKNOWN : TechStatus.OFF);
+            binding.fKaliservicesStatusServices.setStatus(aggregate,
+                    getString(R.string.nh_ksvc_running_count, running, full.size()));
+        }
+
+        boolean empty = kaliServicesRecyclerViewAdapter.getItemCount() == 0;
+        binding.fKaliservicesEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
+        binding.fKaliservicesRecyclerviewServiceTitle.setVisibility(empty ? View.GONE : View.VISIBLE);
+        if (empty && kaliServicesRecyclerViewAdapter.isFilterActive()) {
+            binding.fKaliservicesEmpty.setTitle(getString(R.string.nh_ksvc_empty_search_title));
+            binding.fKaliservicesEmpty.setDetail(getString(R.string.nh_ksvc_empty_search_detail));
+        } else {
+            binding.fKaliservicesEmpty.setTitle(getString(R.string.nh_ksvc_empty_title));
+            binding.fKaliservicesEmpty.setDetail(getString(R.string.nh_ksvc_empty_detail));
+        }
     }
 
-    private void onAddItemSetup(){
-        addButton.setOnClickListener(v -> {
-            List<KaliServicesModel> kaliServicesModelList = KaliServicesData.getInstance().kaliServicesModelListFull;
-            if (kaliServicesModelList == null) {
-                NhPaths.showMessage(context, "Service list is empty. Please refresh and try again.");
+    // ---- CRUD dialogs (TechListDialogs shells) ------------------------------
+
+    private void showAddDialog() {
+        final Context context = getContext();
+        if (context == null || binding == null) return;
+        List<KaliServicesModel> full = KaliServicesData.getInstance().kaliServicesModelListFull;
+        if (full == null) return;
+        final String[] serviceNames = serviceNames(full);
+
+        List<TechListDialogs.DialogField> fields = new ArrayList<>();
+        fields.add(TechListDialogs.DialogField.text(getString(R.string.nh_ksvc_field_name), getString(R.string.nh_ksvc_field_name_hint)));
+        fields.add(TechListDialogs.DialogField.text(getString(R.string.nh_ksvc_field_start), getString(R.string.nh_ksvc_field_start_hint)));
+        fields.add(TechListDialogs.DialogField.text(getString(R.string.nh_ksvc_field_stop), getString(R.string.nh_ksvc_field_stop_hint)));
+        fields.add(TechListDialogs.DialogField.text(getString(R.string.nh_ksvc_field_check), getString(R.string.nh_ksvc_field_check_hint)));
+        fields.add(TechListDialogs.DialogField.checkbox(getString(R.string.nh_ksvc_field_run_on_chroot_start), false));
+        fields.add(TechListDialogs.DialogField.spinner(getString(R.string.nh_ksvc_field_insert_at), insertOptions(serviceNames.length > 0)));
+        if (serviceNames.length > 0) {
+            fields.add(TechListDialogs.DialogField.spinner(getString(R.string.nh_ksvc_field_relative_to), serviceNames));
+        }
+        final boolean hasRelativeField = serviceNames.length > 0;
+
+        TechListDialogs.add(context, fields.toArray(new TechListDialogs.DialogField[0]), values -> {
+            // name, start, stop, check, runOnChrootStart, insertAt, [relativeTo]
+            if (isBlank(values.get(0)) || isBlank(values.get(1)) || isBlank(values.get(2)) || isBlank(values.get(3))) {
+                NhPaths.showMessage(context, getString(R.string.nh_ksvc_error_required));
+                showAddDialog();
                 return;
             }
-            final LayoutInflater inflater = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
-            final View promptViewAdd = inflater.inflate(R.layout.kaliservices_add_dialog_view, null);
-            final EditText titleEditText = promptViewAdd.findViewById(R.id.f_kaliservices_add_adb_et_title);
-            final EditText startCmdEditText = promptViewAdd.findViewById(R.id.f_kaliservices_add_adb_et_startcommand);
-            final EditText stopCmdEditText = promptViewAdd.findViewById(R.id.f_kaliservices_add_adb_et_stopcommand);
-            final EditText checkstatusCmdEditText = promptViewAdd.findViewById(R.id.f_kaliservices_add_adb_et_checkstatuscommand);
-            final CheckBox runOnChrootStartCheckbox = promptViewAdd.findViewById(R.id.f_kaliservices_add_adb_checkbox_runonboot);
-            final FloatingActionButton readmeButton1 = promptViewAdd.findViewById(R.id.f_kaliservices_add_btn_info_fab1);
-            final FloatingActionButton readmeButton2 = promptViewAdd.findViewById(R.id.f_kaliservices_add_btn_info_fab2);
-            final FloatingActionButton readmeButton3 = promptViewAdd.findViewById(R.id.f_kaliservices_add_btn_info_fab3);
-            final FloatingActionButton readmeButton4 = promptViewAdd.findViewById(R.id.f_kaliservices_add_btn_info_fab4);
-            final Spinner insertPositions = promptViewAdd.findViewById(R.id.f_kaliservices_add_adb_spr_positions);
-            final Spinner insertTitles = promptViewAdd.findViewById(R.id.f_kaliservices_add_adb_spr_titles);
-
-            ArrayList<String> serviceNameArrayList = new ArrayList<>();
-            for (KaliServicesModel kaliServicesModel: kaliServicesModelList){
-                serviceNameArrayList.add(kaliServicesModel.getServiceName());
-            }
-
-            ArrayAdapter<String> arrayAdapter = new ArrayAdapter<>(context, android.R.layout.simple_spinner_item, serviceNameArrayList);
-            arrayAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-
-            startCmdEditText.setText(R.string.service_servicename_start);
-            stopCmdEditText.setText(R.string.service_servicename_stop);
-            checkstatusCmdEditText.setText(R.string.service_servicename);
-
-            readmeButton1.setOnClickListener(view -> {
-                MaterialAlertDialogBuilder adb = new MaterialAlertDialogBuilder(activity, R.style.DialogStyleCompat);
-                adb.setTitle("HOW TO USE:")
-                        .setMessage(getString(R.string.kaliservices_howto_startservice))
-                        .setNegativeButton("Close", (dialogInterface, i) -> dialogInterface.dismiss());
-                final AlertDialog ad = adb.create();
-                ad.setCancelable(true);
-                ad.show();
-            });
-
-            readmeButton2.setOnClickListener(view -> {
-                MaterialAlertDialogBuilder adb = new MaterialAlertDialogBuilder(activity, R.style.DialogStyleCompat);
-                adb.setTitle("HOW TO USE:")
-                        .setMessage(getString(R.string.kaliservices_howto_stopservice))
-                        .setNegativeButton("Close", (dialogInterface, i) -> dialogInterface.dismiss());
-                final AlertDialog ad = adb.create();
-                ad.setCancelable(true);
-                ad.show();
-            });
-
-            readmeButton3.setOnClickListener(view -> {
-                MaterialAlertDialogBuilder adb = new MaterialAlertDialogBuilder(activity, R.style.DialogStyleCompat);
-                adb.setTitle("HOW TO USE:")
-                        .setMessage(getString(R.string.kaliservices_howto_checkservice))
-                        .setNegativeButton("Close", (dialogInterface, i) -> dialogInterface.dismiss());
-                final AlertDialog ad = adb.create();
-                ad.setCancelable(true);
-                ad.show();
-            });
-
-            readmeButton4.setOnClickListener(view -> {
-                MaterialAlertDialogBuilder adb = new MaterialAlertDialogBuilder(activity, R.style.DialogStyleCompat);
-                adb.setTitle("HOW TO USE:")
-                        .setMessage(getString(R.string.kaliservices_howto_runServiceOnBoot))
-                        .setNegativeButton("Close", (dialogInterface, i) -> dialogInterface.dismiss());
-                final AlertDialog ad = adb.create();
-                ad.setCancelable(true);
-                ad.show();
-            });
-
-            insertPositions.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-
-                @Override
-                public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                    //if Insert to Top
-                    if (position == 0) {
-                        insertTitles.setVisibility(View.INVISIBLE);
-                        targetPositionId = 1;
-                        //if Insert to Bottom
-                    } else if (position == 1) {
-                        insertTitles.setVisibility(View.INVISIBLE);
-                        targetPositionId = kaliServicesModelList.size() + 1;
-                        //if Insert Before
-                    } else if (position == 2) {
-                        insertTitles.setVisibility(View.VISIBLE);
-                        insertTitles.setAdapter(arrayAdapter);
-                        insertTitles.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-                            @Override
-                            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                                targetPositionId = position + 1;
-                            }
-                            @Override
-                            public void onNothingSelected(AdapterView<?> parent) {
-                                // Do nothing
-                            }
-                        });
-                        //if Insert After
-                    } else {
-                        insertTitles.setVisibility(View.VISIBLE);
-                        insertTitles.setAdapter(arrayAdapter);
-                        insertTitles.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-                            @Override
-                            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                                targetPositionId = position + 2;
-                            }
-                            @Override
-                            public void onNothingSelected(AdapterView<?> parent) {
-                                // Do nothing
-                            }
-                        });
-                    }
-                }
-                @Override
-                public void onNothingSelected(AdapterView<?> parent) {
-                    // Do nothing
-                }
-            });
-
-            MaterialAlertDialogBuilder adbAdd = new MaterialAlertDialogBuilder(activity, R.style.DialogStyleCompat);
-            adbAdd.setPositiveButton("OK", (dialog, which) -> { });
-            final AlertDialog adAdd = adbAdd.create();
-            adAdd.setView(promptViewAdd);
-            adAdd.setCancelable(true);
-            //If you want the dialog to stay open after clicking OK, you need to do it this way...
-            adAdd.setOnShowListener(dialog -> {
-                final Button buttonAdd = adAdd.getButton(DialogInterface.BUTTON_POSITIVE);
-                buttonAdd.setOnClickListener(v1 -> {
-                    if (titleEditText.getText().toString().isEmpty()){
-                        NhPaths.showMessage(context, getString(R.string.error_title_empty));
-                    } else if (startCmdEditText.getText().toString().isEmpty()){
-                        NhPaths.showMessage(context, "Start Command cannot be empty");
-                    } else if (stopCmdEditText.getText().toString().isEmpty()){
-                        NhPaths.showMessage(context, "Stop Command cannot be empty");
-                    } else if (checkstatusCmdEditText.getText().toString().isEmpty()){
-                        NhPaths.showMessage(context, "Check Status Command cannot be empty");
-                    } else {
-                        ArrayList<String> dataArrayList = new ArrayList<>();
-                        dataArrayList.add(titleEditText.getText().toString());
-                        dataArrayList.add(startCmdEditText.getText().toString());
-                        dataArrayList.add(stopCmdEditText.getText().toString());
-                        dataArrayList.add(checkstatusCmdEditText.getText().toString());
-                        dataArrayList.add(runOnChrootStartCheckbox.isChecked()?"1":"0");
-                        KaliServicesData.getInstance().addData(targetPositionId, dataArrayList, KaliServicesSQL.getInstance(context));
-                        adAdd.dismiss();
-                    }
-                });
-            });
-            adAdd.show();
+            int targetPositionId = insertPositionId(values, hasRelativeField, full);
+            ArrayList<String> dataArrayList = new ArrayList<>();
+            dataArrayList.add(values.get(0));
+            dataArrayList.add(values.get(1));
+            dataArrayList.add(values.get(2));
+            dataArrayList.add(values.get(3));
+            dataArrayList.add("true".equals(values.get(4)) ? "1" : "0");
+            KaliServicesData.getInstance().addData(targetPositionId, dataArrayList, KaliServicesSQL.getInstance(context));
         });
     }
 
-    private void onDeleteItemSetup(){
-        deleteButton.setOnClickListener(v -> {
-            List<KaliServicesModel> kaliServicesModelList = KaliServicesData.getInstance().kaliServicesModelListFull;
-            if (kaliServicesModelList == null) return;
-            final LayoutInflater inflater = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
-            final View promptViewDelete = inflater.inflate(R.layout.kaliservices_delete_dialog_view, null, false);
-            final RecyclerView recyclerViewDeleteItem = promptViewDelete.findViewById(R.id.f_kaliservices_delete_recyclerview);
-            KaliServicesRecyclerViewAdapterDeleteItems kaliServicesRecyclerViewAdapterDeleteItems = new KaliServicesRecyclerViewAdapterDeleteItems(context, kaliServicesModelList);
-
-            LinearLayoutManager linearLayoutManagerDelete = new LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false);
-            recyclerViewDeleteItem.setLayoutManager(linearLayoutManagerDelete);
-            recyclerViewDeleteItem.setAdapter(kaliServicesRecyclerViewAdapterDeleteItems);
-
-            MaterialAlertDialogBuilder adbDelete = new MaterialAlertDialogBuilder(activity, R.style.DialogStyleCompat);
-            adbDelete.setNegativeButton("Cancel", (dialog, which) -> dialog.cancel());
-            adbDelete.setPositiveButton("Delete", (dialog, which) -> { });
-            final AlertDialog adDelete = adbDelete.create();
-            adDelete.setMessage("Select the service you want to remove: ");
-            adDelete.setView(promptViewDelete);
-            adDelete.setCancelable(true);
-            //If you want the dialog to stay open after clicking OK, you need to do it this way...
-            adDelete.setOnShowListener(dialog -> {
-                final Button buttonDelete = adDelete.getButton(DialogInterface.BUTTON_POSITIVE);
-                buttonDelete.setOnClickListener(v1 -> {
-                    RecyclerView.ViewHolder viewHolder;
-                    ArrayList<Integer> selectedPosition = new ArrayList<>();
-                    ArrayList<Integer> selectedTargetIds = new ArrayList<>();
-                    for (int i = 0; i < recyclerViewDeleteItem.getChildCount(); i++) {
-                        viewHolder = recyclerViewDeleteItem.findViewHolderForAdapterPosition(i);
-                        if (viewHolder != null){
-                            CheckBox box = viewHolder.itemView.findViewById(R.id.f_kaliservices_recyclerview_dialog_chkbox);
-                            if (box.isChecked()){
-                                selectedPosition.add(i);
-                                selectedTargetIds.add(i+1);
-                            }
-                        }
-                    }
-                    if (!selectedPosition.isEmpty()) {
-                        KaliServicesData.getInstance().deleteData(selectedPosition, selectedTargetIds, KaliServicesSQL.getInstance(context));
-                        NhPaths.showMessage(context, "Successfully deleted " + selectedPosition.size() + " items.");
-                        adDelete.dismiss();
-                    } else {
-                        NhPaths.showMessage(context, "Nothing to be deleted.");
-                    }
-                });
-            });
-            adDelete.show();
+    private void showEditDialog(final KaliServicesModel service) {
+        final Context context = getContext();
+        if (context == null) return;
+        TechListDialogs.DialogField[] fields = {
+                TechListDialogs.DialogField.text(getString(R.string.nh_ksvc_field_name), getString(R.string.nh_ksvc_field_name_hint)),
+                TechListDialogs.DialogField.text(getString(R.string.nh_ksvc_field_start), getString(R.string.nh_ksvc_field_start_hint)),
+                TechListDialogs.DialogField.text(getString(R.string.nh_ksvc_field_stop), getString(R.string.nh_ksvc_field_stop_hint)),
+                TechListDialogs.DialogField.text(getString(R.string.nh_ksvc_field_check), getString(R.string.nh_ksvc_field_check_hint)),
+                TechListDialogs.DialogField.checkbox(getString(R.string.nh_ksvc_field_run_on_chroot_start), false)
+        };
+        String[] currentValues = {
+                service.getServiceName() == null ? "" : service.getServiceName(),
+                service.getCommandforStartService() == null ? "" : service.getCommandforStartService(),
+                service.getCommandforStopService() == null ? "" : service.getCommandforStopService(),
+                service.getCommandforCheckServiceStatus() == null ? "" : service.getCommandforCheckServiceStatus(),
+                "1".equals(service.getRunOnChrootStart()) ? "true" : "false"
+        };
+        TechListDialogs.edit(context, fields, currentValues, values -> {
+            if (isBlank(values.get(0)) || isBlank(values.get(1)) || isBlank(values.get(2)) || isBlank(values.get(3))) {
+                NhPaths.showMessage(context, getString(R.string.nh_ksvc_error_required));
+                return;
+            }
+            ArrayList<String> dataArrayList = new ArrayList<>();
+            dataArrayList.add(values.get(0));
+            dataArrayList.add(values.get(1));
+            dataArrayList.add(values.get(2));
+            dataArrayList.add(values.get(3));
+            dataArrayList.add("true".equals(values.get(4)) ? "1" : "0");
+            KaliServicesData.getInstance().editData(service, dataArrayList, KaliServicesSQL.getInstance(context));
         });
     }
 
-    private void onMoveItemSetup(){
-        moveButton.setOnClickListener(v -> {
-            List<KaliServicesModel> kaliServicesModelList = KaliServicesData.getInstance().kaliServicesModelListFull;
-            if (kaliServicesModelList == null) return;
-            final LayoutInflater inflater = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
-            final View promptViewMove = inflater.inflate(R.layout.kaliservices_move_dialog_view, null, false);
-            final Spinner titlesBefore = promptViewMove.findViewById(R.id.f_kaliservices_move_adb_spr_titlesbefore);
-            final Spinner titlesAfter = promptViewMove.findViewById(R.id.f_kaliservices_move_adb_spr_titlesafter);
-            final Spinner actions = promptViewMove.findViewById(R.id.f_kaliservices_move_adb_spr_actions);
+    private void showDeleteDialog() {
+        final Context context = getContext();
+        if (context == null) return;
+        List<KaliServicesModel> full = KaliServicesData.getInstance().kaliServicesModelListFull;
+        if (full == null || full.isEmpty()) return;
+        TechListDialogs.delete(context, serviceNames(full), selectedIndexes -> {
+            if (selectedIndexes.isEmpty()) return;
+            KaliServicesData.getInstance().deleteData(selectedIndexes, KaliServicesSQL.getInstance(context));
+            NhPaths.showMessage(context, getString(R.string.nh_ksvc_deleted, selectedIndexes.size()));
+        });
+    }
 
-            ArrayList<String> serviceNameArrayList = new ArrayList<>();
-            for (KaliServicesModel kaliServicesModel: kaliServicesModelList){
-                serviceNameArrayList.add(kaliServicesModel.getServiceName());
-            }
+    private void showMoveDialog() {
+        final Context context = getContext();
+        if (context == null) return;
+        List<KaliServicesModel> full = KaliServicesData.getInstance().kaliServicesModelListFull;
+        if (full == null || full.size() < 2) return;
+        TechListDialogs.move(context, serviceNames(full), (from, to) -> {
+            // The dialog reports the item's final index (add(to, remove(from)));
+            // the executor takes the legacy pre-removal before/after index.
+            int target = from < to ? to + 1 : to;
+            KaliServicesData.getInstance().moveData(from, target, KaliServicesSQL.getInstance(context));
+        });
+    }
 
-            ArrayAdapter<String> arrayAdapter = new ArrayAdapter<>(context, android.R.layout.simple_spinner_item, serviceNameArrayList);
-            arrayAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-            titlesBefore.setAdapter(arrayAdapter);
-            titlesAfter.setAdapter(arrayAdapter);
-
-            MaterialAlertDialogBuilder adbMove = new MaterialAlertDialogBuilder(activity, R.style.DialogStyleCompat);
-            adbMove.setNegativeButton("Cancel", (dialog, which) -> dialog.cancel());
-            adbMove.setPositiveButton("Move", (dialog, which) -> { });
-            final AlertDialog adMove = adbMove.create();
-            adMove.setView(promptViewMove);
-            adMove.setCancelable(true);
-            adMove.setOnShowListener(dialog -> {
-                final Button buttonMove = adMove.getButton(DialogInterface.BUTTON_POSITIVE);
-                buttonMove.setOnClickListener(v1 -> {
-                    int originalPositionIndex = titlesBefore.getSelectedItemPosition();
-                    int targetPositionIndex = titlesAfter.getSelectedItemPosition();
-                    if (originalPositionIndex == targetPositionIndex ||
-                            (actions.getSelectedItemPosition() == 0 && targetPositionIndex == (originalPositionIndex + 1)) ||
-                            (actions.getSelectedItemPosition() == 1 && targetPositionIndex == (originalPositionIndex - 1))) {
-                        NhPaths.showMessage(context, "You are moving the item to the same position, nothing to be moved.");
+    private void showBackupRestoreDialog() {
+        final Context context = getContext();
+        if (context == null) return;
+        String backupPath = String.format(DEFAULT_BACKUP_PATH, NhPaths.APP_SD_SQLBACKUP_PATH);
+        TechListDialogs.backupRestore(context, backupPath,
+                () -> {
+                    String res = KaliServicesData.getInstance().backupData(KaliServicesSQL.getInstance(context), backupPath);
+                    if (res == null) {
+                        NhPaths.showMessage(context, getString(R.string.nh_ksvc_backup_done, backupPath));
                     } else {
-                        if (actions.getSelectedItemPosition() == 1) targetPositionIndex += 1;
-                        KaliServicesData.getInstance().moveData(originalPositionIndex, targetPositionIndex, KaliServicesSQL.getInstance(context));
-                        NhPaths.showMessage(context, "Successfully moved item.");
-                        adMove.dismiss();
+                        showFailureDialog(context, R.string.nh_ksvc_backup_failed_title, res);
+                    }
+                },
+                () -> {
+                    String res = KaliServicesData.getInstance().restoreData(KaliServicesSQL.getInstance(context), backupPath);
+                    if (res == null) {
+                        NhPaths.showMessage(context, getString(R.string.nh_ksvc_restore_done, backupPath));
+                    } else {
+                        showFailureDialog(context, R.string.nh_ksvc_restore_failed_title, res);
                     }
                 });
-            });
-            adMove.show();
-        });
+    }
+
+    private void confirmReset() {
+        final Context context = getContext();
+        if (context == null) return;
+        new MaterialAlertDialogBuilder(context, R.style.DialogStyleCompat)
+                .setTitle(R.string.nh_ksvc_reset_confirm_title)
+                .setMessage(R.string.nh_ksvc_reset_confirm_message)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.nh_ksvc_reset, (dialog, which) ->
+                        KaliServicesData.getInstance().resetData(KaliServicesSQL.getInstance(context)))
+                .show();
+    }
+
+    private void showHelpDialog() {
+        final Context context = getContext();
+        if (context == null) return;
+        String message = getString(R.string.kaliservices_howto_startservice) + "\n\n"
+                + getString(R.string.kaliservices_howto_stopservice) + "\n\n"
+                + getString(R.string.kaliservices_howto_checkservice) + "\n\n"
+                + getString(R.string.kaliservices_howto_runServiceOnBoot);
+        new MaterialAlertDialogBuilder(context, R.style.DialogStyleCompat)
+                .setTitle(R.string.nh_ksvc_help_title)
+                .setMessage(message)
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
+    }
+
+    private void showFailureDialog(Context context, int titleRes, String detail) {
+        new MaterialAlertDialogBuilder(context, R.style.DialogStyleCompat)
+                .setTitle(titleRes)
+                .setMessage(detail)
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
+    }
+
+    // ---- helpers --------------------------------------------------------------
+
+    private static String[] serviceNames(List<KaliServicesModel> full) {
+        String[] names = new String[full.size()];
+        for (int i = 0; i < full.size(); i++) {
+            names[i] = full.get(i).getServiceName() == null ? "" : full.get(i).getServiceName();
+        }
+        return names;
+    }
+
+    private String[] insertOptions(boolean hasServices) {
+        return hasServices
+                ? new String[] { getString(R.string.nh_ksvc_insert_top), getString(R.string.nh_ksvc_insert_bottom),
+                        getString(R.string.nh_ksvc_insert_before), getString(R.string.nh_ksvc_insert_after) }
+                : new String[] { getString(R.string.nh_ksvc_insert_top), getString(R.string.nh_ksvc_insert_bottom) };
+    }
+
+    /** 1-based target position for ADDDATA from the dialog's insert choices. */
+    private int insertPositionId(List<String> values, boolean hasRelativeField, List<KaliServicesModel> full) {
+        String insertAt = values.get(5);
+        String relativeTo = hasRelativeField ? values.get(6) : null;
+        if (getString(R.string.nh_ksvc_insert_bottom).equals(insertAt)) {
+            return full.size() + 1;
+        }
+        if (relativeTo != null) {
+            int relativeIndex = -1;
+            for (int i = 0; i < full.size(); i++) {
+                String name = full.get(i).getServiceName() == null ? "" : full.get(i).getServiceName();
+                if (name.equals(relativeTo)) { relativeIndex = i; break; }
+            }
+            if (relativeIndex >= 0) {
+                return getString(R.string.nh_ksvc_insert_after).equals(insertAt) ? relativeIndex + 2 : relativeIndex + 1;
+            }
+        }
+        return 1;   // Top
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.trim().isEmpty();
     }
 }

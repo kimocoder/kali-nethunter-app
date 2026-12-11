@@ -1,83 +1,76 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Kali Services (issue #415 rebuild, was a byte-copy of nethunter.xml):
+     status card on top, service rows in the middle, sticky action bar at the
+     bottom. Row state comes from ServiceProbe re-checks, never switch position
+     (issue #372). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@drawable/bg_tech_gradient"
     android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/f_kaliservices_banner"
+    <com.offsec.nethunter.components.TechCardView
+        android:id="@+id/f_kaliservices_status_card"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="8dp"
-        android:layout_gravity="center_horizontal|center"
-        android:gravity="center"
-        app:layout_constraintTop_toTopOf="parent"
-        android:text="@string/kali_services_description" />
+        android:layout_marginStart="@dimen/system_screen_pad"
+        android:layout_marginEnd="@dimen/system_screen_pad"
+        android:layout_marginTop="@dimen/system_space_md">
 
-    <androidx.core.widget.NestedScrollView
-        android:id="@+id/f_kaliservices_scrollView"
-        android:scrollbars="vertical"
+        <com.offsec.nethunter.components.TechStatusRow
+            android:id="@+id/f_kaliservices_status_services"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/nh_ksvc_status_services" />
+
+        <com.offsec.nethunter.components.TechStatusRow
+            android:id="@+id/f_kaliservices_status_action"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/nh_ksvc_status_action" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/f_kaliservices_banner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/system_space_xs"
+            android:text="@string/kali_services_description"
+            android:textAppearance="@style/Tech.Text.Caption" />
+    </com.offsec.nethunter.components.TechCardView>
+
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="4dp"
-        app:layout_constraintTop_toBottomOf="@+id/f_kaliservices_banner"
-        app:layout_constraintBottom_toTopOf="@+id/f_kaliservices_btn_scrollView">
-        <LinearLayout
+        android:layout_weight="1">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/f_kaliservices_recyclerviewServiceTitle"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:orientation="vertical">
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/f_kaliservices_recyclerviewServiceTitle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
-            </androidx.recyclerview.widget.RecyclerView>
-        </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
+            android:clipToPadding="false"
+            android:paddingStart="@dimen/system_screen_pad"
+            android:paddingEnd="@dimen/system_screen_pad"
+            android:paddingTop="@dimen/system_space_sm"
+            android:paddingBottom="@dimen/system_space_md"
+            android:scrollbars="vertical" />
 
-    <HorizontalScrollView
-        android:id="@+id/f_kaliservices_btn_scrollView"
+        <com.offsec.nethunter.components.TechEmptyView
+            android:id="@+id/f_kaliservices_empty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginStart="@dimen/system_screen_pad"
+            android:layout_marginEnd="@dimen/system_screen_pad"
+            android:text="@string/nh_ksvc_empty_title"
+            android:visibility="gone"
+            app:techTone="empty" />
+    </FrameLayout>
+
+    <com.offsec.nethunter.components.TechRunBar
+        android:id="@+id/f_kaliservices_runbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:animateLayoutChanges="true"
-        android:scrollbars="none"
-        app:layout_constraintTop_toBottomOf="@+id/f_kaliservices_scrollView"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent">
-
-        <LinearLayout
-            android:id="@+id/f_kaliservices_linearlayoutBtn"
-            android:layout_width="wrap_content"
-            android:layout_gravity="center"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <Button
-                android:id="@+id/f_kaliservices_refreshButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Refresh" />
-
-            <Button
-                android:id="@+id/f_kaliservices_addItemButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Add" />
-
-            <Button
-                android:id="@+id/f_kaliservices_deleteItemButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Delete" />
-
-            <Button
-                android:id="@+id/f_kaliservices_moveItemButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Move" />
-
-        </LinearLayout>
-    </HorizontalScrollView>
-
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+        app:techRunLabel="@string/nh_ksvc_recheck"
+        app:techSecondaryLabel="@string/add" />
+</LinearLayout>
