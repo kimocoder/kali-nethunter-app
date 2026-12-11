@@ -77,5 +77,11 @@
     <item name="system_card_bg" type="color">#181C24</item>
     <item name="system_tab_ripple" type="color">#33B0BEC5</item>
     <item name="system_card_button_bg" type="color">#1A2233</item>
+    <item name="system_status_on" type="color">#53B96A</item>
+    <item name="system_status_off" type="color">#6B7A85</item>
+    <item name="system_status_running" type="color">#FFB74D</item>
+    <item name="system_status_error" type="color">#E57373</item>
+    <item name="settings_accent_color" type="color">#00BCD4</item>
+    <item name="settings_font_color" type="color">#FFFFFF</item>
     <item name="terminal_line_selected" type="color">#FFCC80</item>
 </resources>
