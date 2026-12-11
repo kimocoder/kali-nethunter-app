@@ -7,9 +7,11 @@ import android.database.sqlite.SQLiteOpenHelper;
 import android.database.sqlite.SQLiteStatement;
 import android.util.Log;
 
+import com.offsec.nethunter.SQL.DbMigrations;
 import com.offsec.nethunter.utils.NhPaths;
 import com.offsec.nethunter.utils.ShellExecuter;
 
+import java.util.Arrays;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -17,28 +19,41 @@ class SearchSploitSQL extends SQLiteOpenHelper {
     private final ShellExecuter exe = new ShellExecuter();
     private static final int DATABASE_VERSION = 1;
     private static final String DATABASE_NAME = "SearchSploit";
+
+    // onCreate() and the migrations below must agree on the schema, so both
+    // build it here instead of each carrying their own copy of the string.
+    private static final String CREATE_SEARCHSPLOIT_TABLE = "CREATE TABLE  IF NOT EXISTS " + SearchSploit.TABLE +
+            " (" + SearchSploit.ID + " INTEGER PRIMARY KEY, " +
+            SearchSploit.FILE + " TEXT," +
+            SearchSploit.DESCRIPTION + " TEXT," +
+            SearchSploit.DATE + " TEXT," +
+            SearchSploit.AUTHOR + " TEXT," +
+            SearchSploit.TYPE + " TEXT," +
+            SearchSploit.PLATFORM + " TEXT," +
+            SearchSploit.PORT + " INTEGER DEFAULT 0)";
+
+    private static final List<String> COLUMNS = Arrays.asList(
+            SearchSploit.ID, SearchSploit.FILE, SearchSploit.DESCRIPTION, SearchSploit.DATE,
+            SearchSploit.AUTHOR, SearchSploit.TYPE, SearchSploit.PLATFORM, SearchSploit.PORT);
+
     SearchSploitSQL(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
     }
 
     public void onCreate(SQLiteDatabase database) {
-        String CREATE_SEARCHSPLOIT_TABLE = "CREATE TABLE  IF NOT EXISTS " + SearchSploit.TABLE +
-                " (" + SearchSploit.ID + " INTEGER PRIMARY KEY, " +
-                SearchSploit.FILE + " TEXT," +
-                SearchSploit.DESCRIPTION + " TEXT," +
-                SearchSploit.DATE + " TEXT," +
-                SearchSploit.AUTHOR + " TEXT," +
-                SearchSploit.TYPE + " TEXT," +
-           		  SearchSploit.PLATFORM + " TEXT," +
-                SearchSploit.PORT + " INTEGER DEFAULT 0)";
-
         database.execSQL(CREATE_SEARCHSPLOIT_TABLE);
         database.disableWriteAheadLogging();
     }
 
+    // Migration history:
+    //  v1: current schema. Only v1 has shipped. The old body here DROPped the
+    //  table, and refilling it needs root + a mounted chroot to re-run
+    //  csv2sqlite.py, so a bump meant an empty Searchsploit until the user
+    //  fed it by hand again. Future bumps: add per-version steps (plain ALTER
+    //  TABLE ADD COLUMN when the bump only adds columns); safeRecreate is the
+    //  backstop that carries the rows over.
     public void onUpgrade(SQLiteDatabase database, int oldVersion, int newVersion) {
-        database.execSQL("DROP TABLE IF EXISTS " + SearchSploit.TABLE);
-        onCreate(database);
+        DbMigrations.safeRecreate(database, SearchSploit.TABLE, CREATE_SEARCHSPLOIT_TABLE, COLUMNS);
     }
 
     public void onDowngrade(SQLiteDatabase database, int oldVersion, int newVersion) {

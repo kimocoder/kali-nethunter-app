@@ -56,6 +56,22 @@ public class USBArsenalSQL extends SQLiteOpenHelper {
         this.appContext = context.getApplicationContext();
     }
 
+    // onCreate() and the migrations below must agree on the schema, so both
+    // build it here instead of each carrying their own copy of the string.
+    private static String createUsbSwitchTableSql() {
+        return "CREATE TABLE " + USBSWITCH_TABLE_NAME + " (" + COLUMNS_USBSWITCH.get(0) + " TEXT, " +
+                COLUMNS_USBSWITCH.get(1) + " TEXT, " + COLUMNS_USBSWITCH.get(2) + " TEXT, " +
+                COLUMNS_USBSWITCH.get(3) + " TEXT, " + COLUMNS_USBSWITCH.get(4) + " TEXT, " +
+                COLUMNS_USBSWITCH.get(5) + " TEXT, " + COLUMNS_USBSWITCH.get(6) + " TEXT)";
+    }
+
+    private static String createUsbNetworkTableSql() {
+        return "CREATE TABLE " + USBNETWORK_TABLE_NAME + " (" + COLUMNS_USBNETWORK.get(0) + " INTEGER, " +
+                COLUMNS_USBNETWORK.get(1) + " TEXT, " + COLUMNS_USBNETWORK.get(2) + " TEXT, " +
+                COLUMNS_USBNETWORK.get(3) + " TEXT, " + COLUMNS_USBNETWORK.get(4) + " TEXT, " +
+                COLUMNS_USBNETWORK.get(5) + " TEXT)";
+    }
+
     @Override
     public void onCreate(SQLiteDatabase db) {
         final String[][] USBSwitchData = {
@@ -108,14 +124,8 @@ public class USBArsenalSQL extends SQLiteOpenHelper {
         final String[][] USBNetworkData = {
                 {"0", "wlan0", "rndis0", "192.168.192.100", "192.168.192.1", "255.255.255.0"}
         };
-        db.execSQL("CREATE TABLE " + USBSWITCH_TABLE_NAME + " (" + COLUMNS_USBSWITCH.get(0) + " TEXT, " +
-                COLUMNS_USBSWITCH.get(1) + " TEXT, " + COLUMNS_USBSWITCH.get(2) +  " TEXT, " +
-                COLUMNS_USBSWITCH.get(3) + " TEXT, " + COLUMNS_USBSWITCH.get(4) + " TEXT, " +
-                COLUMNS_USBSWITCH.get(5) + " TEXT, " + COLUMNS_USBSWITCH.get(6) + " TEXT)");
-        db.execSQL("CREATE TABLE " + USBNETWORK_TABLE_NAME + " (" + COLUMNS_USBNETWORK.get(0) + " INTEGER, " +
-                COLUMNS_USBNETWORK.get(1) + " TEXT, " + COLUMNS_USBNETWORK.get(2) +  " TEXT, " +
-                COLUMNS_USBNETWORK.get(3) + " TEXT, " + COLUMNS_USBNETWORK.get(4) + " TEXT, " +
-                COLUMNS_USBNETWORK.get(5) + " TEXT)");
+        db.execSQL(createUsbSwitchTableSql());
+        db.execSQL(createUsbNetworkTableSql());
         ContentValues initialValues = new ContentValues();
         db.beginTransaction();
         for (String[] data : USBSwitchData) {
@@ -143,11 +153,17 @@ public class USBArsenalSQL extends SQLiteOpenHelper {
         db.endTransaction();
     }
 
+    // Migration history:
+    //  v1: USBSwitch + USBNetwork exactly as onCreate() builds them (45
+    //      switch rows seeded fresh). Only v1 has shipped; the old body here
+    //      DROPped both tables and reseeded, erasing every edited
+    //      vendor/product id. Future bumps: walk versions explicitly (plain
+    //      ALTER TABLE ADD COLUMN when the bump only adds columns);
+    //      safeRecreate is the backstop.
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        db.execSQL("DROP TABLE IF EXISTS " + USBSWITCH_TABLE_NAME);
-        db.execSQL("DROP TABLE IF EXISTS " + USBNETWORK_TABLE_NAME);
-        onCreate(db);
+        DbMigrations.safeRecreate(db, USBSWITCH_TABLE_NAME, createUsbSwitchTableSql(), COLUMNS_USBSWITCH);
+        DbMigrations.safeRecreate(db, USBNETWORK_TABLE_NAME, createUsbNetworkTableSql(), COLUMNS_USBNETWORK);
     }
 
     @Override

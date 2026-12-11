@@ -60,10 +60,17 @@ public class NethunterSQL extends SQLiteOpenHelper {
         this.context = context;
     }
 
+    // onCreate() and the migrations below must agree on the schema, so both
+    // build it here instead of each carrying their own copy of the string.
+    private static String createTableSql() {
+        return "CREATE TABLE " + TABLE_NAME + " (" + COLUMNS.get(0) + " INTEGER, " +
+                COLUMNS.get(1) + " TEXT, " + COLUMNS.get(2) + " TEXT, " +
+                COLUMNS.get(3) + " TEXT, " + COLUMNS.get(4) + " TEXT)";
+    }
+
     @Override
     public void onCreate(SQLiteDatabase db) {
-        db.execSQL("CREATE TABLE " + TABLE_NAME + " (" + COLUMNS.get(0) + " INTEGER, " +
-                COLUMNS.get(1) + " TEXT, " + COLUMNS.get(2) +  " TEXT, " + COLUMNS.get(3) + " TEXT, " + COLUMNS.get(4) + " TEXT)");
+        db.execSQL(createTableSql());
         ContentValues initialValues = new ContentValues();
         db.beginTransaction();
         for (String[] data: nethunterData){
@@ -78,17 +85,22 @@ public class NethunterSQL extends SQLiteOpenHelper {
         db.endTransaction();
     }
 
+    // Migration history:
+    //  v1 (2019-11): id..RunOnCreate.
+    //  v2 (2025-10): same columns; the bump existed to re-seed the default
+    //      rows, and the DROP below took the user's rows with it. That is
+    //      the wipe this safeRecreate wiring exists to not repeat.
+    // Future bumps: add per-version steps here (plain ALTER TABLE ADD COLUMN
+    // when the bump only adds columns); safeRecreate is the backstop.
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_NAME);
-        this.onCreate(db);
+        DbMigrations.safeRecreate(db, TABLE_NAME, createTableSql(), COLUMNS);
     }
 
     @Override
     public void onDowngrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        Log.w(TAG, "Downgrading database from version " + oldVersion + " to " + newVersion + ", resetting schema.");
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_NAME);
-        onCreate(db);
+        Log.w(TAG, "Downgrading database from version " + oldVersion + " to " + newVersion + ", preserving rows.");
+        DbMigrations.safeRecreate(db, TABLE_NAME, createTableSql(), COLUMNS);
     }
 
     public List<NethunterModel> bindData(List<NethunterModel> nethunterModelArrayList) {

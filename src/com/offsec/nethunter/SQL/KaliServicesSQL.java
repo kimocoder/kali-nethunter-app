@@ -57,12 +57,18 @@ public class KaliServicesSQL extends SQLiteOpenHelper {
 		this.appContext = context.getApplicationContext();
 	}
 
+	// onCreate() and the migrations below must agree on the schema, so both
+	// build it here instead of each carrying their own copy of the string.
+	private static String createTableSql() {
+		return "CREATE TABLE " + TABLE_NAME + " (" + COLUMNS.get(0) + " INTEGER, " +
+				COLUMNS.get(1) + " TEXT, " + COLUMNS.get(2) + " TEXT, " +
+				COLUMNS.get(3) + " TEXT, " + COLUMNS.get(4) + " TEXT, " +
+				COLUMNS.get(5) + " INTEGER)";
+	}
+
 	@Override
 	public void onCreate(SQLiteDatabase db) {
-		db.execSQL("CREATE TABLE " + TABLE_NAME + " (" + COLUMNS.get(0) + " INTEGER, " +
-				COLUMNS.get(1) + " TEXT, " + COLUMNS.get(2) +  " TEXT, " +
-				COLUMNS.get(3) + " TEXT, " + COLUMNS.get(4) + " TEXT, " +
-				COLUMNS.get(5) + " INTEGER)");
+		db.execSQL(createTableSql());
 		ContentValues initialValues = new ContentValues();
 		db.beginTransaction();
 		for (String[] data: kaliserviceData){
@@ -78,10 +84,23 @@ public class KaliServicesSQL extends SQLiteOpenHelper {
 		db.endTransaction();
 	}
 
+	// Migration history:
+	//  v1 (2019-12): id..RunOnChrootStart, seeded with the 8 services above.
+	// Only v1 has ever shipped, so there is no real step to walk yet. The old
+	// body was DROP + reseed, which erased every service the user had added
+	// or edited. Future bumps: add per-version steps here (plain ALTER TABLE
+	// ADD COLUMN when the bump only adds columns); safeRecreate is the
+	// backstop that keeps an unhandled bump from wiping the table.
 	@Override
 	public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-		db.execSQL("DROP TABLE IF EXISTS " + TABLE_NAME);
-		this.onCreate(db);
+		DbMigrations.safeRecreate(db, TABLE_NAME, createTableSql(), COLUMNS);
+	}
+
+	// App downgrade: rebuild for the schema this APK expects, keep the rows.
+	// The framework default here throws, which crashed on open.
+	@Override
+	public void onDowngrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+		DbMigrations.safeRecreate(db, TABLE_NAME, createTableSql(), COLUMNS);
 	}
 
 	public List<KaliServicesModel> bindData(List<KaliServicesModel> kaliServicesModelArrayList) {
