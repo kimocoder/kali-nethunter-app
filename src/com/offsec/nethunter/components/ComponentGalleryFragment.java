@@ -15,7 +15,6 @@ import androidx.fragment.app.Fragment;
 import com.offsec.nethunter.R;
 import com.offsec.nethunter.databinding.ComponentGalleryBinding;
 import com.offsec.nethunter.utils.NhPaths;
-import com.offsec.nethunter.utils.NhPaths;
 
 import java.util.Arrays;
 import java.util.List;
@@ -90,6 +89,7 @@ public class ComponentGalleryFragment extends Fragment {
 
         // empty + error states
         binding.galleryEmpty.setIcon(R.drawable.ic_action_terminal);
+        binding.galleryEmpty.setDetail(getString(R.string.nh_ui_gallery_empty_detail));
         binding.galleryError.setIcon(R.drawable.ic_x);
         binding.galleryError.setRetryListener(() ->
                 NhPaths.showMessage(requireContext(), getString(R.string.nh_ui_gallery_retry_tapped)));

@@ -74,21 +74,25 @@ public class TechEmptyView extends LinearLayout {
         applyToneDefaults(tone);
     }
 
-    /** Tints the title (error = system_status_error) and, when the copy was not
-     *  customized, swaps in the matching default title/detail. */
+    /** error = red title (system_status_error); empty = default onSurface. */
     public void setTone(int tone) {
         boolean error = tone == TONE_ERROR;
         titleView.setTextColor(ContextCompat.getColor(getContext(),
                 error ? R.color.system_status_error : R.color.md_theme_dark_onSurface));
     }
 
+    /** Defaults for anything the tag did not set: nh_ui_empty_* or nh_ui_error_*. */
     private void applyToneDefaults(int tone) {
         setTone(tone);
         boolean error = tone == TONE_ERROR;
-        titleView.setText(getContext().getText(
-                error ? R.string.nh_ui_error_title : R.string.nh_ui_empty_title));
-        detailView.setText(getContext().getText(
-                error ? R.string.nh_ui_error_detail : R.string.nh_ui_empty_detail));
+        if (titleView.getText().length() == 0) {
+            titleView.setText(getContext().getText(
+                    error ? R.string.nh_ui_error_title : R.string.nh_ui_empty_title));
+        }
+        if (detailView.getText().length() == 0) {
+            detailView.setText(getContext().getText(
+                    error ? R.string.nh_ui_error_detail : R.string.nh_ui_empty_detail));
+        }
     }
 
     /** Decorative icon shown beside the copy; null hides it. */

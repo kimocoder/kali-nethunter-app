@@ -26,10 +26,6 @@
         <attr name="techDescription" />
     </declare-styleable>
 
-    <declare-styleable name="TechStatusRow">
-        <attr name="techDescription" />
-    </declare-styleable>
-
     <declare-styleable name="TechRunBar">
         <attr name="techRunLabel" />
         <attr name="techSecondaryLabel" />
