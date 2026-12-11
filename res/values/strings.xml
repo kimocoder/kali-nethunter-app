@@ -1662,4 +1662,33 @@
         <item>[ 0.999 ] copy action is on the toolbar and the row below</item>
     </string-array>
     <!-- END AGENT:foundation-components -->
+    <!-- AGENT:s-terminal -->
+    <!-- In-app terminal (TerminalFragment keyboard card, search, save output) -->
+    <!-- a11y: terminal key rows are symbol/abbreviation labelled -->
+    <string name="nh_term_key_esc_desc">Escape key</string>
+    <string name="nh_term_key_up_desc">Previous command</string>
+    <string name="nh_term_key_down_desc">Next command</string>
+    <string name="nh_term_key_tab_desc">Tab key</string>
+    <string name="nh_term_key_ctrl_desc">Control modifier key</string>
+    <string name="nh_term_key_clear_desc">Clear terminal output</string>
+    <!-- options menu + search -->
+    <string name="nh_term_search">Search</string>
+    <string name="nh_term_search_hint">Search output</string>
+    <string name="nh_term_search_title">Search terminal output</string>
+    <string name="nh_term_search_term_hint">Enter search term</string>
+    <string name="nh_term_search_empty">Enter a search term</string>
+    <string name="nh_term_search_not_found">No match in the current output</string>
+    <string name="nh_term_menu_save_output">Save output</string>
+    <string name="nh_term_menu_print_dmesg">Print dmesg</string>
+    <string name="nh_term_menu_restart">Restart terminal</string>
+    <!-- save output (root copy into nh_files) + clipboard -->
+    <string name="nh_term_saved_to">Output saved to %1$s</string>
+    <string name="nh_term_save_failed">Failed to save output: %1$s</string>
+    <string name="nh_term_clip_label">Terminal output</string>
+    <string name="nh_term_no_selection">No lines selected</string>
+    <plurals name="nh_term_copied_lines">
+        <item quantity="one">Copied %1$d line</item>
+        <item quantity="other">Copied %1$d lines</item>
+    </plurals>
+    <!-- END AGENT:s-terminal -->
 </resources>
