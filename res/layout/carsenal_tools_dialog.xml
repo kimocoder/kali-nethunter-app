@@ -1,376 +1,215 @@
-<!-- res/layout/carsenal_tools_dialog.xml -->
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CARsenal Tools settings dialog (issue #415): sequence, file paths,
+     can-utils toggles and the Cannelloni endpoint. Tech form law throughout —
+     sharp inputs on system_card_button_bg, TechToggleRow switches, browse
+     buttons keep the root file browser. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:padding="16dp">
+    android:layout_height="wrap_content">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:padding="@dimen/system_space_md">
 
-        <!-- Tools Configuration Container -->
-        <LinearLayout
-            android:id="@+id/tools_config"
+        <com.offsec.nethunter.components.TechFormSection
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:spacing="8dp">
+            app:techTitle="@string/nh_canmain_cfg_canutils">
 
-            <!-- CAN-Utils Configuration Card -->
-            <com.google.android.material.card.MaterialCardView
+            <com.google.android.material.textfield.TextInputLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardCornerRadius="8dp"
-                app:cardElevation="4dp"
-                android:padding="12dp">
+                android:hint="@string/Sequence"
+                app:boxBackgroundColor="@color/system_card_button_bg"
+                app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                app:hintTextAppearance="@style/Tech.Text.Label"
+                app:hintTextColor="@color/system_tab_text">
 
-                <LinearLayout
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/cansend_sequence"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical">
+                    android:inputType="text" />
+            </com.google.android.material.textfield.TextInputLayout>
 
-                    <TextView
-                        android:id="@+id/textView1"
-                        android:gravity="center"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:layout_marginTop="10dp"
-                        android:layout_marginBottom="10dp"
-                        android:text="CAN-Utils Configuration"
-                        android:textAppearance="?android:attr/textAppearanceMedium"
-                        android:textStyle="bold"/>
-
-                    <!-- Sequence -->
-                    <com.google.android.material.textfield.TextInputLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="20dp"
-                        android:layout_marginEnd="20dp"
-                        android:hint="@string/Sequence"
-                        app:strokeWidth="2dp"
-                        app:boxStrokeWidthFocused="3dp"
-                        app:boxStrokeColor="@color/ifc_box_stroke"
-                        app:boxBackgroundColor="@color/transparent"
-                        app:hintTextColor="@color/ifc_hint_text">
-
-                        <com.google.android.material.textfield.TextInputEditText
-                            android:id="@+id/cansend_sequence"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:inputType="text"
-                            android:text="@string/SequenceValue"
-                            android:textColor="@color/white"/>
-                    </com.google.android.material.textfield.TextInputLayout>
-
-                    <!-- Input File Row -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="20dp"
-                        android:layout_marginEnd="20dp"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical"
-                        android:layout_marginTop="8dp"
-                        android:spacing="8dp">
-
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:layout_marginEnd="10dp"
-                            android:hint="@string/Input"
-                            app:strokeWidth="2dp"
-                            app:boxStrokeWidthFocused="3dp"
-                            app:boxStrokeColor="@color/ifc_box_stroke"
-                            app:boxBackgroundColor="@color/transparent"
-                            app:hintTextColor="@color/ifc_hint_text">
-
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/inputfilepath"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:inputType="text"
-                                android:text="@string/CanLogPath"
-                                android:textColor="@color/white" />
-                        </com.google.android.material.textfield.TextInputLayout>
-
-                        <ImageButton
-                            android:id="@+id/inputfilebrowse"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:src="@drawable/baseline_folder_open_24"
-                            android:contentDescription="Browse Input"
-                            android:background="?attr/selectableItemBackgroundBorderless"
-                            android:padding="8dp"/>
-                    </LinearLayout>
-
-                    <!-- Output File Row -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="20dp"
-                        android:layout_marginEnd="20dp"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical"
-                        android:layout_marginTop="8dp"
-                        android:spacing="8dp">
-
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:layout_marginEnd="10dp"
-                            android:hint="@string/Output"
-                            app:strokeWidth="2dp"
-                            app:boxStrokeWidthFocused="3dp"
-                            app:boxStrokeColor="@color/ifc_box_stroke"
-                            app:boxBackgroundColor="@color/transparent"
-                            app:hintTextColor="@color/ifc_hint_text">
-
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/outputfilepath"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:inputType="text"
-                                android:text="@string/CanLogPath"
-                                android:textColor="@color/white" />
-                        </com.google.android.material.textfield.TextInputLayout>
-
-                        <ImageButton
-                            android:id="@+id/outputfilebrowse"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:src="@drawable/baseline_folder_open_24"
-                            android:contentDescription="Browse Output"
-                            android:background="?attr/selectableItemBackgroundBorderless"
-                            android:padding="8dp"/>
-
-
-                    </LinearLayout>
-
-                    <!-- Advanced Options -->
-                    <LinearLayout
-                        android:id="@+id/tools_advanced_options"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:layout_marginTop="8dp">
-
-                        <LinearLayout
-                            android:id="@+id/button_row"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="20dp"
-                            android:layout_marginEnd="20dp"
-                            android:orientation="horizontal"
-                            android:gravity="center"
-                            android:layout_marginTop="4dp">
-
-                            <com.google.android.material.card.MaterialCardView
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                app:cardCornerRadius="4dp"
-                                android:padding="8dp">
-
-                                <androidx.appcompat.widget.SwitchCompat
-                                    android:id="@+id/btn_toggle_interactive"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/Interactive"
-                                    android:textColor="@android:color/holo_red_light"
-                                    android:textAppearance="?android:attr/textAppearanceSmall"
-                                    android:paddingStart="12dp"
-                                    android:gravity="center_vertical" />
-
-                            </com.google.android.material.card.MaterialCardView>
-
-
-
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:id="@+id/button_row_verbose"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="20dp"
-                            android:layout_marginEnd="20dp"
-                            android:orientation="horizontal"
-                            android:gravity="center"
-                            android:layout_marginTop="4dp">
-
-                            <com.google.android.material.card.MaterialCardView
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                app:cardCornerRadius="4dp"
-                                android:padding="8dp">
-
-                                <androidx.appcompat.widget.SwitchCompat
-                                    android:id="@+id/btn_toggle_verbose"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/Verbose"
-                                    android:textColor="@android:color/holo_red_light"
-                                    android:textAppearance="?android:attr/textAppearanceSmall"
-                                    android:paddingStart="12dp"
-                                    android:gravity="center_vertical" />
-
-                            </com.google.android.material.card.MaterialCardView>
-
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:id="@+id/button_row2"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="20dp"
-                            android:layout_marginEnd="20dp"
-                            android:layout_marginBottom="10dp"
-                            android:orientation="horizontal"
-                            android:gravity="center"
-                            android:layout_marginTop="4dp">
-
-                            <com.google.android.material.card.MaterialCardView
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                app:cardCornerRadius="4dp"
-                                android:padding="8dp">
-
-                                <androidx.appcompat.widget.SwitchCompat
-                                    android:id="@+id/btn_toggle_loopback"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/LocalLoopback"
-                                    android:textColor="@android:color/holo_green_light"
-                                    android:textAppearance="?android:attr/textAppearanceSmall"
-                                    android:gravity="center_vertical"
-                                    android:paddingStart="12dp"
-                                    android:checked="true" />
-
-                            </com.google.android.material.card.MaterialCardView>
-
-                        </LinearLayout>
-
-                    </LinearLayout>
-
-                </LinearLayout>
-
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Cannelloni Configuration Card -->
-            <com.google.android.material.card.MaterialCardView
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:layout_marginBottom="8dp"
-                app:cardCornerRadius="8dp"
-                app:cardElevation="4dp"
-                android:padding="12dp">
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-                <LinearLayout
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:hint="@string/Input"
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintTextAppearance="@style/Tech.Text.Label"
+                    app:hintTextColor="@color/system_tab_text">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/inputfilepath"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="text" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <ImageButton
+                    android:id="@+id/inputfilebrowse"
+                    android:layout_width="@dimen/system_touch_target"
+                    android:layout_height="@dimen/system_touch_target"
+                    android:layout_marginStart="@dimen/system_space_sm"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/nh_canmain_browse_input"
+                    android:src="@drawable/baseline_folder_open_24" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:hint="@string/Output"
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintTextAppearance="@style/Tech.Text.Label"
+                    app:hintTextColor="@color/system_tab_text">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/outputfilepath"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="text" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <ImageButton
+                    android:id="@+id/outputfilebrowse"
+                    android:layout_width="@dimen/system_touch_target"
+                    android:layout_height="@dimen/system_touch_target"
+                    android:layout_marginStart="@dimen/system_space_sm"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/nh_canmain_browse_output"
+                    android:src="@drawable/baseline_folder_open_24" />
+            </LinearLayout>
+
+            <com.offsec.nethunter.components.TechToggleRow
+                android:id="@+id/btn_toggle_interactive"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/Interactive" />
+
+            <com.offsec.nethunter.components.TechToggleRow
+                android:id="@+id/btn_toggle_verbose"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/Verbose" />
+
+            <com.offsec.nethunter.components.TechToggleRow
+                android:id="@+id/btn_toggle_loopback"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/LocalLoopback" />
+        </com.offsec.nethunter.components.TechFormSection>
+
+        <com.offsec.nethunter.components.TechFormSection
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/system_space_md"
+            app:techTitle="@string/nh_canmain_cfg_cannelloni">
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/RHOST"
+                app:boxBackgroundColor="@color/system_card_button_bg"
+                app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                app:hintTextAppearance="@style/Tech.Text.Label"
+                app:hintTextColor="@color/system_tab_text">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/cannelloni_rhost"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical">
+                    android:inputType="text"
+                    android:maxLength="15" />
+            </com.google.android.material.textfield.TextInputLayout>
 
-                    <TextView
-                        android:id="@+id/cannelloniConf"
-                        android:gravity="center"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:layout_marginTop="10dp"
-                        android:layout_marginBottom="10dp"
-                        android:text="Cannelloni Configuration"
-                        android:textAppearance="?android:attr/textAppearanceMedium"
-                        android:textStyle="bold"/>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
 
-                    <!-- RHOST -->
-                    <com.google.android.material.textfield.TextInputLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="20dp"
-                        android:layout_marginEnd="20dp"
-                        android:hint="@string/RHOST"
-                        app:strokeWidth="2dp"
-                        app:boxStrokeWidthFocused="3dp"
-                        app:boxStrokeColor="@color/ifc_box_stroke"
-                        app:boxBackgroundColor="@color/transparent"
-                        app:hintTextColor="@color/ifc_hint_text">
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:hint="@string/RPORT"
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintTextAppearance="@style/Tech.Text.Label"
+                    app:hintTextColor="@color/system_tab_text">
 
-                        <com.google.android.material.textfield.TextInputEditText
-                            android:id="@+id/cannelloni_rhost"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:inputType="text"
-                            android:text="@string/RHOSTValue"
-                            android:textColor="@color/white"
-                            android:maxLength="15" />
-                    </com.google.android.material.textfield.TextInputLayout>
-
-                    <!-- RPORT / LPORT Row -->
-                    <LinearLayout
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/cannelloni_rport"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="20dp"
-                        android:layout_marginEnd="20dp"
-                        android:layout_marginBottom="10dp"
-                        android:baselineAligned="false"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical"
-                        android:layout_marginTop="8dp"
-                        android:spacing="8dp">
+                        android:inputType="number"
+                        android:maxLength="6" />
+                </com.google.android.material.textfield.TextInputLayout>
 
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:hint="@string/RPORT"
-                            app:strokeWidth="2dp"
-                            app:boxStrokeWidthFocused="3dp"
-                            app:boxStrokeColor="@color/ifc_box_stroke"
-                            app:boxBackgroundColor="@color/transparent"
-                            app:hintTextColor="@color/ifc_hint_text">
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/system_space_sm"
+                    android:layout_weight="1"
+                    android:hint="@string/LPORT"
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintTextAppearance="@style/Tech.Text.Label"
+                    app:hintTextColor="@color/system_tab_text">
 
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/cannelloni_rport"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:inputType="number"
-                                android:text="@string/PORTValue"
-                                android:textColor="@color/white"
-                                android:maxLength="6"/>
-                        </com.google.android.material.textfield.TextInputLayout>
-
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:layout_marginStart="8dp"
-                            android:hint="@string/LPORT"
-                            app:boxStrokeColor="@color/ifc_box_stroke"
-                            app:strokeWidth="2dp"
-                            app:boxStrokeWidthFocused="3dp"
-                            app:boxBackgroundColor="@color/transparent"
-                            app:hintTextColor="@color/ifc_hint_text">
-
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/cannelloni_lport"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:inputType="number"
-                                android:text="@string/PORTValue"
-                                android:textColor="@color/white"
-                                android:maxLength="6"/>
-                        </com.google.android.material.textfield.TextInputLayout>
-
-                    </LinearLayout>
-
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-        </LinearLayout>
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/cannelloni_lport"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="number"
+                        android:maxLength="6" />
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
+        </com.offsec.nethunter.components.TechFormSection>
     </LinearLayout>
 </ScrollView>

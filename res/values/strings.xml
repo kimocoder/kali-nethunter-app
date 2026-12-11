@@ -1713,6 +1713,7 @@
     <string name="nh_canmain_launched_note">%1$s is running in the terminal. Press CTRL+C there to stop it.</string>
     <string name="nh_canmain_cmd_saved">%1$s command saved.</string>
     <string name="nh_canmain_cmd_auto">From settings</string>
+    <string name="nh_canmain_word_custom">Custom</string>
     <string name="nh_canmain_cmd_not_set">Not set — hold to edit</string>
     <string name="nh_canmain_err_empty_cmd">Set the %1$s command first; hold its row to edit.</string>
     <string name="nh_canmain_edit_title">Edit %1$s command</string>
