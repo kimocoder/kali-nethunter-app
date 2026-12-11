@@ -36,4 +36,10 @@
     <!-- Component gallery demo console height -->
     <dimen name="nh_ui_gallery_console_height">220dp</dimen>
     <!-- END AGENT:foundation-components -->
+
+    <!-- AGENT:s-set -->
+    <!-- SET screen (set_main.xml): WebView preview + command console heights -->
+    <dimen name="nh_set_preview_height">240dp</dimen>
+    <dimen name="nh_set_console_height">160dp</dimen>
+    <!-- END AGENT:s-set -->
 </resources>
