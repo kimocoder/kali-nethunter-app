@@ -2,18 +2,18 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
         android:id="@+id/action_search"
-        android:title="Search"
+        android:title="@string/nh_mod_menu_search"
         android:icon="@android:drawable/ic_menu_search"
         app:showAsAction="ifRoom|collapseActionView"
         app:actionViewClass="androidx.appcompat.widget.SearchView" />
     <item
         android:id="@+id/action_sort"
-        android:title="Sort"
+        android:title="@string/nh_mod_menu_sort"
         android:icon="@android:drawable/ic_menu_sort_by_size"
         app:showAsAction="ifRoom" />
     <item
         android:id="@+id/action_enable_faulty_check"
-        android:title="Enable Faulty Module Check"
+        android:title="@string/nh_mod_menu_faulty_check"
         android:checkable="true"
         android:checked="true" />
 </menu>

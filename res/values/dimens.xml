@@ -43,6 +43,7 @@
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
     <!-- AGENT:s-pineapple -->
     <!-- Pineapple connector: phone console cap inside the scrolling content
          (the round screen swaps itself to the watch cap on its own) -->
@@ -100,4 +101,11 @@
     <dimen name="nh_nav_header_logo_height">50dp</dimen>
     <!-- END AGENT:s-nav -->
 >>>>>>> wt/s-nav
+=======
+
+    <!-- AGENT:s-modules -->
+    <!-- Kernel modules screen: monospace dialog body cap (modinfo / dmesg) -->
+    <dimen name="nh_mod_dialog_scroll_max">280dp</dimen>
+    <!-- END AGENT:s-modules -->
+>>>>>>> wt/s-modules
 </resources>

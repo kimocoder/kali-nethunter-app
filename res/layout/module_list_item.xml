@@ -1,30 +1,68 @@
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One kernel module row (issue #415): monospace module name, a
+     Loaded/Not loaded status chip in TechStatusRow vocabulary (dot + word
+     tinted by system_status_*), and the boot auto-load switch (the pref
+     BootReceiver reads). Tapping the row insmod/rmmods the module;
+     long-press opens the modinfo actions. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/system_space_xs"
+    android:layout_marginBottom="@dimen/system_space_xs"
+    android:background="@drawable/nh_mod_list_row_bg"
+    android:gravity="center_vertical"
+    android:minHeight="@dimen/system_touch_target"
     android:orientation="horizontal"
-    android:padding="10dp">
+    android:padding="@dimen/system_space_md">
 
-    <TextView
+    <com.google.android.material.textview.MaterialTextView
         android:id="@+id/moduleName"
+        android:tag="watch_focus_title"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:text="Module Name"
-        android:textAppearance="?android:attr/textAppearanceMedium" />
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textAppearance="@style/Tech.Text.Mono" />
 
-    <CheckBox
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/system_space_sm"
+        android:background="@drawable/bg_tech_status_chip"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/system_space_sm"
+        android:paddingTop="@dimen/system_space_xs"
+        android:paddingEnd="@dimen/system_space_sm"
+        android:paddingBottom="@dimen/system_space_xs">
+
+        <View
+            android:id="@+id/moduleStatusDot"
+            android:layout_width="@dimen/nh_ui_status_dot_size"
+            android:layout_height="@dimen/nh_ui_status_dot_size"
+            android:background="@drawable/bg_tech_status_dot"
+            android:importantForAccessibility="no" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/moduleStatusWord"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/system_space_xs"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAppearance="@style/Tech.Text.Mono" />
+    </LinearLayout>
+
+    <com.google.android.material.materialswitch.MaterialSwitch
         android:id="@+id/moduleAutoLoad"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Auto Load"
+        android:layout_marginStart="@dimen/system_space_sm"
         android:focusable="false"
-        android:focusableInTouchMode="false" />
-
-    <ImageView
-        android:id="@+id/moduleStatusIcon"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:src="@drawable/ic_module_not_loaded"
-        android:layout_marginStart="16dp" />
+        android:focusableInTouchMode="false"
+        android:minHeight="@dimen/system_touch_target"
+        app:thumbTint="@color/tech_switch_thumb"
+        app:trackTint="@color/tech_switch_track" />
 </LinearLayout>
