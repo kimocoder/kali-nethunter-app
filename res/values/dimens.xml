@@ -36,4 +36,9 @@
     <!-- Component gallery demo console height -->
     <dimen name="nh_ui_gallery_console_height">220dp</dimen>
     <!-- END AGENT:foundation-components -->
+
+    <!-- AGENT:s-carsenal-caribou -->
+    <!-- Phone console height shared by the Caribou + CAN-USB tabs -->
+    <dimen name="nh_cancar_console_height">220dp</dimen>
+    <!-- END AGENT:s-carsenal-caribou -->
 </resources>

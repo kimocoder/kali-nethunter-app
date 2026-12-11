@@ -1662,4 +1662,13 @@
         <item>[ 0.999 ] copy action is on the toolbar and the row below</item>
     </string-array>
     <!-- END AGENT:foundation-components -->
+
+    <!-- AGENT:s-carsenal-caribou -->
+    <!-- CARsenal Caribou + CAN-USB tabs (CarsenalCaribou/CanusbFragment, CarsenalShared) -->
+    <!-- CarsenalShared: spinner probe + root file browser -->
+    <string name="nh_cancar_refresh_devices">Refreshing devices</string>
+    <string name="nh_cancar_refresh_icsim">Refreshing ICSim and UDSim display</string>
+    <string name="nh_cancar_browse_title">Select file</string>
+    <string name="nh_cancar_browse_loading">Loading…</string>
+    <!-- END AGENT:s-carsenal-caribou -->
 </resources>
