@@ -39,6 +39,7 @@
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
     <!-- AGENT:s-pineapple -->
     <!-- Pineapple connector: phone console cap inside the scrolling content
          (the round screen swaps itself to the watch cap on its own) -->
@@ -65,4 +66,11 @@
     <dimen name="nh_ss_console_max">160dp</dimen>
     <!-- END AGENT:s-searchsploit -->
 >>>>>>> wt/s-searchsploit
+=======
+    <!-- AGENT:s-gps -->
+    <!-- Wardriving (gps.xml): the maintainers' console cap + Kismet launch button icon -->
+    <dimen name="nh_gps_console_max_height">300dp</dimen>
+    <dimen name="nh_gps_launch_icon_size">32dp</dimen>
+    <!-- END AGENT:s-gps -->
+>>>>>>> wt/s-gps
 </resources>
