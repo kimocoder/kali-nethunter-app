@@ -1559,4 +1559,16 @@
     <string name="watch_gps_satellites">satellites</string>
     <string name="watch_gps_wlan_hint">Wi-Fi</string>
     <string name="watch_gps_bt_hint">Bluetooth</string>
+
+    <!-- AGENT:foundation-command -->
+    <string name="nh_cmd_failed">Failed (exit %1$d)</string>
+    <string name="nh_cmd_failed_with_output">Failed (exit %1$d): %2$s</string>
+    <string name="nh_cmd_cancelled">Cancelled after %1$d ms</string>
+    <string name="nh_cmd_timed_out">Timed out after %1$d ms</string>
+    <string name="nh_cmd_status_on">On</string>
+    <string name="nh_cmd_status_off">Off</string>
+    <string name="nh_cmd_status_running">Running</string>
+    <string name="nh_cmd_status_error">Error</string>
+    <string name="nh_cmd_status_unknown">Unknown</string>
+    <!-- END AGENT:foundation-command -->
 </resources>
