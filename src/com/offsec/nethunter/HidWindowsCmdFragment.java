@@ -8,147 +8,203 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.view.View.OnClickListener;
 import android.view.ViewGroup;
-import android.widget.Button;
-import android.widget.EditText;
-import android.widget.TextView;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
+import com.offsec.nethunter.command.CommandResult;
+import com.offsec.nethunter.command.CommandState;
+import com.offsec.nethunter.command.OwnedProcess;
+import com.offsec.nethunter.command.RootCommand;
+import com.offsec.nethunter.databinding.HidWindowsCmdBinding;
 import com.offsec.nethunter.utils.NhPaths;
-import com.offsec.nethunter.utils.ShellExecuter;
 
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStreamWriter;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.lifecycle.LiveData;
 
-public class HidWindowsCmdFragment extends HidFragment implements OnClickListener {
-    private Context context;
-    private Activity activity;
+/**
+ * Windows CMD payload tab: the monospace script editor the hid-cmd attack
+ * types. Update/load/save all report through RootCommand state and the host
+ * console; the config save never blocks the main thread on su.
+ */
+public class HidWindowsCmdFragment extends Fragment {
+    private HidWindowsCmdBinding binding;
     private String configFilePath;
-    private String loadFilePath;
-    final ShellExecuter exe = new ShellExecuter();
+    private String loadFilePath;       // relative to APP_SD_FILES_PATH
+    private LiveData<CommandState> saveRun;      // per-tab save state, from the runner
+    private boolean saveReported;                // the result line lands once, not per rotation
+
+    private final ActivityResultLauncher<Intent> filePickerLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() != Activity.RESULT_OK || result.getData() == null
+                        || result.getData().getData() == null) return;
+                String filePath = result.getData().getData().getPath();
+                if (filePath == null || filePath.isEmpty()) return;
+                loadPickedScript(filePath);
+            });
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        context = getContext();
-        activity = getActivity();
-        configFilePath = NhPaths.APP_SD_FILES_PATH + "/configs/hid-cmd.conf";
         // Use relative path here; join with base where needed
+        configFilePath = NhPaths.APP_SD_FILES_PATH + "/configs/hid-cmd.conf";
         loadFilePath = "scripts/hid";
     }
 
+    @Nullable
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
-                             Bundle savedInstanceState) {
-        View rootView = inflater.inflate(R.layout.hid_windows_cmd, container, false);
-        TextView wincmdDescription = rootView.findViewById(R.id.hid_wincmd_desc);
-        SharedPreferences sharedpreferences = activity.getSharedPreferences(BuildConfig.APPLICATION_ID, Context.MODE_PRIVATE);
-        boolean iswatch = sharedpreferences.getBoolean("running_on_wearos", false);
-        if (iswatch) wincmdDescription.setText("Windows CMD");
-        EditText source = rootView.findViewById(R.id.windowsCmdSource);
-        exe.ReadFile_ASYNC(configFilePath, source);
-        Button b = rootView.findViewById(R.id.windowsCmdUpdate);
-        Button b1 = rootView.findViewById(R.id.windowsCmdLoad);
-        Button b2 = rootView.findViewById(R.id.windowsCmdSave);
-        b.setOnClickListener(this);
-        b1.setOnClickListener(this);
-        b2.setOnClickListener(this);
-        return rootView;
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+        binding = HidWindowsCmdBinding.inflate(inflater, container, false);
+        SharedPreferences sharedpreferences = requireActivity().getSharedPreferences(
+                BuildConfig.APPLICATION_ID, Context.MODE_PRIVATE);
+        if (sharedpreferences.getBoolean("running_on_wearos", false)) {
+            // Round screens get the short title instead of the long description.
+            binding.hidWincmdDesc.setText(R.string.nh_hid_title_windows_cmd);
+        }
+        binding.windowsCmdUpdate.setOnClickListener(v -> saveSource());
+        binding.windowsCmdLoad.setOnClickListener(v -> openScriptPicker());
+        binding.windowsCmdSave.setOnClickListener(v -> promptSaveAs());
+        // Skip the reload when recreating, so unsaved edits survive rotation.
+        if (savedInstanceState == null) loadConfig();
+        // A save started before rotation keeps driving the button from its LiveData.
+        if (saveRun != null) saveRun.observe(getViewLifecycleOwner(), this::onSaveState);
+        return binding.getRoot();
     }
 
-    public void onClick(View v) {
-        int id = v.getId();
-        if (id == R.id.windowsCmdUpdate) {
-            if (getView() == null) {
-                return;
-            }
-            EditText source = getView().findViewById(R.id.windowsCmdSource);
-            String text = source.getText().toString();
-            boolean isSaved = exe.SaveFileContents(text, configFilePath);
-            if (isSaved) {
-                NhPaths.showMessage(context, "Source updated");
-            }
-        } else if (id == R.id.windowsCmdLoad) {
-            try {
-                File scriptsDir = new File(NhPaths.APP_SD_FILES_PATH, loadFilePath);
-                if (!scriptsDir.exists() && !scriptsDir.mkdirs()) {
-                    NhPaths.showMessage(context, "Failed to create directory: " + scriptsDir.getAbsolutePath());
-                }
-            } catch (Exception e) {
-                NhPaths.showMessage(context, e.getMessage());
-            }
-            Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
-            Uri selectedUri = Uri.fromFile(new File(NhPaths.APP_SD_FILES_PATH, loadFilePath));
-            intent.setDataAndType(selectedUri, "file/*");
-            this.filePickerLauncher.launch(intent);
-        } else if (id == R.id.windowsCmdSave) {
-            try {
-                File scriptsDir = new File(NhPaths.APP_SD_FILES_PATH, loadFilePath);
-                if (!scriptsDir.exists() && !scriptsDir.mkdirs()) {
-                    NhPaths.showMessage(context, "Failed to create directory: " + scriptsDir.getAbsolutePath());
-                }
-            } catch (Exception e) {
-                NhPaths.showMessage(context, e.getMessage());
-            }
-            MaterialAlertDialogBuilder alert = getMaterialAlertDialogBuilder();
-            alert.setNegativeButton("Cancel", (dialog, whichButton) -> {
-                ///Do nothing
-            });
-            alert.show();
+    @Override
+    public void onDestroyView() {
+        binding = null;
+        super.onDestroyView();
+    }
+
+    /** Writes the editor contents to the config the hid-cmd attack reads. */
+    private void saveSource() {
+        if (binding == null) return;
+        // Real in-flight check from the runner's state, never a sticky boolean.
+        if (saveRun != null && !CommandState.finished(saveRun)) return;
+        saveReported = false;
+        String text = binding.windowsCmdSource.getText().toString();
+        log(getString(R.string.nh_hid_saving));
+        saveRun = RootCommand.run("cat << 'NH_EOF' > " + configFilePath, text, "NH_EOF");
+        saveRun.observe(getViewLifecycleOwner(), this::onSaveState);
+    }
+
+    private void onSaveState(CommandState state) {
+        if (binding == null) return;
+        binding.windowsCmdUpdate.setEnabled(!state.isRunning());
+        if (state.isRunning() || saveReported) return;
+        saveReported = true;
+        if (state instanceof CommandState.Succeeded) {
+            log(getString(R.string.nh_hid_source_saved, configFilePath));
         } else {
-            NhPaths.showMessage(context, "Unknown click");
+            CommandResult result = state.result();
+            log(result != null ? result.describeFailure()
+                    : getString(R.string.nh_cmd_failed, -1));
         }
     }
 
-    @NonNull
-    private MaterialAlertDialogBuilder getMaterialAlertDialogBuilder() {
-        MaterialAlertDialogBuilder alert = new MaterialAlertDialogBuilder(activity, R.style.DialogStyleCompat);
-
-        alert.setTitle("Name");
-        alert.setMessage("Please enter a name for your script.");
-
-        // Set an EditText view to get user input
-        final EditText input = new EditText(activity);
-        alert.setView(input);
-
-        alert.setPositiveButton("Ok", (dialog, whichButton) -> {
-            String value = input.getText().toString();
-            if (!value.isEmpty()) {
-                // Save under APP_SD_FILES_PATH/scripts/hid
-                File scriptsDir = new File(NhPaths.APP_SD_FILES_PATH, loadFilePath);
-                File scriptFile = new File(scriptsDir, value + ".conf");
-                if (!scriptFile.exists()) {
-                    try {
-                        if (getView() == null) {
-                            return;
-                        }
-                        EditText source1 = getView().findViewById(R.id.windowsCmdSource);
-                        String text1 = source1.getText().toString();
-                        if (!scriptFile.createNewFile()) {
-                            NhPaths.showMessage(context, "Could not create file: " + scriptFile.getAbsolutePath());
-                            return;
-                        }
-                        FileOutputStream fOut = new FileOutputStream(scriptFile);
-                        OutputStreamWriter myOutWriter = new OutputStreamWriter(fOut);
-                        myOutWriter.append(text1);
-                        myOutWriter.close();
-                        fOut.close();
-                        NhPaths.showMessage(context,"Script saved");
-                    } catch (Exception e) {
-                        NhPaths.showMessage(context, e.getMessage());
-                    }
-                } else {
-                    NhPaths.showMessage(context,"File already exists");
-                }
-            } else {
-                NhPaths.showMessage(context,"Wrong name provided");
+    private void loadConfig() {
+        RootCommand.run("cat " + configFilePath).observe(getViewLifecycleOwner(), state -> {
+            if (state.isRunning() || binding == null) return;
+            if (state instanceof CommandState.Succeeded) {
+                binding.windowsCmdSource.setText(state.result().stdout);
             }
         });
-        return alert;
+    }
+
+    private void loadPickedScript(String filePath) {
+        RootCommand.run("cat " + OwnedProcess.quote(filePath)).observe(getViewLifecycleOwner(), state -> {
+            if (state.isRunning() || binding == null) return;
+            if (state instanceof CommandState.Succeeded) {
+                binding.windowsCmdSource.setText(state.result().stdout);
+                log(getString(R.string.nh_hid_script_loaded, filePath));
+            } else {
+                CommandResult result = state.result();
+                log(result != null ? result.describeFailure()
+                        : getString(R.string.nh_cmd_failed, -1));
+            }
+        });
+    }
+
+    private void openScriptPicker() {
+        try {
+            File scriptsDir = new File(NhPaths.APP_SD_FILES_PATH, loadFilePath);
+            if (!scriptsDir.exists() && !scriptsDir.mkdirs()) {
+                log(getString(R.string.nh_hid_mkdir_failed, scriptsDir.getAbsolutePath()));
+                return;
+            }
+            Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+            intent.setDataAndType(Uri.fromFile(scriptsDir), "file/*");
+            filePickerLauncher.launch(intent);
+        } catch (Exception e) {
+            // file:// picker URIs are rejected on modern targets; say so instead of crashing.
+            log(getString(R.string.nh_hid_picker_failed));
+        }
+    }
+
+    private void promptSaveAs() {
+        Context context = requireContext();
+        View field = LayoutInflater.from(context).inflate(R.layout.view_tech_dialog_field, null);
+        TextInputLayout layout = field.findViewById(R.id.tech_dialog_text_layout);
+        TextInputEditText input = field.findViewById(R.id.tech_dialog_text);
+        layout.setHint(getString(R.string.nh_hid_script_name_label));
+        new MaterialAlertDialogBuilder(context, R.style.DialogStyleCompat)
+                .setTitle(R.string.nh_hid_save_script_title)
+                .setMessage(R.string.nh_hid_script_name_message)
+                .setView(field)
+                .setPositiveButton(android.R.string.ok, (dialog, which) ->
+                        saveScriptAs(input.getText().toString()))
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    /** Plain file write under the app's sdcard tree (no root involved). */
+    private void saveScriptAs(String name) {
+        name = name.trim();
+        if (name.isEmpty() || !name.matches("[A-Za-z0-9._-]+")) {
+            log(getString(R.string.nh_hid_bad_name));
+            return;
+        }
+        try {
+            File scriptsDir = new File(NhPaths.APP_SD_FILES_PATH, loadFilePath);
+            if (!scriptsDir.exists() && !scriptsDir.mkdirs()) {
+                log(getString(R.string.nh_hid_mkdir_failed, scriptsDir.getAbsolutePath()));
+                return;
+            }
+            // Save under APP_SD_FILES_PATH/scripts/hid
+            File scriptFile = new File(scriptsDir, name + ".conf");
+            if (scriptFile.exists()) {
+                log(getString(R.string.nh_hid_file_exists, scriptFile.getAbsolutePath()));
+                return;
+            }
+            if (binding == null) return;
+            if (!scriptFile.createNewFile()) {
+                log(getString(R.string.nh_hid_file_create_failed, scriptFile.getAbsolutePath()));
+                return;
+            }
+            String text = binding.windowsCmdSource.getText().toString();
+            try (FileOutputStream fOut = new FileOutputStream(scriptFile);
+                 OutputStreamWriter writer = new OutputStreamWriter(fOut)) {
+                writer.append(text);
+            }
+            log(getString(R.string.nh_hid_script_saved, scriptFile.getAbsolutePath()));
+        } catch (Exception e) {
+            log(getString(R.string.nh_hid_file_write_failed, String.valueOf(e.getMessage())));
+        }
+    }
+
+    private void log(String line) {
+        Fragment parent = getParentFragment();
+        if (parent instanceof HidFragment) ((HidFragment) parent).logToConsole(line);
     }
 }
