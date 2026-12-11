@@ -255,7 +255,7 @@ public class MPCFragment extends Fragment {
         b.mpcRunbar.setBusy(true);
         b.mpcStatusTool.setStatus(TechStatus.UNKNOWN);
         b.mpcStatusPayload.setStatus(TechStatus.UNKNOWN);
-        log(getString(R.string.nh_mpc_expected, DIR_SDCARD + "/" + file));
+        log(getString(R.string.nh_mpc_expected, file));
 
         String script = "echo msfpc: $(command -v msfpc 2>/dev/null || echo missing);"
                 + " for f in '" + DIR_SDCARD + "/" + file + "' '" + DIR_HTTP + "/" + file + "'; do"
@@ -278,8 +278,7 @@ public class MPCFragment extends Fragment {
             b.mpcStatusTool.setStatus(TechStatus.ERROR);
             b.mpcStatusPayload.setStatus(TechStatus.ERROR);
             b.mpcRunbar.setStatus(TechStatus.ERROR);
-            b.mpcStatusPath.setText(R.string.nh_mpc_path_none);
-            b.mpcCopyPath.setVisibility(View.GONE);
+            // Keep the last verified path; a failed probe must not claim absence.
             if (result != null) log(result.describeFailure());
             return;
         }
