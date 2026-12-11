@@ -22,6 +22,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.MenuHost;
 import androidx.core.view.MenuProvider;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Lifecycle;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -60,6 +61,20 @@ public class EvilTwinFragment extends Fragment {
             "pid=$(cat " + PID_FILE + " 2>/dev/null); "
                     + "[ -n \"$pid\" ] && kill -0 \"$pid\" 2>/dev/null && echo 1 || echo 0";
 
+    // Airodump capture window; also the countdown shown on the scan button.
+    private static final int SCAN_SECONDS = 10;
+    /** Scan CSV → "BSSID|channel|SSID" rows, straight from the legacy awk. */
+    private static final String SCAN_CSV_COMMAND =
+            "awk -F, 'BEGIN {is_ap=1} /Station MAC/ {is_ap=0} is_ap && /^[0-9A-Fa-f]{2}:/ "
+                    + "{gsub(/^[ \\t]+|[ \\t]+$/, \"\", $14); ssid = ($14 == \"\") ? \"HIDDEN\" : $14; "
+                    + "printf \"%s|%s|%s\\n\", $1, $4, ssid}' /sdcard/scan-01.csv";
+    // Stdout markers the scan prep script prints instead of raw chatter, so the
+    // console lines stay localized strings and not shell echo literals.
+    private static final String SCAN_ALREADY_MONITOR = "ET_ALREADY_MONITOR";
+    private static final String SCAN_SETTING_MONITOR = "ET_SETTING_MONITOR";
+    private static final String SCAN_MONITOR_OK = "ET_MONITOR_OK";
+    private static final String SCAN_MONITOR_FAIL = "ET_MONITOR_FAIL";
+
     private EviltwinBinding binding;
     private CommandConsoleBuffer consoleBuffer;
     private ServiceProbe.Monitor attackMonitor;
@@ -71,8 +86,17 @@ public class EvilTwinFragment extends Fragment {
     // Launch/stop command in flight: keep the run bar busy until the real
     // state arrives from the monitor, never from the button text.
     private volatile boolean commandInFlight;
-    private String launchedPid;
-    private boolean refusedLaunch;
+    private volatile String launchedPid;
+    private volatile boolean refusedLaunch;
+
+    // Scan pipeline (prep → capture → parse) and the interface listing run on
+    // RootCommand: the work survives rotation, the fields let a rebuilt view
+    // re-observe the in-flight step and continue where the old one stopped.
+    private static final int SCAN_NONE = 0, SCAN_PREP = 1, SCAN_CAPTURE = 2, SCAN_PARSE = 3;
+    private LiveData<CommandState> scanRun;
+    private LiveData<CommandState> interfacesRun;
+    private String scanInterface;
+    private int scanStep = SCAN_NONE;
 
     // One watch loop per fragment view generation: tails the attack log and
     // refreshes the liveness monitor; rotation replaces it, the pid file's
@@ -159,7 +183,16 @@ public class EvilTwinFragment extends Fragment {
         });
         binding.eviltwinRunbar.setSecondaryListener(consoleBuffer::clear);
 
-        loadInterfaces();
+        // Interface listing / scan steps in flight before this view (rotation):
+        // RootCommand kept the work running; re-observe to pick the chain up.
+        if (interfacesRun != null) observeInterfaces();
+        else loadInterfaces();
+        if (scanRun != null) {
+            observeScan();
+            // The fresh view inflates the button enabled; reflect the scan.
+            binding.eviltwinScan.setEnabled(false);
+            binding.eviltwinScan.setText(getString(R.string.nh_et_scanning_fmt, SCAN_SECONDS));
+        }
 
         // Menu Provider
         MenuHost menuHost = requireActivity();
@@ -213,36 +246,45 @@ public class EvilTwinFragment extends Fragment {
     }
 
     private void loadInterfaces() {
-        new Thread(() -> {
-            try {
-                ShellExecuter exe = new ShellExecuter();
-                String command = "for dev in $(iw dev 2>/dev/null | grep Interface | awk '{print $2}' | grep '^wlan' | sort); do phy=$(iw dev $dev info 2>/dev/null | grep wiphy | awk '{print $2}'); if iw phy$phy info 2>/dev/null | grep -q 'Band 2:'; then echo \"$dev (Dual Band)\"; else echo \"$dev (2.4GHz Only)\"; fi; done";
-                String output = exe.RunAsRootOutput(command);
-                if (output == null) output = "";
-                output = output.trim();
+        String command = "for dev in $(iw dev 2>/dev/null | grep Interface | awk '{print $2}' | grep '^wlan' | sort); do phy=$(iw dev $dev info 2>/dev/null | grep wiphy | awk '{print $2}'); if iw phy$phy info 2>/dev/null | grep -q 'Band 2:'; then echo \"$dev (Dual Band)\"; else echo \"$dev (2.4GHz Only)\"; fi; done";
+        interfacesRun = RootCommand.run(command);
+        observeInterfaces();
+    }
+
+    private void observeInterfaces() {
+        final LiveData<CommandState> run = interfacesRun;
+        if (run == null) return;
+        run.observe(getViewLifecycleOwner(), state -> {
+            if (state.isRunning()) return;
+            if (run != interfacesRun) return;    // stale view of an older listing
+            if (state instanceof CommandState.Succeeded) {
+                CommandResult result = state.result();
+                String output = result == null ? "" : result.stdout;
                 List<String> interfaces = new ArrayList<>();
-                for (String line : output.split("\n")) {
-                    String trimmed = line.trim();
-                    if (!trimmed.isEmpty()) interfaces.add(trimmed);
+                if (output != null) {
+                    for (String line : output.split("\n")) {
+                        String trimmed = line.trim();
+                        if (!trimmed.isEmpty()) interfaces.add(trimmed);
+                    }
+                }
+                if (interfaces.isEmpty()) {
+                    appendLog(getString(R.string.nh_et_msg_no_iface_adapter));
+                    return;
                 }
                 ArrayAdapter<String> adapter = new ArrayAdapter<>(requireActivity(),
                         android.R.layout.simple_spinner_item, interfaces);
                 adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-                Activity host = activity;
-                if (host != null) {
-                    host.runOnUiThread(() -> {
-                        if (binding != null) binding.eviltwinInterface.setAdapter(adapter);
-                    });
-                }
-            } catch (Exception e) {
-                Log.e(TAG, "loadInterfaces: " + e.getMessage());
-                appendLog(getString(R.string.nh_et_msg_interfaces_failed_fmt, String.valueOf(e.getMessage())));
+                if (binding != null) binding.eviltwinInterface.setAdapter(adapter);
+            } else {
+                CommandResult result = state.result();
+                appendLog(getString(R.string.nh_et_msg_interfaces_failed_fmt,
+                        result == null ? "" : result.describeFailure()));
             }
-        }).start();
+        });
     }
 
     private void scanNetworks() {
-        final Activity scanActivity = requireActivity();
+        if (scanStep != SCAN_NONE) return;    // a scan is already in flight
         Object selectedObj = binding.eviltwinInterface.getSelectedItem();
         if (selectedObj == null) {
             appendLog(getString(R.string.nh_et_msg_no_iface_adapter));
@@ -254,101 +296,140 @@ public class EvilTwinFragment extends Fragment {
             return;
         }
         binding.eviltwinScan.setEnabled(false);
-        binding.eviltwinScan.setText(getString(R.string.nh_et_scanning_fmt, 10));
-        new Thread(() -> {
-            try {
-                ShellExecuter exe = new ShellExecuter();
+        binding.eviltwinScan.setText(getString(R.string.nh_et_scanning_fmt, SCAN_SECONDS));
+        appendLog(getString(R.string.nh_et_msg_scanning_fmt, selectedInterface));
 
-                appendLog(getString(R.string.nh_et_msg_scanning_fmt, selectedInterface));
+        scanInterface = selectedInterface;
+        scanStep = SCAN_PREP;
+        // Host-side prep: clear old scans and put the interface in monitor mode
+        // (NH_PATCH_ET_CONMODE: con_mode only for internal adapters). The
+        // script's stdout is markers only; the listener maps them to strings.
+        String script = "rm -f /sdcard/scan* 2>/dev/null\n"
+                + "if iw dev " + selectedInterface + " info 2>/dev/null | grep -q 'type monitor'; then\n"
+                + "  echo " + SCAN_ALREADY_MONITOR + "\n"
+                + "else\n"
+                + "  echo " + SCAN_SETTING_MONITOR + "\n"
+                + "  dev=$(readlink -f /sys/class/net/" + selectedInterface + "/device 2>/dev/null)\n"
+                + "  con=''\n"
+                + "  case \"$dev\" in\n"
+                + "    ''|*'/usb'*) ;;\n"
+                + "    *) con=$(find /sys/module -name con_mode 2>/dev/null | head -n 1) ;;\n"
+                + "  esac\n"
+                + "  if [ -n \"$con\" ]; then\n"
+                + "    ip link set " + selectedInterface + " down\n"
+                + "    echo 4 > \"$con\"\n"
+                + "    ip link set " + selectedInterface + " up\n"
+                + "  else\n"
+                + "    ip link set " + selectedInterface + " down\n"
+                + "    iw dev " + selectedInterface + " set type monitor\n"
+                + "    ip link set " + selectedInterface + " up\n"
+                + "  fi\n"
+                + "  if iw dev " + selectedInterface + " info 2>/dev/null | grep -q 'type monitor'; then\n"
+                + "    echo " + SCAN_MONITOR_OK + "\n"
+                + "  else\n"
+                + "    echo " + SCAN_MONITOR_FAIL + "\n"
+                + "  fi\n"
+                + "fi";
+        scanRun = RootCommand.run(scanProgressLines(selectedInterface), script);
+        observeScan();
+    }
 
-                // Delete old scan files
-                exe.RunAsRoot("rm -f /sdcard/scan* 2>/dev/null");
-
-                // Check if interface is already in monitor mode
-                String checkType = exe.RunAsRootOutput("iw dev " + selectedInterface + " info 2>/dev/null | grep type | awk '{print $2}'");
-                checkType = checkType.trim();
-
-                if (checkType.equals("monitor")) {
-                    appendLog(getString(R.string.nh_et_msg_already_monitor_fmt, selectedInterface));
-                } else {
-                    appendLog(getString(R.string.nh_et_msg_setting_monitor_fmt, selectedInterface));
-
-                    try {
-// NH_PATCH_ET_CONMODE: enable monitor mode; con_mode only for internal adapters
-                        String _devPath = exe.RunAsRootOutput(
-                                "readlink -f /sys/class/net/" + selectedInterface + "/device 2>/dev/null").trim();
-                        boolean _isInternal = !_devPath.isEmpty() && !_devPath.contains("/usb");
-                        String _conModePath = "";
-                        if (_isInternal) {
-                            _conModePath = exe.RunAsRootOutput(
-                                    "find /sys/module -name con_mode 2>/dev/null | head -n 1").trim();
-                        }
-                        if (!_conModePath.isEmpty()) {
-                            exe.RunAsRoot(new String[]{
-                                    "ip link set " + selectedInterface + " down",
-                                    "echo 4 > " + _conModePath,
-                                    "ip link set " + selectedInterface + " up"
-                            });
-                        } else {
-                            exe.RunAsRoot(new String[]{
-                                    "ip link set " + selectedInterface + " down",
-                                    "iw dev " + selectedInterface + " set type monitor",
-                                    "ip link set " + selectedInterface + " up"
-                            });
-                        }
-                        String _iwInfo = exe.RunAsRootOutput(
-                                "iw dev " + selectedInterface + " info 2>/dev/null").trim();
-                        if (_iwInfo.contains("type monitor")) {
-                            appendLog(getString(R.string.nh_et_msg_monitor_on_fmt, selectedInterface));
-                        } else {
-                            appendLog(getString(R.string.nh_et_msg_monitor_fail_fmt, selectedInterface));
-                        }
-
-                    } catch (Exception e) {
-                        Log.e(TAG, "Exception setting monitor mode: " + e.getMessage());
-                        appendLog(getString(R.string.nh_et_msg_monitor_error_fmt, String.valueOf(e.getMessage())));
-                    }
-                }
-
-                // Verify interface is still in monitor mode
-                String verifyMode = exe.RunAsRootOutput("iw dev " + selectedInterface + " info 2>/dev/null | grep type | awk '{print $2}'");
-                Log.d(TAG, "Before airodump - interface mode: '" + verifyMode + "'");
-                exe.RunAsChrootReturnValue("timeout --signal=TERM --kill-after=2 10 airodump-ng --band abg --output-format csv -w /sdcard/scan "
-                        + ShellExecuter.shellEscape(selectedInterface) + " > /dev/null 2>&1");
-
-                String csvData = exe.RunAsRootOutput("awk -F, 'BEGIN {is_ap=1} /Station MAC/ {is_ap=0} is_ap && /^[0-9A-Fa-f]{2}:/ {gsub(/^[ \\t]+|[ \\t]+$/, \"\", $14); ssid = ($14 == \"\") ? \"HIDDEN\" : $14; printf \"%s|%s|%s\\n\", $1, $4, ssid}' /sdcard/scan-01.csv");
-
-                appendLog(getString(R.string.nh_et_msg_scan_done));
-
-                List<String> networks = new ArrayList<>();
-                if (csvData != null) {
-                    for (String line : csvData.split("\n")) {
-                        String trimmed = line.trim();
-                        if (trimmed.isEmpty()) continue;
-                        String[] parts = trimmed.split("\\|");
-                        if (parts.length >= 3) {
-                            networks.add(parts[0] + " | " + parts[2] + " [Ch " + parts[1] + "]");
-                        }
-                    }
-                }
-                if (networks.isEmpty()) appendLog(getString(R.string.nh_et_msg_scan_empty));
-                ArrayAdapter<String> adapter = new ArrayAdapter<>(scanActivity,
-                        android.R.layout.simple_spinner_item, networks);
-                adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-                scanActivity.runOnUiThread(() -> {
-                    if (binding == null) return;
-                    binding.eviltwinTarget.setAdapter(adapter);
-                });
-            } catch (Exception e) {
-                Log.e(TAG, "Scan error: " + e.getMessage());
-            } finally {
-                scanActivity.runOnUiThread(() -> {
-                    if (binding == null) return;
-                    binding.eviltwinScan.setEnabled(true);
-                    binding.eviltwinScan.setText(R.string.nh_et_scan);
-                });
+    /** Marker → localized console line; strings resolved on the main thread. */
+    private OwnedProcess.LineListener scanProgressLines(String selectedInterface) {
+        final String already = getString(R.string.nh_et_msg_already_monitor_fmt, selectedInterface);
+        final String setting = getString(R.string.nh_et_msg_setting_monitor_fmt, selectedInterface);
+        final String on = getString(R.string.nh_et_msg_monitor_on_fmt, selectedInterface);
+        final String fail = getString(R.string.nh_et_msg_monitor_fail_fmt, selectedInterface);
+        return new OwnedProcess.LineListener() {
+            @Override
+            public void line(String text) {
+                String marker = text.trim();
+                if (marker.equals(SCAN_ALREADY_MONITOR)) appendLog(already);
+                else if (marker.equals(SCAN_SETTING_MONITOR)) appendLog(setting);
+                else if (marker.equals(SCAN_MONITOR_OK)) appendLog(on);
+                else if (marker.equals(SCAN_MONITOR_FAIL)) appendLog(fail);
             }
-        }).start();
+
+            @Override
+            public void error(String text) {
+                appendLog(text);
+            }
+        };
+    }
+
+    private void startScanCapture() {
+        scanStep = SCAN_CAPTURE;
+        scanRun = RootCommand.runChroot("timeout --signal=TERM --kill-after=2 " + SCAN_SECONDS
+                + " airodump-ng --band abg --output-format csv -w /sdcard/scan "
+                + ShellExecuter.shellEscape(scanInterface) + " > /dev/null 2>&1");
+        observeScan();
+    }
+
+    private void startScanParse() {
+        scanStep = SCAN_PARSE;
+        scanRun = RootCommand.run(SCAN_CSV_COMMAND);
+        observeScan();
+    }
+
+    /** One observer per step; each terminal state advances or ends the scan. */
+    private void observeScan() {
+        final LiveData<CommandState> run = scanRun;
+        if (run == null) return;
+        run.observe(getViewLifecycleOwner(), state -> {
+            if (state.isRunning()) return;
+            if (run != scanRun) return;    // a newer scan superseded this step
+            if (state instanceof CommandState.Succeeded) advanceScan(state);
+            else failScan(state);
+        });
+    }
+
+    private void advanceScan(CommandState state) {
+        if (scanStep == SCAN_PREP) {
+            startScanCapture();
+        } else if (scanStep == SCAN_CAPTURE) {
+            startScanParse();
+        } else if (scanStep == SCAN_PARSE) {
+            appendLog(getString(R.string.nh_et_msg_scan_done));
+            CommandResult result = state.result();
+            List<String> networks = parseNetworks(result == null ? null : result.stdout);
+            if (networks.isEmpty()) appendLog(getString(R.string.nh_et_msg_scan_empty));
+            ArrayAdapter<String> adapter = new ArrayAdapter<>(requireActivity(),
+                    android.R.layout.simple_spinner_item, networks);
+            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+            if (binding != null) binding.eviltwinTarget.setAdapter(adapter);
+            endScan();
+        }
+    }
+
+    private void failScan(CommandState state) {
+        CommandResult result = state.result();
+        if (result != null) appendLog(result.describeFailure());
+        endScan();
+    }
+
+    private void endScan() {
+        scanStep = SCAN_NONE;
+        scanInterface = null;
+        scanRun = null;
+        if (binding != null) {
+            binding.eviltwinScan.setEnabled(true);
+            binding.eviltwinScan.setText(R.string.nh_et_scan);
+        }
+    }
+
+    /** CSV rows "BSSID|channel|SSID" → spinner entries "BSSID | SSID [Ch N]". */
+    private static List<String> parseNetworks(String csvData) {
+        List<String> networks = new ArrayList<>();
+        if (csvData == null) return networks;
+        for (String line : csvData.split("\n")) {
+            String trimmed = line.trim();
+            if (trimmed.isEmpty()) continue;
+            String[] parts = trimmed.split("\\|");
+            if (parts.length >= 3) {
+                networks.add(parts[0] + " | " + parts[2] + " [Ch " + parts[1] + "]");
+            }
+        }
+        return networks;
     }
 
     private String getApSource() {
@@ -449,15 +530,12 @@ public class EvilTwinFragment extends Fragment {
     private void onLaunchState(CommandState state) {
         if (state.isRunning()) return;
         commandInFlight = false;
-        if (binding == null) return;    // rotated away; the pid file carries the state
-        binding.eviltwinRunbar.setBusy(false);
-        binding.eviltwinRunbar.setRunEnabled(true);
+        // Console messages and the watch thread first — they carry no view and
+        // must happen even if the view was rebuilt mid-launch.
         if (state instanceof CommandState.Succeeded) {
-            if (launchedPid != null) {
-                appendLog(getString(R.string.nh_et_msg_started_fmt, launchedPid));
-            } else {
-                appendLog(getString(R.string.nh_et_msg_started));
-            }
+            appendLog(launchedPid != null
+                    ? getString(R.string.nh_et_msg_started_fmt, launchedPid)
+                    : getString(R.string.nh_et_msg_started));
             startWatchThread();
         } else {
             CommandResult result = state.result();
@@ -466,6 +544,9 @@ public class EvilTwinFragment extends Fragment {
             renderAttackState(ServiceStatus.ERROR);
         }
         attackMonitor.refresh();
+        if (binding == null) return;    // rotated away; the pid file carries the state
+        binding.eviltwinRunbar.setBusy(false);
+        binding.eviltwinRunbar.setRunEnabled(true);
     }
 
     private void stopAttack() {
@@ -489,17 +570,18 @@ public class EvilTwinFragment extends Fragment {
     private void onStopState(CommandState state, boolean wasRunning) {
         if (state.isRunning()) return;
         commandInFlight = false;
-        if (binding == null) return;
-        binding.eviltwinRunbar.setBusy(false);
-        binding.eviltwinRunbar.setRunEnabled(true);
         if (state instanceof CommandState.Succeeded) {
             appendLog(getString(R.string.nh_et_msg_stopped));
         } else {
             CommandResult result = state.result();
             if (result != null) appendLog(result.describeFailure());
         }
+        // The revert must run even if the view was rebuilt mid-stop.
         if (wasRunning) _revertMonitorMode();
         attackMonitor.refresh();
+        if (binding == null) return;    // rotated away; the probe carries the state
+        binding.eviltwinRunbar.setBusy(false);
+        binding.eviltwinRunbar.setRunEnabled(true);
     }
 
     /** Status card + run bar from the monitor's real reading. */
@@ -648,33 +730,22 @@ public class EvilTwinFragment extends Fragment {
 
     // NH_PATCH_ET_STOP: revert monitor mode + reset interfaces on stop
     private void _revertMonitorMode() {
-        new Thread(() -> {
-            try {
-                ShellExecuter exe = new ShellExecuter();
-
-                /* Revert Qualcomm con_mode to managed. */
-                String cm = exe.RunAsRootOutput(
-                        "find /sys/module -name con_mode 2>/dev/null | head -n 1").trim();
-                if (!cm.isEmpty()) {
-                    exe.RunAsRoot(new String[]{"echo 0 > " + cm});
-                }
-
-                /* Enumerate every interface.  Delete any *mon, and reset
-                 * every non-mon wlan interface to managed via a down/up
-                 * cycle.  Handles VIF adapters (separate wlanXmon) and
-                 * non-VIF adapters (original interface flipped in place,
-                 * no *mon ever appears). */
-                String script =
-                    "for i in $(iw dev 2>/dev/null | awk '/Interface/ {print $2}'); do "
-                    + "case \"$i\" in "
-                    + "*mon) iw dev \"$i\" del 2>/dev/null ;; "
-                    + "*) ifconfig \"$i\" down 2>/dev/null; "
-                    + "iw dev \"$i\" set type managed 2>/dev/null; "
-                    + "ifconfig \"$i\" up 2>/dev/null ;; "
-                    + "esac; done";
-                exe.RunAsRoot(new String[]{script});
-            } catch (Throwable t) { /* ignore */ }
-        }).start();
+        /* Revert Qualcomm con_mode to managed.  Enumerate every interface:
+         * delete any *mon, and reset every non-mon wlan interface to managed
+         * via a down/up cycle.  Handles VIF adapters (separate wlanXmon) and
+         * non-VIF adapters (original interface flipped in place, no *mon ever
+         * appears). Runs on the command executor, never the UI thread; any
+         * stderr it cannot suppress lands in the console. */
+        String script = "cm=$(find /sys/module -name con_mode 2>/dev/null | head -n 1); "
+                + "[ -z \"$cm\" ] || echo 0 > \"$cm\"; "
+                + "for i in $(iw dev 2>/dev/null | awk '/Interface/ {print $2}'); do "
+                + "case \"$i\" in "
+                + "*mon) iw dev \"$i\" del 2>/dev/null ;; "
+                + "*) ifconfig \"$i\" down 2>/dev/null; "
+                + "iw dev \"$i\" set type managed 2>/dev/null; "
+                + "ifconfig \"$i\" up 2>/dev/null ;; "
+                + "esac; done";
+        RootCommand.run(consoleBuffer, script);
     }
 
 }

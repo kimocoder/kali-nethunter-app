@@ -1705,7 +1705,6 @@
     <string name="nh_et_msg_setting_monitor_fmt">[*] Setting monitor mode on %1$s</string>
     <string name="nh_et_msg_monitor_on_fmt">[*] Monitor mode enabled on %1$s</string>
     <string name="nh_et_msg_monitor_fail_fmt">[-] Monitor mode failed on %1$s</string>
-    <string name="nh_et_msg_monitor_error_fmt">[-] Error setting monitor mode: %1$s</string>
     <string name="nh_et_msg_scan_done">[*] Scan completed</string>
     <string name="nh_et_msg_scan_empty">[*] No networks found</string>
     <string name="nh_et_msg_starting_fmt">[*] Starting attack on %1$s</string>

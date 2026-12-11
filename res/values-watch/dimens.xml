@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- AGENT:s-eviltwin -->
+    <!-- Round screens: cap the attack console at the watch_log pattern's 120dp
+         so it cannot eat the usable circle (SPEC/WATCH.md). Phone keeps 220dp. -->
+    <dimen name="nh_et_console_height">120dp</dimen>
+    <!-- END AGENT:s-eviltwin -->
+</resources>
