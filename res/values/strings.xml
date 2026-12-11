@@ -1538,5 +1538,8 @@
     <string name="nh_x5_snowfall_on_toast">Snowfall on. HO HO HO!</string>
     <string name="nh_x5_snowfall_off_toast">Snowfall off.</string>
     <string name="nh_x5_snowfall_reduced_motion_toast">Snowfall is parked while reduced motion (animator scale 0) is on.</string>
+    <!-- Wifipumpkin3 overflow menu (was borrowing the BT fragment menu) -->
+    <string name="nh_x5_wp3_setup">Setup</string>
+    <string name="nh_x5_wp3_update">Update</string>
     <!-- END AGENT:x5-deadfiles -->
 </resources>
