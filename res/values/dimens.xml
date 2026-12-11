@@ -37,6 +37,7 @@
     <dimen name="nh_ui_gallery_console_height">220dp</dimen>
     <!-- END AGENT:foundation-components -->
 <<<<<<< HEAD
+<<<<<<< HEAD
     <!-- AGENT:s-pineapple -->
     <!-- Pineapple connector: phone console cap inside the scrolling content
          (the round screen swaps itself to the watch cap on its own) -->
@@ -50,4 +51,10 @@
     <dimen name="nh_set_console_height">160dp</dimen>
     <!-- END AGENT:s-set -->
 >>>>>>> wt/s-set
+=======
+    <!-- AGENT:s-wearhunter -->
+    <!-- WearHunter tool screen: fixed console height between the scroller and the run bar -->
+    <dimen name="nh_wh_console_height">220dp</dimen>
+    <!-- END AGENT:s-wearhunter -->
+>>>>>>> wt/s-wearhunter
 </resources>

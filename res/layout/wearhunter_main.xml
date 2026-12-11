@@ -1,59 +1,82 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- WearHunter (issue #415 rebuild): phone-side ADB control of a paired watch.
+     Tool-screen recipe: status card (real probes), form sections, fixed
+     console, sticky run bar. The run bar's Run executes the ADB shell command;
+     output lands in the console instead of an external terminal. No
+     layout-watch twin by design: this screen drives the watch FROM the phone,
+     and the Tech components adapt themselves when it runs on a round screen. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/fullScrollView"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/system_bg"
+    android:orientation="vertical">
 
-    <LinearLayout
+    <ScrollView
+        android:id="@+id/fullScrollView"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="8dp">
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="@dimen/system_space_sm"
+        android:scrollbars="vertical">
 
-        <com.google.android.material.card.MaterialCardView
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardElevation="4dp"
-            app:cardCornerRadius="12dp"
-            android:layout_marginBottom="12dp">
+            android:orientation="vertical"
+            android:padding="@dimen/system_screen_pad">
 
-            <LinearLayout
+            <com.google.android.material.textview.MaterialTextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="12dp">
+                android:paddingBottom="@dimen/system_space_xs"
+                android:text="@string/wearhunter_description"
+                android:textAppearance="@style/Tech.Text.Caption" />
 
-                <TextView
-                    android:id="@+id/wearhunter_title"
+            <!-- Status: real state — adbd via ServiceProbe, watch via adb devices -->
+            <com.offsec.nethunter.components.TechCardView
+                android:id="@+id/status_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:techAccent="true"
+                app:techTitle="@string/nh_wh_section_status">
+
+                <com.offsec.nethunter.components.TechStatusRow
+                    android:id="@+id/status_adbd"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:text="@string/wearhunter"
-                    android:textColor="@android:color/holo_orange_light"
-                    android:textStyle="bold"
-                    android:textSize="20sp"
-                    android:paddingBottom="8dp" />
+                    android:text="@string/nh_wh_status_adbd" />
 
-                <TextView
-                    android:id="@+id/wearhunter_desc"
+                <com.offsec.nethunter.components.TechStatusRow
+                    android:id="@+id/status_watch"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center_horizontal|center"
-                    android:layout_marginStart="20dp"
-                    android:layout_marginEnd="20dp"
-                    android:gravity="center"
-                    android:text="@string/wearhunter_description"
-                    android:paddingBottom="8dp" />
+                    android:text="@string/nh_wh_status_watch" />
+            </com.offsec.nethunter.components.TechCardView>
+
+            <!-- Watch connection -->
+            <com.offsec.nethunter.components.TechFormSection
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/system_space_md"
+                app:techTitle="@string/nh_wh_section_connection">
 
                 <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/watch_ip_layout"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/wearhunter_watch_ip_hint"
-                    app:boxStrokeColor="@color/ifc_box_stroke"
-                    app:boxBackgroundColor="@color/transparent"
-                    app:hintTextColor="@color/ifc_hint_text"
-                    android:layout_marginBottom="8dp">
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintTextAppearance="@style/Tech.Text.Label"
+                    app:hintTextColor="@color/system_tab_text">
+
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/watch_ip"
                         android:layout_width="match_parent"
@@ -63,12 +86,19 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/watch_port_layout"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/wearhunter_watch_port_hint"
-                    app:boxStrokeColor="@color/ifc_box_stroke"
-                    app:boxBackgroundColor="@color/transparent"
-                    app:hintTextColor="@color/ifc_hint_text">
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintTextAppearance="@style/Tech.Text.Label"
+                    app:hintTextColor="@color/system_tab_text">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/watch_port"
@@ -81,328 +111,264 @@
                 <GridLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:columnCount="3"
-                    android:rowCount="1"
+                    android:columnCount="2"
                     android:useDefaultMargins="true">
+
                     <com.google.android.material.button.MaterialButton
-                        android:id="@+id/button_adb_setprop"
+                        android:id="@+id/button_adb_connect"
+                        style="@style/Tech.Button.Primary"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_columnWeight="1"
-                        android:layout_row="0"
-                        android:layout_column="0"
-                        android:text="@string/btn_adb_setprop"
-                        android:textColor="@android:color/holo_orange_light"
-                        style="@style/Tech.Button.Outlined.Card"
-                        android:layout_marginTop="8dp"/>
+                        android:minHeight="@dimen/system_touch_target"
+                        android:text="@string/btn_adb_connect" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/button_adb_disconnect"
+                        style="@style/Tech.Button.Outlined"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_columnWeight="1"
+                        android:minHeight="@dimen/system_touch_target"
+                        android:text="@string/btn_adb_disconnect" />
                 </GridLayout>
 
                 <GridLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:columnCount="2"
-                    android:rowCount="1"
                     android:useDefaultMargins="true">
+
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/button_adb_tcpip"
+                        style="@style/Tech.Button.Outlined"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_columnWeight="1"
-                        android:layout_row="0"
-                        android:layout_column="0"
-                        android:text="@string/btn_adb_tcpip"
-                        android:textColor="@android:color/holo_orange_light"
-                        style="@style/Tech.Button.Outlined.Card"
-                        android:layout_marginTop="8dp"/>
+                        android:minHeight="@dimen/system_touch_target"
+                        android:text="@string/btn_adb_tcpip" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/button_adb_forward_adbhub"
+                        style="@style/Tech.Button.Outlined"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_columnWeight="1"
-                        android:layout_row="0"
-                        android:layout_column="1"
-                        android:text="@string/btn_adb_forward_adbhub"
-                        android:textColor="@android:color/holo_orange_light"
-                        style="@style/Tech.Button.Outlined.Card"
-                        android:layout_marginTop="8dp"/>
+                        android:minHeight="@dimen/system_touch_target"
+                        android:text="@string/btn_adb_forward_adbhub" />
                 </GridLayout>
 
-                <GridLayout
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/button_adb_setprop"
+                    style="@style/Tech.Button.Outlined"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:columnCount="3"
-                    android:rowCount="1"
-                    android:useDefaultMargins="true">
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/button_adb_connect"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_columnWeight="1"
-                        android:layout_row="0"
-                        android:layout_column="0"
-                        android:text="@string/btn_adb_connect"
-                        android:textColor="@android:color/holo_orange_light"
-                        style="@style/Tech.Button.Outlined.Card"
-                        android:layout_marginTop="8dp"/>
+                    android:minHeight="@dimen/system_touch_target"
+                    android:text="@string/btn_adb_setprop" />
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/button_adb_disconnect"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_columnWeight="1"
-                        android:layout_row="0"
-                        android:layout_column="1"
-                        android:text="@string/btn_adb_disconnect"
-                        android:textColor="@android:color/holo_orange_light"
-                        style="@style/Tech.Button.Outlined.Card"
-                        android:layout_marginTop="8dp"/>
-                </GridLayout>
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/button_adb_devices"
+                    style="@style/Tech.Button.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/system_touch_target"
+                    android:text="@string/btn_adb_devices" />
+            </com.offsec.nethunter.components.TechFormSection>
 
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:cardElevation="4dp"
-            app:cardCornerRadius="12dp"
-            android:layout_marginBottom="12dp">
-
-            <LinearLayout
+            <!-- ADB shell: the run bar's Run executes the command field -->
+            <com.offsec.nethunter.components.TechFormSection
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="12dp">
-
-                <TextView
-                    android:id="@+id/adbshell_title"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:text="@string/adb_shell"
-                    android:textColor="@android:color/holo_orange_light"
-                    android:textStyle="bold"
-                    android:textSize="20sp"
-                    android:paddingBottom="8dp" />
+                android:layout_marginTop="@dimen/system_space_md"
+                app:techTitle="@string/adb_shell">
 
                 <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/adb_shell_cmd_layout"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/adb_shell_cmd_hint"
-                    app:boxStrokeColor="@color/ifc_box_stroke"
-                    app:boxBackgroundColor="@color/transparent"
-                    app:hintTextColor="@color/ifc_hint_text"
-                    android:layout_marginTop="8dp">
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintTextAppearance="@style/Tech.Text.Label"
+                    app:hintTextColor="@color/system_tab_text">
+
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/adb_shell_cmd"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="textUri"
-                        android:text="@string/adb_shell_cmd_text"/>
+                        android:text="@string/adb_shell_cmd_text" />
                 </com.google.android.material.textfield.TextInputLayout>
 
-                <GridLayout
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/interactive_bootkali"
+                    style="@style/Tech.Button.Outlined"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:columnCount="2"
-                    android:rowCount="2"
-                    android:useDefaultMargins="true">
+                    android:minHeight="@dimen/system_touch_target"
+                    android:text="@string/wearhunter_interactive_bootkali" />
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/interactive_bootkali"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_column="0"
-                        android:layout_row="0"
-                        android:layout_columnSpan="2"
-                        android:text="@string/wearhunter_interactive_bootkali"
-                        android:textColor="@android:color/holo_orange_light"
-                        style="@style/Tech.Button.Outlined.Card"
-                        android:layout_marginTop="8dp"/>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/run_as_root_adb"
+                    style="@style/Tech.Button.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/system_touch_target"
+                    android:text="@string/btn_run_as_root_adb" />
+            </com.offsec.nethunter.components.TechFormSection>
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/run_adb"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_columnWeight="1"
-                        android:layout_row="1"
-                        android:layout_column="0"
-                        android:text="@string/btn_run_adb"
-                        android:textColor="@android:color/holo_orange_light"
-                        style="@style/Tech.Button.Outlined.Card"
-                        android:layout_marginTop="8dp"/>
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/run_as_root_adb"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_columnWeight="1"
-                        android:layout_row="1"
-                        android:layout_column="1"
-                        android:text="@string/btn_run_as_root_adb"
-                        android:textColor="@android:color/holo_orange_light"
-                        style="@style/Tech.Button.Outlined.Card"
-                        android:layout_marginTop="8dp"/>
-                </GridLayout>
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:cardElevation="4dp"
-            app:cardCornerRadius="12dp"
-            android:layout_marginBottom="12dp">
-
-            <LinearLayout
+            <!-- ADB input -->
+            <com.offsec.nethunter.components.TechFormSection
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="12dp">
-
-                <TextView
-                    android:id="@+id/adbinput_title"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:text="@string/adb_input"
-                    android:textColor="@android:color/holo_orange_light"
-                    android:textStyle="bold"
-                    android:textSize="20sp"
-                    android:paddingBottom="8dp" />
+                android:layout_marginTop="@dimen/system_space_md"
+                app:techTitle="@string/adb_input">
 
                 <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/watch_text_layout"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/wearhunter_watch_text_hint"
-                    app:boxStrokeColor="@color/ifc_box_stroke"
-                    app:boxBackgroundColor="@color/transparent"
-                    app:hintTextColor="@color/ifc_hint_text"
-                    android:layout_marginTop="8dp">
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintTextAppearance="@style/Tech.Text.Label"
+                    app:hintTextColor="@color/system_tab_text">
+
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/watch_text"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="textUri"
-                        android:text="@string/wearhunter_watch_text_text"/>
+                        android:text="@string/wearhunter_watch_text_text" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <GridLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:columnCount="2"
-                    android:rowCount="2"
                     android:useDefaultMargins="true">
+
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/launch_nh_app"
+                        style="@style/Tech.Button.Outlined"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_columnWeight="1"
-                        android:layout_row="0"
-                        android:layout_column="0"
-                        android:text="@string/btn_open_nhapp"
-                        android:textColor="@android:color/holo_orange_light"
-                        style="@style/Tech.Button.Outlined.Card"
-                        android:layout_marginTop="8dp"/>
+                        android:minHeight="@dimen/system_touch_target"
+                        android:text="@string/btn_open_nhapp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/launch_nh_term"
+                        style="@style/Tech.Button.Outlined"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_columnWeight="1"
-                        android:layout_row="0"
-                        android:layout_column="1"
-                        android:text="@string/btn_open_nhterm"
-                        android:textColor="@android:color/holo_orange_light"
-                        style="@style/Tech.Button.Outlined.Card"
-                        android:layout_marginTop="8dp"/>
+                        android:minHeight="@dimen/system_touch_target"
+                        android:text="@string/btn_open_nhterm" />
+                </GridLayout>
+
+                <GridLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:columnCount="2"
+                    android:useDefaultMargins="true">
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/button_write_text"
+                        style="@style/Tech.Button.Outlined"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_columnWeight="1"
-                        android:layout_row="1"
-                        android:layout_column="0"
-                        android:text="@string/btn_write_text"
-                        android:textColor="@android:color/holo_orange_light"
-                        style="@style/Tech.Button.Outlined.Card"
-                        android:layout_marginTop="8dp"/>
+                        android:minHeight="@dimen/system_touch_target"
+                        android:text="@string/btn_write_text" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/button_enter_key_event"
+                        style="@style/Tech.Button.Outlined"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_columnWeight="1"
-                        android:layout_row="1"
-                        android:layout_column="1"
-                        android:text="@string/btn_enter_keyevent"
-                        android:textColor="@android:color/holo_orange_light"
-                        style="@style/Tech.Button.Outlined.Card"
-                        android:layout_marginTop="8dp"/>
+                        android:minHeight="@dimen/system_touch_target"
+                        android:text="@string/btn_enter_keyevent" />
                 </GridLayout>
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:cardElevation="4dp"
-            app:cardCornerRadius="12dp"
-            android:layout_marginBottom="12dp">
+            </com.offsec.nethunter.components.TechFormSection>
 
-            <LinearLayout
+            <!-- ADB install -->
+            <com.offsec.nethunter.components.TechFormSection
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="12dp">
-
-                <TextView
-                    android:id="@+id/adbinstall_title"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:text="@string/adb_install"
-                    android:textColor="@android:color/holo_orange_light"
-                    android:textStyle="bold"
-                    android:textSize="20sp"
-                    android:paddingBottom="8dp" />
+                android:layout_marginTop="@dimen/system_space_md"
+                app:techTitle="@string/adb_install">
 
                 <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/apk_path_layout"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/wearhunter_apk_path_hint"
-                    app:boxStrokeColor="@color/ifc_box_stroke"
-                    app:boxBackgroundColor="@color/transparent"
-                    app:hintTextColor="@color/ifc_hint_text"
-                    android:layout_marginTop="8dp">
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintTextAppearance="@style/Tech.Text.Label"
+                    app:hintTextColor="@color/system_tab_text">
+
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/apk_path_text"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="textUri"
-                        android:text="@string/wearhunter_apk_path"/>
+                        android:text="@string/wearhunter_apk_path" />
                 </com.google.android.material.textfield.TextInputLayout>
 
-                <GridLayout
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/adb_install_apk"
+                    style="@style/Tech.Button.Primary"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:columnCount="2"
-                    android:rowCount="2"
-                    android:useDefaultMargins="true">
+                    android:minHeight="@dimen/system_touch_target"
+                    android:text="@string/wearhunter_install_apk" />
+            </com.offsec.nethunter.components.TechFormSection>
+        </LinearLayout>
+    </ScrollView>
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/adb_install_apk"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_column="0"
-                        android:layout_row="0"
-                        android:layout_columnSpan="2"
-                        android:text="@string/wearhunter_install_apk"
-                        android:textColor="@android:color/holo_orange_light"
-                        style="@style/Tech.Button.Outlined.Card"
-                        android:layout_marginTop="8dp"/>
-                </GridLayout>
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-    </LinearLayout>
-</ScrollView>
+    <!-- Console + its empty state (same box; the empty view overlays it) -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="@dimen/system_screen_pad"
+        android:paddingEnd="@dimen/system_screen_pad"
+        android:paddingBottom="@dimen/system_space_sm">
+
+        <com.offsec.nethunter.components.TechConsoleView
+            android:id="@+id/console"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/nh_wh_console_height" />
+
+        <com.offsec.nethunter.components.TechEmptyView
+            android:id="@+id/console_empty"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/nh_wh_console_height"
+            android:layout_gravity="center"
+            android:text="@string/nh_wh_console_empty_title" />
+    </FrameLayout>
+
+    <com.offsec.nethunter.components.TechRunBar
+        android:id="@+id/runbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:techRunLabel="@string/run"
+        app:techSecondaryLabel="@string/wearhunter_clear_output" />
+</LinearLayout>

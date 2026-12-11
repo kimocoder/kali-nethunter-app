@@ -1770,4 +1770,36 @@
     <string name="nh_set_cmd_installed">SET is already installed</string>
     <string name="nh_set_cmd_install_done">SET installed successfully</string>
     <!-- END AGENT:s-set -->
+    <!-- AGENT:s-wearhunter -->
+    <!-- WearHunter: phone-side ADB control of a paired watch (issue #415 rebuild) -->
+    <string name="nh_wh_section_status">Status</string>
+    <string name="nh_wh_section_connection">Watch connection</string>
+    <string name="nh_wh_status_adbd">adbd</string>
+    <string name="nh_wh_adbd_running">Running</string>
+    <string name="nh_wh_adbd_stopped">Stopped</string>
+    <string name="nh_wh_status_watch">Watch</string>
+    <string name="nh_wh_status_checking">Checking</string>
+    <string name="nh_wh_status_connected">Connected</string>
+    <string name="nh_wh_status_disconnected">Not connected</string>
+    <string name="nh_wh_status_no_target">No target</string>
+    <string name="nh_wh_status_done">Finished</string>
+    <string name="nh_wh_status_failed">Failed</string>
+    <!-- command echo, one line per run in the console -->
+    <string name="nh_wh_console_cmd">$ %1$s</string>
+    <string name="nh_wh_console_empty_title">No output yet</string>
+    <string name="nh_wh_console_empty_detail">Output from ADB commands run on this screen appears here.</string>
+    <string name="nh_wh_menu_about">About</string>
+    <string name="nh_wh_setup_dialog_title">Welcome to WearHunter</string>
+    <string name="nh_wh_setup_dialog_message">An initial setup needs to be done to make sure everything is working. It installs ADB inside the Kali chroot.</string>
+    <string name="nh_wh_setup_dialog_action">Check and install</string>
+    <string name="nh_wh_about_close">Close</string>
+    <string name="nh_wh_about_icon_desc">About WearHunter</string>
+    <!-- the easter egg teases after three taps of the about icon -->
+    <string name="nh_wh_easter_egg_hint">Hum? What\'s up?</string>
+    <string name="nh_wh_err_ip">Set the watch IP first.</string>
+    <string name="nh_wh_err_port">Set the watch port first.</string>
+    <string name="nh_wh_err_cmd">Enter an ADB command first.</string>
+    <string name="nh_wh_err_text">Enter the text to send first.</string>
+    <string name="nh_wh_err_apk">Enter the APK path first.</string>
+    <!-- END AGENT:s-wearhunter -->
 </resources>
