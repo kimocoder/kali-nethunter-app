@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Emphasized card variant: same 12dp radius and fill as bg_card_tech, but the
+     2dp system_accent stroke xev reserves for ONE section per screen. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/hightech_card"/>
+    <corners android:radius="@dimen/system_radius_card"/>
+    <stroke android:width="2dp" android:color="@color/system_accent"/>
+    <padding android:left="8dp" android:top="8dp" android:right="8dp" android:bottom="8dp"/>
+</shape>

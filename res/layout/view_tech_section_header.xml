@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shared section header for TechCardView and TechFormSection: 18sp bold
+     system_accent on Tech.Text.Title (kernel.xml pattern, STYLE.md). -->
+<com.google.android.material.textview.MaterialTextView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/tech_section_header"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingBottom="@dimen/system_space_sm"
+    android:textAppearance="@style/Tech.Text.Title"
+    android:textColor="@color/system_accent"
+    android:textSize="@dimen/nh_ui_section_header_size"
+    android:textStyle="bold" />

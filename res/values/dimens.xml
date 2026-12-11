@@ -17,4 +17,19 @@
     <dimen name="system_stroke">1dp</dimen>
     <dimen name="system_screen_pad">12dp</dimen>
     <dimen name="system_screen_pad_wide">24dp</dimen>
+
+    <!-- AGENT:foundation-components -->
+    <!-- Shared Tech components (src/com/offsec/nethunter/components) -->
+    <!-- Section headers: 18sp bold system_accent (STYLE.md law) -->
+    <dimen name="nh_ui_section_header_size">18sp</dimen>
+    <!-- Status dot shared by TechStatusRow and TechRunBar -->
+    <dimen name="nh_ui_status_dot_size">8dp</dimen>
+    <!-- TechRunBar -->
+    <dimen name="nh_ui_runbar_min_height">56dp</dimen>
+    <dimen name="nh_ui_progress_size">20dp</dimen>
+    <dimen name="nh_ui_progress_track">2dp</dimen>
+    <!-- TechConsoleView on the round screen (watch_log_bg pattern) -->
+    <dimen name="nh_ui_console_text_watch">10sp</dimen>
+    <dimen name="nh_ui_console_watch_max_height">120dp</dimen>
+    <!-- END AGENT:foundation-components -->
 </resources>

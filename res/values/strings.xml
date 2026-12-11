@@ -1543,4 +1543,97 @@
     <string name="nh_x5_wp3_setup">Setup</string>
     <string name="nh_x5_wp3_update">Update</string>
     <!-- END AGENT:x5-deadfiles -->
+
+    <!-- AGENT:foundation-components -->
+    <!-- Shared Tech UI components (src/com/offsec/nethunter/components) + gallery -->
+    <!-- TechStatus words (status colors are never accents; sentence case) -->
+    <string name="nh_ui_status_on">On</string>
+    <string name="nh_ui_status_off">Off</string>
+    <string name="nh_ui_status_running">Running</string>
+    <string name="nh_ui_status_error">Error</string>
+    <string name="nh_ui_status_unknown">Unknown</string>
+    <!-- a11y: "SSH: running" read as one focus -->
+    <string name="nh_ui_status_a11y">%1$s: %2$s</string>
+    <!-- TechRunBar / TechEmptyView defaults -->
+    <string name="nh_ui_runbar_idle">Idle</string>
+    <string name="nh_ui_empty_title">Nothing here yet</string>
+    <string name="nh_ui_empty_detail">Items appear here once there is something to show.</string>
+    <string name="nh_ui_error_title">Something failed</string>
+    <string name="nh_ui_error_detail">The command did not finish; the console below holds the output.</string>
+    <string name="nh_ui_retry">Retry</string>
+    <!-- TechConsoleView -->
+    <string name="nh_ui_copy">Copy</string>
+    <string name="nh_ui_console_clip_label">Console output</string>
+    <string name="nh_ui_console_copied">Console output copied.</string>
+    <string name="nh_ui_console_cleared">Console cleared.</string>
+    <!-- TechListDialogs -->
+    <string name="nh_ui_dlg_add_title">Add item</string>
+    <string name="nh_ui_dlg_edit_title">Edit item</string>
+    <string name="nh_ui_dlg_delete_title">Delete items</string>
+    <string name="nh_ui_dlg_delete_message">Select the items to remove:</string>
+    <string name="nh_ui_dlg_move_title">Move item</string>
+    <string name="nh_ui_dlg_move_item">Item</string>
+    <string name="nh_ui_dlg_move_position">Position</string>
+    <string name="nh_ui_dlg_move_same">The item is already in that position.</string>
+    <string name="nh_ui_dlg_backup_title">Backup and restore</string>
+    <string name="nh_ui_dlg_backup_current">Current backup location:</string>
+    <string name="nh_ui_backup">Backup</string>
+    <string name="nh_ui_restore">Restore</string>
+    <!-- Component gallery (reference screen for issue #415) -->
+    <string name="nh_ui_gallery_title">Component gallery</string>
+    <string name="nh_ui_gallery_card">Cards</string>
+    <string name="nh_ui_gallery_card_body">12dp radius, hairline stroke, no elevation.</string>
+    <string name="nh_ui_gallery_card_titled">Titled card</string>
+    <string name="nh_ui_gallery_card_accent">Accent card</string>
+    <string name="nh_ui_gallery_card_accent_body">One emphasized section per screen at most.</string>
+    <string name="nh_ui_gallery_toggles">Toggles</string>
+    <string name="nh_ui_gallery_toggle_ssh">SSH service</string>
+    <string name="nh_ui_gallery_toggle_ssh_description">The whole row is the touch target; listeners fire on user taps.</string>
+    <string name="nh_ui_gallery_toggle_boot">Start with chroot</string>
+    <string name="nh_ui_gallery_toggle_quiet">Probe-driven row</string>
+    <string name="nh_ui_gallery_toggle_quiet_description">setCheckedQuietly syncs state from probes without firing the listener.</string>
+    <string name="nh_ui_gallery_status">Status rows</string>
+    <string name="nh_ui_gallery_status_ssh">SSH</string>
+    <string name="nh_ui_gallery_status_vnc">VNC</string>
+    <string name="nh_ui_gallery_status_kali">Kali services</string>
+    <string name="nh_ui_gallery_status_hid">HID gadget</string>
+    <string name="nh_ui_gallery_status_gps">GPS fix</string>
+    <string name="nh_ui_gallery_form">Form section</string>
+    <string name="nh_ui_gallery_form_interface">Interface</string>
+    <string name="nh_ui_gallery_form_interface_hint">wlan0</string>
+    <string name="nh_ui_gallery_form_channel">Channel</string>
+    <string name="nh_ui_gallery_form_channel_hint">6</string>
+    <string name="nh_ui_gallery_console">Console</string>
+    <string name="nh_ui_gallery_runbar">Run bar</string>
+    <string name="nh_ui_gallery_run_start">Start demo</string>
+    <string name="nh_ui_gallery_run_stop">Stop demo</string>
+    <string name="nh_ui_gallery_runbar_clear">Clear</string>
+    <string name="nh_ui_gallery_runbar_busy">Checking state...</string>
+    <string name="nh_ui_gallery_runbar_running">Demo running</string>
+    <string name="nh_ui_gallery_empty">Empty states</string>
+    <string name="nh_ui_gallery_empty_detail">Shown for lists and consoles with no content, and for failures.</string>
+    <string name="nh_ui_gallery_retry_tapped">Retry tapped.</string>
+    <string name="nh_ui_gallery_dialogs">Dialogs</string>
+    <string name="nh_ui_gallery_dialog_add">Add dialog</string>
+    <string name="nh_ui_gallery_dialog_edit">Edit dialog</string>
+    <string name="nh_ui_gallery_dialog_delete">Delete dialog</string>
+    <string name="nh_ui_gallery_dialog_move">Move dialog</string>
+    <string name="nh_ui_gallery_dialog_backup">Backup and restore dialog</string>
+    <string name="nh_ui_gallery_dialog_field_name">Name</string>
+    <string name="nh_ui_gallery_dialog_field_name_hint">nmap sweep</string>
+    <string name="nh_ui_gallery_dialog_field_target">Target</string>
+    <string name="nh_ui_gallery_dialog_field_background">Run in background</string>
+    <string-array name="nh_ui_gallery_console_lines">
+        <item>[ 0.000 ] component gallery console demo</item>
+        <item>[ 0.104 ] appending monospace lines, ring cap 500</item>
+        <item>[ 0.210 ] follows output only while at the bottom</item>
+        <item>[ 0.315 ] drag up to read; new lines will not scroll</item>
+        <item>[ 0.427 ] live region polite: TalkBack hears new lines</item>
+        <item>[ 0.530 ] watch builds swap to watch_log_bg, 10sp</item>
+        <item>[ 0.649 ] root probe returned 0</item>
+        <item>[ 0.750 ] sshd is running, pid 1337</item>
+        <item>[ 0.866 ] no errors so far</item>
+        <item>[ 0.999 ] copy action is on the toolbar and the row below</item>
+    </string-array>
+    <!-- END AGENT:foundation-components -->
 </resources>
