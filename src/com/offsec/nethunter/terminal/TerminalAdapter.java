@@ -7,7 +7,6 @@ import android.text.Spannable;
 import android.text.SpannableStringBuilder;
 import android.text.style.BackgroundColorSpan;
 import android.view.LayoutInflater;
-import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
@@ -16,7 +15,7 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.offsec.nethunter.R;
+import com.offsec.nethunter.databinding.ItemTerminalLineBinding;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -70,14 +69,14 @@ public class TerminalAdapter extends ListAdapter<CharSequence, TerminalAdapter.L
 
     public static class LineVH extends RecyclerView.ViewHolder {
         final TextView tv;
-        public LineVH(@NonNull View itemView) { super(itemView); tv = itemView.findViewById(R.id.line_text); }
+        public LineVH(@NonNull ItemTerminalLineBinding binding) { super(binding.getRoot()); tv = binding.lineText; }
     }
 
     @NonNull
     @Override
     public LineVH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_terminal_line, parent, false);
-        return new LineVH(v);
+        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
+        return new LineVH(ItemTerminalLineBinding.inflate(inflater, parent, false));
     }
 
     @Override
