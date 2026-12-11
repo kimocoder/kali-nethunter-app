@@ -1662,4 +1662,89 @@
         <item>[ 0.999 ] copy action is on the toolbar and the row below</item>
     </string-array>
     <!-- END AGENT:foundation-components -->
+
+    <!-- AGENT:s-vnc -->
+    <!-- KeX (VNC) manager screen: VNCFragment, vnc_setup.xml, kex_info_dialog.xml -->
+    <!-- Status card -->
+    <string name="nh_kex_status_title">KeX status</string>
+    <string name="nh_kex_status_server">KeX server</string>
+    <string name="nh_kex_status_user">Session user</string>
+    <string name="nh_kex_status_audio">Audio</string>
+    <string name="nh_kex_refresh">Refresh KeX status</string>
+    <string name="nh_kex_refreshing">Refreshing KeX state...</string>
+    <!-- Sessions card -->
+    <string name="nh_kex_sessions_title">Sessions</string>
+    <string name="nh_kex_sessions_empty_title">No active sessions</string>
+    <string name="nh_kex_sessions_empty_detail">Start the server to create a KeX session.</string>
+    <string name="nh_kex_session_row">%1$s on display %2$s</string>
+    <string name="nh_kex_runbar_running">Running · %1$s</string>
+    <!-- Server form -->
+    <string name="nh_kex_form_title">Server</string>
+    <string name="nh_kex_user_label">User</string>
+    <string name="nh_kex_display_label">Display</string>
+    <string name="nh_kex_localhost_desc">Accept connections from this device only</string>
+    <string name="nh_kex_boot_desc">Write the KeX start command to the NetHunter boot script</string>
+    <string name="nh_kex_delay_desc">Wait before starting to avoid a soft reboot</string>
+    <string name="nh_kex_delay_hint">Delay in seconds</string>
+    <string name="nh_kex_immersive_desc">Hide the status and navigation bars system-wide</string>
+    <!-- Run bar -->
+    <string name="nh_kex_runbar_stopped">Stopped</string>
+    <!-- Advanced section -->
+    <string name="nh_kex_advanced_title">Advanced</string>
+    <string name="nh_kex_vncres_label">KeX server resolution</string>
+    <string name="nh_kex_hdmires_label">Device resolution for HDMI</string>
+    <!-- Resolution dialogs -->
+    <string name="nh_kex_add_hdmi_res_title">Add device resolution</string>
+    <string name="nh_kex_add_vnc_res_title">Add VNC server resolution</string>
+    <string name="nh_kex_field_width">Width</string>
+    <string name="nh_kex_field_height">Height</string>
+    <string name="nh_kex_field_density">Density (ppi)</string>
+    <string name="nh_kex_values_missing">Enter numbers in every field.</string>
+    <string name="nh_kex_width_gt_height_title">Width is larger than height</string>
+    <string name="nh_kex_width_gt_height_msg">A landscape resolution is usually only for tablets; a wrong value can make the device unresponsive.</string>
+    <string name="nh_kex_keep">Keep</string>
+    <string name="nh_kex_back">Back</string>
+    <string name="nh_kex_backup_location">Backup location: %1$s</string>
+    <string name="nh_kex_backup_done">Backup written to %1$s</string>
+    <string name="nh_kex_backup_missing">No backup file found.</string>
+    <string name="nh_kex_restore_done">Resolutions restored.</string>
+    <string name="nh_kex_cant_remove_default">The default resolution cannot be removed.</string>
+    <string name="nh_kex_cant_remove_device">The device resolution cannot be removed.</string>
+    <!-- Start/stop console copy -->
+    <string name="nh_kex_starting">Starting KeX server in the NetHunter terminal...</string>
+    <string name="nh_kex_stopping">Stopping display :%1$s for user %2$s.</string>
+    <string name="nh_kex_already_running">The KeX server is already running.</string>
+    <string name="nh_kex_no_session">There is no active session.</string>
+    <string name="nh_kex_setup_first">No VNC password found. Set up the local server first.</string>
+    <string name="nh_kex_libgcc_resolved">libgcc_s.so.1: %1$s</string>
+    <string name="nh_kex_libgcc_missing">libgcc_s.so.1 not found in the chroot (looked in usr/lib/&lt;triplet&gt;, lib/&lt;triplet&gt;, usr/lib and lib). Start aborted; install libgcc-s1 inside the chroot.</string>
+    <string name="nh_kex_boot_written">Boot script written: %1$s</string>
+    <string name="nh_kex_boot_removed">Boot script removed.</string>
+    <string name="nh_kex_cmd_failed">KeX command failed: %1$s</string>
+    <!-- Audio -->
+    <string name="nh_kex_audio_no_perms">User %1$s lacks the permissions to run the audio service.</string>
+    <string name="nh_kex_audio_enabled">Audio enabled for user %1$s.</string>
+    <string name="nh_kex_audio_disabled">Audio disabled for user %1$s.</string>
+    <string name="nh_kex_audio_installing">The audio script is missing; installing nethunter-utils in the chroot...</string>
+    <!-- Dialogs -->
+    <string name="nh_kex_desktop_title">No desktop environment</string>
+    <string name="nh_kex_desktop_msg">There is no desktop environment installed. Install kali-desktop-xfce?</string>
+    <string name="nh_kex_install">Install</string>
+    <string name="nh_kex_dbus_title">Stop dbus service?</string>
+    <string name="nh_kex_dbus_msg">If you have no more open sessions, dbus can be stopped.</string>
+    <string name="nh_kex_yes">Yes</string>
+    <string name="nh_kex_no">No</string>
+    <string name="nh_kex_confirm_res_title">Keep the changed resolution?</string>
+    <string name="nh_kex_confirm_res_msg">Resetting device resolution in %1$d s</string>
+    <string name="nh_kex_keep_resolution">Keep resolution</string>
+    <string name="nh_kex_del_user_title">Remove Kali user?</string>
+    <string name="nh_kex_del_user_msg">The user %1$s and their home directory will be deleted from the chroot.</string>
+    <!-- Users -->
+    <string name="nh_kex_cant_remove_root">The root user cannot be removed.</string>
+    <!-- Client -->
+    <string name="nh_kex_client_missing">NetHunter KeX client not found.</string>
+    <!-- Console empty state -->
+    <string name="nh_kex_console_empty_title">No output yet</string>
+    <string name="nh_kex_console_empty_detail">Command output and probe results appear here.</string>
+    <!-- END AGENT:s-vnc -->
 </resources>
