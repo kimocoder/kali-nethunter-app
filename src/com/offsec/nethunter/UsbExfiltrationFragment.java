@@ -1,35 +1,27 @@
 package com.offsec.nethunter;
 
-import android.content.ClipData;
-import android.content.ClipboardManager;
 import android.content.Context;
-import android.graphics.Typeface;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.LayoutInflater;
-import android.widget.AdapterView;
-import android.widget.AutoCompleteTextView;
-import android.widget.LinearLayout;
-import android.widget.Toast;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ArrayAdapter;
-import android.widget.Button;
-import android.widget.ScrollView;
-import android.widget.Spinner;
-import android.widget.Switch;
-import android.widget.TextView;
-import android.text.Html;
-import android.app.AlertDialog;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
+import android.widget.AutoCompleteTextView;
+import android.widget.ScrollView;
+import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
+import androidx.core.widget.TextViewCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -37,13 +29,22 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.offsec.nethunter.RecyclerViewAdapter.LootArchiveAdapter;
+import com.offsec.nethunter.command.CommandResult;
+import com.offsec.nethunter.command.OwnedProcess;
+import com.offsec.nethunter.command.RootCommand;
+import com.offsec.nethunter.command.ServiceProbe;
+import com.offsec.nethunter.command.ServiceStatus;
+import com.offsec.nethunter.components.TechEmptyView;
+import com.offsec.nethunter.components.TechStatus;
+import com.offsec.nethunter.databinding.UsbArchiveContentsDialogBinding;
+import com.offsec.nethunter.databinding.UsbArchiveFileItemBinding;
+import com.offsec.nethunter.databinding.UsbExfiltrationFragmentBinding;
+import com.offsec.nethunter.databinding.UsbLootViewerDialogBinding;
 import com.offsec.nethunter.models.LootArchive;
 import com.offsec.nethunter.utils.NhPaths;
-import com.offsec.nethunter.utils.ShellExecuter;
 
 import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.FileReader;
 import java.io.FileWriter;
@@ -52,65 +53,116 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.regex.Pattern;
 
+/**
+ * USB exfiltration screen (issue #415 rebuild). The console mirrors the exfil
+ * log file via the classic 1s root tail poll, rendered into a TechConsoleView
+ * with append semantics; the status card and the run bar read REAL state from
+ * ServiceProbe monitors (listen.py in the chroot, usbtethering on the host).
+ *
+ * Start/stop run through RootCommand.runSync on a process-scoped executor
+ * instead of the observable RootCommand.run: start.sh leaves the chroot
+ * listener and the DHCP tether running as background children, and the
+ * observable runner's setsid supervisor TERM/KILLs its whole group once the
+ * foreground script exits. runSync has no supervisor, so the daemons survive;
+ * in-flight flags are static so rotation cannot double-start an attack.
+ */
 public class UsbExfiltrationFragment extends Fragment {
 
-    private final ShellExecuter exe = new ShellExecuter();
-    private TextView tvLogs;
-    private ScrollView svLogs;
-    private Button btnStart, btnStop, btnDucky, btnViewLoot;
-    private Spinner spLaunchKeys;
-    private Spinner spTargetOS;
-    private Switch swStealthMode;
-    private Switch swAutoInject;
-    private AutoCompleteTextView actvLinuxScript;
-    private AutoCompleteTextView actvWindowsScript;
-    private LinearLayout llLinuxScriptContainer;
-    private LinearLayout llWindowsScriptContainer;
-    private String selectedLinuxScript = "loot.sh";
-    private String selectedWindowsScript = "loot.ps1";
-    private boolean hasAutoInjected = false;
-    private String detectedServerIp = "192.168.137.1"; // Store detected RNDIS IP for HID injection
-    private final Handler mainHandler = new Handler(Looper.getMainLooper());
-    private final Handler logHandler = new Handler(Looper.getMainLooper());
-    private Runnable logRunnable;
-    private static final String LOG_FILE = NhPaths.SD_PATH + "/nh_files/usb_exfil/usb_exfil.log";
+    private static final String EXFIL_FILES_DIR = NhPaths.SD_PATH + "/nh_files/usb_exfil/";
+    private static final String LOG_FILE = EXFIL_FILES_DIR + "usb_exfil.log";
     private static final String LOOT_DIR = "/sdcard/usb_exfil_loot";
     private static final String PREF_FILE = "com.offsec.nethunter";
-    private static final String PREF_IS_RUNNING = "is_usb_exfil_running";
     private static final String PREF_STEALTH_MODE = "usb_exfil_stealth_mode";
     private static final String PREF_AUTO_INJECT = "usb_exfil_auto_inject";
+    private static final String DEFAULT_RNDIS_IP = "192.168.137.1";
+
+    private static final long POLL_INTERVAL_MS = 1000L;
+    private static final int TAIL_LINES = 500;
+    private static final int SCRIPT_TIMEOUT_S = 600;
+    private static final int INJECT_TIMEOUT_S = 120;
+    private static final int QUICK_TIMEOUT_S = 30;
+    private static final int LOG_WRITE_TIMEOUT_S = 10;
+    private static final int FILE_VIEW_CHAR_LIMIT = 100_000;
+    private static final int POLL_FAILURES_FOR_ERROR = 6;
+
+    /** One op at a time, process-scoped so rotation cannot double-fire them. */
+    private static final ExecutorService OPS = Executors.newSingleThreadExecutor(r -> {
+        Thread thread = new Thread(r, "usb-exfil-ops");
+        thread.setDaemon(true);
+        return thread;
+    });
+    /** Log writes only; never queues behind a long attack script. */
+    private static final ExecutorService LOG_OPS = Executors.newSingleThreadExecutor(r -> {
+        Thread thread = new Thread(r, "usb-exfil-log");
+        thread.setDaemon(true);
+        return thread;
+    });
+    private static final AtomicBoolean ATTACK_OP = new AtomicBoolean(false);
+    private static final AtomicBoolean INJECT_OP = new AtomicBoolean(false);
+    private static final Pattern ANSI = Pattern.compile("\\u001B\\[[0-;]*[a-zA-Z]");
+
+    private UsbExfiltrationFragmentBinding binding;
+
+    private final ServiceProbe.Monitor listenerMonitor = ServiceProbe.monitor("listen.py");
+    private final ServiceProbe.Monitor tetherMonitor = ServiceProbe.monitor("usbtethering");
+    private ServiceStatus listenerStatus = ServiceStatus.UNKNOWN;
+    private ServiceStatus tetherStatus = ServiceStatus.UNKNOWN;
+
+    private boolean attackCommandActive = false;
+    private boolean injectActive = false;
+
+    private String selectedLinuxScript = "loot.sh";
+    private String selectedWindowsScript = "loot.ps1";
+    private int launchKeysSelection = 0;
+    private boolean hasAutoInjected = false;
+    private volatile String detectedServerIp = DEFAULT_RNDIS_IP;
+
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private Thread pollThread;
+    private volatile boolean polling;
+    private volatile int pollFailures = 0;
+
+    /** The tail window last rendered; the console mirrors exactly this. */
+    private final Object logLock = new Object();
+    private final List<String> renderedLines = new ArrayList<>();
 
     private final ActivityResultLauncher<String[]> pickScriptLauncher =
             registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
-                if (uri != null) {
-                    String selectedTarget = spTargetOS.getSelectedItem().toString();
-                    String targetScript = selectedTarget.equals("Linux") ? "loot.sh" : "loot.ps1";
-                    String dstPath = NhPaths.SD_PATH + "/nh_files/usb_exfil/" + targetScript;
-
-                    try {
-                        InputStream in = requireContext().getContentResolver().openInputStream(uri);
-                        FileOutputStream out = new FileOutputStream(dstPath);
+                if (uri == null || getActivity() == null) return;
+                final Context context = getActivity().getApplicationContext();
+                final boolean linux = binding != null && binding.chipTargetLinux.isChecked();
+                final String targetScript = linux ? "loot.sh" : "loot.ps1";
+                final String dstPath = EXFIL_FILES_DIR + targetScript;
+                LOG_OPS.execute(() -> {
+                    try (InputStream in = context.getContentResolver().openInputStream(uri);
+                         FileOutputStream out = new FileOutputStream(dstPath)) {
                         byte[] buffer = new byte[8192];
                         int read;
                         while ((read = in.read(buffer)) != -1) {
                             out.write(buffer, 0, read);
                         }
-                        in.close();
-                        out.close();
-
-                        appendLog("[*] Custom script loaded successfully");
-                        if (selectedTarget.equals("Linux")) {
-                            selectedLinuxScript = "Custom";
-                            actvLinuxScript.setText("Custom", false);
-                        } else {
-                            selectedWindowsScript = "Custom";
-                            actvWindowsScript.setText("Custom", false);
-                        }
                     } catch (IOException e) {
-                        appendLog("[-] Error loading custom script: " + e.getMessage());
+                        appendLog(context.getString(R.string.nh_exfil_log_custom_error, String.valueOf(e.getMessage())));
+                        return;
                     }
-                }
+                    appendLog(context.getString(R.string.nh_exfil_log_custom_loaded));
+                    mainHandler.post(() -> {
+                        if (binding == null) return;
+                        String customLabel = getString(R.string.nh_exfil_script_custom_loaded);
+                        if (linux) {
+                            selectedLinuxScript = customLabel;
+                            binding.actvLinuxScript.setText(customLabel, false);
+                        } else {
+                            selectedWindowsScript = customLabel;
+                            binding.actvWindowsScript.setText(customLabel, false);
+                        }
+                    });
+                });
             });
 
     public static UsbExfiltrationFragment newInstance() {
@@ -120,115 +172,120 @@ public class UsbExfiltrationFragment extends Fragment {
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        return inflater.inflate(R.layout.usb_exfiltration_fragment, container, false);
+        binding = UsbExfiltrationFragmentBinding.inflate(inflater, container, false);
+        return binding.getRoot();
     }
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-
-        btnStart = view.findViewById(R.id.btn_exfil_start);
-        btnStop = view.findViewById(R.id.btn_exfil_stop);
-        btnDucky = view.findViewById(R.id.btn_exfil_ducky);
-        btnViewLoot = view.findViewById(R.id.btn_view_loot);
-        spLaunchKeys = view.findViewById(R.id.sp_launch_keys);
-        spTargetOS = view.findViewById(R.id.sp_target_os);
-        swStealthMode = view.findViewById(R.id.sw_stealth_mode);
-        swAutoInject = view.findViewById(R.id.sw_auto_inject);
-        llLinuxScriptContainer = view.findViewById(R.id.ll_linux_script_container);
-        llWindowsScriptContainer = view.findViewById(R.id.ll_windows_script_container);
-        actvLinuxScript = view.findViewById(R.id.actv_linux_script);
-        actvWindowsScript = view.findViewById(R.id.actv_windows_script);
-        Button btnCopyLogs = view.findViewById(R.id.btn_copy_logs);
-        Button btnClearLogs = view.findViewById(R.id.btn_clear_logs);
-        tvLogs = view.findViewById(R.id.tv_logs);
-        svLogs = view.findViewById(R.id.sv_logs);
-
         setHasOptionsMenu(true);
+        RootCommand.init(requireContext());   // idempotent; foundation owns the canonical call
 
-        // Populate Spinner
-        String[] options = new String[]{
-                "Run Dialog (Alt + F2 / Win + R)",
-                "Terminal (Ctrl + Alt + T)",
-                "Terminal (Super + T)"
-        };
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_spinner_dropdown_item, options);
-        spLaunchKeys.setAdapter(adapter);
+        // Launch keys dropdown (payload trigger)
+        String[] launchKeys = getResources().getStringArray(R.array.nh_exfil_launch_keys);
+        ArrayAdapter<String> keysAdapter = new ArrayAdapter<>(requireContext(),
+                android.R.layout.simple_list_item_1, launchKeys);
+        binding.actvLaunchKeys.setAdapter(keysAdapter);
+        binding.actvLaunchKeys.setText(launchKeys[0], false);
+        binding.actvLaunchKeys.setOnItemClickListener((parent, v, position, id) -> launchKeysSelection = position);
 
-        // Populate Target Spinner
-        String[] targets = new String[]{"Linux", "Windows"};
-        ArrayAdapter<String> targetAdapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_spinner_dropdown_item, targets);
-        spTargetOS.setAdapter(targetAdapter);
+        // Script dropdowns are filled off-thread (sdcard listing)
+        OPS.execute(this::populateScriptDropdowns);
 
-        // Populate script dropdowns
-        populateScriptDropdown(actvLinuxScript, "scripts_linux");
-        populateScriptDropdown(actvWindowsScript, "scripts_windows");
-
-        // Show/hide script selection based on target OS
-        spTargetOS.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                String target = parent.getItemAtPosition(position).toString();
-                if (target.equals("Linux")) {
-                    llLinuxScriptContainer.setVisibility(View.VISIBLE);
-                    llWindowsScriptContainer.setVisibility(View.GONE);
-                } else {
-                    llLinuxScriptContainer.setVisibility(View.GONE);
-                    llWindowsScriptContainer.setVisibility(View.VISIBLE);
-                }
-            }
-
-            @Override
-            public void onNothingSelected(AdapterView<?> parent) {}
-        });
-
-        // Handle script selection
-        actvLinuxScript.setOnItemClickListener((parent, view1, position, id) -> {
-            String selected = parent.getItemAtPosition(position).toString();
-            if (selected.equals("Custom...")) {
+        final String customOption = getString(R.string.nh_exfil_script_custom);
+        binding.actvLinuxScript.setOnItemClickListener((parent, v, position, id) -> {
+            String selected = (String) parent.getItemAtPosition(position);
+            if (selected.equals(customOption)) {
                 pickScriptLauncher.launch(new String[]{"*/*"});
             } else {
                 selectedLinuxScript = selected;
             }
         });
-
-        actvWindowsScript.setOnItemClickListener((parent, view1, position, id) -> {
-            String selected = parent.getItemAtPosition(position).toString();
-            if (selected.equals("Custom...")) {
+        binding.actvWindowsScript.setOnItemClickListener((parent, v, position, id) -> {
+            String selected = (String) parent.getItemAtPosition(position);
+            if (selected.equals(customOption)) {
                 pickScriptLauncher.launch(new String[]{"*/*"});
             } else {
                 selectedWindowsScript = selected;
             }
         });
 
-        btnStart.setOnClickListener(v -> startExfilAttack());
-        btnStop.setOnClickListener(v -> stopExfilAttack());
-        btnDucky.setOnClickListener(v -> injectDucky());
-        btnViewLoot.setOnClickListener(v -> showLootViewer());
-        btnCopyLogs.setOnClickListener(v -> copyLogs());
-        btnClearLogs.setOnClickListener(v -> clearLogs());
+        binding.chipGroupTarget.setOnCheckedStateChangeListener((group, checkedIds) -> {
+            if (binding == null) return;
+            boolean linux = binding.chipTargetLinux.isChecked();
+            binding.tilLinuxScript.setVisibility(linux ? View.VISIBLE : View.GONE);
+            binding.tilWindowsScript.setVisibility(linux ? View.GONE : View.VISIBLE);
+        });
 
-        // Restore state
-        android.content.SharedPreferences prefs = requireActivity().getSharedPreferences(PREF_FILE, android.content.Context.MODE_PRIVATE);
-        boolean isRunning = prefs.getBoolean(PREF_IS_RUNNING, false);
-        updateButtonStates(isRunning);
+        SharedPreferences prefs = requireActivity().getSharedPreferences(PREF_FILE, Context.MODE_PRIVATE);
+        binding.rowStealth.setCheckedQuietly(prefs.getBoolean(PREF_STEALTH_MODE, true));
+        binding.rowAutoInject.setCheckedQuietly(prefs.getBoolean(PREF_AUTO_INJECT, true));
+        binding.rowStealth.setOnCheckedChangeListener((row, checked) ->
+                prefs.edit().putBoolean(PREF_STEALTH_MODE, checked).apply());
+        binding.rowAutoInject.setOnCheckedChangeListener((row, checked) ->
+                prefs.edit().putBoolean(PREF_AUTO_INJECT, checked).apply());
 
-        swStealthMode.setChecked(prefs.getBoolean(PREF_STEALTH_MODE, true));
-        swAutoInject.setChecked(prefs.getBoolean(PREF_AUTO_INJECT, true));
+        binding.btnExfilDucky.setOnClickListener(v -> injectDucky());
+        binding.btnViewLoot.setOnClickListener(v -> showLootViewer());
+        binding.btnCopyLogs.setOnClickListener(v -> copyLogs());
+        binding.consoleEmpty.setDetail(getString(R.string.nh_exfil_console_empty_detail));
+        binding.consoleEmpty.setRetryListener(() -> OPS.execute(this::pollOnce));
+        updateConsoleEmpty();
 
-        swStealthMode.setOnCheckedChangeListener((buttonView, isChecked) ->
-                prefs.edit().putBoolean(PREF_STEALTH_MODE, isChecked).apply());
-
-        swAutoInject.setOnCheckedChangeListener((buttonView, isChecked) ->
-                prefs.edit().putBoolean(PREF_AUTO_INJECT, isChecked).apply());
-
-        logRunnable = new Runnable() {
-            @Override
-            public void run() {
-                updateLogView();
-                logHandler.postDelayed(this, 1000);
+        binding.runbar.setOnRunListener(() -> {
+            if (listenerStatus == ServiceStatus.ON) {
+                stopExfilAttack();
+            } else {
+                startExfilAttack();
             }
-        };
+        });
+        binding.runbar.setSecondaryListener(this::clearLogs);
+        binding.runbar.setStatus(TechStatus.UNKNOWN);
+
+        listenerMonitor.live().observe(getViewLifecycleOwner(), status -> {
+            listenerStatus = status;
+            if (binding != null) {
+                binding.statusListener.setStatus(toTechStatus(status));
+                syncRunbar();
+            }
+        });
+        tetherMonitor.live().observe(getViewLifecycleOwner(), status -> {
+            tetherStatus = status;
+            if (binding != null) {
+                binding.statusTether.setStatus(toTechStatus(status));
+                syncRunbar();
+            }
+        });
+        syncRunbar();
+
+        // Restore the gateway IP from a previous run so HID injection works
+        // even after the screen (or the app) was rotated away.
+        OPS.execute(() -> {
+            String ip = extractGatewayIpFromLogs();
+            if (ip != null) detectedServerIp = ip;
+        });
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        startLogMonitor();
+        listenerMonitor.refresh();
+        tetherMonitor.refresh();
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        stopLogMonitor();
+    }
+
+    @Override
+    public void onDestroyView() {
+        mainHandler.removeCallbacksAndMessages(null);
+        binding = null;
+        super.onDestroyView();
     }
 
     @Override
@@ -239,387 +296,562 @@ public class UsbExfiltrationFragment extends Fragment {
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-        int id = item.getItemId();
-        if (id == R.id.action_info) {
+        if (item.getItemId() == R.id.action_info) {
             showInfoDialog();
             return true;
         }
         return super.onOptionsItemSelected(item);
     }
 
-    @Override
-    public void onResume() {
-        super.onResume();
-        startLogMonitor();
-    }
+    // ---------- Real state ----------
 
-    @Override
-    public void onPause() {
-        super.onPause();
-        stopLogMonitor();
-    }
-
-    private void startLogMonitor() {
-        logHandler.removeCallbacks(logRunnable);
-        logHandler.post(logRunnable);
-    }
-
-    private void stopLogMonitor() {
-        logHandler.removeCallbacks(logRunnable);
-    }
-
-    private void updateLogView() {
-        new Thread(() -> {
-            // Read last 500 lines of log
-            String cmd = "tail -n 500 " + LOG_FILE;
-            String content = exe.RunAsRootOutput(cmd);
-            if (content != null) {
-                mainHandler.post(() -> {
-                    if (tvLogs != null) {
-                        CharSequence formatted = formatLog(content);
-                        String currentText = tvLogs.getText().toString();
-                        if (!currentText.equals(formatted.toString())) {
-                            tvLogs.setText(formatted);
-                            scrollToBottom();
-                            checkAutoInject(content);
-                        }
-                    }
-                });
-            }
-        }).start();
-    }
-
-    private void checkAutoInject(String logs) {
-        if (swAutoInject != null && swAutoInject.isChecked() && !hasAutoInjected) {
-            // MUST wait for "Target ip address" - this confirms DHCP lease is fully assigned
-            // "DHCPACK" appears too early before the network is ready
-            if (logs.contains("Target ip address")) {
-                hasAutoInjected = true;
-                appendLog("[*] Auto-Injecting Ducky Payload (DHCP Lease Confirmed)...");
-                // Small delay to ensure network stack is fully ready
-                mainHandler.postDelayed(() -> injectDucky(), 2000);
-            }
+    private static TechStatus toTechStatus(ServiceStatus status) {
+        switch (status) {
+            case ON: return TechStatus.ON;
+            case OFF: return TechStatus.OFF;
+            case RUNNING: return TechStatus.RUNNING;
+            case ERROR: return TechStatus.ERROR;
+            default: return TechStatus.UNKNOWN;
         }
     }
 
-    private void scrollToBottom() {
-        try {
-            if (svLogs != null) {
-                // Post with delay to ensure layout is complete before scrolling
-                svLogs.postDelayed(() -> svLogs.fullScroll(View.FOCUS_DOWN), 100);
-            }
-        } catch (Exception e) {
-            // Ignore layout errors during scrolling
+    /** Run bar label and status come from the probe + command state, never button text. */
+    private void syncRunbar() {
+        if (binding == null) return;
+        boolean busy = attackCommandActive || injectActive;
+        binding.runbar.setBusy(busy);
+        binding.runbar.setRunEnabled(!attackCommandActive);
+        boolean active = listenerStatus == ServiceStatus.ON;
+        binding.runbar.setRunLabel(active ? R.string.nh_exfil_run_stop : R.string.nh_exfil_run_start);
+        if (busy) return;   // keep the starting/stopping/injecting text
+        if (listenerStatus == ServiceStatus.ERROR) {
+            binding.runbar.setStatus(TechStatus.ERROR, getString(R.string.nh_exfil_state_listener_error));
+        } else if (active) {
+            binding.runbar.setStatus(TechStatus.RUNNING, getString(R.string.nh_exfil_state_active));
+        } else {
+            binding.runbar.setStatus(TechStatus.OFF, getString(R.string.nh_exfil_state_idle));
         }
     }
 
-    private void appendLog(String message) {
-        // Log to file so it appears in monitor
-        new Thread(() -> {
-            exe.RunAsRoot("echo '" + message + "' >> " + LOG_FILE);
-        }).start();
+    private void setAttackBusy(@StringRes int statusRes) {
+        attackCommandActive = true;
+        if (binding != null) {
+            binding.runbar.setBusy(true);
+            binding.runbar.setRunEnabled(false);
+            binding.runbar.setStatusText(statusRes);
+        }
+    }
 
+    private void finishAttackOp(@StringRes int errorStatusRes) {
+        ATTACK_OP.set(false);
         mainHandler.post(() -> {
-            if (tvLogs != null) {
-                tvLogs.append(formatLog("\n" + message));
-                scrollToBottom();
+            attackCommandActive = false;
+            if (binding == null) return;
+            binding.runbar.setBusy(false);
+            binding.runbar.setRunEnabled(true);
+            if (errorStatusRes != 0) {
+                binding.runbar.setStatus(TechStatus.ERROR, getString(errorStatusRes));
+            } else {
+                syncRunbar();
+            }
+            listenerMonitor.refresh();
+            tetherMonitor.refresh();
+            scheduleDelayedMonitorRefresh();
+        });
+    }
+
+    /** The chroot listener takes a while to come up; re-probe after it settles. */
+    private void scheduleDelayedMonitorRefresh() {
+        mainHandler.postDelayed(() -> {
+            listenerMonitor.refresh();
+            tetherMonitor.refresh();
+        }, 10_000L);
+        mainHandler.postDelayed(() -> {
+            listenerMonitor.refresh();
+            tetherMonitor.refresh();
+        }, 30_000L);
+    }
+
+    // ---------- Start / stop ----------
+
+    private void startExfilAttack() {
+        if (ATTACK_OP.getAndSet(true)) return;
+        hasAutoInjected = false;
+        final boolean linux = binding != null && binding.chipTargetLinux.isChecked();
+        final String target = linux ? "lnx" : "win";
+        setAttackBusy(R.string.nh_exfil_state_starting);
+        appendLog(getString(R.string.nh_exfil_log_starting));
+
+        OPS.execute(() -> {
+            Context context = appContext();
+            if (context == null) {
+                finishAttackOp(0);
+                return;
+            }
+
+            // The app syncs these files to the sdcard at startup
+            if (!new File(EXFIL_FILES_DIR + "listen.py").exists()) {
+                appendLog(context.getString(R.string.nh_exfil_log_listen_missing, EXFIL_FILES_DIR));
+                appendLog(context.getString(R.string.nh_exfil_log_sync_hint));
+                finishAttackOp(R.string.nh_exfil_state_start_failed);
+                return;
+            }
+
+            String scriptPath = NhPaths.APP_SCRIPTS_PATH + "/usb_exfil/start.sh";
+            appendLog(context.getString(R.string.nh_exfil_log_executing, scriptPath));
+            CommandResult result = RootCommand.runSync(SCRIPT_TIMEOUT_S,
+                    "chmod 755 " + scriptPath,
+                    "sh " + scriptPath + " " + NhPaths.APP_SCRIPTS_PATH + " " + target);
+            appendOutputLines(result.stdout);
+            if (!result.isSuccess()) {
+                appendLog(result.describeFailure());
+                finishAttackOp(R.string.nh_exfil_state_start_failed);
+                return;
+            }
+            appendLog(context.getString(R.string.nh_exfil_log_rndis_active));
+            appendLog(context.getString(R.string.nh_exfil_log_listener_starting));
+
+            // Gateway IP the usbtethering script configured; the payload needs it.
+            // The tether script logs IP_GW asynchronously, so give it a moment.
+            String rndisIp = extractGatewayIpFromLogs();
+            for (int attempt = 0; rndisIp == null && attempt < 5; attempt++) {
+                try {
+                    Thread.sleep(2000L);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    break;
+                }
+                rndisIp = extractGatewayIpFromLogs();
+            }
+            if (rndisIp == null) {
+                appendLog(context.getString(R.string.nh_exfil_log_gateway_default, DEFAULT_RNDIS_IP));
+                rndisIp = DEFAULT_RNDIS_IP;
+            } else {
+                appendLog(context.getString(R.string.nh_exfil_log_gateway_found, rndisIp));
+            }
+            detectedServerIp = rndisIp;
+
+            String scriptDir = target.equals("lnx") ? "scripts_linux" : "scripts_windows";
+            String selectedScript = target.equals("lnx") ? selectedLinuxScript : selectedWindowsScript;
+            String targetScript = target.equals("lnx") ? "loot.sh" : "loot.ps1";
+            String customOption = context.getString(R.string.nh_exfil_script_custom);
+            String customLoaded = context.getString(R.string.nh_exfil_script_custom_loaded);
+            if (!selectedScript.equals(customOption) && !selectedScript.equals(customLoaded)) {
+                String srcPath = EXFIL_FILES_DIR + scriptDir + "/" + selectedScript;
+                String dstPath = EXFIL_FILES_DIR + targetScript;
+                RootCommand.runSync(QUICK_TIMEOUT_S, "cp " + OwnedProcess.quote(srcPath)
+                        + " " + OwnedProcess.quote(dstPath));
+                injectIpIntoScript(dstPath, rndisIp);
+                appendLog(context.getString(R.string.nh_exfil_log_using_script, selectedScript));
+            } else if (selectedScript.equals(customLoaded)) {
+                appendLog(context.getString(R.string.nh_exfil_log_using_custom));
+            }
+
+            appendLog(context.getString(R.string.nh_exfil_log_monitoring, LOG_FILE));
+            finishAttackOp(0);
+        });
+    }
+
+    private void stopExfilAttack() {
+        if (ATTACK_OP.getAndSet(true)) return;
+        setAttackBusy(R.string.nh_exfil_state_stopping);
+        appendLog(getString(R.string.nh_exfil_log_stopping));
+
+        OPS.execute(() -> {
+            Context context = appContext();
+            if (context == null) {
+                finishAttackOp(0);
+                return;
+            }
+            String scriptPath = NhPaths.APP_SCRIPTS_PATH + "/usb_exfil/stop.sh";
+            CommandResult result = RootCommand.runSync(SCRIPT_TIMEOUT_S,
+                    "chmod 755 " + scriptPath,
+                    "sh " + scriptPath + " " + NhPaths.APP_SCRIPTS_PATH);
+            appendOutputLines(result.stdout);
+            if (!result.isSuccess()) {
+                appendLog(result.describeFailure());
+                finishAttackOp(R.string.nh_exfil_state_stop_failed);
+                return;
+            }
+            appendLog(context.getString(R.string.nh_exfil_log_stopped));
+            finishAttackOp(0);
+        });
+    }
+
+    // ---------- Ducky payload (HID injection) ----------
+
+    private void injectDucky() {
+        if (binding == null || INJECT_OP.getAndSet(true)) return;
+        final boolean linux = binding.chipTargetLinux.isChecked();
+        final boolean stealth = binding.rowStealth.isChecked();
+        final int keysIndex = launchKeysSelection;
+
+        injectActive = true;
+        binding.btnExfilDucky.setEnabled(false);
+        binding.runbar.setBusy(true);
+        binding.runbar.setStatusText(R.string.nh_exfil_state_injecting);
+        appendLog(getString(R.string.nh_exfil_log_injecting,
+                getString(linux ? R.string.nh_exfil_target_linux : R.string.nh_exfil_target_windows),
+                String.valueOf(stealth)));
+
+        OPS.execute(() -> {
+            Context context = appContext();
+            if (context == null) {
+                finishInject(0);
+                return;
+            }
+            try {
+                String launchKeys = keysIndex == 1 ? "CTRL ALT t" : keysIndex == 2 ? "GUI t" : "ALT F2";
+                String duckyFilename = linux ? "ducky_linux.txt" : "ducky_windows.txt";
+                String duckyScriptPath = EXFIL_FILES_DIR + duckyFilename;
+                String tempDuckyPath = EXFIL_FILES_DIR + "ducky_temp.txt";
+                String convertedScriptPath = EXFIL_FILES_DIR + "ducky_out.sh";
+
+                if (!new File("/dev/hidg0").exists()) {
+                    appendLog(context.getString(R.string.nh_exfil_log_hid_missing));
+                    finishInject(R.string.nh_exfil_state_inject_failed);
+                    return;
+                }
+
+                // Prepare the ducky script: replace placeholders in the template
+                StringBuilder content = new StringBuilder();
+                try (BufferedReader reader = new BufferedReader(new FileReader(duckyScriptPath))) {
+                    String line;
+                    while ((line = reader.readLine()) != null) {
+                        content.append(line
+                                .replace("{{LAUNCH_KEYS}}", launchKeys)
+                                .replace("{{WIN_HIDDEN}}", stealth ? "-W Hidden" : "")
+                                .replace("{{LNX_HIDE}}", stealth ? " & exit" : "")
+                                .replace("{{SERVER_IP}}", detectedServerIp))
+                                .append("\n");
+                    }
+                } catch (IOException e) {
+                    appendLog(context.getString(R.string.nh_exfil_log_template_error, String.valueOf(e.getMessage())));
+                    finishInject(R.string.nh_exfil_state_inject_failed);
+                    return;
+                }
+
+                // Reuse the converted payload when the prepared script is unchanged
+                boolean cacheValid = false;
+                File tempFile = new File(tempDuckyPath);
+                File outFile = new File(convertedScriptPath);
+                if (tempFile.exists() && outFile.exists() && outFile.length() > 0) {
+                    StringBuilder oldContent = new StringBuilder();
+                    try (BufferedReader reader = new BufferedReader(new FileReader(tempFile))) {
+                        String line;
+                        while ((line = reader.readLine()) != null) {
+                            oldContent.append(line).append("\n");
+                        }
+                    } catch (IOException e) {
+                        appendLog(context.getString(R.string.nh_exfil_log_cache_error, String.valueOf(e.getMessage())));
+                    }
+                    if (content.toString().trim().equals(oldContent.toString().trim())) {
+                        cacheValid = true;
+                    } else {
+                        appendLog(context.getString(R.string.nh_exfil_log_cache_changed));
+                    }
+                } else {
+                    appendLog(context.getString(R.string.nh_exfil_log_cache_missing));
+                }
+
+                String command;
+                if (cacheValid) {
+                    appendLog(context.getString(R.string.nh_exfil_log_cache_hit));
+                    command = "sh " + OwnedProcess.quote(convertedScriptPath);
+                } else {
+                    try (FileWriter writer = new FileWriter(tempDuckyPath)) {
+                        writer.write(content.toString());
+                    } catch (IOException e) {
+                        appendLog(context.getString(R.string.nh_exfil_log_payload_error, String.valueOf(e.getMessage())));
+                        finishInject(R.string.nh_exfil_state_inject_failed);
+                        return;
+                    }
+                    appendLog(context.getString(R.string.nh_exfil_log_generated, launchKeys));
+                    appendLog(context.getString(R.string.nh_exfil_log_converting));
+                    command = "sh " + OwnedProcess.quote(NhPaths.APP_SCRIPTS_PATH + "/duckyconverter")
+                            + " -i " + OwnedProcess.quote(tempDuckyPath)
+                            + " -o " + OwnedProcess.quote(convertedScriptPath)
+                            + " -l us && sh " + OwnedProcess.quote(convertedScriptPath);
+                }
+
+                appendLog(context.getString(R.string.nh_exfil_log_injecting_run));
+                CommandResult result = RootCommand.runSync(INJECT_TIMEOUT_S,
+                        "chmod 666 /dev/hidg0 && " + command);
+                appendOutputLines(result.stdout);
+                if (!result.isSuccess()) {
+                    appendLog(result.describeFailure());
+                    finishInject(R.string.nh_exfil_state_inject_failed);
+                    return;
+                }
+                appendLog(context.getString(R.string.nh_exfil_log_inject_done));
+                finishInject(0);
+            } catch (RuntimeException e) {
+                appendLog(String.valueOf(e.getMessage()));
+                finishInject(R.string.nh_exfil_state_inject_failed);
             }
         });
     }
 
-    private CharSequence formatLog(String text) {
-        if (text == null) return "";
-        // Remove ANSI escape codes
-        String cleanText = text.replaceAll("\\u001B\\[[0-9;]*[a-zA-Z]", "");
-
-        StringBuilder formattedHtml = new StringBuilder();
-        String[] lines = cleanText.split("\n");
-
-        for (String line : lines) {
-            if (line.contains("Attack complete")) {
-                formattedHtml.append("<font color='#FFD700'><b>").append(line).append("</b></font><br>");
-            } else if (line.startsWith("[+]")) {
-                formattedHtml.append("<font color='#00FF00'>").append(line).append("</font><br>");
-            } else if (line.startsWith("[!]")) {
-                formattedHtml.append("<font color='#FFA500'>").append(line).append("</font><br>");
-            } else if (line.startsWith("[-]")) {
-                formattedHtml.append("<font color='#FFA500'>").append(line).append("</font><br>");
-            } else if (line.startsWith("[*]")) {
-                formattedHtml.append(line).append("<br>");
+    private void finishInject(@StringRes int errorStatusRes) {
+        INJECT_OP.set(false);
+        mainHandler.post(() -> {
+            injectActive = false;
+            if (binding == null) return;
+            binding.btnExfilDucky.setEnabled(true);
+            if (errorStatusRes != 0 && !attackCommandActive) {
+                binding.runbar.setBusy(false);
+                binding.runbar.setStatus(TechStatus.ERROR, getString(errorStatusRes));
             } else {
-                formattedHtml.append(line).append("<br>");
+                syncRunbar();
+            }
+        });
+    }
+
+    // ---------- Log mirror: 1s root tail poll into the console ----------
+
+    private void startLogMonitor() {
+        stopLogMonitor();
+        polling = true;
+        pollThread = new Thread(this::pollLoop, "usb-exfil-poll");
+        pollThread.start();
+    }
+
+    private void stopLogMonitor() {
+        polling = false;
+        if (pollThread != null) {
+            pollThread.interrupt();
+            pollThread = null;
+        }
+    }
+
+    private void pollLoop() {
+        while (polling) {
+            try {
+                pollOnce();
+                Thread.sleep(POLL_INTERVAL_MS);
+            } catch (InterruptedException e) {
+                return;
             }
         }
-        return Html.fromHtml(formattedHtml.toString());
+    }
+
+    private void pollOnce() {
+        CommandResult result = RootCommand.runSync(LOG_WRITE_TIMEOUT_S + 2,
+                "tail -n " + TAIL_LINES + " " + LOG_FILE);
+        if (!result.isSuccess()) {
+            if (!new File(LOG_FILE).exists()) {
+                // Fresh install or nothing ever ran: an empty log, not an error
+                pollFailures = 0;
+                boolean hadLines;
+                synchronized (logLock) {
+                    hadLines = !renderedLines.isEmpty();
+                    renderedLines.clear();
+                }
+                if (hadLines) {
+                    mainHandler.post(() -> renderPolledLines(true, new ArrayList<>(), ""));
+                }
+                return;
+            }
+            pollFailures++;
+            if (pollFailures == POLL_FAILURES_FOR_ERROR) {
+                mainHandler.post(this::updateConsoleEmpty);
+            }
+            return;
+        }
+        pollFailures = 0;
+        List<String> newLines = splitLogLines(result.stdout);
+
+        final boolean reset;
+        final List<String> delta = new ArrayList<>();
+        synchronized (logLock) {
+            reset = computeTailDelta(renderedLines, newLines, delta);
+            if (reset) {
+                renderedLines.clear();
+                renderedLines.addAll(newLines);
+            } else {
+                renderedLines.addAll(delta);
+            }
+            while (renderedLines.size() > TAIL_LINES) {
+                renderedLines.remove(0);
+            }
+        }
+        if (!reset && delta.isEmpty()) return;
+
+        final String raw = result.stdout;
+        mainHandler.post(() -> renderPolledLines(reset, delta, raw));
+    }
+
+    /** Appends only what the tail window grew by; resets when the log rotated or cleared. */
+    private static boolean computeTailDelta(List<String> oldLines, List<String> newLines,
+                                            List<String> delta) {
+        if (newLines.isEmpty()) {
+            return !oldLines.isEmpty();
+        }
+        if (oldLines.isEmpty()) {
+            delta.addAll(newLines);
+            return true;
+        }
+        int common = Math.min(oldLines.size(), newLines.size());
+        while (common > 0
+                && !oldLines.get(oldLines.size() - common).equals(newLines.get(newLines.size() - common))) {
+            common--;
+        }
+        if (common == 0) {
+            delta.addAll(newLines);
+            return true;
+        }
+        for (int i = common; i < newLines.size(); i++) {
+            delta.add(newLines.get(i));
+        }
+        return false;
+    }
+
+    private static List<String> splitLogLines(String content) {
+        List<String> lines = new ArrayList<>();
+        if (content == null || content.isEmpty()) return lines;
+        for (String line : content.split("\n")) {
+            String clean = ANSI.matcher(line).replaceAll("").trim();
+            if (!clean.isEmpty()) {
+                lines.add(clean);
+            }
+        }
+        return lines;
+    }
+
+    private void renderPolledLines(boolean reset, List<String> delta, String raw) {
+        if (binding == null) return;
+        if (reset) {
+            binding.console.setLines(delta);
+        } else {
+            for (String line : delta) {
+                binding.console.appendLine(line);
+            }
+        }
+        updateConsoleEmpty();
+        checkAutoInject(raw);
+    }
+
+    private void updateConsoleEmpty() {
+        if (binding == null) return;
+        boolean empty = binding.console.getLines().isEmpty();
+        binding.console.setVisibility(empty ? View.GONE : View.VISIBLE);
+        binding.consoleEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
+        if (empty) {
+            boolean failing = pollFailures >= POLL_FAILURES_FOR_ERROR;
+            binding.consoleEmpty.setTone(failing ? TechEmptyView.TONE_ERROR : TechEmptyView.TONE_EMPTY);
+            binding.consoleEmpty.setTitle(getString(failing
+                    ? R.string.nh_exfil_console_error_title
+                    : R.string.nh_exfil_console_empty_title));
+            binding.consoleEmpty.setDetail(getString(failing
+                    ? R.string.nh_exfil_console_error_detail
+                    : R.string.nh_exfil_console_empty_detail));
+            binding.consoleEmpty.showRetry(failing);
+        }
+    }
+
+    /**
+     * Waits for "Target ip address" — the DHCP lease being fully assigned
+     * (DHCPACK alone appears too early, before the network is ready).
+     */
+    private void checkAutoInject(String logs) {
+        if (binding == null) return;
+        if (binding.rowAutoInject.isChecked() && !hasAutoInjected && logs.contains("Target ip address")) {
+            hasAutoInjected = true;
+            appendLog(getString(R.string.nh_exfil_log_auto_inject));
+            mainHandler.postDelayed(this::injectDucky, 2000L);
+        }
+    }
+
+    /** Narration goes to the log file so the poll (and the mirror) carries it. */
+    private void appendLog(String message) {
+        String flat = message == null ? "" : message.replace("\r", " ").replace("\n", " ").trim();
+        if (flat.isEmpty()) return;
+        final String quoted = OwnedProcess.quote(flat);
+        Runnable write = () -> RootCommand.runSync(LOG_WRITE_TIMEOUT_S,
+                "echo " + quoted + " >> " + LOG_FILE);
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            LOG_OPS.execute(write);
+        } else {
+            write.run();
+        }
+    }
+
+    private void appendOutputLines(String stdout) {
+        if (stdout == null || stdout.isEmpty()) return;
+        for (String line : stdout.split("\n")) {
+            if (!line.trim().isEmpty()) {
+                appendLog(line.trim());
+            }
+        }
     }
 
     private void clearLogs() {
-        if (tvLogs != null) {
-            tvLogs.setText("");
-        }
-        new Thread(() -> {
-            exe.RunAsRoot("echo '' > " + LOG_FILE);
-        }).start();
+        OPS.execute(() -> {
+            RootCommand.runSync(LOG_WRITE_TIMEOUT_S, "echo '' > " + LOG_FILE);
+            synchronized (logLock) {
+                renderedLines.clear();
+            }
+            mainHandler.post(() -> {
+                if (binding == null) return;
+                binding.console.clear();
+                updateConsoleEmpty();
+            });
+        });
     }
 
     private void copyLogs() {
-        if (tvLogs != null) {
-            String logs = tvLogs.getText().toString();
-            if (!logs.isEmpty()) {
-                ClipboardManager clipboard = (ClipboardManager) requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
-                ClipData clip = ClipData.newPlainText("NetHunter Logs", logs);
-                clipboard.setPrimaryClip(clip);
-                Toast.makeText(requireContext(), "Logs copied to clipboard", Toast.LENGTH_SHORT).show();
-            } else {
-                Toast.makeText(requireContext(), "No logs to copy", Toast.LENGTH_SHORT).show();
-            }
+        if (binding == null) return;
+        if (binding.console.getLines().isEmpty()) {
+            NhPaths.showMessage(requireContext(), getString(R.string.nh_exfil_logs_empty));
+            return;
         }
+        binding.console.copyToClipboard(requireContext());
     }
 
-    private void updateButtonStates(boolean isRunning) {
-        if (btnStart == null || btnStop == null) return;
+    // ---------- Script dropdowns ----------
 
-        if (isRunning) {
-            // Running: Start dimmed, Stop normal
-            btnStart.setAlpha(0.5f);
-            btnStop.setAlpha(1.0f);
-        } else {
-            // Stopped: Start normal, Stop dimmed
-            btnStart.setAlpha(1.0f);
-            btnStop.setAlpha(0.5f);
-        }
+    private void populateScriptDropdowns() {
+        Context context = appContext();
+        if (context == null) return;
+        final List<String> linuxScripts = listScripts(context, "scripts_linux");
+        final List<String> windowsScripts = listScripts(context, "scripts_windows");
+        mainHandler.post(() -> {
+            if (binding == null) return;
+            bindScriptDropdown(binding.actvLinuxScript, linuxScripts, true);
+            bindScriptDropdown(binding.actvWindowsScript, windowsScripts, false);
+        });
     }
 
-    private void startExfilAttack() {
-        updateButtonStates(true);
-        requireActivity().getSharedPreferences(PREF_FILE, android.content.Context.MODE_PRIVATE)
-                .edit().putBoolean(PREF_IS_RUNNING, true).apply();
-        hasAutoInjected = false;
-        appendLog("[*] Starting USB Exfilitration Attack...");
-        new Thread(() -> {
-            String selectedTarget = spTargetOS.getSelectedItem().toString().equals("Linux") ? "lnx" : "win";
-
-            // Check if files exist in SD card (they should be synced by App startup)
-            String sdPath = NhPaths.SD_PATH + "/nh_files/usb_exfil/";
-            if (!new File(sdPath + "listen.py").exists()) {
-                appendLog("[-] Error: listen.py not found in " + sdPath);
-                appendLog("[!] Please restart the app to sync files.");
-                return;
-            }
-
-            // Execute start script FIRST - it enables RNDIS and starts usbtethering
-            // The script is in APP_SD_FILES_PATH/usb_exfil/start.sh
-            String scriptPath = NhPaths.APP_SD_FILES_PATH + "/usb_exfil/start.sh";
-            exe.RunAsRoot("chmod 755 " + scriptPath);
-            appendLog("[*] Executing: " + scriptPath);
-
-            String out = exe.RunAsRootOutput("sh " + scriptPath + " " + NhPaths.APP_SCRIPTS_PATH + " " + selectedTarget);
-            appendLog("[+] Output: " + out);
-            appendLog("[*] RNDIS should be active.");
-            appendLog("[*] Python listener should be running in chroot.");
-
-            // Extract gateway IP from usbtethering logs
-            // The usbtethering script logs the gateway IP it configured
-            String rndisIp = extractGatewayIpFromLogs();
-            if (rndisIp == null || rndisIp.isEmpty()) {
-                appendLog("[-] Warning: Could not extract gateway IP from logs, using default 192.168.137.1");
-                rndisIp = "192.168.137.1";
-            } else {
-                appendLog("[+] Gateway IP from usbtethering: " + rndisIp);
-            }
-
-            // Store for HID injection
-            detectedServerIp = rndisIp;
-
-            // Copy selected script to loot.sh or loot.ps1 and inject the IP
-            String scriptDir = selectedTarget.equals("lnx") ? "scripts_linux" : "scripts_windows";
-            String selectedScript = selectedTarget.equals("lnx") ? selectedLinuxScript : selectedWindowsScript;
-            String targetScript = selectedTarget.equals("lnx") ? "loot.sh" : "loot.ps1";
-
-            if (!selectedScript.equals("Custom...") && !selectedScript.equals("Custom")) {
-                String srcPath = NhPaths.SD_PATH + "/nh_files/usb_exfil/" + scriptDir + "/" + selectedScript;
-                String dstPath = NhPaths.SD_PATH + "/nh_files/usb_exfil/" + targetScript;
-                exe.RunAsRoot("cp " + srcPath + " " + dstPath);
-
-                // Inject the detected RNDIS IP into the script
-                injectIpIntoScript(dstPath, rndisIp);
-
-                appendLog("[*] Using script: " + selectedScript);
-            } else if (selectedScript.equals("Custom")) {
-                appendLog("[*] Using custom script");
-            }
-
-            appendLog("[*] Monitoring " + LOG_FILE + "...");
-        }).start();
-    }
-
-    private void stopExfilAttack() {
-        updateButtonStates(false);
-        requireActivity().getSharedPreferences(PREF_FILE, android.content.Context.MODE_PRIVATE)
-                .edit().putBoolean(PREF_IS_RUNNING, false).apply();
-        appendLog("[*] Stopping Attack...");
-        new Thread(() -> {
-             String scriptPath = NhPaths.APP_SD_FILES_PATH + "/usb_exfil/stop.sh";
-             exe.RunAsRoot("chmod 755 " + scriptPath);
-             exe.RunAsRootOutput("sh " + scriptPath + " " + NhPaths.APP_SCRIPTS_PATH);
-             appendLog("[+] Stopped.");
-        }).start();
-    }
-
-    private void showInfoDialog() {
-        new AlertDialog.Builder(requireContext())
-                .setTitle(R.string.info)
-                .setMessage(R.string.usb_exfil_description)
-                .setPositiveButton(android.R.string.ok, null)
-                .show();
-    }
-
-    private void injectDucky() {
-        String selected = spLaunchKeys.getSelectedItem().toString();
-        String launchKeys = "ALT F2";
-        if (selected.contains("Alt + F2")) launchKeys = "ALT F2";
-        else if (selected.contains("Ctrl + Alt + T")) launchKeys = "CTRL ALT t";
-        else if (selected.contains("Super + T")) launchKeys = "GUI t";
-
-        final String finalLaunchKeys = launchKeys;
-
-        String selectedTarget = spTargetOS.getSelectedItem().toString();
-        String duckyFilename = selectedTarget.equals("Linux") ? "ducky_linux.txt" : "ducky_windows.txt";
-        boolean isStealth = swStealthMode.isChecked();
-
-        appendLog("[*] Injecting Ducky Payload for " + selectedTarget + " (Stealth: " + isStealth + ")...");
-        new Thread(() -> {
-             String duckyScriptPath = NhPaths.SD_PATH + "/nh_files/usb_exfil/" + duckyFilename;
-             String tempDuckyPath = NhPaths.SD_PATH + "/nh_files/usb_exfil/ducky_temp.txt";
-             String convertedScriptPath = NhPaths.SD_PATH + "/nh_files/usb_exfil/ducky_out.sh";
-
-             // Check if HID interface exists
-             if (!new File("/dev/hidg0").exists()) {
-                 appendLog("[-] Error: /dev/hidg0 not found. Is HID enabled?");
-                 return;
-             }
-
-             // Ensure permissions
-             exe.RunAsRoot("chmod 666 /dev/hidg0");
-
-             // 0. Prepare Ducky Script (Replace Placeholders)
-             StringBuilder content = new StringBuilder();
-             try {
-                 BufferedReader reader = new BufferedReader(new FileReader(duckyScriptPath));
-                 String line;
-                 while ((line = reader.readLine()) != null) {
-                     String processedLine = line.replace("{{LAUNCH_KEYS}}", finalLaunchKeys)
-                             .replace("{{WIN_HIDDEN}}", isStealth ? "-W Hidden" : "")
-                             .replace("{{LNX_HIDE}}", isStealth ? " & exit" : "")
-                             .replace("{{SERVER_IP}}", detectedServerIp);
-                     content.append(processedLine).append("\n");
-                 }
-                 reader.close();
-             } catch (IOException e) {
-                 appendLog("[-] Error reading template: " + e.getMessage());
-                 return;
-             }
-
-             // Caching Check
-             boolean cacheValid = false;
-             File tempFile = new File(tempDuckyPath);
-             File outFile = new File(convertedScriptPath);
-
-             if (tempFile.exists() && outFile.exists() && outFile.length() > 0) {
-                 StringBuilder oldContent = new StringBuilder();
-                 try (BufferedReader br = new BufferedReader(new FileReader(tempFile))) {
-                     String line;
-                     while ((line = br.readLine()) != null) {
-                         oldContent.append(line).append("\n");
-                     }
-                 } catch (IOException e) {
-                     appendLog("[-] Error reading cache: " + e.getMessage());
-                 }
-
-                 if (content.toString().trim().equals(oldContent.toString().trim())) {
-                     cacheValid = true;
-                 } else {
-                     appendLog("[*] Script content changed. Regenerating...");
-                 }
-             } else {
-                 appendLog("[*] Cache missing or invalid.");
-             }
-
-             if (cacheValid) {
-                 appendLog("[*] Cache hit: Skipping conversion.");
-             } else {
-                 try {
-                     FileWriter writer = new FileWriter(tempDuckyPath);
-                     writer.write(content.toString());
-                     writer.close();
-                     appendLog("[*] Generated payload with trigger: " + finalLaunchKeys);
-                 } catch (IOException e) {
-                     appendLog("[-] Error writing payload: " + e.getMessage());
-                     return;
-                 }
-
-                 // 1. Convert Ducky Script to Shell Script (Use temp file)
-                 String convertCmd = "sh " + NhPaths.APP_SCRIPTS_PATH + "/duckyconverter -i " + tempDuckyPath +
-                                " -o " + convertedScriptPath + " -l us";
-
-                 appendLog("[*] Converting payload...");
-                 int convertResult = exe.RunAsRootReturnValue(convertCmd);
-
-                 if (convertResult != 0) {
-                     appendLog("[-] Error: Conversion failed.");
-                     return;
-                 }
-                 appendLog("[+] Conversion successful.");
-             }
-
-             // 2. Execute the converted script
-             appendLog("[*] Executing payload...");
-             String runCmd = "sh " + convertedScriptPath;
-             String out = exe.RunAsRootOutput(runCmd);
-             appendLog("[+] Execution finished.");
-             appendLog("[+] Output: " + out);
-        }).start();
-    }
-
-    private void populateScriptDropdown(AutoCompleteTextView dropdown, String subdirectory) {
+    private List<String> listScripts(Context context, String subdirectory) {
         List<String> scripts = new ArrayList<>();
-
-        // Check SD card (user can add custom scripts here)
-        File sdScriptDir = new File(NhPaths.SD_PATH + "/nh_files/usb_exfil/" + subdirectory);
-        if (sdScriptDir.exists() && sdScriptDir.isDirectory()) {
-            File[] files = sdScriptDir.listFiles();
+        File scriptDir = new File(EXFIL_FILES_DIR + subdirectory);
+        if (scriptDir.exists() && scriptDir.isDirectory()) {
+            File[] files = scriptDir.listFiles();
             if (files != null) {
-                for (File f : files) {
-                    if (!f.isDirectory() && !f.getName().startsWith(".")) {
-                        scripts.add(f.getName());
+                for (File file : files) {
+                    if (!file.isDirectory() && !file.getName().startsWith(".")) {
+                        scripts.add(file.getName());
                     }
                 }
             }
         }
-
-        // Fallback: if directory doesn't exist yet, show default script
         if (scripts.isEmpty()) {
-            String defaultScript = subdirectory.equals("scripts_linux") ? "loot.sh" : "loot.ps1";
-            scripts.add(defaultScript);
-            appendLog("[!] Script directory not found. App restart required to sync new scripts.");
+            // Directory not synced yet; offer the shipped default
+            scripts.add(subdirectory.equals("scripts_linux") ? "loot.sh" : "loot.ps1");
+            appendLog(context.getString(R.string.nh_exfil_log_scripts_missing));
         }
+        Collections.sort(scripts);
+        scripts.add(context.getString(R.string.nh_exfil_script_custom));
+        return scripts;
+    }
 
-        // Add "Custom..." option to allow file picker
-        scripts.add("Custom...");
-
-        Collections.sort(scripts.subList(0, scripts.size() - 1)); // Sort except last "Custom..."
-
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(
-                requireContext(),
-                android.R.layout.simple_list_item_1,
-                scripts
-        );
+    private void bindScriptDropdown(AutoCompleteTextView dropdown, List<String> scripts, boolean linux) {
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(),
+                android.R.layout.simple_list_item_1, scripts);
         dropdown.setAdapter(adapter);
-
-        // Set default selection
-        if (!scripts.isEmpty() && !scripts.get(0).equals("Custom...")) {
+        if (!scripts.isEmpty() && !scripts.get(0).equals(getString(R.string.nh_exfil_script_custom))) {
             dropdown.setText(scripts.get(0), false);
-            if (subdirectory.equals("scripts_linux")) {
+            if (linux) {
                 selectedLinuxScript = scripts.get(0);
             } else {
                 selectedWindowsScript = scripts.get(0);
@@ -627,300 +859,336 @@ public class UsbExfiltrationFragment extends Fragment {
         }
     }
 
+    // ---------- Loot viewer ----------
+
     private void showLootViewer() {
-        List<LootArchive> archives = getLootArchives();
+        OPS.execute(() -> {
+            final List<LootArchive> archives = getLootArchives();
+            mainHandler.post(() -> {
+                if (binding == null || !isAdded()) return;
+                Context context = requireContext();
+                UsbLootViewerDialogBinding sheet = UsbLootViewerDialogBinding.inflate(getLayoutInflater());
+                final LootArchiveAdapter[] adapterHolder = new LootArchiveAdapter[1];
+                adapterHolder[0] = new LootArchiveAdapter(context, archives,
+                        new LootArchiveAdapter.LootArchiveListener() {
+                            @Override
+                            public void onViewArchive(LootArchive archive) {
+                                viewArchiveContents(archive);
+                            }
 
-        if (archives.isEmpty()) {
-            Toast.makeText(requireContext(), "No loot collected yet", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        View dialogView = getLayoutInflater().inflate(R.layout.usb_loot_viewer_dialog, null);
-        RecyclerView recyclerView = dialogView.findViewById(R.id.rv_loot_archives);
-        Button btnClose = dialogView.findViewById(R.id.btn_close_loot_viewer);
-
-        final LootArchiveAdapter[] adapterHolder = new LootArchiveAdapter[1];
-        adapterHolder[0] = new LootArchiveAdapter(requireContext(), archives,
-                new LootArchiveAdapter.LootArchiveListener() {
-                    @Override
-                    public void onViewArchive(LootArchive archive) {
-                        viewArchiveContents(archive);
-                    }
-
-                    @Override
-                    public void onDeleteArchive(LootArchive archive) {
-                        confirmDeleteArchive(archive, archives, adapterHolder[0]);
-                    }
-                });
-
-        recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
-        recyclerView.setAdapter(adapterHolder[0]);
-
-        BottomSheetDialog dialog = new BottomSheetDialog(requireContext());
-        dialog.setContentView(dialogView);
-        btnClose.setOnClickListener(v -> dialog.dismiss());
-        dialog.show();
+                            @Override
+                            public void onDeleteArchive(LootArchive archive) {
+                                confirmDeleteArchive(archive, archives, adapterHolder[0], sheet);
+                            }
+                        });
+                sheet.rvLootArchives.setLayoutManager(new LinearLayoutManager(context));
+                sheet.rvLootArchives.setAdapter(adapterHolder[0]);
+                boolean empty = archives.isEmpty();
+                sheet.rvLootArchives.setVisibility(empty ? View.GONE : View.VISIBLE);
+                sheet.lootEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
+                if (empty) {
+                    sheet.lootEmpty.setDetail(getString(R.string.nh_exfil_loot_empty_detail));
+                }
+                BottomSheetDialog dialog = new BottomSheetDialog(context);
+                dialog.setContentView(sheet.getRoot());
+                sheet.btnCloseLootViewer.setOnClickListener(v -> dialog.dismiss());
+                dialog.show();
+            });
+        });
     }
 
     private List<LootArchive> getLootArchives() {
         List<LootArchive> archives = new ArrayList<>();
         File lootDir = new File(LOOT_DIR);
-
         if (lootDir.exists() && lootDir.isDirectory()) {
             File[] files = lootDir.listFiles();
             if (files != null) {
-                for (File f : files) {
-                    if (f.isFile() && (f.getName().startsWith("loot_"))) {
-                        archives.add(new LootArchive(f));
+                for (File file : files) {
+                    if (file.isFile() && file.getName().startsWith("loot_")) {
+                        archives.add(new LootArchive(file));
                     }
                 }
             }
         }
-
-        // Sort by timestamp descending (newest first)
         Collections.sort(archives, (a, b) -> Long.compare(b.getTimestamp(), a.getTimestamp()));
         return archives;
     }
 
-    private void confirmDeleteArchive(LootArchive archive, List<LootArchive> archives, LootArchiveAdapter adapter) {
-        new MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Delete Archive")
-                .setMessage("Are you sure you want to delete " + archive.getFilename() + "?")
-                .setPositiveButton("Delete", (dialog, which) -> {
-                    if (archive.getFile().delete()) {
-                        archives.remove(archive);
-                        adapter.notifyDataSetChanged();
-                        Toast.makeText(requireContext(), "Archive deleted", Toast.LENGTH_SHORT).show();
-                    } else {
-                        Toast.makeText(requireContext(), "Failed to delete archive", Toast.LENGTH_SHORT).show();
-                    }
-                })
-                .setNegativeButton("Cancel", null)
+    private void confirmDeleteArchive(LootArchive archive, List<LootArchive> archives,
+                                      LootArchiveAdapter adapter, UsbLootViewerDialogBinding sheet) {
+        if (!isAdded()) return;
+        new MaterialAlertDialogBuilder(requireContext(), R.style.DialogStyleCompat)
+                .setTitle(R.string.nh_exfil_loot_delete_title)
+                .setMessage(getString(R.string.nh_exfil_loot_delete_message, archive.getFilename()))
+                .setPositiveButton(R.string.delete, (dialog, which) -> deleteArchive(archive, archives, adapter, sheet))
+                .setNegativeButton(R.string.cancel, null)
                 .show();
+    }
+
+    private void deleteArchive(LootArchive archive, List<LootArchive> archives,
+                               LootArchiveAdapter adapter, UsbLootViewerDialogBinding sheet) {
+        OPS.execute(() -> {
+            CommandResult result = RootCommand.runSync(QUICK_TIMEOUT_S,
+                    "rm -f " + OwnedProcess.quote(archive.getFile().getAbsolutePath()));
+            mainHandler.post(() -> {
+                if (!isAdded()) return;
+                if (!result.isSuccess()) {
+                    appendLog(result.describeFailure());
+                    NhPaths.showMessage(requireContext(), getString(R.string.nh_exfil_loot_delete_failed));
+                    return;
+                }
+                appendLog(getString(R.string.nh_exfil_log_loot_deleted, archive.getFilename()));
+                archives.remove(archive);
+                adapter.notifyDataSetChanged();
+                boolean empty = archives.isEmpty();
+                sheet.rvLootArchives.setVisibility(empty ? View.GONE : View.VISIBLE);
+                sheet.lootEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
+            });
+        });
     }
 
     private void viewArchiveContents(LootArchive archive) {
-        new Thread(() -> {
-            // Extract file list from archive
+        OPS.execute(() -> {
+            Context context = appContext();
+            if (context == null) return;
+            String filename = archive.getFilename();
+            String path = OwnedProcess.quote(archive.getFile().getAbsolutePath());
+            boolean isZip;
             String listCmd;
-            boolean isZip = false;
-            if (archive.getFilename().endsWith(".tar.gz")) {
-                listCmd = "tar -tzf " + archive.getFile().getAbsolutePath();
-            } else if (archive.getFilename().endsWith(".zip")) {
-                listCmd = "unzip -l " + archive.getFile().getAbsolutePath();
+            if (filename.endsWith(".tar.gz")) {
+                listCmd = "tar -tzf " + path;
+                isZip = false;
+            } else if (filename.endsWith(".zip")) {
+                listCmd = "unzip -l " + path;
                 isZip = true;
             } else {
-                mainHandler.post(() ->
-                        Toast.makeText(requireContext(), "Unsupported archive format", Toast.LENGTH_SHORT).show()
-                );
+                appendLog(context.getString(R.string.nh_exfil_archive_unsupported) + ": " + filename);
+                mainHandler.post(() -> {
+                    if (isAdded()) {
+                        NhPaths.showMessage(requireContext(), getString(R.string.nh_exfil_archive_unsupported));
+                    }
+                });
                 return;
             }
-
-            String fileList = exe.RunAsRootOutput(listCmd);
-            if (fileList == null || fileList.isEmpty()) {
-                mainHandler.post(() ->
-                        Toast.makeText(requireContext(), "Failed to read archive", Toast.LENGTH_SHORT).show()
-                );
+            CommandResult result = RootCommand.runSync(QUICK_TIMEOUT_S, listCmd);
+            if (!result.isSuccess() || result.stdout.trim().isEmpty()) {
+                appendLog(result.describeFailure());
+                mainHandler.post(() -> {
+                    if (isAdded()) {
+                        NhPaths.showMessage(requireContext(), getString(R.string.nh_exfil_archive_read_failed));
+                    }
+                });
                 return;
             }
+            final String[] files = isZip ? parseZipListing(result.stdout) : result.stdout.split("\n");
+            mainHandler.post(() -> showArchiveFilesDialog(archive, files));
+        });
+    }
 
-            String[] files;
-            if (isZip) {
-                // Parse unzip -l output to extract just filenames
-                List<String> fileNames = new ArrayList<>();
-                String[] lines = fileList.split("\n");
-                boolean inFileSection = false;
-                for (String line : lines) {
-                    if (line.contains("----")) {
-                        if (!inFileSection) {
-                            inFileSection = true;
-                        } else {
-                            break; // End of file list
-                        }
-                        continue;
-                    }
-                    if (inFileSection && line.trim().length() > 0) {
-                        // Line format: "  Length      Date    Time    Name"
-                        // We want the last part (filename)
-                        String[] parts = line.trim().split("\\s+");
-                        if (parts.length >= 4) {
-                            String filename = parts[parts.length - 1];
-                            fileNames.add(filename);
-                        }
-                    }
+    /** unzip -l listing: keep only the filename column between the ---- rules. */
+    private static String[] parseZipListing(String listing) {
+        List<String> fileNames = new ArrayList<>();
+        boolean inFileSection = false;
+        for (String line : listing.split("\n")) {
+            if (line.contains("----")) {
+                if (!inFileSection) {
+                    inFileSection = true;
+                } else {
+                    break;
                 }
-                files = fileNames.toArray(new String[0]);
-            } else {
-                files = fileList.split("\n");
+                continue;
             }
-
-            final String[] finalFiles = files;
-            mainHandler.post(() -> showArchiveFilesDialog(archive, finalFiles));
-        }).start();
+            if (inFileSection && !line.trim().isEmpty()) {
+                String[] parts = line.trim().split("\\s+");
+                if (parts.length >= 4) {
+                    fileNames.add(parts[parts.length - 1]);
+                }
+            }
+        }
+        return fileNames.toArray(new String[0]);
     }
 
     private void showArchiveFilesDialog(LootArchive archive, String[] files) {
-        View dialogView = getLayoutInflater().inflate(R.layout.usb_archive_contents_dialog, null);
-        TextView tvTitle = dialogView.findViewById(R.id.tv_archive_title);
-        TextView tvInfo = dialogView.findViewById(R.id.tv_archive_info);
-        RecyclerView recyclerView = dialogView.findViewById(R.id.rv_archive_files);
-        Button btnClose = dialogView.findViewById(R.id.btn_close_archive_viewer);
-
-        tvTitle.setText("Archive: " + archive.getFilename());
-        tvInfo.setText(files.length + " files • " + archive.getFormattedSize());
-
-        // Simple adapter for file list
-        RecyclerView.Adapter<FileViewHolder> adapter = new RecyclerView.Adapter<FileViewHolder>() {
-            @NonNull
-            @Override
-            public FileViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-                View view = LayoutInflater.from(requireContext())
-                        .inflate(R.layout.usb_archive_file_item, parent, false);
-                return new FileViewHolder(view);
-            }
-
-            @Override
-            public void onBindViewHolder(@NonNull FileViewHolder holder, int position) {
-                String filename = files[position];
-                holder.tvFileName.setText(filename);
-                holder.tvFileSize.setText(filename.endsWith("/") ? "Directory" : "File");
-
-                // Allow viewing text files
-                if (!filename.endsWith("/") && isTextFile(filename)) {
-                    holder.itemView.setOnClickListener(v -> viewFileContents(archive, filename));
-                }
-            }
-
-            @Override
-            public int getItemCount() {
-                return files.length;
-            }
-        };
-
-        recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
-        recyclerView.setAdapter(adapter);
-
-        BottomSheetDialog dialog = new BottomSheetDialog(requireContext());
-        dialog.setContentView(dialogView);
-        btnClose.setOnClickListener(v -> dialog.dismiss());
+        if (binding == null || !isAdded()) return;
+        Context context = requireContext();
+        UsbArchiveContentsDialogBinding sheet = UsbArchiveContentsDialogBinding.inflate(getLayoutInflater());
+        sheet.tvArchiveTitle.setText(getString(R.string.nh_exfil_archive_title, archive.getFilename()));
+        sheet.tvArchiveInfo.setText(getString(R.string.nh_exfil_archive_info, files.length,
+                archive.getFormattedSize()));
+        sheet.rvArchiveFiles.setLayoutManager(new LinearLayoutManager(context));
+        sheet.rvArchiveFiles.setAdapter(new ArchiveFilesAdapter(archive, files));
+        boolean empty = files.length == 0;
+        sheet.rvArchiveFiles.setVisibility(empty ? View.GONE : View.VISIBLE);
+        sheet.archiveEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
+        BottomSheetDialog dialog = new BottomSheetDialog(context);
+        dialog.setContentView(sheet.getRoot());
+        sheet.btnCloseArchiveViewer.setOnClickListener(v -> dialog.dismiss());
         dialog.show();
     }
 
-    private boolean isTextFile(String filename) {
-        return filename.endsWith(".txt") || filename.endsWith(".log") ||
-                filename.endsWith(".conf") || filename.endsWith(".sh") ||
-                filename.endsWith(".py") || filename.endsWith(".xml") ||
-                filename.endsWith(".json") || filename.endsWith(".ini");
+    private class ArchiveFilesAdapter extends RecyclerView.Adapter<ArchiveFilesAdapter.Row> {
+        private final LootArchive archive;
+        private final String[] files;
+
+        ArchiveFilesAdapter(LootArchive archive, String[] files) {
+            this.archive = archive;
+            this.files = files;
+        }
+
+        @NonNull
+        @Override
+        public Row onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            return new Row(UsbArchiveFileItemBinding.inflate(
+                    LayoutInflater.from(parent.getContext()), parent, false));
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull Row holder, int position) {
+            final String filename = files[position];
+            holder.binding.tvFileName.setText(filename);
+            holder.binding.tvFileSize.setText(getString(filename.endsWith("/")
+                    ? R.string.nh_exfil_archive_entry_dir
+                    : R.string.nh_exfil_archive_entry_file));
+            if (!filename.endsWith("/") && isTextFile(filename)) {
+                holder.binding.getRoot().setOnClickListener(v -> viewFileContents(archive, filename));
+            } else {
+                holder.binding.getRoot().setOnClickListener(null);
+                holder.binding.getRoot().setClickable(false);
+            }
+        }
+
+        @Override
+        public int getItemCount() {
+            return files.length;
+        }
+
+        class Row extends RecyclerView.ViewHolder {
+            final UsbArchiveFileItemBinding binding;
+
+            Row(UsbArchiveFileItemBinding binding) {
+                super(binding.getRoot());
+                this.binding = binding;
+            }
+        }
+    }
+
+    private static boolean isTextFile(String filename) {
+        return filename.endsWith(".txt") || filename.endsWith(".log")
+                || filename.endsWith(".conf") || filename.endsWith(".sh")
+                || filename.endsWith(".py") || filename.endsWith(".xml")
+                || filename.endsWith(".json") || filename.endsWith(".ini");
     }
 
     private void viewFileContents(LootArchive archive, String filename) {
-        new Thread(() -> {
-            // Extract and read file contents
-            String extractCmd;
-            String tmpFile = "/sdcard/.tmp_loot_view.txt";
-
-            if (archive.getFilename().endsWith(".tar.gz")) {
-                extractCmd = "tar -xzf " + archive.getFile().getAbsolutePath() +
-                        " -O " + filename + " > " + tmpFile;
-            } else {
-                extractCmd = "unzip -p " + archive.getFile().getAbsolutePath() +
-                        " " + filename + " > " + tmpFile;
+        OPS.execute(() -> {
+            Context context = appContext();
+            if (context == null) return;
+            String path = OwnedProcess.quote(archive.getFile().getAbsolutePath());
+            String extractCmd = archive.getFilename().endsWith(".tar.gz")
+                    ? "tar -xzf " + path + " -O " + OwnedProcess.quote(filename)
+                    : "unzip -p " + path + " " + OwnedProcess.quote(filename);
+            CommandResult result = RootCommand.runSync(QUICK_TIMEOUT_S, extractCmd);
+            if (!result.isSuccess()) {
+                appendLog(result.describeFailure());
+                mainHandler.post(() -> {
+                    if (isAdded()) {
+                        NhPaths.showMessage(requireContext(), getString(R.string.nh_exfil_archive_read_failed));
+                    }
+                });
+                return;
             }
-
-            exe.RunAsRoot(extractCmd);
-            String content = exe.RunAsRootOutput("cat " + tmpFile);
-            exe.RunAsRoot("rm " + tmpFile);
-
-            mainHandler.post(() -> showFileContentDialog(filename, content));
-        }).start();
+            String content = result.stdout;
+            boolean truncated = false;
+            if (content.length() > FILE_VIEW_CHAR_LIMIT) {
+                content = content.substring(0, FILE_VIEW_CHAR_LIMIT);
+                truncated = true;
+            }
+            final String shown = truncated
+                    ? content + "\n\n" + context.getString(R.string.nh_exfil_file_view_truncated, FILE_VIEW_CHAR_LIMIT)
+                    : content;
+            mainHandler.post(() -> {
+                if (isAdded()) {
+                    showFileContentDialog(filename, shown);
+                }
+            });
+        });
     }
 
     private void showFileContentDialog(String filename, String content) {
-        ScrollView scrollView = new ScrollView(requireContext());
         TextView textView = new TextView(requireContext());
+        TextViewCompat.setTextAppearance(textView, R.style.Tech_Text_Mono);
         textView.setText(content);
         textView.setTextIsSelectable(true);
-        textView.setTypeface(Typeface.MONOSPACE);
-        textView.setPadding(16, 16, 16, 16);
+        int pad = (int) getResources().getDimension(R.dimen.system_space_md);
+        textView.setPadding(pad, pad, pad, pad);
+        ScrollView scrollView = new ScrollView(requireContext());
         scrollView.addView(textView);
 
-        new MaterialAlertDialogBuilder(requireContext())
+        new MaterialAlertDialogBuilder(requireContext(), R.style.DialogStyleCompat)
                 .setTitle(filename)
                 .setView(scrollView)
-                .setPositiveButton("Close", null)
+                .setPositiveButton(R.string.nh_exfil_loot_close, null)
                 .show();
     }
 
-    private static class FileViewHolder extends RecyclerView.ViewHolder {
-        TextView tvFileName, tvFileSize;
+    // ---------- Helpers ----------
 
-        public FileViewHolder(View view) {
-            super(view);
-            tvFileName = view.findViewById(R.id.tv_file_name);
-            tvFileSize = view.findViewById(R.id.tv_file_size);
-        }
+    private void showInfoDialog() {
+        new MaterialAlertDialogBuilder(requireContext(), R.style.DialogStyleCompat)
+                .setTitle(R.string.info)
+                .setMessage(R.string.usb_exfil_description)
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
     }
 
-    /**
-     * Extracts the gateway IP from usbtethering logs.
-     * The usbtethering script logs "IP_GW: <ip>" which is the gateway IP we need.
-     */
+    @Nullable
+    private Context appContext() {
+        Context context = getActivity();
+        return context == null ? null : context.getApplicationContext();
+    }
+
+    /** "IP_GW: <ip>" is what the usbtethering script logs for the RNDIS gateway. */
     private String extractGatewayIpFromLogs() {
         try {
-            // Read the log file and look for IP_GW line
-            String cmd = "grep 'IP_GW:' " + LOG_FILE + " | tail -1 | awk '{print $2}'";
-            String result = exe.RunAsRootOutput(cmd);
-
-            if (result != null && !result.trim().isEmpty()) {
-                String ip = result.trim();
-                // Validate it's a valid IP
-                if (ip.matches("\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}")) {
-                    return ip;
-                }
+            CommandResult result = RootCommand.runSync(QUICK_TIMEOUT_S,
+                    "grep 'IP_GW:' " + LOG_FILE + " | tail -1 | awk '{print $2}'");
+            String ip = result.stdout.trim();
+            if (result.isSuccess() && ip.matches("\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}")) {
+                return ip;
             }
-        } catch (Exception e) {
-            // Fall through to return null
+        } catch (RuntimeException e) {
+            // fall through to the caller's default
         }
-
         return null;
     }
 
-    /**
-     * Injects the detected RNDIS IP into the script by replacing hardcoded IP addresses.
-     */
+    /** Rewrites hardcoded server IPs in the staged loot script to the detected one. */
     private void injectIpIntoScript(String scriptPath, String rndisIp) {
+        Context context = appContext();
+        if (context == null) return;
         try {
-            // Read the script
             File scriptFile = new File(scriptPath);
             if (!scriptFile.exists()) {
-                appendLog("[-] Script file not found: " + scriptPath);
+                appendLog(context.getString(R.string.nh_exfil_log_script_missing, scriptPath));
                 return;
             }
-
-            BufferedReader reader = new BufferedReader(new FileReader(scriptFile));
             StringBuilder content = new StringBuilder();
-            String line;
-            while ((line = reader.readLine()) != null) {
-                content.append(line).append("\n");
+            try (BufferedReader reader = new BufferedReader(new FileReader(scriptFile))) {
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    content.append(line).append("\n");
+                }
             }
-            reader.close();
-
-            String scriptContent = content.toString();
-
-            // Replace hardcoded IPs with detected RNDIS IP
-            // Handle both Linux shell scripts and PowerShell scripts
-            scriptContent = scriptContent.replaceAll("192\\.168\\.137\\.1", rndisIp);
-            scriptContent = scriptContent.replaceAll("SERVER_IP=\"[^\"]*\"", "SERVER_IP=\"" + rndisIp + "\"");
-            scriptContent = scriptContent.replaceAll("\\$SERVER_IP = \"[^\"]*\"", "\\$SERVER_IP = \"" + rndisIp + "\"");
-
-            // Write back to file
-            FileWriter writer = new FileWriter(scriptFile);
-            writer.write(scriptContent);
-            writer.close();
-
-            appendLog("[+] Injected IP " + rndisIp + " into script");
+            String scriptContent = content.toString()
+                    .replaceAll("192\\.168\\.137\\.1", rndisIp)
+                    .replaceAll("SERVER_IP=\"[^\"]*\"", "SERVER_IP=\"" + rndisIp + "\"")
+                    .replaceAll("\\$SERVER_IP = \"[^\"]*\"", "\\$SERVER_IP = \"" + rndisIp + "\"");
+            try (FileWriter writer = new FileWriter(scriptFile)) {
+                writer.write(scriptContent);
+            }
+            appendLog(context.getString(R.string.nh_exfil_log_ip_injected, rndisIp));
         } catch (IOException e) {
-            appendLog("[-] Error injecting IP into script: " + e.getMessage());
+            appendLog(context.getString(R.string.nh_exfil_log_ip_error, String.valueOf(e.getMessage())));
         }
     }
 }
