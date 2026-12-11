@@ -1670,7 +1670,7 @@
     <string name="nh_home_menu_restore_db">Restore database</string>
     <string name="nh_home_menu_reset">Reset to default</string>
     <string name="nh_home_empty_title">No custom commands yet</string>
-    <string name="nh_home_empty_detail">Add an item to pin a command to this screen.</string>
+    <string name="nh_home_empty_detail">Custom command items appear here once added.</string>
     <!-- bottom sheets (add / edit / move / delete) -->
     <string name="nh_home_add_sheet_title">Add item</string>
     <string name="nh_home_edit_sheet_title">Edit item</string>
