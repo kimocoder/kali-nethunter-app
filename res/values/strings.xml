@@ -372,7 +372,7 @@
         <item>rndis0</item>
     </string-array>
     <string name="nmap_all">Enable OS version detection, script scan and traceroute</string>
-    <string name="nmap_ipv6">Enable IPv6</string>
+    <string name="nmap_ipv6">IPv6</string>
     <string name="nmap_timing_template">Timing template</string>
     <string-array name="nmap_timing_array">
         <item>Select timing template</item>
@@ -384,13 +384,13 @@
         <item>Insane</item>
     </string-array>
     <string name="nmap_ports">Ports</string>
-    <string name="nmap_fastmode">Fast mode (fewer ports)</string>
+    <string name="nmap_fastmode">Fast mode</string>
     <string name="nmap_dontrandomize">Don\'t randomize port scan</string>
     <string name="nmap_topports">Top 20 ports</string>
-    <string name="nmap_osdetectenable">Enable OS detection</string>
+    <string name="nmap_osdetectenable">OS detection</string>
     <string name="nmap_servicedetect">Service/version detection</string>
     <string name="nmap_hostdiscovery_ping">Ping scan</string>
-    <string name="nmap_scan_technique">Scan techniques</string>
+    <string name="nmap_scan_technique">Scan technique</string>
     <string-array name="nmap_scantechnique_array">
         <item>Select scan technique</item>
         <item>TCP SYN</item>
@@ -402,7 +402,7 @@
         <item>FIN</item>
         <item>XMAS</item>
     </string-array>
-    <string name="nmap_udpscan">UDP Scan</string>
+    <string name="nmap_udpscan">UDP scan</string>
     <!-- End NMAP -->
 
     <!-- Start PineappleFragment -->
@@ -1662,4 +1662,43 @@
         <item>[ 0.999 ] copy action is on the toolbar and the row below</item>
     </string-array>
     <!-- END AGENT:foundation-components -->
+
+    <!-- AGENT:s-nmap -->
+    <!-- Nmap scan builder (NmapFragment, res/layout/nmap.xml) -->
+    <string name="nh_nmap_status_title">Scan</string>
+    <string name="nh_nmap_target">Target</string>
+    <string name="nh_nmap_status_scan">Scan</string>
+    <string name="nh_nmap_target_not_set">Not set</string>
+    <string name="nh_nmap_status_idle">Idle</string>
+    <string name="nh_nmap_status_running">Running</string>
+    <string name="nh_nmap_status_stopping">Stopping</string>
+    <string name="nh_nmap_status_finished">Finished</string>
+    <string name="nh_nmap_status_error">Error</string>
+    <string name="nh_nmap_status_cancelled">Cancelled</string>
+    <string name="nh_nmap_status_external">In external terminal</string>
+    <string name="nh_nmap_section_setup">Scan setup</string>
+    <string name="nh_nmap_section_options">Scan options</string>
+    <string name="nh_nmap_field_interface">Interface</string>
+    <string name="nh_nmap_cmd_preview">Command preview</string>
+    <string name="nh_nmap_run">Run scan</string>
+    <string name="nh_nmap_stop">Stop scan</string>
+    <string name="nh_nmap_clear">Clear</string>
+    <!-- toggle descriptions: the nmap flag each switch adds -->
+    <string name="nh_nmap_all_label">Aggressive scan</string>
+    <string name="nh_nmap_all_desc">OS detection, version detection, script scan and traceroute (-A)</string>
+    <string name="nh_nmap_ping_desc">Host discovery only, no port scan (-sn)</string>
+    <string name="nh_nmap_sv_desc">Probe open ports for service and version (-sV)</string>
+    <string name="nh_nmap_os_desc">Guess the operating system (-O)</string>
+    <string name="nh_nmap_ipv6_desc">Scan over IPv6 (-6)</string>
+    <string name="nh_nmap_udp_desc">UDP ports instead of TCP (-sU)</string>
+    <string name="nh_nmap_topports_desc">Scan the 20 most common ports (--top-ports 20)</string>
+    <string name="nh_nmap_fastmode_desc">Fewer ports, faster scan (-F)</string>
+    <!-- console lines -->
+    <string name="nh_nmap_line_command">$ %1$s</string>
+    <string name="nh_nmap_line_finished">Scan finished.</string>
+    <string name="nh_nmap_target_required">Enter a target to scan first.</string>
+    <string name="nh_nmap_line_handed_off">Scan handed to the external terminal.</string>
+    <string name="nh_nmap_console_empty_title">No output yet</string>
+    <string name="nh_nmap_console_empty_detail">Run a scan and its output streams here.</string>
+    <!-- END AGENT:s-nmap -->
 </resources>
