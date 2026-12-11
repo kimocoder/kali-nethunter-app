@@ -2,9 +2,7 @@ package com.offsec.nethunter;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.content.pm.PackageManager;
 import android.os.Bundle;
-import android.os.Environment;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -13,43 +11,64 @@ import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
-import android.widget.Button;
 import android.widget.LinearLayout;
-import android.widget.TextView;
-import android.widget.Toast;
 
+import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.android.material.checkbox.MaterialCheckBox;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.offsec.nethunter.RecyclerViewAdapter.NethunterRecyclerViewAdapter;
 import com.offsec.nethunter.RecyclerViewData.NethunterData;
 import com.offsec.nethunter.SQL.NethunterSQL;
+import com.offsec.nethunter.command.CommandResult;
+import com.offsec.nethunter.command.CommandState;
+import com.offsec.nethunter.command.RootCommand;
+import com.offsec.nethunter.components.TechListDialogs;
+import com.offsec.nethunter.databinding.NethunterAddBottomsheetBinding;
+import com.offsec.nethunter.databinding.NethunterBinding;
+import com.offsec.nethunter.databinding.NethunterDeleteBottomsheetBinding;
+import com.offsec.nethunter.databinding.NethunterMoveBottomsheetBinding;
 import com.offsec.nethunter.models.NethunterModel;
 import com.offsec.nethunter.utils.NhPaths;
-import com.offsec.nethunter.utils.ShellExecuter;
+import com.offsec.nethunter.utils.WatchUi;
 
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.SearchView;
+import androidx.core.content.ContextCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.Observer;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
 import static com.offsec.nethunter.R.id.f_nethunter_action_search;
 import static com.offsec.nethunter.R.id.f_nethunter_action_snowfall;
 
 public class NetHunterFragment extends Fragment {
     private static final String ARG_SECTION_NUMBER = "section_number";
-    private NethunterRecyclerViewAdapter nethunterRecyclerViewAdapter;
+    private static final String TAG = "NetHunterFragment";
     private static final AtomicBoolean NH_FILES_COPY_SCHEDULED = new AtomicBoolean(false);
+
+    /** DB backup/restore/reset file work; quick, but disk-bound belongs off the main thread. */
+    private static final ExecutorService DB_EXECUTOR = Executors.newSingleThreadExecutor(r -> {
+        Thread thread = new Thread(r, "nh-home-db");
+        thread.setDaemon(true);
+        return thread;
+    });
+
     private final android.os.Handler nhHandler = new android.os.Handler(android.os.Looper.getMainLooper());
-    private Button refreshButton;
+    private NethunterBinding binding;
+    private NethunterRecyclerViewAdapter nethunterRecyclerViewAdapter;
     private MenuItem snowfallButton;
-    private Button addButton;
-    private Button deleteButton;
-    private Button moveButton;
     private SharedPreferences sharedpreferences;
 
     public static NetHunterFragment newInstance(int sectionNumber) {
@@ -69,12 +88,15 @@ public class NetHunterFragment extends Fragment {
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        return inflater.inflate(R.layout.nethunter, container, false);
+        binding = NethunterBinding.inflate(inflater, container, false);
+        return binding.getRoot();
     }
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+
+        RootCommand.init(requireContext());
 
         androidx.core.view.MenuHost menuHost = requireActivity();
         menuHost.addMenuProvider(new androidx.core.view.MenuProvider() {
@@ -82,9 +104,8 @@ public class NetHunterFragment extends Fragment {
             public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
                 inflater.inflate(R.menu.nethunter, menu);
                 MenuItem searchItem = menu.findItem(R.id.f_nethunter_action_search);
-                sharedpreferences = requireActivity().getSharedPreferences("com.offsec.nethunter", Context.MODE_PRIVATE);
 
-                boolean iswatch = requireActivity().getPackageManager().hasSystemFeature(PackageManager.FEATURE_WATCH);
+                boolean iswatch = WatchUi.isWatch(requireContext());
                 if (iswatch) searchItem.setVisible(false);
 
                 snowfallButton = menu.findItem(R.id.f_nethunter_action_snowfall);
@@ -119,49 +140,66 @@ public class NetHunterFragment extends Fragment {
                     trigger_snowfall();
                     return true;
                 }
+                if (id == R.id.f_nethunter_menu_backupDB || id == R.id.f_nethunter_menu_restoreDB) {
+                    showBackupRestoreDialog();
+                    return true;
+                }
+                if (id == R.id.f_nethunter_menu_ResetToDefault) {
+                    confirmResetToDefault();
+                    return true;
+                }
                 return false;
             }
         }, getViewLifecycleOwner());
 
-        RecyclerView recyclerView = view.findViewById(R.id.f_nethunter_recyclerview);
-        recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        binding.fNethunterRecyclerview.setLayoutManager(new LinearLayoutManager(getContext()));
         // watch: rows scale/fade around the screen centre like the section menu;
         // top/bottom room lets the first and last block reach the centre
-        if (com.offsec.nethunter.utils.WatchUi.isWatch(requireContext())) {
+        boolean iswatch = WatchUi.isWatch(requireContext());
+        if (iswatch) {
             float dp = getResources().getDisplayMetrics().density;
-            recyclerView.setPadding(0, (int) (12 * dp), 0,
+            binding.fNethunterRecyclerview.setPadding(0, (int) (12 * dp), 0,
                     getResources().getDisplayMetrics().heightPixels / 2 - (int) (40 * dp));
-            com.offsec.nethunter.utils.WatchUi.scaleFromCentre(recyclerView, true);
+            WatchUi.scaleFromCentre(binding.fNethunterRecyclerview, true);
         }
+
         List<NethunterModel> initList = NethunterData.getInstance().getNethunterModels(requireContext()).getValue();
         if (initList == null) initList = new ArrayList<>();
         nethunterRecyclerViewAdapter = new NethunterRecyclerViewAdapter(getContext(), initList);
-        recyclerView.setAdapter(nethunterRecyclerViewAdapter);
+        nethunterRecyclerViewAdapter.setOnItemEditListener(this::showEditItemSheet);
+        binding.fNethunterRecyclerview.setAdapter(nethunterRecyclerViewAdapter);
+
+        binding.fNethunterEmpty.setIcon(R.drawable.ic_action_terminal);
+        binding.fNethunterEmpty.setTitle(R.string.nh_home_empty_title);
+        binding.fNethunterEmpty.setDetail(R.string.nh_home_empty_detail);
+
         // Observe data changes and notify adapter
         NethunterData.getInstance().getNethunterModels(requireContext()).observe(getViewLifecycleOwner(), list -> {
             if (nethunterRecyclerViewAdapter != null) nethunterRecyclerViewAdapter.notifyDataSetChanged();
+            updateEmptyState();
         });
+        updateEmptyState();
 
-        // Fix button IDs to match layout
-        refreshButton = view.findViewById(R.id.f_nethunter_refreshButton);
-        addButton = view.findViewById(R.id.f_nethunter_addItemButton);
-        deleteButton = view.findViewById(R.id.f_nethunter_deleteItemButton);
-        moveButton = view.findViewById(R.id.f_nethunter_moveItemButton);
+        binding.fNethunterRefreshButton.setOnClickListener(v -> NethunterData.getInstance().refreshData());
+        binding.fNethunterAddItemButton.setOnClickListener(v -> showAddItemSheet());
+        binding.fNethunterDeleteItemButton.setOnClickListener(v -> onDeleteItem());
+        binding.fNethunterMoveItemButton.setOnClickListener(v -> onMoveItem());
 
-        onRefreshItemSetup();
-        onAddItemSetup();
-        onDeleteItemSetup();
-        onMoveItemSetup();
-
-        // WearOS optimisation
-        TextView NHDesc = view.findViewById(R.id.f_nethunter_banner2);
-        LinearLayout NHButtons = view.findViewById(R.id.f_nethunter_linearlayoutBtn);
-        boolean iswatch = requireActivity().getPackageManager().hasSystemFeature(PackageManager.FEATURE_WATCH);
         sharedpreferences = requireActivity().getSharedPreferences("com.offsec.nethunter", Context.MODE_PRIVATE);
+        // WearOS optimisation: keep the home screen a clean list (pre-existing choice)
         sharedpreferences.edit().putBoolean("running_on_wearos", iswatch).apply();
         if (iswatch) {
-            NHDesc.setVisibility(View.GONE);
-            NHButtons.setVisibility(View.GONE);
+            binding.fNethunterStatusCard.setVisibility(View.GONE);
+            binding.fNethunterActionbar.setVisibility(View.GONE);
+        } else {
+            // edge-to-edge: keep the action row above the gesture/nav area
+            int basePad = getResources().getDimensionPixelSize(R.dimen.system_space_md);
+            ViewCompat.setOnApplyWindowInsetsListener(binding.fNethunterActionbar, (v, insets) -> {
+                androidx.core.graphics.Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()
+                        | WindowInsetsCompat.Type.displayCutout());
+                v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), basePad + bars.bottom);
+                return insets;
+            });
         }
     }
 
@@ -174,97 +212,424 @@ public class NetHunterFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        refreshButton = null;
-        addButton = null;
-        deleteButton = null;
-        moveButton = null;
+        binding = null;
         nethunterRecyclerViewAdapter = null;
+        snowfallButton = null;
     }
 
-    private void onRefreshItemSetup(){
-        refreshButton.setOnClickListener(v -> NethunterData.getInstance().refreshData());
+    /** Empty state per STYLE.md: the list and the empty card never show at once. */
+    private void updateEmptyState() {
+        if (binding == null || nethunterRecyclerViewAdapter == null) return;
+        boolean empty = nethunterRecyclerViewAdapter.getItemCount() == 0;
+        binding.fNethunterEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
+        binding.fNethunterRecyclerview.setVisibility(empty ? View.GONE : View.VISIBLE);
     }
+
+    // ---- item CRUD sheets ----------------------------------------------------
+
+    /** Add sheet: fields + insert position relative to an existing item. */
+    private void showAddItemSheet() {
+        showAddOrEditSheet(-1);
+    }
+
+    /** Edit sheet (long press on an item): same fields, position section hidden. */
+    private void showEditItemSheet(int fullListPosition) {
+        List<NethunterModel> fullList = NethunterData.getInstance().nethunterModelListFull;
+        if (fullList == null || fullListPosition < 0 || fullListPosition >= fullList.size()) {
+            return; // list changed under us; nothing sane left to edit
+        }
+        showAddOrEditSheet(fullListPosition);
+    }
+
+    /**
+     * One sheet for add (position < 0) and edit (position >= 0, index into
+     * nethunterModelListFull). The insert-position section only applies to adds.
+     */
+    private void showAddOrEditSheet(final int editPosition) {
+        final boolean isEdit = editPosition >= 0;
+        List<NethunterModel> fullList = NethunterData.getInstance().nethunterModelListFull;
+        List<NethunterModel> snapshot = (fullList == null) ? new ArrayList<>() : new ArrayList<>(fullList);
+
+        // Build titles for dropdown from snapshot
+        ArrayList<String> titles = new ArrayList<>();
+        for (NethunterModel model : snapshot) titles.add(model.getTitle());
+
+        NethunterAddBottomsheetBinding sheet = NethunterAddBottomsheetBinding.inflate(LayoutInflater.from(requireContext()));
+        sheet.addSheetTitle.setText(isEdit ? R.string.nh_home_edit_sheet_title : R.string.nh_home_add_sheet_title);
+
+        if (isEdit) {
+            NethunterModel current = snapshot.get(editPosition);
+            sheet.addTitleEt.setText(current.getTitle());
+            sheet.addCommandEt.setText(current.getCommand());
+            sheet.addDelimiterEt.setText(current.getDelimiter());
+            sheet.addRunCheckbox.setChecked("1".equals(current.getRunOnCreate()));
+            sheet.addInsertLabel.setVisibility(View.GONE);
+            sheet.addTargetTil.setVisibility(View.GONE);
+            sheet.addPositionGroup.setVisibility(View.GONE);
+        } else {
+            ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_list_item_1, titles);
+            sheet.addTargetActv.setAdapter(adapter);
+            // Defaults
+            if (!titles.isEmpty()) sheet.addTargetActv.setText(titles.get(0), false);
+            sheet.addPositionGroup.check(R.id.add_after);
+        }
+
+        // The three field explanations the legacy edit dialog buried behind FABs
+        sheet.addHowtoBtn.setOnClickListener(x -> {
+            new MaterialAlertDialogBuilder(requireContext(), R.style.DialogStyleCompat)
+                    .setTitle(R.string.nh_home_howto_title)
+                    .setMessage(getString(R.string.nethunter_howtouse_cmd) + "\n\n"
+                            + getString(R.string.nethunter_howtouse_delimiter) + "\n\n"
+                            + getString(R.string.nethunter_howtouse_runoncreate))
+                    .setNegativeButton(R.string.nh_home_close, null)
+                    .show();
+        });
+
+        BottomSheetDialog dialog = new BottomSheetDialog(requireContext());
+        dialog.setContentView(sheet.getRoot());
+
+        sheet.addCancelBtn.setOnClickListener(x -> dialog.dismiss());
+        sheet.addSaveBtn.setOnClickListener(x -> {
+            // Clear previous errors
+            sheet.addTitleTil.setError(null);
+            sheet.addCommandTil.setError(null);
+            sheet.addDelimiterTil.setError(null);
+
+            String titleString = sheet.addTitleEt.getText() == null ? "" : sheet.addTitleEt.getText().toString().trim();
+            String commandString = sheet.addCommandEt.getText() == null ? "" : sheet.addCommandEt.getText().toString().trim();
+            String delimiterString = sheet.addDelimiterEt.getText() == null ? "" : sheet.addDelimiterEt.getText().toString().trim();
+            String runOnCreateString = sheet.addRunCheckbox.isChecked() ? "1" : "0";
+
+            boolean hasError = false;
+            String required = getString(R.string.nh_home_field_required);
+            if (titleString.isEmpty()) { sheet.addTitleTil.setError(required); hasError = true; }
+            if (commandString.isEmpty()) { sheet.addCommandTil.setError(required); hasError = true; }
+            if (delimiterString.isEmpty()) { sheet.addDelimiterTil.setError(required); hasError = true; }
+            if (hasError) return;
+
+            ArrayList<String> dataArrayList = new ArrayList<>();
+            dataArrayList.add(titleString);
+            dataArrayList.add(commandString);
+            dataArrayList.add(delimiterString);
+            dataArrayList.add(runOnCreateString);
+
+            if (isEdit) {
+                NethunterData.getInstance().editData(editPosition, dataArrayList, NethunterSQL.getInstance(requireContext()));
+            } else {
+                // Use current data size at click time to avoid captured non-final variable
+                List<NethunterModel> current = NethunterData.getInstance().nethunterModelListFull;
+                int size = (current == null) ? 0 : current.size();
+
+                String tgtTitle = String.valueOf(sheet.addTargetActv.getText());
+                int targetItemIndex = titles.indexOf(tgtTitle); // -1 if not found in snapshot
+
+                boolean placeBefore = sheet.addPositionGroup.getCheckedButtonId() == R.id.add_before;
+
+                int targetPositionId; // 1-based for DB
+                if (size == 0) {
+                    targetPositionId = 1; // first insert
+                } else {
+                    if (targetItemIndex < 0) {
+                        NhPaths.showMessage(requireContext(), getString(R.string.nh_home_select_target));
+                        return;
+                    }
+                    // 0-based
+                    targetPositionId = targetItemIndex + 1 + (placeBefore ? 0 : 1);
+                    if (targetPositionId < 1) targetPositionId = 1;
+                    if (targetPositionId > size + 1) targetPositionId = size + 1;
+                }
+
+                NethunterData.getInstance().addData(targetPositionId, dataArrayList, NethunterSQL.getInstance(requireContext()));
+            }
+            dialog.dismiss();
+        });
+
+        dialog.show();
+    }
+
+    private void onMoveItem() {
+        List<NethunterModel> fullList = NethunterData.getInstance().nethunterModelListFull;
+        if (fullList == null || fullList.isEmpty()) {
+            NhPaths.showMessage(requireContext(), getString(R.string.nh_home_nothing_to_move));
+            return;
+        }
+
+        // Build titles for dropdowns
+        ArrayList<String> titles = new ArrayList<>();
+        for (NethunterModel model : fullList) titles.add(model.getTitle());
+
+        NethunterMoveBottomsheetBinding sheet = NethunterMoveBottomsheetBinding.inflate(LayoutInflater.from(requireContext()));
+
+        // Setup dropdown adapters
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_list_item_1, titles);
+        sheet.moveSourceActv.setAdapter(adapter);
+        sheet.moveTargetActv.setAdapter(adapter);
+
+        // Sensible defaults: source first item, target second (or first if only one)
+        int defaultSource = 0;
+        int defaultTarget = Math.min(1, titles.size() - 1);
+        if (!titles.isEmpty()) sheet.moveSourceActv.setText(titles.get(defaultSource), false);
+        if (!titles.isEmpty()) sheet.moveTargetActv.setText(titles.get(defaultTarget), false);
+
+        // Default to After for a more natural append-like move
+        sheet.movePositionGroup.check(R.id.move_after);
+
+        BottomSheetDialog dialog = new BottomSheetDialog(requireContext());
+        dialog.setContentView(sheet.getRoot());
+
+        sheet.moveCancelBtn.setOnClickListener(x -> dialog.dismiss());
+        sheet.moveConfirmBtn.setOnClickListener(x -> {
+            String srcTitle = String.valueOf(sheet.moveSourceActv.getText());
+            String tgtTitle = String.valueOf(sheet.moveTargetActv.getText());
+
+            if (srcTitle.isEmpty()) { sheet.moveSourceActv.setError(getString(R.string.nh_home_select_item)); return; }
+            if (tgtTitle.isEmpty()) { sheet.moveTargetActv.setError(getString(R.string.nh_home_select_target_item)); return; }
+
+            int originalIndex = adapter.getPosition(srcTitle);
+            int targetItemIndex = adapter.getPosition(tgtTitle);
+            if (originalIndex < 0 || targetItemIndex < 0) {
+                NhPaths.showMessage(requireContext(), getString(R.string.nh_home_invalid_selection));
+                return;
+            }
+
+            boolean placeBefore = sheet.movePositionGroup.getCheckedButtonId() == R.id.move_before;
+            int targetIndex = targetItemIndex + (placeBefore ? 0 : 1);
+
+            // Clamp to [0, size]
+            int size = fullList.size();
+            if (targetIndex < 0) targetIndex = 0;
+            if (targetIndex > size) targetIndex = size;
+
+            // No-op checks: moving an item before itself or after just itself yields same order
+            if (originalIndex == targetItemIndex && (placeBefore || originalIndex + 1 == targetIndex)) {
+                NhPaths.showMessage(requireContext(), getString(R.string.nh_home_no_change));
+                dialog.dismiss();
+                return;
+            }
+
+            NethunterData.getInstance().moveData(originalIndex, targetIndex, NethunterSQL.getInstance(requireContext()));
+            dialog.dismiss();
+        });
+
+        dialog.show();
+    }
+
+    private void onDeleteItem() {
+        List<NethunterModel> fullList = NethunterData.getInstance().nethunterModelListFull;
+        if (fullList == null || fullList.isEmpty()) {
+            NhPaths.showMessage(requireContext(), getString(R.string.nh_home_nothing_to_delete));
+            return;
+        }
+
+        NethunterDeleteBottomsheetBinding sheet = NethunterDeleteBottomsheetBinding.inflate(LayoutInflater.from(requireContext()));
+        LinearLayout container = sheet.deleteListContainer;
+
+        // Add a checkbox per item
+        int touchTarget = getResources().getDimensionPixelSize(R.dimen.system_touch_target);
+        for (int i = 0; i < fullList.size(); i++) {
+            MaterialCheckBox cb = new MaterialCheckBox(requireContext());
+            cb.setText(fullList.get(i).getTitle());
+            cb.setChecked(false);
+            cb.setTag(i); // store 0-based position index
+            cb.setMinHeight(touchTarget);
+            cb.setTextAppearance(R.style.Tech_Text_Label);
+            cb.setButtonTintList(ContextCompat.getColorStateList(requireContext(), R.color.tech_switch_track));
+            container.addView(cb);
+        }
+
+        BottomSheetDialog dialog = new BottomSheetDialog(requireContext());
+        dialog.setContentView(sheet.getRoot());
+
+        sheet.deleteCancelBtn.setOnClickListener(x -> dialog.dismiss());
+        sheet.deleteConfirmBtn.setOnClickListener(x -> {
+            ArrayList<Integer> selectedPositionsIndex = new ArrayList<>();
+            ArrayList<Integer> selectedTargetIds = new ArrayList<>();
+
+            final int childCount = container.getChildCount();
+            for (int i = 0; i < childCount; i++) {
+                View child = container.getChildAt(i);
+                if (child instanceof MaterialCheckBox) {
+                    MaterialCheckBox cb = (MaterialCheckBox) child;
+                    if (cb.isChecked()) {
+                        Object tag = cb.getTag();
+                        if (tag instanceof Integer) {
+                            int pos = (Integer) tag; // 0-based adapter/index
+                            selectedPositionsIndex.add(pos);
+                            selectedTargetIds.add(pos + 1); // DB id is 1-based
+                        }
+                    }
+                }
+            }
+
+            if (selectedPositionsIndex.isEmpty()) {
+                NhPaths.showMessage(requireContext(), getString(R.string.nh_home_select_one));
+                return;
+            }
+
+            NethunterData.getInstance().deleteData(selectedPositionsIndex, selectedTargetIds, NethunterSQL.getInstance(requireContext()));
+            dialog.dismiss();
+        });
+
+        dialog.show();
+    }
+
+    // ---- database backup / restore / reset (menu) ----------------------------
+
+    /** Backup and restore share one dialog (TechListDialogs) over a fixed path. */
+    private void showBackupRestoreDialog() {
+        final String backupPath = NhPaths.APP_SD_SQLBACKUP_PATH + "/NethunterFragment.db";
+        final String doneBackup = getString(R.string.nh_home_backup_done, backupPath);
+        final String doneRestore = getString(R.string.nh_home_restore_done, backupPath);
+        final NethunterSQL sql = NethunterSQL.getInstance(requireContext());
+        final Context appContext = requireContext().getApplicationContext();
+
+        TechListDialogs.backupRestore(requireContext(), backupPath,
+                () -> runDbIo(appContext, doneBackup, R.string.nh_home_backup_failed, () -> {
+                    new File(NhPaths.APP_SD_SQLBACKUP_PATH).mkdirs();
+                    return NethunterData.getInstance().backupData(sql, backupPath);
+                }),
+                () -> runDbIo(appContext, doneRestore, R.string.nh_home_restore_failed, () ->
+                        NethunterData.getInstance().restoreData(sql, backupPath)));
+    }
+
+    /** Reset wipes every custom item: confirm before the DB tables are rebuilt. */
+    private void confirmResetToDefault() {
+        new MaterialAlertDialogBuilder(requireContext(), R.style.DialogStyleCompat)
+                .setTitle(R.string.nh_home_reset_confirm_title)
+                .setMessage(R.string.nh_home_reset_confirm_message)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.nh_home_reset_action, (dialog, which) -> {
+                    final NethunterSQL sql = NethunterSQL.getInstance(requireContext());
+                    final Context appContext = requireContext().getApplicationContext();
+                    DB_EXECUTOR.execute(() -> {
+                        try {
+                            NethunterData.getInstance().resetData(sql);
+                        } catch (Exception e) {
+                            Log.e(TAG, "resetData failed", e);
+                            return;
+                        }
+                        nhHandler.post(() -> NhPaths.showMessage(appContext,
+                                appContext.getString(R.string.nh_home_reset_done)));
+                    });
+                })
+                .show();
+    }
+
+    /**
+     * DB file copies off the main thread; null return means success, anything
+     * else is the failure detail from the SQL layer.
+     */
+    private void runDbIo(Context appContext, String successText, int failRes, Callable<String> work) {
+        DB_EXECUTOR.execute(() -> {
+            String error = null;
+            try {
+                error = work.call();
+            } catch (Exception e) {
+                Log.e(TAG, "database io failed", e);
+                error = String.valueOf(e);
+            }
+            final String message = error == null
+                    ? successText
+                    : appContext.getString(failRes) + "\n" + error;
+            nhHandler.post(() -> NhPaths.showMessage(appContext, message));
+        });
+    }
+
+    // ---- nh_files sync to SD card ---------------------------------------------
 
     private void ensureNhFilesOnSdcard() {
         if (!NH_FILES_COPY_SCHEDULED.compareAndSet(false, true)) {
-            Log.d("NetHunterFragment", "nh_files copy already scheduled; skipping.");
+            Log.d(TAG, "nh_files copy already scheduled; skipping.");
             return;
         }
+        // captured while attached: the delayed runnable may outlive this view
+        final Context appContext = requireContext().getApplicationContext();
+        final boolean iswatch = WatchUi.isWatch(requireContext());
         if (nhFilesExists()) {
-            Log.i("NetHunterFragment", "nh_files exists on SD; will perform a safe sync to ensure content is present.");
+            Log.i(TAG, "nh_files exists on SD; will perform a safe sync to ensure content is present.");
         } else {
-            Log.i("NetHunterFragment", "nh_files not found on SD; will create and sync.");
+            Log.i(TAG, "nh_files not found on SD; will create and sync.");
         }
-        Log.i("NetHunterFragment", "Deferring nh_files sync by 10s to wait for storage permission.");
+        Log.i(TAG, "Deferring nh_files sync by 10s to wait for storage permission.");
         nhHandler.postDelayed(() -> {
+            if (!isStoragePermissionGranted(appContext, iswatch)) {
+                Log.w(TAG, "Storage permission not granted after delay; skipping nh_files sync.");
+                NH_FILES_COPY_SCHEDULED.set(false);
+                return;
+            }
             try {
-                if (!isStoragePermissionGranted()) {
-                    Log.w("NetHunterFragment", "Storage permission not granted after delay; skipping nh_files sync.");
-                    return;
-                }
                 // Always perform a safe sync; it only adds missing/newer files
-                syncNhFilesToSdcard();
-                if (nhFilesExists()) {
-                    Log.i("NetHunterFragment", "nh_files present on /sdcard and synced.");
-                } else {
-                    Log.e("NetHunterFragment", "nh_files still missing after sync attempt.");
-                }
+                syncNhFilesToSdcard(appContext);
             } catch (Exception e) {
-                Log.e("NetHunterFragment", "Exception while syncing nh_files: ", e);
-            } finally {
+                Log.e(TAG, "Exception while syncing nh_files: ", e);
                 NH_FILES_COPY_SCHEDULED.set(false);
             }
         }, 10_000);
     }
 
-    private synchronized boolean nhFilesExists() {
-        File nhFilesDir = new File(Environment.getExternalStorageDirectory().getPath() + "/nh_files");
+    private boolean nhFilesExists() {
+        File nhFilesDir = new File(android.os.Environment.getExternalStorageDirectory().getPath() + "/nh_files");
         return nhFilesDir.exists() && nhFilesDir.isDirectory();
     }
 
-    private boolean isStoragePermissionGranted() {
-        Context ctx = getContext();
-        boolean iswatch = requireActivity().getPackageManager().hasSystemFeature(PackageManager.FEATURE_WATCH);
+    private boolean isStoragePermissionGranted(Context ctx, boolean iswatch) {
         if (iswatch && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-            return androidx.core.content.ContextCompat.checkSelfPermission(
+            return ContextCompat.checkSelfPermission(
                     ctx, android.Manifest.permission.READ_MEDIA_IMAGES
             ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-                    || Environment.isExternalStorageManager();
+                    || android.os.Environment.isExternalStorageManager();
         }
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
-            return Environment.isExternalStorageManager();
+            return android.os.Environment.isExternalStorageManager();
         } else {
             if (ctx == null) return false;
-            return androidx.core.content.ContextCompat.checkSelfPermission(
+            return ContextCompat.checkSelfPermission(
                     ctx, android.Manifest.permission.WRITE_EXTERNAL_STORAGE
             ) == android.content.pm.PackageManager.PERMISSION_GRANTED;
         }
     }
 
-    // Safely mirror internal nh_files to /sdcard/nh_files without overwriting user changes
-    private void syncNhFilesToSdcard() {
-        try {
-            final String src = NhPaths.APP_NHFILES_PATH;
-            final String dst = NhPaths.SD_PATH + "/nh_files";
-            ShellExecuter exe = new ShellExecuter();
+    /**
+     * Safely mirror internal nh_files to /sdcard/nh_files without overwriting
+     * user changes. The root copy runs on the command runner's worker thread —
+     * the legacy version blocked the main looper with su + busybox cp on every
+     * app start. Fire-and-forget: the observer only exists to log and release
+     * the schedule flag.
+     */
+    private void syncNhFilesToSdcard(final Context appContext) {
+        RootCommand.init(appContext);
+        final String src = NhPaths.APP_NHFILES_PATH;
+        final String dst = NhPaths.SD_PATH + "/nh_files";
 
-            // Ensure destination exists
-            exe.RunAsRootOutput("mkdir -p '" + dst + "'");
-
-            String bb = NhPaths.BUSYBOX != null ? NhPaths.BUSYBOX.trim() : "";
-            String cmd;
-            if (!bb.isEmpty()) {
-                cmd = bb + " cp -au '" + src + "/.' '" + dst + "/'";
-            } else {
-                // Fallback: do not overwrite existing files
-                cmd = "sh -c 'cp -rn " + src + "/. " + dst + "/'";
-            }
-            String out = exe.RunAsRootOutput(cmd);
-            Log.d("NetHunterFragment", "syncNhFilesToSdcard cmd output: " + (out == null ? "" : out));
-        } catch (Exception e) {
-            Log.e("NetHunterFragment", "syncNhFilesToSdcard error", e);
+        String bb = NhPaths.BUSYBOX != null ? NhPaths.BUSYBOX.trim() : "";
+        final String copyCmd;
+        if (!bb.isEmpty()) {
+            copyCmd = bb + " cp -au '" + src + "/.' '" + dst + "/'";
+        } else {
+            // Fallback: do not overwrite existing files
+            copyCmd = "sh -c 'cp -rn " + src + "/. " + dst + "/'";
         }
+
+        final LiveData<CommandState> run = RootCommand.run("mkdir -p '" + dst + "'", copyCmd);
+        final Observer<CommandState> release = new Observer<CommandState>() {
+            @Override
+            public void onChanged(CommandState state) {
+                if (state == null || state.isRunning()) return;
+                run.removeObserver(this);
+                NH_FILES_COPY_SCHEDULED.set(false);
+                CommandResult result = state.result();
+                if (result != null && result.isSuccess()) {
+                    Log.i(TAG, "nh_files present on /sdcard and synced.");
+                } else {
+                    Log.e(TAG, "nh_files sync failed: "
+                            + (result == null ? "no result" : result.describeFailure()));
+                }
+            }
+        };
+        run.observeForever(release);
     }
+
+    // ---- snowfall (X5) --------------------------------------------------------
 
     private void trigger_snowfall() {
         AppNavHomeActivity activity = (AppNavHomeActivity) requireActivity();
@@ -272,13 +637,13 @@ public class NetHunterFragment extends Fragment {
             // animator scale 0: the snow stays parked, pref untouched (HO HO HO
             // resumes on its own once animations are allowed again)
             syncSnowfallMenuItem();
-            Toast.makeText(activity, R.string.nh_x5_snowfall_reduced_motion_toast, Toast.LENGTH_SHORT).show();
+            android.widget.Toast.makeText(activity, R.string.nh_x5_snowfall_reduced_motion_toast, android.widget.Toast.LENGTH_SHORT).show();
             return;
         }
         activity.setSnowfallPref(!activity.isSnowfallPrefOn());
         boolean on = activity.applySnowfall();
         syncSnowfallMenuItem();
-        Toast.makeText(activity, on ? R.string.nh_x5_snowfall_on_toast : R.string.nh_x5_snowfall_off_toast, Toast.LENGTH_SHORT).show();
+        android.widget.Toast.makeText(activity, on ? R.string.nh_x5_snowfall_on_toast : R.string.nh_x5_snowfall_off_toast, android.widget.Toast.LENGTH_SHORT).show();
     }
 
     /** Keep the menu item saying what the window actually shows, not just the pref. */
@@ -291,240 +656,5 @@ public class NetHunterFragment extends Fragment {
         snowfallButton.setTitle(activity.isReducedMotionActive()
                 ? R.string.nh_x5_snowfall_reduced_motion
                 : R.string.nh_x5_snowfall);
-    }
-
-    private void onAddItemSetup() {
-        addButton.setOnClickListener(v -> {
-            List<NethunterModel> fullList = NethunterData.getInstance().nethunterModelListFull;
-            // Do not reassign fullList to keep it effectively final; use a local snapshot for titles only
-            List<NethunterModel> snapshot = (fullList == null) ? new ArrayList<>() : new ArrayList<>(fullList);
-
-            // Build titles for dropdown from snapshot
-            ArrayList<String> titles = new ArrayList<>();
-            for (NethunterModel model : snapshot) titles.add(model.getTitle());
-
-            LayoutInflater inflater = LayoutInflater.from(requireContext());
-            View sheet = inflater.inflate(R.layout.nethunter_add_bottomsheet, null, false);
-
-            com.google.android.material.textfield.TextInputLayout titleTil = sheet.findViewById(R.id.add_title_til);
-            com.google.android.material.textfield.TextInputLayout cmdTil = sheet.findViewById(R.id.add_command_til);
-            com.google.android.material.textfield.TextInputLayout delimTil = sheet.findViewById(R.id.add_delimiter_til);
-            com.google.android.material.textfield.TextInputEditText titleEt = sheet.findViewById(R.id.add_title_et);
-            com.google.android.material.textfield.TextInputEditText cmdEt = sheet.findViewById(R.id.add_command_et);
-            com.google.android.material.textfield.TextInputEditText delimEt = sheet.findViewById(R.id.add_delimiter_et);
-            com.google.android.material.checkbox.MaterialCheckBox runCb = sheet.findViewById(R.id.add_run_checkbox);
-
-            android.widget.AutoCompleteTextView targetActv = sheet.findViewById(R.id.add_target_actv);
-            com.google.android.material.button.MaterialButtonToggleGroup posGroup = sheet.findViewById(R.id.add_position_group);
-
-            ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_list_item_1, titles);
-            targetActv.setAdapter(adapter);
-
-            // Defaults
-            if (!titles.isEmpty()) targetActv.setText(titles.get(0), false);
-            posGroup.check(R.id.add_after);
-
-            com.google.android.material.bottomsheet.BottomSheetDialog dialog = new com.google.android.material.bottomsheet.BottomSheetDialog(requireContext());
-            dialog.setContentView(sheet);
-
-            View cancelBtn = sheet.findViewById(R.id.add_cancel_btn);
-            View saveBtn = sheet.findViewById(R.id.add_save_btn);
-
-            cancelBtn.setOnClickListener(x -> dialog.dismiss());
-            saveBtn.setOnClickListener(x -> {
-                // Clear previous errors
-                titleTil.setError(null);
-                cmdTil.setError(null);
-                delimTil.setError(null);
-
-                String titleString = titleEt.getText() == null ? "" : titleEt.getText().toString().trim();
-                String commandString = cmdEt.getText() == null ? "" : cmdEt.getText().toString().trim();
-                String delimiterString = delimEt.getText() == null ? "" : delimEt.getText().toString().trim();
-                String runOnCreateString = runCb.isChecked() ? "1" : "0";
-
-                boolean hasError = false;
-                if (titleString.isEmpty()) { titleTil.setError("Required"); hasError = true; }
-                if (commandString.isEmpty()) { cmdTil.setError("Required"); hasError = true; }
-                if (delimiterString.isEmpty()) { delimTil.setError("Required"); hasError = true; }
-                if (hasError) return;
-
-                // Use current data size at click time to avoid captured non-final variable
-                List<NethunterModel> current = NethunterData.getInstance().nethunterModelListFull;
-                int size = (current == null) ? 0 : current.size();
-
-                String tgtTitle = String.valueOf(targetActv.getText());
-                int targetItemIndex = titles.indexOf(tgtTitle); // -1 if not found in snapshot
-
-                boolean placeBefore = posGroup.getCheckedButtonId() == R.id.add_before;
-
-                int targetPositionId; // 1-based for DB
-                if (size == 0) {
-                    targetPositionId = 1; // first insert
-                } else {
-                    if (targetItemIndex < 0) {
-                        Toast.makeText(requireContext(), "Select a target item", Toast.LENGTH_SHORT).show();
-                        return;
-                    }
-                    // 0-based
-                    targetPositionId = targetItemIndex + 1 + (placeBefore ? 0 : 1);
-                    if (targetPositionId < 1) targetPositionId = 1;
-                    if (targetPositionId > size + 1) targetPositionId = size + 1;
-                }
-
-                ArrayList<String> dataArrayList = new ArrayList<>();
-                dataArrayList.add(titleString);
-                dataArrayList.add(commandString);
-                dataArrayList.add(delimiterString);
-                dataArrayList.add(runOnCreateString);
-
-                NethunterData.getInstance().addData(targetPositionId, dataArrayList, NethunterSQL.getInstance(requireContext()));
-                dialog.dismiss();
-            });
-
-            dialog.show();
-        });
-    }
-
-    private void onMoveItemSetup() {
-        moveButton.setOnClickListener(v -> {
-            List<NethunterModel> fullList = NethunterData.getInstance().nethunterModelListFull;
-            if (fullList == null || fullList.isEmpty()) {
-                Toast.makeText(requireContext(), "Nothing to move.", Toast.LENGTH_SHORT).show();
-                return;
-            }
-
-            // Build titles for dropdowns
-            ArrayList<String> titles = new ArrayList<>();
-            for (NethunterModel model : fullList) titles.add(model.getTitle());
-
-            // Inflate bottom sheet layout
-            LayoutInflater inflater = LayoutInflater.from(requireContext());
-            View sheet = inflater.inflate(R.layout.nethunter_move_bottomsheet, null, false);
-
-            // Setup dropdown adapters
-            ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_list_item_1, titles);
-            android.widget.AutoCompleteTextView sourceActv = sheet.findViewById(R.id.move_source_actv);
-            android.widget.AutoCompleteTextView targetActv = sheet.findViewById(R.id.move_target_actv);
-            sourceActv.setAdapter(adapter);
-            targetActv.setAdapter(adapter);
-
-            // Sensible defaults: source first item, target second (or first if only one)
-            int defaultSource = 0;
-            int defaultTarget = Math.min(1, titles.size() - 1);
-            if (!titles.isEmpty()) sourceActv.setText(titles.get(defaultSource), false);
-            if (!titles.isEmpty()) targetActv.setText(titles.get(defaultTarget), false);
-
-            com.google.android.material.button.MaterialButtonToggleGroup posGroup = sheet.findViewById(R.id.move_position_group);
-            // Default to After for a more natural append-like move
-            posGroup.check(R.id.move_after);
-
-            com.google.android.material.bottomsheet.BottomSheetDialog dialog = new com.google.android.material.bottomsheet.BottomSheetDialog(requireContext());
-            dialog.setContentView(sheet);
-
-            View cancelBtn = sheet.findViewById(R.id.move_cancel_btn);
-            View confirmBtn = sheet.findViewById(R.id.move_confirm_btn);
-
-            cancelBtn.setOnClickListener(x -> dialog.dismiss());
-            confirmBtn.setOnClickListener(x -> {
-                String srcTitle = String.valueOf(sourceActv.getText());
-                String tgtTitle = String.valueOf(targetActv.getText());
-
-                if (srcTitle.isEmpty()) { sourceActv.setError("Select an item"); return; }
-                if (tgtTitle.isEmpty()) { targetActv.setError("Select a target"); return; }
-
-                int originalIndex = adapter.getPosition(srcTitle);
-                int targetItemIndex = adapter.getPosition(tgtTitle);
-                if (originalIndex < 0 || targetItemIndex < 0) {
-                    Toast.makeText(requireContext(), "Invalid selection", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-
-                boolean placeBefore = posGroup.getCheckedButtonId() == R.id.move_before;
-                int targetIndex = targetItemIndex + (placeBefore ? 0 : 1);
-
-                // Clamp to [0, size]
-                int size = fullList.size();
-                if (targetIndex < 0) targetIndex = 0;
-                if (targetIndex > size) targetIndex = size;
-
-                // No-op checks: moving an item before itself or after just itself yields same order
-                if (originalIndex == targetItemIndex && (placeBefore || originalIndex + 1 == targetIndex)) {
-                    Toast.makeText(requireContext(), "No change", Toast.LENGTH_SHORT).show();
-                    dialog.dismiss();
-                    return;
-                }
-
-                NethunterData.getInstance().moveData(originalIndex, targetIndex, NethunterSQL.getInstance(requireContext()));
-                dialog.dismiss();
-            });
-
-            dialog.show();
-        });
-    }
-
-    private void onDeleteItemSetup(){
-        deleteButton.setOnClickListener(v -> {
-            List<NethunterModel> fullList = NethunterData.getInstance().nethunterModelListFull;
-            if (fullList == null || fullList.isEmpty()) {
-                Toast.makeText(requireContext(), "Nothing to delete.", Toast.LENGTH_SHORT).show();
-                return;
-            }
-
-            // Build titles
-            ArrayList<String> titles = new ArrayList<>();
-            for (NethunterModel model : fullList) titles.add(model.getTitle());
-
-            // Inflate bottom sheet
-            LayoutInflater inflater = LayoutInflater.from(requireContext());
-            View sheet = inflater.inflate(R.layout.nethunter_delete_bottomsheet, null, false);
-            LinearLayout container = sheet.findViewById(R.id.delete_list_container);
-
-            // Add a checkbox per item
-            for (int i = 0; i < titles.size(); i++) {
-                com.google.android.material.checkbox.MaterialCheckBox cb = new com.google.android.material.checkbox.MaterialCheckBox(requireContext());
-                cb.setText(titles.get(i));
-                cb.setChecked(false);
-                cb.setTag(i); // store 0-based position index
-                container.addView(cb);
-            }
-
-            com.google.android.material.bottomsheet.BottomSheetDialog dialog = new com.google.android.material.bottomsheet.BottomSheetDialog(requireContext());
-            dialog.setContentView(sheet);
-
-            View cancelBtn = sheet.findViewById(R.id.delete_cancel_btn);
-            View confirmBtn = sheet.findViewById(R.id.delete_confirm_btn);
-
-            cancelBtn.setOnClickListener(x -> dialog.dismiss());
-            confirmBtn.setOnClickListener(x -> {
-                ArrayList<Integer> selectedPositionsIndex = new ArrayList<>();
-                ArrayList<Integer> selectedTargetIds = new ArrayList<>();
-
-                final int childCount = container.getChildCount();
-                for (int i = 0; i < childCount; i++) {
-                    View child = container.getChildAt(i);
-                    if (child instanceof com.google.android.material.checkbox.MaterialCheckBox) {
-                        com.google.android.material.checkbox.MaterialCheckBox cb = (com.google.android.material.checkbox.MaterialCheckBox) child;
-                        if (cb.isChecked()) {
-                            Object tag = cb.getTag();
-                            if (tag instanceof Integer) {
-                                int pos = (Integer) tag; // 0-based adapter/index
-                                selectedPositionsIndex.add(pos);
-                                selectedTargetIds.add(pos + 1); // DB id is 1-based
-                            }
-                        }
-                    }
-                }
-
-                if (selectedPositionsIndex.isEmpty()) {
-                    Toast.makeText(requireContext(), "Select at least one item", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-
-                NethunterData.getInstance().deleteData(selectedPositionsIndex, selectedTargetIds, NethunterSQL.getInstance(requireContext()));
-                dialog.dismiss();
-            });
-
-            dialog.show();
-        });
     }
 }

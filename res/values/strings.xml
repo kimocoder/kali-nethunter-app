@@ -1398,7 +1398,7 @@
     <string name="nethunter_add">Add</string>
     <string name="nethunter_delete">Delete</string>
     <string name="nethunter_move">Move</string>
-    <string name="nethunter_system_information">System Information</string>
+    <string name="nethunter_system_information">System information</string>
     <string name="new_app_build_detected">New app build detected:</string>
     <string name="copying_new_files">Copying new files…</string>
 
@@ -2671,4 +2671,50 @@
     <string name="nh_nfcb_adv_empty_console_title">No output yet</string>
     <string name="nh_nfcb_adv_empty_console_detail">Run an operation to see its output here.</string>
     <!-- END AGENT:s-nfc-blocks -->
+
+    <!-- AGENT:s-home -->
+    <!-- NetHunter home screen (custom command items) -->
+    <string name="nh_home_menu_search">Search</string>
+    <string name="nh_home_menu_backup_db">Backup database</string>
+    <string name="nh_home_menu_restore_db">Restore database</string>
+    <string name="nh_home_menu_reset">Reset to default</string>
+    <string name="nh_home_empty_title">No custom commands yet</string>
+    <string name="nh_home_empty_detail">Custom command items appear here once added.</string>
+    <!-- bottom sheets (add / edit / move / delete) -->
+    <string name="nh_home_add_sheet_title">Add item</string>
+    <string name="nh_home_edit_sheet_title">Edit item</string>
+    <string name="nh_home_move_sheet_title">Move item</string>
+    <string name="nh_home_delete_sheet_title">Delete items</string>
+    <string name="nh_home_field_title">Title</string>
+    <string name="nh_home_field_command">Command</string>
+    <string name="nh_home_field_delimiter">Line delimiter</string>
+    <string name="nh_home_run_on_create">Run on create</string>
+    <string name="nh_home_insert_position">Insert position</string>
+    <string name="nh_home_place_near">Place near</string>
+    <string name="nh_home_before">Before</string>
+    <string name="nh_home_after">After</string>
+    <string name="nh_home_item_to_move">Item to move</string>
+    <string name="nh_home_position_relative">Position relative to target</string>
+    <string name="nh_home_field_required">Required</string>
+    <string name="nh_home_select_target">Select a target item</string>
+    <string name="nh_home_select_item">Select an item</string>
+    <string name="nh_home_select_target_item">Select a target</string>
+    <string name="nh_home_invalid_selection">Invalid selection</string>
+    <string name="nh_home_nothing_to_move">Nothing to move</string>
+    <string name="nh_home_nothing_to_delete">Nothing to delete</string>
+    <string name="nh_home_no_change">No change</string>
+    <string name="nh_home_select_one">Select at least one item</string>
+    <string name="nh_home_copied_to_clipboard">Copied to clipboard: %1$s</string>
+    <string name="nh_home_howto_title">How to use</string>
+    <string name="nh_home_close">Close</string>
+    <!-- database backup / restore / reset -->
+    <string name="nh_home_reset_confirm_title">Reset to default</string>
+    <string name="nh_home_reset_confirm_message">This removes every custom item and restores the built-in list. This cannot be undone.</string>
+    <string name="nh_home_reset_action">Reset</string>
+    <string name="nh_home_reset_done">Item list reset to default</string>
+    <string name="nh_home_backup_done">Database backed up to %1$s</string>
+    <string name="nh_home_restore_done">Database restored from %1$s</string>
+    <string name="nh_home_backup_failed">Failed to back up the database</string>
+    <string name="nh_home_restore_failed">Failed to restore the database</string>
+    <!-- END AGENT:s-home -->
 </resources>

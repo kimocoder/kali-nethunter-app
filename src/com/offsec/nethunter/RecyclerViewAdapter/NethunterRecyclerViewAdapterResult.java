@@ -4,14 +4,13 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.view.LayoutInflater;
-import android.view.View;
 import android.view.ViewGroup;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.offsec.nethunter.R;
+import com.offsec.nethunter.databinding.NethunterRecyclerviewResultBinding;
 import com.offsec.nethunter.utils.NhPaths;
 
 public class NethunterRecyclerViewAdapterResult extends RecyclerView.Adapter<NethunterRecyclerViewAdapterResult.ItemViewHolder> {
@@ -27,18 +26,20 @@ public class NethunterRecyclerViewAdapterResult extends RecyclerView.Adapter<Net
     @NonNull
     @Override
     public NethunterRecyclerViewAdapterResult.ItemViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(context).inflate(R.layout.nethunter_recyclerview_result, parent, false);
-        return new ItemViewHolder(view);
+        NethunterRecyclerviewResultBinding binding =
+                NethunterRecyclerviewResultBinding.inflate(LayoutInflater.from(context), parent, false);
+        return new ItemViewHolder(binding);
     }
 
     @Override
     public void onBindViewHolder(@NonNull NethunterRecyclerViewAdapterResult.ItemViewHolder holder, int position) {
-        holder.resultTextView.setText(resultStrings[position]);
-        holder.resultTextView.setOnLongClickListener(v -> {
+        holder.binding.fNethunterItemResultTv.setText(resultStrings[position]);
+        holder.binding.fNethunterItemResultTv.setOnLongClickListener(v -> {
             ClipboardManager cm = (ClipboardManager)context.getSystemService(Context.CLIPBOARD_SERVICE);
-            ClipData cData = ClipData.newPlainText("text", holder.resultTextView.getText());
+            ClipData cData = ClipData.newPlainText("text", holder.binding.fNethunterItemResultTv.getText());
             cm.setPrimaryClip(cData);
-            NhPaths.showMessage(context, "Copied to clipboard: " + holder.resultTextView.getText());
+            NhPaths.showMessage(context, context.getString(R.string.nh_home_copied_to_clipboard,
+                    holder.binding.fNethunterItemResultTv.getText()));
             return true;
         });
     }
@@ -48,16 +49,12 @@ public class NethunterRecyclerViewAdapterResult extends RecyclerView.Adapter<Net
         return resultStrings.length;
     }
 
-    @Override
-    public long getItemId(int position) {
-        return super.getItemId(position);
-    }
-
     public static class ItemViewHolder extends RecyclerView.ViewHolder {
-        private final TextView resultTextView;
-        public ItemViewHolder(View view) {
-            super(view);
-            resultTextView = view.findViewById(R.id.f_nethunter_item_result_tv);
+        final NethunterRecyclerviewResultBinding binding;
+
+        public ItemViewHolder(NethunterRecyclerviewResultBinding binding) {
+            super(binding.getRoot());
+            this.binding = binding;
         }
     }
 }

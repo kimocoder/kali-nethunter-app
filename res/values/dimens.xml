@@ -114,4 +114,12 @@
     <!-- Dump detail dialog: monospace viewer height (capped so long dumps scroll) -->
     <dimen name="nh_nfcb_detail_height">320dp</dimen>
     <!-- END AGENT:s-nfc-blocks -->
+
+    <!-- AGENT:s-home -->
+    <!-- NetHunter home screen -->
+    <!-- Dropdown height for the sheet item pickers (fits ~8 rows) -->
+    <dimen name="nh_home_dropdown_height">300dp</dimen>
+    <!-- Scrollable checkbox list in the delete-items sheet -->
+    <dimen name="nh_home_sheet_list_height">320dp</dimen>
+    <!-- END AGENT:s-home -->
 </resources>

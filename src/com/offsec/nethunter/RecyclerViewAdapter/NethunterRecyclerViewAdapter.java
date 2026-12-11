@@ -1,29 +1,19 @@
 package com.offsec.nethunter.RecyclerViewAdapter;
 
 import android.content.Context;
-import android.content.DialogInterface;
 import android.view.LayoutInflater;
-import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
-import android.widget.CheckBox;
-import android.widget.EditText;
 import android.widget.Filter;
 import android.widget.Filterable;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
+import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
-import com.offsec.nethunter.R;
 import com.offsec.nethunter.RecyclerViewData.NethunterData;
-import com.offsec.nethunter.SQL.NethunterSQL;
+import com.offsec.nethunter.databinding.NethunterRecyclerviewMainBinding;
 import com.offsec.nethunter.models.NethunterModel;
-import com.offsec.nethunter.utils.NhPaths;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -32,117 +22,53 @@ public class NethunterRecyclerViewAdapter extends RecyclerView.Adapter<Nethunter
     public static final String TAG = "NethunterRecyclerView";
     private final Context context;
     private final List<NethunterModel> nethunterModelList;
+    @Nullable
+    private OnItemEditListener onItemEditListener;
+
+    /** Long press on an item asks the fragment for the edit sheet (full-list index). */
+    public interface OnItemEditListener {
+        void onItemEdit(int fullListPosition);
+    }
 
     public NethunterRecyclerViewAdapter(Context context, List<NethunterModel> nethunterModelList) {
         this.context = context;
         this.nethunterModelList = nethunterModelList;
     }
 
+    public void setOnItemEditListener(@Nullable OnItemEditListener listener) {
+        this.onItemEditListener = listener;
+    }
+
     @NonNull
     @Override
     public NethunterRecyclerViewAdapter.ItemViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(context).inflate(R.layout.nethunter_recyclerview_main, parent, false);
-        return new ItemViewHolder(view);
+        NethunterRecyclerviewMainBinding binding =
+                NethunterRecyclerviewMainBinding.inflate(LayoutInflater.from(context), parent, false);
+        return new ItemViewHolder(binding);
     }
 
     @Override
     public void onBindViewHolder(@NonNull NethunterRecyclerViewAdapter.ItemViewHolder holder, int position) {
-        holder.titleTextView.setText(nethunterModelList.get(position).getTitle());
-        LinearLayoutManager linearLayoutManager = new LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false);
-        holder.resultRecyclerView.setLayoutManager(linearLayoutManager);
-        holder.resultRecyclerView.setAdapter(new NethunterRecyclerViewAdapterResult(context, nethunterModelList.get(position).getResult()));
-        holder.titleTextView.setOnClickListener(v -> NethunterData.getInstance().runCommandforItem(position));
-        holder.titleTextView.setOnLongClickListener(v -> {
-            final LayoutInflater mInflater = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
-            final View promptViewEdit = mInflater.inflate(R.layout.nethunter_edit_dialog_view, null);
-            final EditText titleEditText = promptViewEdit.findViewById(R.id.f_nethunter_edit_adb_et_title);
-            final EditText cmdEditText = promptViewEdit.findViewById(R.id.f_nethunter_edit_adb_et_command);
-            final EditText delimiterEditText = promptViewEdit.findViewById(R.id.f_nethunter_edit_adb_et_delimiter);
-            final CheckBox runOnCreateCheckbox = promptViewEdit.findViewById(R.id.f_nethunters_edit_adb_checkbox_runoncreate);
-            final FloatingActionButton readmeButton1 = promptViewEdit.findViewById(R.id.f_nethunter_edit_btn_info_fab1);
-            final FloatingActionButton readmeButton2 = promptViewEdit.findViewById(R.id.f_nethunter_edit_btn_info_fab2);
-            final FloatingActionButton readmeButton3 = promptViewEdit.findViewById(R.id.f_nethunter_edit_btn_info_fab3);
-            readmeButton1.setOnClickListener(view -> {
-                MaterialAlertDialogBuilder adb = new MaterialAlertDialogBuilder(context, R.style.DialogStyleCompat);
-                adb.setTitle("HOW TO USE:")
-                        .setMessage(context.getString(R.string.nethunter_howtouse_cmd))
-                        .setNegativeButton("Close", (dialogInterface, i) -> dialogInterface.dismiss());
-                final AlertDialog ad = adb.create();
-                ad.setCancelable(true);
-                ad.show();
-            });
-
-            readmeButton2.setOnClickListener(view -> {
-                MaterialAlertDialogBuilder adb = new MaterialAlertDialogBuilder(context, R.style.DialogStyleCompat);
-                adb.setTitle("HOW TO USE:")
-                        .setMessage(context.getString(R.string.nethunter_howtouse_delimiter))
-                        .setNegativeButton("Close", (dialogInterface, i) -> dialogInterface.dismiss());
-                final AlertDialog ad = adb.create();
-                ad.setCancelable(true);
-                ad.show();
-            });
-
-            readmeButton3.setOnClickListener(view -> {
-                MaterialAlertDialogBuilder adb = new MaterialAlertDialogBuilder(context, R.style.DialogStyleCompat);
-                adb.setTitle("HOW TO USE:")
-                        .setMessage(context.getString(R.string.nethunter_howtouse_runoncreate))
-                        .setNegativeButton("Close", (dialogInterface, i) -> dialogInterface.dismiss());
-                final AlertDialog ad = adb.create();
-                ad.setCancelable(true);
-                ad.show();
-            });
-            titleEditText.setText(NethunterData.getInstance().nethunterModelListFull.get(
-                    NethunterData.getInstance().nethunterModelListFull.indexOf(
-                            nethunterModelList.get(position))).getTitle());
-            cmdEditText.setText(NethunterData.getInstance().nethunterModelListFull.get(
-                    NethunterData.getInstance().nethunterModelListFull.indexOf(
-                            nethunterModelList.get(position))).getCommand());
-            delimiterEditText.setText(NethunterData.getInstance().nethunterModelListFull.get(
-                    NethunterData.getInstance().nethunterModelListFull.indexOf(
-                            nethunterModelList.get(position))).getDelimiter());
-            runOnCreateCheckbox.setChecked(NethunterData.getInstance().nethunterModelListFull.get(
-                    NethunterData.getInstance().nethunterModelListFull.indexOf(
-                            nethunterModelList.get(position))).getRunOnCreate().equals("1"));
-
-            MaterialAlertDialogBuilder adb = new MaterialAlertDialogBuilder(context, R.style.DialogStyleCompat);
-            adb.setPositiveButton("Apply", (dialog, which) -> { });
-            final AlertDialog ad = adb.create();
-            ad.setView(promptViewEdit);
-            ad.setCancelable(true);
-            ad.setOnShowListener(dialog -> {
-                final Button buttonEdit = ad.getButton(DialogInterface.BUTTON_POSITIVE);
-                buttonEdit.setOnClickListener(v1 -> {
-                    if (titleEditText.getText().toString().isEmpty()){
-                        NhPaths.showMessage(context, "Title cannot be empty");
-                    } else if (cmdEditText.getText().toString().isEmpty()){
-                        NhPaths.showMessage(context, "Command cannot be empty");
-                    } else if (delimiterEditText.getText().toString().isEmpty()){
-                        NhPaths.showMessage(context, "Delimiter cannot be empty");
-                    } else {
-                        ArrayList<String> dataArrayList = new ArrayList<>();
-                        dataArrayList.add(titleEditText.getText().toString());
-                        dataArrayList.add(cmdEditText.getText().toString());
-                        dataArrayList.add(delimiterEditText.getText().toString());
-                        dataArrayList.add(runOnCreateCheckbox.isChecked()?"1":"0");
-                        NethunterData.getInstance().editData(NethunterData.getInstance().nethunterModelListFull.indexOf(
-                                nethunterModelList.get(position)), dataArrayList, NethunterSQL.getInstance(context));
-                        ad.dismiss();
-                    }
-                });
-            });
-            ad.show();
-            return false;
+        NethunterModel model = nethunterModelList.get(position);
+        holder.binding.fNethunterItemTitleTv.setText(model.getTitle());
+        holder.binding.fNethunterItemResultRecyclerview.setLayoutManager(
+                new LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false));
+        holder.binding.fNethunterItemResultRecyclerview.setAdapter(
+                new NethunterRecyclerViewAdapterResult(context, model.getResult()));
+        holder.binding.fNethunterItemTitleTv.setOnClickListener(v ->
+                NethunterData.getInstance().runCommandforItem(position));
+        holder.binding.fNethunterItemTitleTv.setOnLongClickListener(v -> {
+            if (onItemEditListener != null) {
+                int fullIndex = NethunterData.getInstance().nethunterModelListFull.indexOf(model);
+                if (fullIndex >= 0) onItemEditListener.onItemEdit(fullIndex);
+            }
+            return true;
         });
     }
 
     @Override
     public int getItemCount() {
         return nethunterModelList.size();
-    }
-
-    @Override
-    public long getItemId(int position) {
-        return super.getItemId(position);
     }
 
     @Override
@@ -186,13 +112,11 @@ public class NethunterRecyclerViewAdapter extends RecyclerView.Adapter<Nethunter
     };
 
     public static class ItemViewHolder extends RecyclerView.ViewHolder {
-        private final TextView titleTextView;
-        private final RecyclerView resultRecyclerView;
+        final NethunterRecyclerviewMainBinding binding;
 
-        public ItemViewHolder(View view) {
-            super(view);
-            titleTextView = view.findViewById(R.id.f_nethunter_item_title_tv);
-            resultRecyclerView = view.findViewById(R.id.f_nethunter_item_result_recyclerview);
+        public ItemViewHolder(NethunterRecyclerviewMainBinding binding) {
+            super(binding.getRoot());
+            this.binding = binding;
         }
     }
 }
