@@ -309,9 +309,7 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
             }
 
             public void onExecutorFinished(String result) {
-                // Fetch the busybox path again after the busybox_nh is copied.
-                //progressBar.setVisibility(View.GONE);
-                NhPaths.BUSYBOX = NhPaths.getBusyboxPath();
+                // CopyBootFilesExecutor has already resolved BusyBox in the root namespace.
                 // Initialize SQL singletons
                 ExecutorService executor = Executors.newFixedThreadPool(4);
                 try {
