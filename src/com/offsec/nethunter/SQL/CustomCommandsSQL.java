@@ -69,12 +69,18 @@ public class CustomCommandsSQL extends SQLiteOpenHelper {
         COLUMNS.add("RunOnBoot");
     }
 
+    // onCreate() and the migrations below must agree on the schema, so both
+    // build it here instead of each carrying their own copy of the string.
+    private static String createTableSql() {
+        return "CREATE TABLE " + TABLE_NAME + " (" + COLUMNS.get(0) + " INTEGER, " +
+                COLUMNS.get(1) + " TEXT, " + COLUMNS.get(2) + " TEXT, " +
+                COLUMNS.get(3) + " TEXT, " + COLUMNS.get(4) + " TEXT, " +
+                COLUMNS.get(5) + " INTEGER)";
+    }
+
     @Override
     public void onCreate(SQLiteDatabase db) {
-        db.execSQL("CREATE TABLE " + TABLE_NAME + " (" + COLUMNS.get(0) + " INTEGER, " +
-                COLUMNS.get(1) + " TEXT, " + COLUMNS.get(2) +  " TEXT, " +
-                COLUMNS.get(3) + " TEXT, " + COLUMNS.get(4) + " TEXT, " +
-                COLUMNS.get(5) + " INTEGER)");
+        db.execSQL(createTableSql());
         if (new File(NhPaths.APP_DATABASE_PATH + "/KaliLaunchers").exists()) {
             convertOldDBtoNewDB(db);
         } else {
@@ -95,7 +101,34 @@ public class CustomCommandsSQL extends SQLiteOpenHelper {
     }
 
     @Override
-    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) { }
+    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        // Migration history (dug out of git):
+        //  v1 (2019-11, MVVM rework): the six columns above, unchanged since.
+        //  v2: never shipped; the version jumped straight to 3 (2020-01) for
+        //      the backup-format checks in restoreData(), same schema.
+        //  v3: current, same columns, so v1/v2 installs need no column work.
+        // The empty body this replaces silently ignored every bump after 3;
+        // any future step without an explicit case now rebuilds through
+        // safeRecreate and keeps every row it can.
+        for (int version = oldVersion + 1; version <= newVersion; version++) {
+            switch (version) {
+                case 2: // never shipped, schema identical to v1
+                    break;
+                case 3: // backup-format bump only, schema identical
+                    break;
+                default:
+                    DbMigrations.safeRecreate(db, TABLE_NAME, createTableSql(), COLUMNS);
+                    break;
+            }
+        }
+    }
+
+    @Override
+    public void onDowngrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        // App downgrade: rebuild for the schema this APK expects, keep the
+        // rows. The framework default here throws, which crashed on open.
+        DbMigrations.safeRecreate(db, TABLE_NAME, createTableSql(), COLUMNS);
+    }
 
     public List<CustomCommandsModel> bindData(List<CustomCommandsModel> list) {
         try (SQLiteDatabase db = getWritableDatabase();
