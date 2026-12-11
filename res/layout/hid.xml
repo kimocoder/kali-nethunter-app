@@ -1,17 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- HID attacks host (issue #415): interface status card, payload tabs,
+     shared command console, sticky run bar (execute/stop + USB reset). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@drawable/bg_tech_gradient"
     android:orientation="vertical">
+
+    <com.offsec.nethunter.components.TechCardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="@dimen/system_space_md">
+
+        <com.offsec.nethunter.components.TechStatusRow
+            android:id="@+id/hidInterfaceStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/nethunter_hid_detect" />
+    </com.offsec.nethunter.components.TechCardView>
 
     <com.google.android.material.tabs.TabLayout
         android:id="@+id/tabLayoutHid"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/system_space_md"
+        android:layout_marginEnd="@dimen/system_space_md" />
 
     <androidx.viewpager2.widget.ViewPager2
         android:id="@+id/pagerHid"
         android:layout_width="match_parent"
         android:layout_height="0dp"
+        android:layout_weight="3" />
+
+    <com.offsec.nethunter.components.TechConsoleView
+        android:id="@+id/hidConsole"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginStart="@dimen/system_space_md"
+        android:layout_marginEnd="@dimen/system_space_md"
+        android:layout_marginBottom="@dimen/system_space_sm"
         android:layout_weight="1" />
 
+    <com.offsec.nethunter.components.TechRunBar
+        android:id="@+id/hidRunBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:techRunLabel="@string/execute_attack"
+        app:techSecondaryLabel="@string/nh_hid_reset_usb" />
 </LinearLayout>

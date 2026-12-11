@@ -149,7 +149,7 @@
     <string name="chanel">Channel</string>
     <string name="enable_karma">Enable karma</string>
     <string name="admin">UAC bypass</string>
-    <string name="choose_language">Keyboard Layout</string>
+    <string name="choose_language">Keyboard layout</string>
     <string name="reset_usb">Reset USB</string>
 
     <!-- Macchanger -->
@@ -1662,4 +1662,64 @@
         <item>[ 0.999 ] copy action is on the toolbar and the row below</item>
     </string-array>
     <!-- END AGENT:foundation-components -->
+
+    <!-- AGENT:s-hid -->
+    <!-- HID attacks: tab titles, run bar state, interface guidance, tab saves -->
+    <string name="nh_hid_title_powersploit">PowerSploit</string>
+    <string name="nh_hid_title_windows_cmd">Windows CMD</string>
+    <string name="nh_hid_title_powershell_http">Powershell HTTP payload</string>
+    <string name="nh_hid_form_payload">Payload options</string>
+    <string name="nh_hid_stop_attack">Stop attack</string>
+    <string name="nh_hid_reset_usb">Reset USB</string>
+    <string name="nh_hid_resetting">Resetting USB...</string>
+    <string name="nh_hid_reset_done">USB reset</string>
+    <string name="nh_hid_attack_running">Attack running</string>
+    <string name="nh_hid_attack_stopping">Stopping attack...</string>
+    <string name="nh_hid_attack_done">Attack finished</string>
+    <string name="nh_hid_attack_stopped">Attack stopped</string>
+    <string name="nh_hid_checking">Checking HID state...</string>
+    <string name="nh_hid_guidance_fixing">Fixing HID interface permissions...</string>
+    <string name="nh_hid_guidance_fixed">HID interface permissions fixed.</string>
+    <string name="nh_hid_guidance_usb_arsenal">HID interfaces are not enabled. Enable them in USB Arsenal.</string>
+    <string name="nh_hid_guidance_kernel">HID interfaces are not patched or enabled. Check the kernel configuration.</string>
+    <string name="nh_hid_no_attack">No attack command for this payload</string>
+    <string name="nh_hid_no_attack_detail">The Powershell HTTP payload has no HID typing attack; it is served from the chroot and run on the target.</string>
+    <string name="nh_hid_no_option">No UAC bypass option selected.</string>
+    <string name="nh_hid_saving">Saving source...</string>
+    <string name="nh_hid_source_saved">Source updated: %1$s</string>
+    <string name="nh_hid_script_loaded">Script loaded: %1$s</string>
+    <string name="nh_hid_script_saved">Script saved: %1$s</string>
+    <string name="nh_hid_save_script_title">Save script</string>
+    <string name="nh_hid_script_name_label">Name</string>
+    <string name="nh_hid_script_name_hint">my-script</string>
+    <string name="nh_hid_script_name_message">Enter a name for the script.</string>
+    <string name="nh_hid_mkdir_failed">Could not create directory: %1$s</string>
+    <string name="nh_hid_file_create_failed">Could not create file: %1$s</string>
+    <string name="nh_hid_file_write_failed">Could not write file: %1$s</string>
+    <string name="nh_hid_file_exists">File already exists: %1$s</string>
+    <string name="nh_hid_picker_failed">Could not open the file picker.</string>
+    <string-array name="nh_hid_uac_platforms">
+        <item>No UAC bypass</item>
+        <item>Windows 7</item>
+        <item>Windows 8</item>
+        <item>Windows 10</item>
+    </string-array>
+    <string-array name="nh_hid_keyboard_layouts">
+        <item>American English</item>
+        <item>Belgian</item>
+        <item>British English</item>
+        <item>Danish</item>
+        <item>French</item>
+        <item>German</item>
+        <item>Italian</item>
+        <item>Norwegian</item>
+        <item>Portuguese</item>
+        <item>Russian</item>
+        <item>Spanish</item>
+        <item>Swedish</item>
+        <item>Canadian Multilingual</item>
+        <item>Canadian</item>
+        <item>Hungarian</item>
+    </string-array>
+    <!-- END AGENT:s-hid -->
 </resources>

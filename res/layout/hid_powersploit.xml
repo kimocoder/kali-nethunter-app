@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- PowerSploit payload tab: description + payload options form. The
+     ScrollView is the outermost scroller so WatchUi gives it the round-screen
+     treatment. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -7,116 +10,110 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:focusableInTouchMode="true"
         android:orientation="vertical"
-        android:padding="16dp"
-        android:focusableInTouchMode="true">
+        android:padding="@dimen/system_screen_pad">
 
-        <com.google.android.material.card.MaterialCardView
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/hid_powersploit_desc"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_margin="8dp"
-            app:cardElevation="4dp"
-            app:cardCornerRadius="8dp">
+            android:paddingBottom="@dimen/system_space_md"
+            android:text="@string/hid_powersploit_description"
+            android:textAppearance="@style/Tech.Text.Body" />
 
-            <LinearLayout
+        <com.offsec.nethunter.components.TechFormSection
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:techTitle="@string/nh_hid_form_payload">
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
+                android:hint="@string/ps_ip_address"
+                app:boxBackgroundColor="@color/system_card_button_bg"
+                app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                app:hintTextAppearance="@style/Tech.Text.Label"
+                app:hintTextColor="@color/system_tab_text">
 
-                <TextView
-                    android:id="@+id/hid_powersploit_desc"
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/ipaddress"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/hid_powersploit_description"
-                    android:textAppearance="?attr/textAppearanceBodyMedium"
-                    android:gravity="center"
-                    android:paddingBottom="16dp" />
+                    android:inputType="text" />
+            </com.google.android.material.textfield.TextInputLayout>
 
-                <TextView
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/ps_port"
+                app:boxBackgroundColor="@color/system_card_button_bg"
+                app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                app:hintTextAppearance="@style/Tech.Text.Label"
+                app:hintTextColor="@color/system_tab_text">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/port"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/ps_ip_address"
-                    android:textAppearance="?attr/textAppearanceTitleMedium"
-                    android:paddingBottom="8dp" />
+                    android:inputType="number" />
+            </com.google.android.material.textfield.TextInputLayout>
 
-                <com.google.android.material.textfield.TextInputLayout
+            <com.google.android.material.textview.MaterialTextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:labelFor="@id/payload"
+                android:paddingBottom="@dimen/system_space_xs"
+                android:text="@string/payload"
+                android:textAppearance="@style/Tech.Text.Label" />
+
+            <Spinner
+                android:id="@+id/payload"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:entries="@array/payloads"
+                android:minHeight="@dimen/system_touch_target"
+                android:prompt="@string/payload_select" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/ps_payload_url"
+                app:boxBackgroundColor="@color/system_card_button_bg"
+                app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                app:hintTextAppearance="@style/Tech.Text.Label"
+                app:hintTextColor="@color/system_tab_text">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/payloadUrl"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="@string/ps_ip_address"
-                    style="?attr/textInputOutlinedStyle">
+                    android:inputType="text" />
+            </com.google.android.material.textfield.TextInputLayout>
+        </com.offsec.nethunter.components.TechFormSection>
 
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/ipaddress"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:inputType="text" />
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/ps_port"
-                    android:textAppearance="?attr/textAppearanceTitleMedium"
-                    android:paddingBottom="8dp" />
-
-                <com.google.android.material.textfield.TextInputLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:hint="@string/ps_port"
-                    style="?attr/textInputOutlinedStyle">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/port"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:inputType="number" />
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/payload"
-                    android:textAppearance="?attr/textAppearanceTitleMedium"
-                    android:paddingBottom="8dp" />
-
-                <Spinner
-                    android:id="@+id/payload"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:entries="@array/payloads"
-                    android:prompt="@string/payload_select" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/ps_payload_url"
-                    android:textAppearance="?attr/textAppearanceTitleMedium"
-                    android:paddingBottom="8dp" />
-
-                <com.google.android.material.textfield.TextInputLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:hint="@string/ps_payload_url"
-                    style="?attr/textInputOutlinedStyle">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/payloadUrl"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:inputType="text" />
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/powersploitOptionsUpdate"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:layout_marginTop="16dp"
-                    android:text="@string/update"
-                    android:textColor="@color/orange"
-                    style="?attr/materialButtonOutlinedStyle" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/powersploitOptionsUpdate"
+            style="@style/Tech.Button.Primary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/system_space_md"
+            android:minHeight="@dimen/system_touch_target"
+            android:text="@string/update" />
     </LinearLayout>
 </ScrollView>
