@@ -155,7 +155,7 @@
                     android:layout_height="wrap_content"
                     android:text="@string/btn_waiting"
                     android:textColor="@android:color/holo_orange_light"
-                    style="@style/Widget.Material3.Button.Outlined"
+                    style="@style/Tech.Button.Outlined.Card"
                     android:layout_marginTop="8dp"/>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -213,7 +213,7 @@
                     android:layout_height="wrap_content"
                     android:text="@string/audio_clear_logs"
                     android:textColor="@android:color/holo_orange_light"
-                    style="@style/Widget.Material3.Button.Outlined"
+                    style="@style/Tech.Button.Outlined.Card"
                     android:layout_marginTop="8dp"/>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>

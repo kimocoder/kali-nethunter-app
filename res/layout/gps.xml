@@ -158,7 +158,7 @@
                 app:icon="@drawable/ic_kismet"
                 app:iconTint="@color/orange"
                 app:iconSize="32dp"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
+                style="@style/Tech.Button.Outlined.Legacy" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/gps_button_settings"
@@ -167,7 +167,7 @@
                 android:layout_marginStart="12dp"
                 android:icon="@drawable/ic_action_settings_applications"
                 android:contentDescription="@string/gps_button_settings_description"
-                style="@style/Widget.Material3.Button.Outlined"
+                style="@style/Tech.Button.Outlined.Card"
                 android:visibility="gone" />
         </LinearLayout>
 

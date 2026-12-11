@@ -160,7 +160,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/gps_button_settings"
-            style="@style/Widget.Material3.Button.Outlined"
+            style="@style/Tech.Button.Outlined.Card"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:contentDescription="@string/gps_button_settings_description"

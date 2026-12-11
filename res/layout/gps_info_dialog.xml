@@ -37,6 +37,6 @@
             android:text="Close"
             android:layout_gravity="end"
             android:textColor="@color/orange"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
+            style="@style/Tech.Button.Outlined.Legacy" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

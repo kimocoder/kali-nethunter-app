@@ -19,7 +19,7 @@
                 android:textIsSelectable="true" />
             <TextView android:id="@+id/wifi_target_bssid" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:layout_marginTop="4dp" android:gravity="center"
-                android:fontFamily="monospace" android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                android:fontFamily="monospace" android:textAppearance="@style/Tech.Text.Base"
                 android:textColor="@color/system_tab_text" android:textIsSelectable="true" />
             <TextView android:id="@+id/wifi_target_security" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:layout_marginTop="4dp" android:gravity="center"

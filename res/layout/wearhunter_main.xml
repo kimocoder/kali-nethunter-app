@@ -93,7 +93,7 @@
                         android:layout_column="0"
                         android:text="@string/btn_adb_setprop"
                         android:textColor="@android:color/holo_orange_light"
-                        style="@style/Widget.Material3.Button.Outlined"
+                        style="@style/Tech.Button.Outlined.Card"
                         android:layout_marginTop="8dp"/>
                 </GridLayout>
 
@@ -112,7 +112,7 @@
                         android:layout_column="0"
                         android:text="@string/btn_adb_tcpip"
                         android:textColor="@android:color/holo_orange_light"
-                        style="@style/Widget.Material3.Button.Outlined"
+                        style="@style/Tech.Button.Outlined.Card"
                         android:layout_marginTop="8dp"/>
 
                     <com.google.android.material.button.MaterialButton
@@ -124,7 +124,7 @@
                         android:layout_column="1"
                         android:text="@string/btn_adb_forward_adbhub"
                         android:textColor="@android:color/holo_orange_light"
-                        style="@style/Widget.Material3.Button.Outlined"
+                        style="@style/Tech.Button.Outlined.Card"
                         android:layout_marginTop="8dp"/>
                 </GridLayout>
 
@@ -143,7 +143,7 @@
                         android:layout_column="0"
                         android:text="@string/btn_adb_connect"
                         android:textColor="@android:color/holo_orange_light"
-                        style="@style/Widget.Material3.Button.Outlined"
+                        style="@style/Tech.Button.Outlined.Card"
                         android:layout_marginTop="8dp"/>
 
                     <com.google.android.material.button.MaterialButton
@@ -155,7 +155,7 @@
                         android:layout_column="1"
                         android:text="@string/btn_adb_disconnect"
                         android:textColor="@android:color/holo_orange_light"
-                        style="@style/Widget.Material3.Button.Outlined"
+                        style="@style/Tech.Button.Outlined.Card"
                         android:layout_marginTop="8dp"/>
                 </GridLayout>
             </LinearLayout>
@@ -217,7 +217,7 @@
                         android:layout_columnSpan="2"
                         android:text="@string/wearhunter_interactive_bootkali"
                         android:textColor="@android:color/holo_orange_light"
-                        style="@style/Widget.Material3.Button.Outlined"
+                        style="@style/Tech.Button.Outlined.Card"
                         android:layout_marginTop="8dp"/>
 
                     <com.google.android.material.button.MaterialButton
@@ -229,7 +229,7 @@
                         android:layout_column="0"
                         android:text="@string/btn_run_adb"
                         android:textColor="@android:color/holo_orange_light"
-                        style="@style/Widget.Material3.Button.Outlined"
+                        style="@style/Tech.Button.Outlined.Card"
                         android:layout_marginTop="8dp"/>
 
                     <com.google.android.material.button.MaterialButton
@@ -241,7 +241,7 @@
                         android:layout_column="1"
                         android:text="@string/btn_run_as_root_adb"
                         android:textColor="@android:color/holo_orange_light"
-                        style="@style/Widget.Material3.Button.Outlined"
+                        style="@style/Tech.Button.Outlined.Card"
                         android:layout_marginTop="8dp"/>
                 </GridLayout>
             </LinearLayout>
@@ -302,7 +302,7 @@
                         android:layout_column="0"
                         android:text="@string/btn_open_nhapp"
                         android:textColor="@android:color/holo_orange_light"
-                        style="@style/Widget.Material3.Button.Outlined"
+                        style="@style/Tech.Button.Outlined.Card"
                         android:layout_marginTop="8dp"/>
 
                     <com.google.android.material.button.MaterialButton
@@ -314,7 +314,7 @@
                         android:layout_column="1"
                         android:text="@string/btn_open_nhterm"
                         android:textColor="@android:color/holo_orange_light"
-                        style="@style/Widget.Material3.Button.Outlined"
+                        style="@style/Tech.Button.Outlined.Card"
                         android:layout_marginTop="8dp"/>
 
                     <com.google.android.material.button.MaterialButton
@@ -326,7 +326,7 @@
                         android:layout_column="0"
                         android:text="@string/btn_write_text"
                         android:textColor="@android:color/holo_orange_light"
-                        style="@style/Widget.Material3.Button.Outlined"
+                        style="@style/Tech.Button.Outlined.Card"
                         android:layout_marginTop="8dp"/>
 
                     <com.google.android.material.button.MaterialButton
@@ -338,7 +338,7 @@
                         android:layout_column="1"
                         android:text="@string/btn_enter_keyevent"
                         android:textColor="@android:color/holo_orange_light"
-                        style="@style/Widget.Material3.Button.Outlined"
+                        style="@style/Tech.Button.Outlined.Card"
                         android:layout_marginTop="8dp"/>
                 </GridLayout>
             </LinearLayout>
@@ -399,7 +399,7 @@
                         android:layout_columnSpan="2"
                         android:text="@string/wearhunter_install_apk"
                         android:textColor="@android:color/holo_orange_light"
-                        style="@style/Widget.Material3.Button.Outlined"
+                        style="@style/Tech.Button.Outlined.Card"
                         android:layout_marginTop="8dp"/>
                 </GridLayout>
             </LinearLayout>
