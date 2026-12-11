@@ -36,4 +36,9 @@
     <!-- Component gallery demo console height -->
     <dimen name="nh_ui_gallery_console_height">220dp</dimen>
     <!-- END AGENT:foundation-components -->
+
+    <!-- AGENT:s-bt-main -->
+    <!-- Bluetooth Arsenal main tab: scan results list height inside the scroller -->
+    <dimen name="nh_btmain_targets_height">168dp</dimen>
+    <!-- END AGENT:s-bt-main -->
 </resources>

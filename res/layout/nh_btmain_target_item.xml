@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bluetooth Arsenal scan results row: a "address,class,name" line is
+     machine text, so monospace per STYLE.md. Root must stay a TextView for
+     ArrayAdapter's two-argument constructor. watch_focus_title lets the
+     crown-centred row accent land on it (WATCH.md, list rows only). -->
+<com.google.android.material.textview.MaterialTextView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/text1"
+    android:tag="watch_focus_title"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:ellipsize="end"
+    android:gravity="center_vertical"
+    android:maxLines="1"
+    android:minHeight="@dimen/system_touch_target"
+    android:paddingStart="@dimen/system_space_sm"
+    android:paddingEnd="@dimen/system_space_sm"
+    android:textAppearance="@style/Tech.Text.Mono" />
