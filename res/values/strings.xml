@@ -144,8 +144,6 @@
     <string name="save">Save</string>
     <string name="execute_attack">Execute Attack</string>
 
-    <string name="stop_mana">Stop mana</string>
-    <string name="start_mana">Start mana</string>
     <string name="bssid">BSSID</string>
     <string name="ssid">SSID</string>
     <string name="chanel">Channel</string>
@@ -240,19 +238,8 @@
     <string name="kernel_description">Find a kernel for your device and flash via Magisk. If your device doesn\'t support runtime flashing, flash the kernel through recovery. If your device\'s actual codename not found automatically in the kernels repo, use the list below to browse available device codenames.</string>
 
     <!-- chroot stuff -->
-    <array name="f_chrootmanager_build_chroot_arm_opts">
-        <item>arm64</item>
-        <item>armhf</item>
-    </array>
-    <array name="f_chrootmanager_build_chroot_full_or_min">
-        <item>full</item>
-        <item>min</item>
-    </array>
-
-    <string name="thechroottitle">The Kali chroot</string>
     <string name="installkalichrootbutton">Install Kali Chroot</string>
     <string name="removekalichrootbutton">Remove Chroot</string>
-    <string name="MaintainChrootInTerminal">Add Metapackages</string>
     <string name="existingchrootfound">An existing Kali chroot directory was found!</string>
     <string name="nokalichrootfound">No Kali chroot directory was found.</string>
     <string name="reallyremovechroot">Really remove the chroot?</string>
@@ -279,7 +266,6 @@
     <string name="nhwarning">WARNING:\nNetHunter installs and uses a standard Kali Linux distribution "under the hood" .  To support this functionality, some <u>standard Android security features such as Security Enhanced Linux (SELinux) are disabled</u>.  Moreover, Kali\'s Linux processes may run with full root privileges and can therefore access system functionality well beyond the normal Android security model.  Consider therefore that this device, as a hybrid, may not be as secure as either standard Kali Linux OR standard Android, and you are advised not to install or use Nethunter on "daily driver" devices or devices which store or access sensitive/private data.</string>
     <string name="nhteam">DEVELOPERS:\ngitlab.com/groups/kalilinux/nethunter/-/group_members</string>
     <string name="unknown">Unknown</string>
-    <string name="statusText">Status:</string>
     <string name="licenseInfo">LICENSE INFO:\nNetHunter is licensed under the GPLv2 (gnu.org/licenses/old-licenses/gpl-2.0.en.html) and the source code is available at gitlab.com/kalilinux/nethunter.\n Some icons are licensed from Google, Inc. under CC BY 4.0 (creativecommons.org/licenses/by/4.0). Android-VersionManager and jTar are licensed under Apache 2.0.  </string><string name="attack_launched">Attack launched!</string>
     <string name="chroot_manager_restore">Restore</string>
 
@@ -311,8 +297,6 @@
     <string name="drawertitlemodules">Modules</string>
     <string name="drawertitleset">SET</string>
     <string name="InstallAndUpdateButtonText"><![CDATA[Install & Update]]></string>
-    <string name="metapackagesExplanation">Choose some "metapackages". The chroot will also be upgraded (via "apt-get update/dist-upgrade").\n\nSelecting metapackages you already have installed (or no packages at all) simply update/upgrades without removing anything.\n\nDepending on what metapackages you select, you may be asked to do stuff (such as set passwords for services), so pay attention.</string>
-    <string name="metapackagesAdditionalInfo">Local storage requirements may be in the 20+ GB range. This installation/update will be performed in a terminal, so watch for issues. When completed, press the back button.</string>
     <string name="rootdialogmessage">Whoopsy daisy!  NetHunter requires elevated administrator (root) privileges.\n\nMake sure root access is available.\n\nIf you touched the deny button by error, go to SuperSU app, find NetHunter in the APPS tab, and allow access (grant).\n\nDepending on your version of Android, this may require a "rooting" procedure to install the <tt>su</tt> binary.\n\nOn LineageOS or LS-based Android, you may need to go to your device <b>Settings</b>, and under <b>Developer Options</b>, enable <b>Root access</b> for <b>Apps</b>.\n\nAdditionally, you will need to make sure <tt>busybox</tt> is installed, usually to <tt>/system/xbin/busybox</tt>.</string>
     <string name="rootdialogtitle">Missing root/busybox</string>
     <string name="rootdialogposbutton">Try again</string>
@@ -370,20 +354,10 @@
     <string name="searchsploit_searchbar">Search Exploits</string>
 
     <!-- Custom Launcher -->
-    <string name="add_lauchner_btn_label">Label: </string>
-    <string name="add_lauchner_btn_command">Command: </string>
     <string name="toast_input_error_launcher">Invalid arguments given!</string>
     <string name="installing_notice">Installing Chroot…</string>
     <string name="drawer_opened">Drawer opened</string>
     <string name="drawer_closed">Drawer closed</string>
-    <string-array name="exec_mode">
-        <item>BACKGROUND</item>
-        <item>INTERACTIVE</item>
-    </string-array>
-    <string-array name="run_in_shell">
-        <item>KALI</item>
-        <item>ANDROID</item>
-    </string-array>
     <string name="cancel">Cancel</string>
     <string name="extract_chroot">Decompressing and deploying the Chroot… (~5–10 min)</string>
 
@@ -499,9 +473,6 @@
     <string name="download_latest_kali_chroot_from_official_image">Download latest Kali chroot from official image</string>
     <string name="download_latest_kali_chroot_from_official_image2">Download latest Kali chroot from official image</string>
     <string name="type_the_full_path_of_your_kali_chroot_tarball_file">Type the full path of your Kali Chroot tarball file:</string>
-    <string name="long_press_to_manage_a_command_dont_forget_to_backup_use_double_quotes_if_needed">Long press to manage a command, dont forget to backup!. Use double quotes if needed.</string>
-    <string name="search_command">search command</string>
-    <string name="add_command">Add Command</string>
     <string name="add">Add</string>
     <string name="delete">Delete</string>
     <string name="move">Move</string>
