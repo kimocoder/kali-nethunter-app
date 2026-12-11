@@ -36,4 +36,8 @@
     <!-- Component gallery demo console height -->
     <dimen name="nh_ui_gallery_console_height">220dp</dimen>
     <!-- END AGENT:foundation-components -->
+    <!-- AGENT:s-wearhunter -->
+    <!-- WearHunter tool screen: fixed console height between the scroller and the run bar -->
+    <dimen name="nh_wh_console_height">220dp</dimen>
+    <!-- END AGENT:s-wearhunter -->
 </resources>

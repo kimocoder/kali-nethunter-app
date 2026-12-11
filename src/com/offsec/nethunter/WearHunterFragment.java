@@ -2,52 +2,69 @@ package com.offsec.nethunter;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.Dialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.graphics.Typeface;
 import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.method.LinkMovementMethod;
-import android.view.Gravity;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
-import android.widget.ImageButton;
-import android.widget.ImageView;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.text.HtmlCompat;
 import androidx.core.view.MenuHost;
 import androidx.core.view.MenuProvider;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.Lifecycle;
+import androidx.lifecycle.LiveData;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 import com.offsec.nethunter.bridge.Bridge;
-import com.offsec.nethunter.utils.BootKali;
-import com.offsec.nethunter.utils.ShellExecuter;
+import com.offsec.nethunter.command.CommandConsoleBuffer;
+import com.offsec.nethunter.command.CommandResult;
+import com.offsec.nethunter.command.CommandState;
+import com.offsec.nethunter.command.RootCommand;
+import com.offsec.nethunter.command.ServiceProbe;
+import com.offsec.nethunter.command.ServiceStatus;
+import com.offsec.nethunter.components.TechConsoleBuffer;
+import com.offsec.nethunter.components.TechStatus;
+import com.offsec.nethunter.databinding.WearhunterAboutDialogBinding;
+import com.offsec.nethunter.databinding.WearhunterBinding;
+import com.offsec.nethunter.databinding.WearhunterMainBinding;
 
+/**
+ * WearHunter: phone-side ADB control of a paired NetHunter watch (issue #415
+ * rebuild). One-shot ADB actions run on the shared RootCommand runner with
+ * output mirrored into the in-app console and state on the status card; the
+ * interactive watch shell keeps a real terminal (in-app TerminalFragment per
+ * the preference, NhTerm bridge fallback). Run/stop labels on the run bar come
+ * from the runner's LiveData, never from button text.
+ */
 public class WearHunterFragment extends Fragment {
-    final ShellExecuter exe = new ShellExecuter();
 
     public static final String TAG = "WearHunterFragment";
     private static final String ARG_SECTION_NUMBER = "section_number";
-    private Activity activity;
-    private MenuProvider menuProvider;
-    private Toast currentToast;
+    private static final String PREFS_FILE = "com.offsec.nethunter";
+    private static final String PREF_SETUP_DONE = "wearhunter_setup_done";
+    private static final String PREF_INAPP_TERMINAL = "inapp_terminal_enabled";
+    private static final String KALI_BIN = "/data/data/com.offsec.nhterm/files/usr/bin/kali";
+
     protected SharedPreferences sharedpreferences;
+    private Toast currentToast;
 
     public static WearHunterFragment newInstance(int sectionNumber) {
         WearHunterFragment fragment = new WearHunterFragment();
@@ -60,18 +77,19 @@ public class WearHunterFragment extends Fragment {
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        sharedpreferences = requireContext().getSharedPreferences("com.offsec.nethunter", Context.MODE_PRIVATE);
-        activity = getActivity();
+        sharedpreferences = requireContext().getSharedPreferences(PREFS_FILE, Context.MODE_PRIVATE);
+        RootCommand.init(requireContext());
     }
+
+    // ---- pager host -------------------------------------------------------------------------
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        View rootView = inflater.inflate(R.layout.wearhunter, container, false);
+        WearhunterBinding binding = WearhunterBinding.inflate(inflater, container, false);
         WearHunterFragment.TabsPagerAdapter tabsPagerAdapter = new WearHunterFragment.TabsPagerAdapter(this);
-        ViewPager2 mViewPager = rootView.findViewById(R.id.pagerWearHunter);
-        mViewPager.setAdapter(tabsPagerAdapter);
-        mViewPager.setOffscreenPageLimit(3);
-        mViewPager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
+        binding.pagerWearHunter.setAdapter(tabsPagerAdapter);
+        binding.pagerWearHunter.setOffscreenPageLimit(3);
+        binding.pagerWearHunter.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
             @Override
             public void onPageSelected(int position) {
                 if (isAdded()) {
@@ -79,7 +97,7 @@ public class WearHunterFragment extends Fragment {
                 }
             }
         });
-        return rootView;
+        return binding.getRoot();
     }
 
     @Override
@@ -87,11 +105,12 @@ public class WearHunterFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         if (!(this instanceof WearHunterFragment.MainFragment)) {
             MenuHost menuHost = requireActivity();
-            menuProvider = new MenuProvider() {
+            menuHost.addMenuProvider(new MenuProvider() {
                 @Override
                 public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {
                     menuInflater.inflate(R.menu.wearhunter, menu);
                 }
+
                 @Override
                 public boolean onMenuItemSelected(@NonNull MenuItem item) {
                     int id = item.getItemId();
@@ -106,326 +125,124 @@ public class WearHunterFragment extends Fragment {
 
                     return false;
                 }
-            };
-            menuHost.addMenuProvider(menuProvider, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
+            }, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
         }
     }
 
-    @Override
-    public void onDestroyView() {
-        super.onDestroyView();
-        // Remove the menu provider to avoid leaks and unexpected behavior
-        if (menuProvider != null) {
-            MenuHost menuHost = requireActivity();
-            menuHost.removeMenuProvider(menuProvider);
-            menuProvider = null; // Clear the reference
-        }
-    }
+    // ---- menu actions -----------------------------------------------------------------------
 
-    public void SetupDialog() {
-        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(requireActivity(), R.style.DialogStyleCompat);
-        builder.setTitle("Welcome to WearHunter!");
-        builder.setMessage("In order to make sure everything is working, an initial setup needs to be done.");
-        builder.setPositiveButton("Check & Install", (dialog, which) -> {
-            RunSetup();
-            sharedpreferences.edit().putBoolean("wearhunter_setup_done", true).apply();
-        });
-        builder.show();
-    }
-
-    // Documentation item
     public void RunDocumentation() {
         String url = "https://www.kali.org/docs/nethunter/nethunter-wearhunter/";
-        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-        activity.startActivity(intent);
+        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
     }
 
     public void RunSetup() {
-        String cmd = "sudo apt update && sudo apt -y install adb";
-        run_cmd(cmd);
-        sharedpreferences.edit().putBoolean("wearhunter_setup_done", true).apply();
+        // adb lives in the Kali chroot, hence the apt install during setup
+        runOnPage("sudo apt update && sudo apt -y install adb", this::markSetupDone);
     }
 
     public void RunUpdate() {
-        String cmd = "sudo apt update && apt --only-upgrade -y install adb";
-        run_cmd(cmd);
-        sharedpreferences.edit().putBoolean("wearhunter_setup_done", true).apply();
+        runOnPage("sudo apt update && apt --only-upgrade -y install adb", this::markSetupDone);
+    }
+
+    public void RunADBDStart() {
+        runOnPageHost("start adbd");
+    }
+
+    public void RunADBDStop() {
+        runOnPageHost("stop adbd");
+    }
+
+    public void RunADBStart() {
+        runOnPage("adb start-server", null);
+    }
+
+    public void RunADBKill() {
+        runOnPage("adb kill-server", null);
+    }
+
+    private void markSetupDone() {
+        sharedpreferences.edit().putBoolean(PREF_SETUP_DONE, true).apply();
+    }
+
+    /** The pager's single content page, wherever this is called from. */
+    @Nullable
+    private MainFragment mainPage() {
+        if (this instanceof MainFragment) return (MainFragment) this;
+        for (Fragment page : getChildFragmentManager().getFragments()) {
+            if (page instanceof MainFragment) return (MainFragment) page;
+        }
+        return null;
+    }
+
+    /** Kali-side command with console output; legacy bridge only if the page is somehow gone. */
+    private void runOnPage(String cmd, @Nullable Runnable onSuccess) {
+        MainFragment page = mainPage();
+        if (page != null) {
+            page.execute(cmd, true, onSuccess);
+            return;
+        }
+        if (onSuccess != null) onSuccess.run();
+        runInExternalTerminal(cmd);
+    }
+
+    /** Android-host command (adbd control); still runs without a page, just without the console. */
+    private void runOnPageHost(String cmd) {
+        MainFragment page = mainPage();
+        if (page != null) page.execute(cmd, false, null);
+        else RootCommand.run(cmd);
+    }
+
+    @SuppressLint("SdcardPath")
+    void runInExternalTerminal(String cmd) {
+        if (!isAdded()) return;
+        startActivity(Bridge.createExecuteIntent(KALI_BIN, cmd));
+    }
+
+    // ---- dialogs ----------------------------------------------------------------------------
+
+    public void SetupDialog() {
+        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(requireContext(), R.style.DialogStyleCompat);
+        builder.setTitle(R.string.nh_wh_setup_dialog_title);
+        builder.setMessage(R.string.nh_wh_setup_dialog_message);
+        builder.setPositiveButton(R.string.nh_wh_setup_dialog_action, (dialog, which) -> RunSetup());
+        builder.show();
     }
 
     public void RunAbout() {
-        LayoutInflater inflater = LayoutInflater.from(activity);
-        View dialogView = inflater.inflate(R.layout.wearhunter_about_dialog, null);
+        Context context = requireContext();
+        WearhunterAboutDialogBinding dialogBinding =
+                WearhunterAboutDialogBinding.inflate(LayoutInflater.from(context));
 
-        TextView aboutText = dialogView.findViewById(R.id.about_text);
-
-        aboutText.setText(HtmlCompat.fromHtml(
+        dialogBinding.aboutText.setText(HtmlCompat.fromHtml(
                 getString(R.string.about_text), HtmlCompat.FROM_HTML_MODE_LEGACY));
-        aboutText.setMovementMethod(LinkMovementMethod.getInstance());
+        dialogBinding.aboutText.setMovementMethod(LinkMovementMethod.getInstance());
 
-        // Easter egg button setup
-        ImageView easterEggButton = dialogView.findViewById(R.id.easter_egg_button);
-        MediaPlayer mediaPlayer = MediaPlayer.create(activity, R.raw.secret_alarm);
+        // Easter egg (kept from the original): 3 taps tease, 7 play the alarm
+        MediaPlayer mediaPlayer = MediaPlayer.create(context, R.raw.secret_alarm);
         final int[] clickCount = {0};
-
-        easterEggButton.setOnClickListener(v -> {
+        dialogBinding.easterEggButton.setOnClickListener(v -> {
             clickCount[0]++;
             if (clickCount[0] == 3) {
-                showToast("Hum??? What's up?");
+                showToast(getString(R.string.nh_wh_easter_egg_hint));
             }
             if (clickCount[0] == 7) {
-                mediaPlayer.start();
+                if (mediaPlayer != null && !mediaPlayer.isPlaying()) mediaPlayer.start();
                 clickCount[0] = 0; // reset after playing sound
             }
         });
 
-        // Create a centered title TextView
-        TextView titleView = new TextView(activity);
-        titleView.setText(R.string.about_wearhunter);
-        titleView.setGravity(Gravity.CENTER);
-        titleView.setTextSize(20);
-        titleView.setTypeface(null, Typeface.BOLD);
-        int padding = (int) (16 * activity.getResources().getDisplayMetrics().density);
-        titleView.setPadding(0, padding, 0, padding);
-
-        new MaterialAlertDialogBuilder(activity, R.style.DialogStyleCompat)
-                .setCustomTitle(titleView)
-                .setView(dialogView)
-                .setNegativeButton("Close", (dialog, id) -> {
-                    if (mediaPlayer.isPlaying()) mediaPlayer.stop();
-                    mediaPlayer.release();
-                    dialog.dismiss();
-                })
+        Dialog dialog = new MaterialAlertDialogBuilder(context, R.style.DialogStyleCompat)
+                .setTitle(R.string.about_wearhunter)
+                .setView(dialogBinding.getRoot())
+                .setNegativeButton(R.string.nh_wh_about_close, null)
                 .show();
-    }
-
-    public void RunADBDStart() {
-        exe.RunAsRootOutput("start adbd");
-        showToast("ADBD Started!");
-    }
-
-    public void RunADBDStop() {
-        exe.RunAsRootOutput("stop adbd");
-        showToast("ADBD Stopped!");
-    }
-
-    public void RunADBStart() {
-        String cmd = "adb start-server";
-        new BootKali(cmd).run_bg();
-        showToast("ADB Server Started!");
-    }
-
-    public void RunADBKill() {
-        String cmd = "adb kill-server";
-        new BootKali(cmd).run_bg();
-        showToast("ADB Server Killed!");
-    }
-
-    public static class TabsPagerAdapter extends FragmentStateAdapter {
-        TabsPagerAdapter(@NonNull Fragment fragment) { super(fragment); }
-        @NonNull @Override public Fragment createFragment(int position) { return new WearHunterFragment.MainFragment(); }
-        @Override public int getItemCount() { return 1; }
-    }
-
-    public static class MainFragment extends WearHunterFragment {
-        private TextView WatchIP;
-        private TextView WatchPORT;
-        private TextView WatchADBCMD;
-        private TextView WatchTEXT;
-        private TextView WatchAPKPATH;
-
-        @Override
-        public void onCreate(@Nullable Bundle savedInstanceState) {
-            super.onCreate(savedInstanceState);
-        }
-
-        @SuppressLint("SetJavaScriptEnabled")
-        @Override
-        public View onCreateView(LayoutInflater inflater, ViewGroup container,
-                                 Bundle savedInstanceState) {
-
-            View rootView = inflater.inflate(R.layout.wearhunter_main, container, false);
-            WatchIP = rootView.findViewById(R.id.watch_ip);
-            WatchPORT = rootView.findViewById(R.id.watch_port);
-            WatchADBCMD = rootView.findViewById(R.id.adb_shell_cmd);
-            WatchTEXT = rootView.findViewById(R.id.watch_text);
-            WatchAPKPATH = rootView.findViewById(R.id.apk_path_text);
-
-            // First run
-            Boolean setupdone = sharedpreferences.getBoolean("wearhunter_setup_done", false);
-            if (!setupdone.equals(true))
-                SetupDialog();
-
-            // ADB Connect
-            Button ADBConnectButton = rootView.findViewById(R.id.button_adb_connect);
-            ADBConnectButton.setOnClickListener(v -> {
-                String selected_watch_ip = WatchIP.getText().toString().trim();
-                String selected_watch_port = WatchPORT.getText().toString().trim();
-                if (!selected_watch_ip.isEmpty() && !selected_watch_port.isEmpty()) {
-                    run_cmd("adb connect " + selected_watch_ip + ":" + selected_watch_port);
-                } else {
-                    showToast("Please ensure that Watch IP/PORT are set!");
-                }
+        // release on any dismiss, not only on the Close button
+        if (mediaPlayer != null) {
+            dialog.setOnDismissListener(d -> {
+                if (mediaPlayer.isPlaying()) mediaPlayer.stop();
+                mediaPlayer.release();
             });
-
-            // ADB Disonnect
-            Button ADBDisonnectButton = rootView.findViewById(R.id.button_adb_disconnect);
-            ADBDisonnectButton.setOnClickListener(v -> {
-                String selected_watch_ip = WatchIP.getText().toString().trim();
-                String selected_watch_port = WatchPORT.getText().toString().trim();
-                if (!selected_watch_ip.isEmpty() && !selected_watch_port.isEmpty()) {
-                    run_cmd("adb disconnect " + selected_watch_ip + ":" + selected_watch_port);
-                } else {
-                    showToast("Please ensure that Watch IP/PORT are set!");
-                }
-            });
-
-            // setprop
-            Button SetpropButton = rootView.findViewById(R.id.button_adb_setprop);
-            SetpropButton.setOnClickListener(v -> {
-                String selected_watch_port = WatchPORT.getText().toString().trim();
-                if (!selected_watch_port.isEmpty()) {
-                    exe.RunAsRootOutput("setprop service.adb.tcp.port " + selected_watch_port);
-                    showToast("Setting property of service.adb.tcp.port to port " + selected_watch_port + "!");
-                } else {
-                    showToast("Please ensure that Watch PORT are set!");
-                }
-            });
-
-            // ADB TCPIP
-            Button ADBTCPIPButton = rootView.findViewById(R.id.button_adb_tcpip);
-            ADBTCPIPButton.setOnClickListener(v -> {
-                String selected_watch_port = WatchPORT.getText().toString().trim();
-                if (!selected_watch_port.isEmpty()) {
-                    run_cmd("adb tcpip " + selected_watch_port);
-                    showToast("Restart ADB in TCP/IP mode!");
-                } else {
-                    showToast("Please ensure that Watch PORT are set!");
-                }
-            });
-
-            // ADB Forward adb-hub
-            Button ADBForwardHubButton = rootView.findViewById(R.id.button_adb_forward_adbhub);
-            ADBForwardHubButton.setOnClickListener(v -> {
-                String selected_watch_port = WatchPORT.getText().toString().trim();
-                if (!selected_watch_port.isEmpty()) {
-                    run_cmd("adb forward tcp:" + selected_watch_port + " localabstract:/adb-hub");
-                    showToast("TCP port " + selected_watch_port + " forwarded to localbastract:/adb-hub!");
-                } else {
-                    showToast("Please ensure that Watch PORT are set!");
-                }
-            });
-
-            // Launch NHApp
-            Button LaunchNHAppButton = rootView.findViewById(R.id.launch_nh_app);
-            LaunchNHAppButton.setOnClickListener(v -> {
-                String selected_watch_ip = WatchIP.getText().toString().trim();
-                String selected_watch_port = WatchPORT.getText().toString().trim();
-                if (!selected_watch_ip.isEmpty() && !selected_watch_port.isEmpty()) {
-                    String launch_nhapp = "adb -s " + selected_watch_ip + ":" + selected_watch_port + " shell am start -n com.offsec.nethunter/.AppNavHomeActivity";
-                    new BootKali(launch_nhapp).run_bg();
-                    showToast("Spawning Nethunter App on Watch...");
-                } else {
-                    showToast("Please ensure that Watch IP/PORT are set!");
-                }
-            });
-
-            // Launch NHTerm
-            Button LaunchNHTermButton = rootView.findViewById(R.id.launch_nh_term);
-            LaunchNHTermButton.setOnClickListener(v -> {
-                String selected_watch_ip = WatchIP.getText().toString().trim();
-                String selected_watch_port = WatchPORT.getText().toString().trim();
-                if (!selected_watch_ip.isEmpty() && !selected_watch_port.isEmpty()) {
-                    String launch_nhterm = "adb -s " + selected_watch_ip + ":" + selected_watch_port + " shell am start -n com.offsec.nhterm/.ui.term.NeoTermActivity";
-                    new BootKali(launch_nhterm).run_bg();
-                    showToast("Spawning Nethunter Term on Watch...");
-                } else {
-                    showToast("Please ensure that Watch IP/PORT are set!");
-                }
-            });
-
-            // Run ADB Command
-            Button ADBShellCmdButton = rootView.findViewById(R.id.run_adb);
-            ADBShellCmdButton.setOnClickListener(v -> {
-                String selected_watch_ip = WatchIP.getText().toString().trim();
-                String selected_watch_port = WatchPORT.getText().toString().trim();
-                String selected_adb_cmd = WatchADBCMD.getText().toString().trim();
-                if (!selected_watch_ip.isEmpty() && !selected_watch_port.isEmpty() && !selected_adb_cmd.isEmpty()) {
-                    run_cmd("adb -s " + selected_watch_ip + ":" + selected_watch_port + " shell " + selected_adb_cmd);
-                } else {
-                    showToast("Please ensure that Watch IP/PORT ADB Command are set!");
-                }
-            });
-
-            // Run ADB Su Command
-            Button ADBShellSuCmdButton = rootView.findViewById(R.id.run_as_root_adb);
-            ADBShellSuCmdButton.setOnClickListener(v -> {
-                String selected_watch_ip = WatchIP.getText().toString().trim();
-                String selected_watch_port = WatchPORT.getText().toString().trim();
-                String selected_adb_cmd = WatchADBCMD.getText().toString().trim();
-                if (!selected_watch_ip.isEmpty() && !selected_watch_port.isEmpty() && !selected_adb_cmd.isEmpty()) {
-                    run_cmd("adb -s " + selected_watch_ip + ":" + selected_watch_port + " shell su -c " + selected_adb_cmd);
-                } else {
-                    showToast("Please ensure that Watch IP/PORT and ADB Command are set!");
-                }
-            });
-
-            // Launch Watch NH Shell Interactive
-            Button WatchNHShellButton = rootView.findViewById(R.id.interactive_bootkali);
-            WatchNHShellButton.setOnClickListener(v -> {
-                String selected_watch_ip = WatchIP.getText().toString().trim();
-                String selected_watch_port = WatchPORT.getText().toString().trim();
-                if (!selected_watch_ip.isEmpty() && !selected_watch_port.isEmpty()) {
-                    run_cmd("adb -s " + selected_watch_ip + ":" + selected_watch_port + " shell -t su -c '/data/data/com.offsec.nethunter/scripts/bootkali'");
-                    showToast("Spawning Nethunter Interactive Shell...");
-                } else {
-                    showToast("Please ensure that Watch IP/PORT are set!");
-                }
-            });
-
-            // Write Text on Watch
-            Button WriteTextButton = rootView.findViewById(R.id.button_write_text);
-            WriteTextButton.setOnClickListener(v -> {
-                String selected_watch_ip = WatchIP.getText().toString().trim();
-                String selected_watch_port = WatchPORT.getText().toString().trim();
-                String selected_watch_text = WatchTEXT.getText().toString().trim();
-                if (!selected_watch_ip.isEmpty() && !selected_watch_port.isEmpty() && !selected_watch_text.isEmpty()) {
-                    selected_watch_text = selected_watch_text.replace(" ", "%s");
-                    String send_text = "adb -s " + selected_watch_ip + ":" + selected_watch_port + " shell input text \"" + selected_watch_text + "\"";
-                    new BootKali(send_text).run_bg();
-                    showToast("Sending text input on Watch...");
-                } else {
-                    showToast("Please ensure that your Watch IP/PORT/Text are set!");
-                }
-            });
-
-            // Send Enter KeyEvent
-            Button EnterKeyEventButton = rootView.findViewById(R.id.button_enter_key_event);
-            EnterKeyEventButton.setOnClickListener(v -> {
-                String selected_watch_ip = WatchIP.getText().toString().trim();
-                String selected_watch_port = WatchPORT.getText().toString().trim();
-                if (!selected_watch_ip.isEmpty() && !selected_watch_port.isEmpty()) {
-                    String send_enter_keyevent = "adb -s " + selected_watch_ip + ":" + selected_watch_port + " shell input keyevent 66";
-                    new BootKali(send_enter_keyevent).run_bg();
-                    showToast("Sending Enter KeyEvent on Watch...");
-                } else {
-                    showToast("Please ensure that Watch IP/PORT are set!");
-                }
-            });
-
-            // Run ADB Install Apk
-            Button ADBInstallButton = rootView.findViewById(R.id.adb_install_apk);
-            ADBInstallButton.setOnClickListener(v -> {
-                String selected_watch_ip = WatchIP.getText().toString().trim();
-                String selected_watch_port = WatchPORT.getText().toString().trim();
-                String selected_apk_path = WatchAPKPATH.getText().toString().trim();
-                if (!selected_watch_ip.isEmpty() && !selected_watch_port.isEmpty() && !selected_apk_path.isEmpty()) {
-                    run_cmd("adb -s " + selected_watch_ip + ":" + selected_watch_port + " install " + selected_apk_path);
-                } else {
-                    showToast("Please ensure that Watch IP/PORT and APK Path are set!");
-                }
-            });
-
-            return rootView;
         }
     }
 
@@ -438,12 +255,368 @@ public class WearHunterFragment extends Fragment {
         currentToast.show();
     }
 
-    ////
-    // Bridge side functions
-    ////
+    public static class TabsPagerAdapter extends FragmentStateAdapter {
+        TabsPagerAdapter(@NonNull Fragment fragment) { super(fragment); }
+        @NonNull @Override public Fragment createFragment(int position) { return new WearHunterFragment.MainFragment(); }
+        @Override public int getItemCount() { return 1; }
+    }
 
-    public void run_cmd(String cmd) {
-        Intent intent = Bridge.createExecuteIntent("/data/data/com.offsec.nhterm/files/usr/bin/kali", cmd);
-        activity.startActivity(intent);
+    // ---- the content page -------------------------------------------------------------------
+
+    public static class MainFragment extends WearHunterFragment {
+
+        private static final String KEY_SAVED_FIELDS = "wearhunter_saved_fields";
+        private static final String ADBD_CHECK = "adbd";   // kaliservices probe contract
+        private static final int PROBE_SECONDS = 20;
+
+        @Nullable
+        private WearhunterMainBinding binding;
+        @Nullable
+        private CommandConsoleBuffer buffer;
+        @Nullable
+        private LiveData<CommandState> currentRun;
+        @Nullable
+        private ServiceProbe.Monitor adbdMonitor;
+
+        private final TechConsoleBuffer.Listener consoleListener = new TechConsoleBuffer.Listener() {
+            @Override
+            public void onConsoleLine(String line) { updateConsoleEmpty(); }
+
+            @Override
+            public void onConsoleCleared() { updateConsoleEmpty(); }
+        };
+
+        @Override
+        public View onCreateView(LayoutInflater inflater, ViewGroup container,
+                                 Bundle savedInstanceState) {
+            binding = WearhunterMainBinding.inflate(inflater, container, false);
+            return binding.getRoot();
+        }
+
+        @Override
+        public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+            super.onViewCreated(view, savedInstanceState);
+            if (binding == null) return;
+
+            buffer = new CommandConsoleBuffer();
+            binding.console.attachTo(buffer);
+            buffer.addConsoleListener(consoleListener);
+            binding.consoleEmpty.setIcon(R.drawable.ic_action_terminal);
+            binding.consoleEmpty.setDetail(getString(R.string.nh_wh_console_empty_detail));
+
+            binding.runbar.setStatus(TechStatus.OFF, getString(R.string.nh_ui_runbar_idle));
+
+            adbdMonitor = ServiceProbe.monitor(ADBD_CHECK);
+            adbdMonitor.live().observe(getViewLifecycleOwner(), this::onAdbdStatus);
+            adbdMonitor.refresh();
+
+            wireButtons();
+            restoreSavedFields(savedInstanceState);
+            updateConsoleEmpty();
+            probeWatch();
+
+            // First run: offer the setup check once
+            if (!sharedpreferences.getBoolean(PREF_SETUP_DONE, false)) {
+                SetupDialog();
+            }
+        }
+
+        @Override
+        public void onDestroyView() {
+            binding = null;
+            buffer = null;
+            currentRun = null;
+            adbdMonitor = null;   // the monitor itself is shared; only drop our reference
+            super.onDestroyView();
+        }
+
+        private void wireButtons() {
+            // Connection
+            binding.buttonAdbConnect.setOnClickListener(v -> {
+                String target = requireTarget();
+                if (target != null) executeChroot("adb connect " + target);
+            });
+            binding.buttonAdbDisconnect.setOnClickListener(v -> {
+                String target = requireTarget();
+                if (target != null) executeChroot("adb disconnect " + target);
+            });
+            binding.buttonAdbTcpip.setOnClickListener(v -> {
+                String port = requirePort();
+                if (port != null) executeChroot("adb tcpip " + port);
+            });
+            binding.buttonAdbForwardAdbhub.setOnClickListener(v -> {
+                String port = requirePort();
+                if (port != null) {
+                    executeChroot("adb forward tcp:" + port + " localabstract:/adb-hub");
+                }
+            });
+            binding.buttonAdbSetprop.setOnClickListener(v -> {
+                String port = requirePort();
+                if (port != null) executeHost("setprop service.adb.tcp.port " + port);
+            });
+            binding.buttonAdbDevices.setOnClickListener(v -> executeChroot("adb devices -l"));
+
+            // Shell: plain Run lives on the sticky run bar
+            binding.interactiveBootkali.setOnClickListener(v -> {
+                String target = requireTarget();
+                if (target == null) return;
+                openInteractive("adb -s " + target
+                        + " shell -t su -c '/data/data/com.offsec.nethunter/scripts/bootkali'");
+            });
+            binding.runAsRootAdb.setOnClickListener(v -> runShellCommand(true));
+
+            // Input
+            binding.launchNhApp.setOnClickListener(v ->
+                    launchOnWatch("com.offsec.nethunter/.AppNavHomeActivity"));
+            binding.launchNhTerm.setOnClickListener(v ->
+                    launchOnWatch("com.offsec.nhterm/.ui.term.NeoTermActivity"));
+            binding.buttonWriteText.setOnClickListener(v -> {
+                String target = requireTarget();
+                if (target == null) return;
+                String text = fieldText(binding.watchText);
+                if (text.isEmpty()) {
+                    binding.watchTextLayout.setError(getString(R.string.nh_wh_err_text));
+                    return;
+                }
+                // adb input text takes %s as the space escape
+                executeChroot("adb -s " + target + " shell input text \"" + text.replace(" ", "%s") + "\"");
+            });
+            binding.buttonEnterKeyEvent.setOnClickListener(v -> {
+                String target = requireTarget();
+                if (target != null) {
+                    executeChroot("adb -s " + target + " shell input keyevent 66");
+                }
+            });
+
+            // Install
+            binding.adbInstallApk.setOnClickListener(v -> {
+                String target = requireTarget();
+                if (target == null) return;
+                String apk = fieldText(binding.apkPathText);
+                if (apk.isEmpty()) {
+                    binding.apkPathLayout.setError(getString(R.string.nh_wh_err_apk));
+                    return;
+                }
+                executeChroot("adb -s " + target + " install " + apk);
+            });
+
+            // Run bar: Run executes the shell command; Stop cancels what is in flight
+            binding.runbar.setOnRunListener(this::onRunTapped);
+            binding.runbar.setSecondaryListener(() -> {
+                if (buffer != null) buffer.clear();
+            });
+        }
+
+        private void onRunTapped() {
+            CommandState state = currentRun != null ? currentRun.getValue() : null;
+            if (state instanceof CommandState.Running) {
+                ((CommandState.Running) state).cancel();
+                return;
+            }
+            runShellCommand(false);
+        }
+
+        private void runShellCommand(boolean root) {
+            String target = requireTarget();
+            if (target == null) return;
+            String cmd = fieldText(binding.adbShellCmd);
+            if (cmd.isEmpty()) {
+                binding.adbShellCmdLayout.setError(getString(R.string.nh_wh_err_cmd));
+                return;
+            }
+            executeChroot("adb -s " + target + " shell " + (root ? "su -c " : "") + cmd);
+        }
+
+        private void launchOnWatch(String component) {
+            String target = requireTarget();
+            if (target != null) {
+                executeChroot("adb -s " + target + " shell am start -n " + component);
+            }
+        }
+
+        /** Interactive session: a console cannot take stdin, so it needs a real terminal. */
+        @SuppressLint("SdcardPath")
+        private void openInteractive(String cmd) {
+            if (sharedpreferences.getBoolean(PREF_INAPP_TERMINAL, false)) {
+                Activity activity = getActivity();
+                if (activity instanceof AppCompatActivity) {
+                    try {
+                        AppCompatActivity app = (AppCompatActivity) activity;
+                        TerminalFragment terminal = TerminalFragment.newInstanceWithCommand(R.id.terminal_item, cmd);
+                        app.getSupportFragmentManager()
+                                .beginTransaction()
+                                .replace(R.id.container, terminal)
+                                .addToBackStack(null)
+                                .commitAllowingStateLoss();
+                        return;
+                    } catch (Throwable t) {
+                        Log.d(TAG, "in-app terminal fallback: " + t.getMessage());
+                    }
+                }
+            }
+            runInExternalTerminal(cmd);
+        }
+
+        // ---- command plumbing ---------------------------------------------------------------
+
+        void executeChroot(String cmd) { execute(cmd, true, null); }
+
+        void executeHost(String cmd) { execute(cmd, false, null); }
+
+        void execute(String cmd, boolean chroot, @Nullable Runnable onSuccess) {
+            CommandConsoleBuffer consoleBuffer = buffer;
+            if (binding == null || consoleBuffer == null) return;
+            consoleBuffer.append(getString(R.string.nh_wh_console_cmd, cmd));
+            LiveData<CommandState> run = chroot
+                    ? RootCommand.runChroot(consoleBuffer, cmd)
+                    : RootCommand.run(consoleBuffer, cmd);
+            currentRun = run;
+            run.observe(getViewLifecycleOwner(), state -> onCommandState(state, onSuccess));
+        }
+
+        private void onCommandState(CommandState state, @Nullable Runnable onSuccess) {
+            if (binding == null) return;
+            if (state.isRunning()) {
+                binding.runbar.setBusy(true);
+                binding.runbar.setRunLabel(R.string.btn_stop);
+                binding.runbar.setRunEnabled(true);
+                binding.runbar.setStatus(TechStatus.RUNNING);
+                return;
+            }
+            binding.runbar.setBusy(false);
+            binding.runbar.setRunLabel(R.string.run);
+            CommandResult result = state.result();
+            if (state instanceof CommandState.Succeeded) {
+                binding.runbar.setStatus(TechStatus.ON, getString(R.string.nh_wh_status_done));
+                if (onSuccess != null) onSuccess.run();
+            } else {
+                binding.runbar.setStatus(TechStatus.ERROR, getString(R.string.nh_wh_status_failed));
+                if (result != null && buffer != null) {
+                    buffer.append(result.describeFailure());   // one line + stderr tail
+                }
+            }
+            // whatever ran may have changed adb state: read it back for real
+            if (adbdMonitor != null) adbdMonitor.refresh();
+            probeWatch();
+        }
+
+        // ---- real state ---------------------------------------------------------------------
+
+        private void onAdbdStatus(ServiceStatus status) {
+            if (binding == null) return;
+            switch (status) {
+                case ON:
+                    binding.statusAdbd.setStatus(TechStatus.ON, getString(R.string.nh_wh_adbd_running));
+                    break;
+                case OFF:
+                    binding.statusAdbd.setStatus(TechStatus.OFF, getString(R.string.nh_wh_adbd_stopped));
+                    break;
+                case ERROR:
+                    binding.statusAdbd.setStatus(TechStatus.ERROR);
+                    break;
+                default:
+                    binding.statusAdbd.setStatus(TechStatus.UNKNOWN);
+                    break;
+            }
+        }
+
+        /** Asks the chroot adb whether the target from the fields is connected. */
+        private void probeWatch() {
+            if (binding == null) return;
+            String target = currentTarget();
+            if (target == null || !target.matches("[A-Za-z0-9.:-]+")) {
+                binding.statusWatch.setStatus(TechStatus.UNKNOWN, getString(R.string.nh_wh_status_no_target));
+                return;
+            }
+            binding.statusWatch.setStatus(TechStatus.RUNNING, getString(R.string.nh_wh_status_checking));
+            RootCommand.runChroot(PROBE_SECONDS, null,
+                            "adb devices | grep -F '" + target + "' | grep -c 'device$' || true")
+                    .observe(getViewLifecycleOwner(), this::onProbeState);
+        }
+
+        private void onProbeState(CommandState state) {
+            if (binding == null || state.isRunning()) return;
+            CommandResult result = state.result();
+            if (state instanceof CommandState.Succeeded && result != null
+                    && result.stdout.trim().endsWith("1")) {
+                binding.statusWatch.setStatus(TechStatus.ON, getString(R.string.nh_wh_status_connected));
+            } else if (state instanceof CommandState.Succeeded) {
+                binding.statusWatch.setStatus(TechStatus.OFF, getString(R.string.nh_wh_status_disconnected));
+            } else {
+                binding.statusWatch.setStatus(TechStatus.ERROR);
+            }
+        }
+
+        // ---- fields -------------------------------------------------------------------------
+
+        @Nullable
+        private String requireTarget() {
+            if (binding == null) return null;
+            String ip = fieldText(binding.watchIp);
+            String port = fieldText(binding.watchPort);
+            boolean ok = true;
+            if (ip.isEmpty()) {
+                binding.watchIpLayout.setError(getString(R.string.nh_wh_err_ip));
+                ok = false;
+            }
+            if (port.isEmpty()) {
+                binding.watchPortLayout.setError(getString(R.string.nh_wh_err_port));
+                ok = false;
+            }
+            return ok ? ip + ":" + port : null;
+        }
+
+        @Nullable
+        private String requirePort() {
+            if (binding == null) return null;
+            String port = fieldText(binding.watchPort);
+            if (port.isEmpty()) {
+                binding.watchPortLayout.setError(getString(R.string.nh_wh_err_port));
+                return null;
+            }
+            return port;
+        }
+
+        @Nullable
+        private String currentTarget() {
+            if (binding == null) return null;
+            String ip = fieldText(binding.watchIp);
+            String port = fieldText(binding.watchPort);
+            if (ip.isEmpty() || port.isEmpty()) return null;
+            return ip + ":" + port;
+        }
+
+        private static String fieldText(TextInputEditText field) {
+            return field.getText() == null ? "" : field.getText().toString().trim();
+        }
+
+        /** Rotation used to wipe typed values back to the XML defaults; keep what was typed. */
+        @Override
+        public void onSaveInstanceState(@NonNull Bundle outState) {
+            super.onSaveInstanceState(outState);
+            if (binding != null) {
+                outState.putStringArray(KEY_SAVED_FIELDS, new String[] {
+                        fieldText(binding.watchIp), fieldText(binding.watchPort),
+                        fieldText(binding.adbShellCmd), fieldText(binding.watchText),
+                        fieldText(binding.apkPathText) });
+            }
+        }
+
+        private void restoreSavedFields(@Nullable Bundle savedInstanceState) {
+            if (savedInstanceState == null || binding == null) return;
+            String[] fields = savedInstanceState.getStringArray(KEY_SAVED_FIELDS);
+            if (fields == null || fields.length != 5) return;
+            binding.watchIp.setText(fields[0]);
+            binding.watchPort.setText(fields[1]);
+            binding.adbShellCmd.setText(fields[2]);
+            binding.watchText.setText(fields[3]);
+            binding.apkPathText.setText(fields[4]);
+        }
+
+        private void updateConsoleEmpty() {
+            if (binding == null) return;
+            boolean empty = binding.console.getLines().isEmpty();
+            binding.consoleEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
+        }
     }
 }
