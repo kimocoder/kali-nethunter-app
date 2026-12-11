@@ -773,9 +773,12 @@ public class CopyBootFilesExecutor {
 
     // Helper to run and log a command inside the chroot, capturing exit code/stdout/stderr
     private void chrootExec(String cmd, String description) {
-        ShellExecuter.ShellResult res = exe.RunAsChrootWithResult(cmd);
+        ShellExecuter.ShellResult res = exe.RunAsChrootWithTimeout(cmd, 15);
         String prefix = (description == null || description.isEmpty()) ? "ChrootExec" : description;
         logDebug(prefix + " => exit=" + res.exitCode);
+        if (res.exitCode != 0) {
+            Log.w(TAG, prefix + " failed: exit=" + res.exitCode + " stderr: " + res.stderr);
+        }
         if (!res.stdout.isEmpty()) {
             logDebug(prefix + " stdout: " + res.stdout);
         }
