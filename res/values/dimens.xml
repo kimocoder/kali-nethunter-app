@@ -36,4 +36,9 @@
     <!-- Component gallery demo console height -->
     <dimen name="nh_ui_gallery_console_height">220dp</dimen>
     <!-- END AGENT:foundation-components -->
+
+    <!-- AGENT:s-searchsploit -->
+    <!-- Import/HID console: capped height so it never starves the results list -->
+    <dimen name="nh_ss_console_max">160dp</dimen>
+    <!-- END AGENT:s-searchsploit -->
 </resources>
