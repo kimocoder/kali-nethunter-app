@@ -574,8 +574,8 @@
     <string name="bt_badbt_string_rickroll">https://www.youtube.com/watch?v=dQw4w9WgXcQ</string>
     <string name="bt_badbt_string_fakeupdate">iexplore -k http://fakeupdate.net/win10ue</string>
 
-    <!-- WPS -->
-    <string name="wps_wireless_interface">Wireless interface:</string>
+    <!-- WPS (values edited in place by AGENT:s-wps; names kept) -->
+    <string name="wps_wireless_interface">Wireless interface</string>
     <string name="wps_scan">Scan</string>
     <string name="wps_reset_interface">Reset interface</string>
     <string name="wps_pixie_dust">Pixie Dust</string>
@@ -584,9 +584,9 @@
     <string name="wps_custom_pin">Custom PIN</string>
     <string name="wps_delay">Delay</string>
     <string name="wps_wps_button">WPS button</string>
-    <string name="wps_pin">PIN:</string>
+    <string name="wps_pin">PIN</string>
     <string name="wps_wpspin_hint">12345678</string>
-    <string name="wps_delay2">Delay:</string>
+    <string name="wps_delay2">Delay</string>
     <string name="wps_delaytime_hint">1</string>
     <string name="wps_seconds">seconds</string>
     <string name="wps_launch_attack">Launch attack</string>
@@ -1893,4 +1893,50 @@
     <string name="nh_gps_signal_strength_cd">Average satellite signal strength</string>
     <string name="nh_gps_satellites_cd">Current satellites: %1$d</string>
     <!-- END AGENT:s-gps -->
+
+    <!-- AGENT:s-wps -->
+    <!-- WPS attacks (OneShot): WPSFragment + wps.xml -->
+    <string name="nh_wps_status_title">Status</string>
+    <string name="nh_wps_radio_label">Wi-Fi radio</string>
+    <string name="nh_wps_iface_label">Interface</string>
+    <string name="nh_wps_iface_missing">missing</string>
+    <string name="nh_wps_enable_wifi">Enable Wi-Fi</string>
+    <string name="nh_wps_setup_title">Attack setup</string>
+    <string name="nh_wps_targets_title">Target network</string>
+    <!-- option rows: what each oneshot flag does -->
+    <string name="nh_wps_opt_pixiedust_desc">Pixie Dust offline attack (-K).</string>
+    <string name="nh_wps_opt_pixieforce_desc">Force Pixiewps through its full range (-F).</string>
+    <string name="nh_wps_opt_bruteforce_desc">Online PIN bruteforce (-B).</string>
+    <string name="nh_wps_opt_pbc_desc">Push button connection instead of a PIN (--pbc).</string>
+    <string name="nh_wps_opt_custompin_desc">Use the PIN below instead of a generated one (-p).</string>
+    <string name="nh_wps_opt_delay_desc">Wait between PIN attempts (-d).</string>
+    <!-- target list states -->
+    <string name="nh_wps_targets_empty_title">No WPS networks yet</string>
+    <string name="nh_wps_targets_error_title">Scan failed</string>
+    <string name="nh_wps_targets_error_detail">The interface refused the scan. Reset it, then scan again.</string>
+    <string name="nh_wps_scanning_title">Scanning</string>
+    <string name="nh_wps_scanning_detail">Scanning %1$s for WPS-enabled networks.</string>
+    <plurals name="nh_wps_targets_found">
+        <item quantity="one">%1$d WPS network found</item>
+        <item quantity="other">%1$d WPS networks found</item>
+    </plurals>
+    <!-- console -->
+    <string name="nh_wps_console_empty_title">No output yet</string>
+    <string name="nh_wps_console_empty_detail">Scan output and launched commands appear here.</string>
+    <string name="nh_wps_cmd_line">$ %1$s</string>
+    <string name="nh_wps_launched_inapp">Oneshot launched in the in-app terminal. Press back to return.</string>
+    <string name="nh_wps_launched_ext">Oneshot launched in the NetHunter terminal.</string>
+    <!-- run bar state, always from real state (probe result, selected target) -->
+    <string name="nh_wps_no_target">No target selected</string>
+    <string name="nh_wps_selected_target">Target: %1$s</string>
+    <string name="nh_wps_attack_running">oneshot running</string>
+    <string name="nh_wps_scanning">Scanning</string>
+    <string name="nh_wps_enabling">Enabling Wi-Fi</string>
+    <string name="nh_wps_resetting">Resetting interface</string>
+    <string name="nh_wps_stop">Stop</string>
+    <!-- launch validation, said in the console instead of a toast -->
+    <string name="nh_wps_pin_required">Custom PIN is on but empty. Enter a PIN or switch it off.</string>
+    <string name="nh_wps_delay_required">Delay is on but empty. Enter seconds or switch it off.</string>
+    <string name="nh_wps_terminal_failed">The terminal could not be started.</string>
+    <!-- END AGENT:s-wps -->
 </resources>

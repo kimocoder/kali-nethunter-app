@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One scanned WPS target ("BSSID  SSID"). Whole row is the touch target;
+     the check mark and accent BSSID mark the selected target. The BSSID text
+     carries watch_focus_title so the crown-centred row accent lands on it. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/ripple_tech"
+    android:gravity="center_vertical"
+    android:minHeight="@dimen/system_touch_target"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/system_space_md"
+    android:paddingEnd="@dimen/system_space_md"
+    android:paddingTop="@dimen/system_space_xs"
+    android:paddingBottom="@dimen/system_space_xs">
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/wps_row_selected"
+        android:layout_width="@dimen/nh_wps_row_icon_size"
+        android:layout_height="@dimen/nh_wps_row_icon_size"
+        android:contentDescription="@null"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_wifi_selected"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/system_space_sm"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/wps_row_bssid"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:tag="watch_focus_title"
+            android:textAppearance="@style/Tech.Text.Mono" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/wps_row_ssid"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:singleLine="true"
+            android:textAppearance="@style/Tech.Text.Body" />
+    </LinearLayout>
+</LinearLayout>

@@ -40,6 +40,7 @@
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
     <!-- AGENT:s-pineapple -->
     <!-- Pineapple connector: phone console cap inside the scrolling content
          (the round screen swaps itself to the watch cap on its own) -->
@@ -73,4 +74,11 @@
     <dimen name="nh_gps_launch_icon_size">32dp</dimen>
     <!-- END AGENT:s-gps -->
 >>>>>>> wt/s-gps
+=======
+
+    <!-- AGENT:s-wps -->
+    <!-- WPS target row check mark (no shared inline-icon size token exists) -->
+    <dimen name="nh_wps_row_icon_size">20dp</dimen>
+    <!-- END AGENT:s-wps -->
+>>>>>>> wt/s-wps
 </resources>

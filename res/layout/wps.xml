@@ -1,260 +1,245 @@
-<LinearLayout android:layout_width="match_parent"
+<?xml version="1.0" encoding="utf-8"?>
+<!-- WPS attacks (OneShot), rebuilt on the Tech components (issue #415):
+      status card (radio + interface, no silent radio mutation) → attack setup
+      form section (interface picker, option toggles, revealed PIN/delay
+      fields) → target list from iw scans → console + sticky run bar.
+      Tool-screen recipe from components/README.md. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    xmlns:android="http://schemas.android.com/apk/res/android">
+    android:orientation="vertical">
 
     <ScrollView
+        android:id="@+id/wps_scroll"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="0dp"
+        android:layout_weight="5"
+        android:clipToPadding="false"
+        android:paddingBottom="@dimen/system_space_lg">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:padding="@dimen/system_screen_pad">
 
-            <TextView
-                android:id="@+id/wps_desc"
+            <!-- Status: what the radio actually is, plus the controls that
+                 change it. Opening this screen no longer enables Wi-Fi. -->
+            <com.offsec.nethunter.components.TechCardView
+                android:id="@+id/wps_status_card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal|center"
-                android:gravity="center"
-                android:padding="10dp"
-                android:text="@string/wps_description" />
+                app:techTitle="@string/nh_wps_status_title">
 
-            <View
-                android:id="@+id/divider2"
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="?android:attr/listDivider" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:orientation="horizontal"
-                android:padding="10dp">
-
-                <TextView
-                    android:id="@+id/textView2"
-                    android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
-                    android:layout_marginStart="20dp"
-                    android:layout_weight="3"
-                    android:text="@string/wps_wireless_interface"
-                    android:textAppearance="?android:attr/textAppearanceSmall" />
-
-                <Spinner
-                    android:id="@+id/wps_iface_spinner"
-                    android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
-                    android:layout_weight="2" />
-            </LinearLayout>
-
-            <Spinner
-                android:id="@+id/wpslist"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="15dp"
-                android:layout_marginRight="15dp"
-                android:visibility="gone"/>
-
-            <View
-                android:id="@+id/divider1"
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="?android:attr/listDivider" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:layout_margin="15dp"
-                android:orientation="vertical">
-
-                <Button
-                    android:id="@+id/scanwps"
+                <com.offsec.nethunter.components.TechStatusRow
+                    android:id="@+id/wps_status_radio"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/wps_scan" />
+                    android:text="@string/nh_wps_radio_label" />
 
-                <Button
-                    android:id="@+id/resetinterface"
+                <com.offsec.nethunter.components.TechStatusRow
+                    android:id="@+id/wps_status_iface"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/wps_reset_interface"/>
-            </LinearLayout>
+                    android:text="@string/nh_wps_iface_label" />
 
-            <LinearLayout
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/wps_btn_enable_wifi"
+                    style="@style/Tech.Button.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/system_space_sm"
+                    android:minHeight="@dimen/system_touch_target"
+                    android:text="@string/nh_wps_enable_wifi" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/wps_btn_reset_iface"
+                    style="@style/Tech.Button.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/system_space_sm"
+                    android:minHeight="@dimen/system_touch_target"
+                    android:text="@string/wps_reset_interface" />
+            </com.offsec.nethunter.components.TechCardView>
+
+            <!-- Attack setup: interface picker, option toggles (Pixie Dust,
+                 Pixie Force, bruteforce, PBC, custom PIN, delay) and the
+                 fields the last two reveal. -->
+            <com.offsec.nethunter.components.TechFormSection
+                android:id="@+id/wps_setup_section"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:orientation="horizontal">
+                android:layout_marginTop="@dimen/system_space_md"
+                app:techTitle="@string/nh_wps_setup_title">
 
-                <CheckBox
-                    android:id="@+id/pixie"
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/wps_iface_layout"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_marginStart="20dp"
-                    android:layout_marginEnd="20dp"
-                    android:layout_weight="1"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/wps_wireless_interface"
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintTextAppearance="@style/Tech.Text.Label"
+                    app:hintTextColor="@color/system_tab_text">
+
+                    <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                        android:id="@+id/wps_iface_input"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="none" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.offsec.nethunter.components.TechToggleRow
+                    android:id="@+id/wps_opt_pixiedust"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
                     android:text="@string/wps_pixie_dust"
-                    android:textAppearance="?android:attr/textAppearanceSmall" />
+                    app:techDescription="@string/nh_wps_opt_pixiedust_desc" />
 
-                <CheckBox
-                    android:id="@+id/pixieforce"
+                <com.offsec.nethunter.components.TechToggleRow
+                    android:id="@+id/wps_opt_pixieforce"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_marginStart="20dp"
-                    android:layout_marginEnd="20dp"
-                    android:layout_weight="1"
+                    android:layout_height="wrap_content"
                     android:text="@string/wps_pixie_force"
-                    android:textAppearance="?android:attr/textAppearanceSmall" />
-            </LinearLayout>
+                    app:techDescription="@string/nh_wps_opt_pixieforce_desc" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:orientation="horizontal">
-
-                <CheckBox
-                    android:id="@+id/brute"
+                <com.offsec.nethunter.components.TechToggleRow
+                    android:id="@+id/wps_opt_bruteforce"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_marginStart="20dp"
-                    android:layout_marginEnd="20dp"
-                    android:layout_weight="1"
+                    android:layout_height="wrap_content"
                     android:text="@string/wps_online_bruteforce"
-                    android:textAppearance="?android:attr/textAppearanceSmall" />
+                    app:techDescription="@string/nh_wps_opt_bruteforce_desc" />
 
-                <CheckBox
-                    android:id="@+id/custompin"
+                <com.offsec.nethunter.components.TechToggleRow
+                    android:id="@+id/wps_opt_pbc"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_marginStart="20dp"
-                    android:layout_marginEnd="20dp"
-                    android:layout_weight="1"
-                    android:text="@string/wps_custom_pin"
-                    android:textAppearance="?android:attr/textAppearanceSmall" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:orientation="horizontal">
-
-                <CheckBox
-                    android:id="@+id/delay"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_marginStart="20dp"
-                    android:layout_marginEnd="20dp"
-                    android:layout_weight="1"
-                    android:text="@string/wps_delay"
-                    android:textAppearance="?android:attr/textAppearanceSmall" />
-
-                <CheckBox
-                    android:id="@+id/pbc"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_marginStart="20dp"
-                    android:layout_marginEnd="20dp"
-                    android:layout_weight="1"
+                    android:layout_height="wrap_content"
                     android:text="@string/wps_wps_button"
-                    android:textAppearance="?android:attr/textAppearanceSmall" />
-            </LinearLayout>
+                    app:techDescription="@string/nh_wps_opt_pbc_desc" />
 
-            <LinearLayout
-                android:id="@+id/pinlayout"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:orientation="horizontal"
-                android:visibility="gone">
-
-                <TextView
-                    android:id="@+id/textView3"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_marginStart="20dp"
-                    android:layout_marginEnd="20dp"
-                    android:layout_weight="4"
-                    android:paddingTop="10dp"
-                    android:text="@string/wps_pin"
-                    android:textAppearance="?android:attr/textAppearanceSmall" />
-
-                <EditText
-                    android:id="@+id/wpspin"
+                <com.offsec.nethunter.components.TechToggleRow
+                    android:id="@+id/wps_opt_custompin"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="2"
-                    android:ems="10"
-                    android:hint="@string/wps_wpspin_hint"
-                    android:inputType="number" />
-            </LinearLayout>
+                    android:text="@string/wps_custom_pin"
+                    app:techDescription="@string/nh_wps_opt_custompin_desc" />
 
-            <LinearLayout
-                android:id="@+id/delaylayout"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:orientation="horizontal"
-                android:visibility="gone">
-
-                <TextView
-                    android:id="@+id/textView4"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_marginStart="20dp"
-                    android:layout_marginEnd="20dp"
-                    android:layout_weight="3"
-                    android:paddingTop="10dp"
-                    android:text="@string/wps_delay2"
-                    android:textAppearance="?android:attr/textAppearanceSmall" />
-
-                <EditText
-                    android:id="@+id/delaytime"
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/wps_pin_layout"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="4"
-                    android:ems="10"
-                    android:hint="@string/wps_delaytime_hint"
-                    android:inputType="number" />
+                    android:hint="@string/wps_pin"
+                    android:visibility="gone"
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintTextAppearance="@style/Tech.Text.Label"
+                    app:hintTextColor="@color/system_tab_text">
 
-                <TextView
-                    android:id="@+id/textView5"
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/wps_pin_input"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/wps_wpspin_hint"
+                        android:inputType="number" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.offsec.nethunter.components.TechToggleRow
+                    android:id="@+id/wps_opt_delay"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_marginStart="20dp"
-                    android:layout_marginEnd="20dp"
-                    android:layout_weight="2"
-                    android:paddingTop="10dp"
-                    android:text="@string/wps_seconds"
-                    android:textAppearance="?android:attr/textAppearanceSmall" />
-            </LinearLayout>
+                    android:layout_height="wrap_content"
+                    android:text="@string/wps_delay"
+                    app:techDescription="@string/nh_wps_opt_delay_desc" />
 
-            <Button
-                android:id="@+id/start_oneshot"
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/wps_delay_layout"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/wps_delay2"
+                    android:visibility="gone"
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintTextAppearance="@style/Tech.Text.Label"
+                    app:hintTextColor="@color/system_tab_text"
+                    app:suffixText="@string/wps_seconds">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/wps_delay_input"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/wps_delaytime_hint"
+                        android:inputType="numberDecimal" />
+                </com.google.android.material.textfield.TextInputLayout>
+            </com.offsec.nethunter.components.TechFormSection>
+
+            <!-- Targets: iw scan results as selectable rows, empty and error
+                 states included. -->
+            <com.offsec.nethunter.components.TechCardView
+                android:id="@+id/wps_targets_card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_gravity="bottom"
-                android:layout_margin="15dp"
-                android:text="@string/wps_launch_attack" />
+                android:layout_marginTop="@dimen/system_space_md"
+                app:techTitle="@string/nh_wps_targets_title">
 
-            <TextView
-                android:id="@+id/f_wps_viewlogger"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_margin="5dp"
-                android:alpha="100"
-                android:background="@android:color/black"
-                android:gravity="bottom"
-                android:minHeight="250dp"
-                android:scrollbars="vertical"
-                android:singleLine="false"
-                android:textSize="13sp"
-                android:visibility="gone"/>
+                <LinearLayout
+                    android:id="@+id/wps_target_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+                <com.offsec.nethunter.components.TechEmptyView
+                    android:id="@+id/wps_target_empty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nh_wps_targets_empty_title"
+                    app:techTone="empty" />
+            </com.offsec.nethunter.components.TechCardView>
         </LinearLayout>
     </ScrollView>
+
+    <!-- Console: scan output and the exact commands this screen launched. -->
+    <FrameLayout
+        android:id="@+id/wps_console_frame"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginStart="@dimen/system_space_md"
+        android:layout_marginEnd="@dimen/system_space_md"
+        android:layout_marginBottom="@dimen/system_space_sm"
+        android:layout_weight="2">
+
+        <com.offsec.nethunter.components.TechConsoleView
+            android:id="@+id/wps_console"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <com.offsec.nethunter.components.TechEmptyView
+            android:id="@+id/wps_console_empty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:text="@string/nh_wps_console_empty_title"
+            app:techTone="empty" />
+    </FrameLayout>
+
+    <com.offsec.nethunter.components.TechRunBar
+        android:id="@+id/wps_runbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:techRunLabel="@string/wps_launch_attack"
+        app:techSecondaryLabel="@string/wps_scan" />
 </LinearLayout>
