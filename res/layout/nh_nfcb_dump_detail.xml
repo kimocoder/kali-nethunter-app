@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dump detail dialog body: monospace content viewer with the file path as
+     a caption line above it. Fixed height token so long dumps scroll inside
+     the dialog instead of stretching it off screen. -->
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/nh_nfcb_dump_detail_scroll"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/nh_nfcb_detail_height"
+    android:scrollbars="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingEnd="@dimen/system_space_sm"
+        android:paddingStart="@dimen/system_space_sm">
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/nh_nfcb_dump_detail_meta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/Tech.Text.Mono"
+            android:textColor="@color/md_theme_dark_onSurfaceVariant" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/nh_nfcb_dump_detail_path"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/system_space_sm"
+            android:textAppearance="@style/Tech.Text.Mono"
+            android:textColor="@color/system_tab_text" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/nh_nfcb_dump_detail_content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/system_space_md"
+            android:textAppearance="@style/Tech.Text.Mono.Large"
+            android:textIsSelectable="true" />
+    </LinearLayout>
+</ScrollView>

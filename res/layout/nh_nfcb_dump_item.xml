@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One NFC dump row: Tech card surface, selectable title (the watch crown
+     focus lands on it), machine metadata and a monospace preview. -->
+<com.offsec.nethunter.components.TechCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/nh_nfcb_dump_card"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/system_space_sm"
+    android:clickable="true"
+    android:focusable="true">
+
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/nh_nfcb_dump_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:tag="watch_focus_title"
+        android:textAppearance="@style/Tech.Text.Title" />
+
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/nh_nfcb_dump_meta"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/system_space_xs"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:textAppearance="@style/Tech.Text.Mono" />
+
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/nh_nfcb_dump_preview"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/system_space_sm"
+        android:ellipsize="end"
+        android:maxLines="3"
+        android:textAppearance="@style/Tech.Text.Mono"
+        android:textColor="@color/md_theme_dark_onSurfaceVariant" />
+</com.offsec.nethunter.components.TechCardView>

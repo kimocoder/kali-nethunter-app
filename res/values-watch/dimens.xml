@@ -1,0 +1,8 @@
+<resources>
+    <!-- AGENT:s-nfc-blocks -->
+    <!-- Round screen: the Advanced tab console shrinks to the watch budget so the
+         status card and run bar stay inside the ~233dp usable circle. -->
+    <dimen name="nh_nfcb_console_height">120dp</dimen>
+    <dimen name="nh_nfcb_detail_height">180dp</dimen>
+    <!-- END AGENT:s-nfc-blocks -->
+</resources>

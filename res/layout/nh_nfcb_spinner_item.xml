@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spinner row for the NFC tabs: both the closed view and the dropdown rows
+     (token colors only; the closed view sits on nh_nfcb_spinner_bg). -->
+<com.google.android.material.textview.MaterialTextView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/nh_nfcb_spinner_text"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:minHeight="@dimen/system_touch_target"
+    android:paddingStart="@dimen/system_space_md"
+    android:paddingEnd="@dimen/system_space_md"
+    android:textAppearance="@style/Tech.Text.Body" />
