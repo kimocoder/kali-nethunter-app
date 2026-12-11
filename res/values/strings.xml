@@ -1802,7 +1802,6 @@
     <string name="nh_wh_err_text">Enter the text to send first.</string>
     <string name="nh_wh_err_apk">Enter the APK path first.</string>
     <!-- END AGENT:s-wearhunter -->
-=======
 
     <!-- AGENT:s-searchsploit -->
     <!-- Menu (the raw-search title flips at runtime) -->
