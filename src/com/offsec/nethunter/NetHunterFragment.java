@@ -85,15 +85,12 @@ public class NetHunterFragment extends Fragment {
                 sharedpreferences = requireActivity().getSharedPreferences("com.offsec.nethunter", Context.MODE_PRIVATE);
 
                 boolean iswatch = requireActivity().getPackageManager().hasSystemFeature(PackageManager.FEATURE_WATCH);
-                boolean snowfall = iswatch
-                        ? sharedpreferences.getBoolean("snowfall_enabled", false)
-                        : sharedpreferences.getBoolean("snowfall_enabled", true);
-
                 if (iswatch) searchItem.setVisible(false);
 
                 snowfallButton = menu.findItem(R.id.f_nethunter_action_snowfall);
-                if (snowfall) snowfallButton.setIcon(R.drawable.snowflake_trigger);
-                else snowfallButton.setIcon(R.drawable.snowflake_trigger_bw);
+                // the watch layout has no SnowfallView at all, so no toggle there
+                if (iswatch) snowfallButton.setVisible(false);
+                syncSnowfallMenuItem();
 
                 SearchView searchView = (SearchView) searchItem.getActionView();
                 if (searchView != null) {
@@ -270,18 +267,30 @@ public class NetHunterFragment extends Fragment {
     }
 
     private void trigger_snowfall() {
-        sharedpreferences = requireActivity().getSharedPreferences("com.offsec.nethunter", Context.MODE_PRIVATE);
-        boolean iswatch = requireActivity().getPackageManager().hasSystemFeature(PackageManager.FEATURE_WATCH);
-        boolean snowfall = sharedpreferences.getBoolean("snowfall_enabled", !iswatch);
-        if (snowfall) {
-            sharedpreferences.edit().putBoolean("snowfall_enabled", false).apply();
-            snowfallButton.setIcon(R.drawable.snowflake_trigger_bw);
-            Toast.makeText(requireActivity().getApplicationContext(), "Snowfall disabled. Restart app to take effect.", Toast.LENGTH_SHORT).show();
-        } else {
-            sharedpreferences.edit().putBoolean("snowfall_enabled", true).apply();
-            snowfallButton.setIcon(R.drawable.snowflake_trigger);
-            Toast.makeText(requireActivity().getApplicationContext(), "Snowfall enabled. Restart app to take effect.", Toast.LENGTH_SHORT).show();
+        AppNavHomeActivity activity = (AppNavHomeActivity) requireActivity();
+        if (activity.isReducedMotionActive()) {
+            // animator scale 0: the snow stays parked, pref untouched (HO HO HO
+            // resumes on its own once animations are allowed again)
+            syncSnowfallMenuItem();
+            Toast.makeText(activity, R.string.nh_x5_snowfall_reduced_motion_toast, Toast.LENGTH_SHORT).show();
+            return;
         }
+        activity.setSnowfallPref(!activity.isSnowfallPrefOn());
+        boolean on = activity.applySnowfall();
+        syncSnowfallMenuItem();
+        Toast.makeText(activity, on ? R.string.nh_x5_snowfall_on_toast : R.string.nh_x5_snowfall_off_toast, Toast.LENGTH_SHORT).show();
+    }
+
+    /** Keep the menu item saying what the window actually shows, not just the pref. */
+    private void syncSnowfallMenuItem() {
+        if (snowfallButton == null) return;
+        AppNavHomeActivity activity = (AppNavHomeActivity) requireActivity();
+        boolean on = activity.isSnowfallWanted();
+        snowfallButton.setChecked(on);
+        snowfallButton.setIcon(on ? R.drawable.snowflake_trigger : R.drawable.snowflake_trigger_bw);
+        snowfallButton.setTitle(activity.isReducedMotionActive()
+                ? R.string.nh_x5_snowfall_reduced_motion
+                : R.string.nh_x5_snowfall);
     }
 
     private void onAddItemSetup() {

@@ -1530,4 +1530,13 @@
     <string name="watch_gps_satellites">satellites</string>
     <string name="watch_gps_wlan_hint">Wi-Fi</string>
     <string name="watch_gps_bt_hint">Bluetooth</string>
+
+    <!-- AGENT:x5-deadfiles -->
+    <!-- Snowfall toggle (HO HO HO stays) -->
+    <string name="nh_x5_snowfall">Snowfall</string>
+    <string name="nh_x5_snowfall_reduced_motion">Snowfall (off: reduced motion)</string>
+    <string name="nh_x5_snowfall_on_toast">Snowfall on. HO HO HO!</string>
+    <string name="nh_x5_snowfall_off_toast">Snowfall off.</string>
+    <string name="nh_x5_snowfall_reduced_motion_toast">Snowfall is parked while reduced motion (animator scale 0) is on.</string>
+    <!-- END AGENT:x5-deadfiles -->
 </resources>
