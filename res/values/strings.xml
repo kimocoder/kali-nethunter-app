@@ -1582,7 +1582,9 @@
     <!-- Component gallery (reference screen for issue #415) -->
     <string name="nh_ui_gallery_title">Component gallery</string>
     <string name="nh_ui_gallery_card">Cards</string>
+    <string name="nh_ui_gallery_card_plain">Plain card</string>
     <string name="nh_ui_gallery_card_body">12dp radius, hairline stroke, no elevation.</string>
+    <string name="nh_ui_gallery_card_mono_line">wlan0  00:11:22:33:44:55  -47 dBm</string>
     <string name="nh_ui_gallery_card_titled">Titled card</string>
     <string name="nh_ui_gallery_card_accent">Accent card</string>
     <string name="nh_ui_gallery_card_accent_body">One emphasized section per screen at most.</string>
@@ -1598,6 +1600,7 @@
     <string name="nh_ui_gallery_status_kali">Kali services</string>
     <string name="nh_ui_gallery_status_hid">HID gadget</string>
     <string name="nh_ui_gallery_status_gps">GPS fix</string>
+    <string name="nh_ui_gallery_status_custom">3 pids</string>
     <string name="nh_ui_gallery_form">Form section</string>
     <string name="nh_ui_gallery_form_interface">Interface</string>
     <string name="nh_ui_gallery_form_interface_hint">wlan0</string>
@@ -1623,6 +1626,18 @@
     <string name="nh_ui_gallery_dialog_field_name_hint">nmap sweep</string>
     <string name="nh_ui_gallery_dialog_field_target">Target</string>
     <string name="nh_ui_gallery_dialog_field_background">Run in background</string>
+    <string-array name="nh_ui_gallery_dialog_targets">
+        <item>host</item>
+        <item>network</item>
+        <item>both</item>
+    </string-array>
+    <!-- dialog demo results, appended to the gallery console -->
+    <string name="nh_ui_gallery_dialog_added">Add dialog confirmed.</string>
+    <string name="nh_ui_gallery_dialog_edited">Edit dialog confirmed.</string>
+    <string name="nh_ui_gallery_dialog_deleted">Delete dialog confirmed.</string>
+    <string name="nh_ui_gallery_dialog_moved">Move dialog confirmed.</string>
+    <string name="nh_ui_gallery_dialog_backed_up">Backup chosen.</string>
+    <string name="nh_ui_gallery_dialog_restored">Restore chosen.</string>
     <string-array name="nh_ui_gallery_console_lines">
         <item>[ 0.000 ] component gallery console demo</item>
         <item>[ 0.104 ] appending monospace lines, ring cap 500</item>

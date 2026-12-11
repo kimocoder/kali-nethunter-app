@@ -26,6 +26,11 @@
         android:id="@+id/modules_item"
         android:icon="@drawable/ic_action_extension"
         android:title="@string/drawertitlemodules" />
+        <!-- shared components reference screen (issue #415) -->
+        <item
+            android:id="@+id/component_gallery_item"
+            android:icon="@drawable/ic_palette"
+            android:title="@string/nh_ui_gallery_title" />
     </group>
     <group android:id="@+id/chrootDependentGroup">
          <item

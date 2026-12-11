@@ -33,5 +33,7 @@
     <!-- TechConsoleView on the round screen (watch_log_bg pattern) -->
     <dimen name="nh_ui_console_text_watch">10sp</dimen>
     <dimen name="nh_ui_console_watch_max_height">120dp</dimen>
+    <!-- Component gallery demo console height -->
+    <dimen name="nh_ui_gallery_console_height">220dp</dimen>
     <!-- END AGENT:foundation-components -->
 </resources>
