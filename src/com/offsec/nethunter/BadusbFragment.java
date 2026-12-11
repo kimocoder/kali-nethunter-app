@@ -54,12 +54,6 @@ public class BadusbFragment extends Fragment {
     private static final int QUICK_SECONDS = 30;    // config read/write and log tail
     private static final int LOG_TAIL_LINES = 40;
 
-    // "On" = the RNDIS gadget is active and dnsmasq is serving it, the two
-    // things stop-badusb-lollipop tears down.
-    private static final String CHECK_COMMAND =
-            "grep -q rndis /sys/class/android_usb/android0/functions 2>/dev/null"
-                    + " && ps | grep -v grep | grep -q dnsmasq && echo 1 || echo 0";
-
     private static final Pattern INTERFACE_LINE = Pattern.compile("^INTERFACE=(.*)$", Pattern.MULTILINE);
     private static final Pattern INTERFACE_NAME = Pattern.compile("^[A-Za-z0-9_-]{1,15}$");
 
@@ -88,7 +82,7 @@ public class BadusbFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         RootCommand.init(requireContext());
-        attackProbe = ServiceProbe.monitor(CHECK_COMMAND);
+        attackProbe = ServiceProbe.monitor(checkCommand());
 
         binding.badusbConsole.attachTo(consoleBuffer);
         consoleBuffer.live().observe(getViewLifecycleOwner(), this::renderConsole);
@@ -203,7 +197,7 @@ public class BadusbFragment extends Fragment {
     private void runStopFlow() {
         if (binding == null || flowInProgress) return;
         beginFlow(R.string.nh_badusb_stopping);
-        RootCommand.run(STOP_SECONDS, consoleBuffer, scriptPath(STOP_SCRIPT))
+        RootCommand.run(STOP_SECONDS, consoleBuffer, stopCommand())
                 .observe(getViewLifecycleOwner(), state -> {
                     if (state.isRunning()) return;
                     CommandResult result = state.result();
@@ -220,8 +214,7 @@ public class BadusbFragment extends Fragment {
         consoleBuffer.append(getString(R.string.nh_badusb_starting));
         // Output keeps landing in the classic badusb.log; the console shows
         // its tail once the script is done, success or failure.
-        String command = scriptPath(START_SCRIPT) + " > " + OwnedProcess.quote(logPath()) + " 2>&1";
-        RootCommand.run(START_SECONDS, consoleBuffer, command)
+        RootCommand.run(START_SECONDS, consoleBuffer, startCommand())
                 .observe(getViewLifecycleOwner(), state -> {
                     if (state.isRunning()) return;
                     CommandResult result = state.result();
@@ -338,6 +331,35 @@ public class BadusbFragment extends Fragment {
             case ERROR: return TechStatus.ERROR;
             default: return TechStatus.UNKNOWN;
         }
+    }
+
+    /**
+     * "On" = the attack's dnsmasq is serving AND the session log exists. The
+     * start command below always writes that log, so an unrelated dnsmasq
+     * never reads as this attack; killall dnsmasq is what tearing it down
+     * hinges on, so the process check is the live half of the pair.
+     */
+    private static String checkCommand() {
+        return "ps | grep -v grep | grep -q dnsmasq && [ -f "
+                + OwnedProcess.quote(logPath()) + " ] && echo 1 || echo 0";
+    }
+
+    /**
+     * HidFragment's reset() runs the modern "stop-badusb" by name — full
+     * NetHunter installs put it on the root shell's PATH. This app ships the
+     * start/stop-badusb-lollipop pair into its own scripts dir, so try the
+     * modern name first and fall back to what this app installed. Either way
+     * the command is real, never null, and RootCommand reports the outcome.
+     */
+    private static String startCommand() {
+        return "if command -v start-badusb >/dev/null 2>&1; then start-badusb; else "
+                + OwnedProcess.quote(scriptPath(START_SCRIPT)) + "; fi > "
+                + OwnedProcess.quote(logPath()) + " 2>&1";
+    }
+
+    private static String stopCommand() {
+        return "if command -v stop-badusb >/dev/null 2>&1; then stop-badusb; else "
+                + OwnedProcess.quote(scriptPath(STOP_SCRIPT)) + "; fi";
     }
 
     private static String scriptPath(String name) {
