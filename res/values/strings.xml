@@ -1662,4 +1662,30 @@
         <item>[ 0.999 ] copy action is on the toolbar and the row below</item>
     </string-array>
     <!-- END AGENT:foundation-components -->
+
+    <!-- AGENT:s-nav -->
+    <!-- App shell (AppNavHomeActivity, drawer, sidenav header) -->
+    <string name="nh_nav_cannot_run">NetHunter app cannot be run properly</string>
+    <string name="nh_nav_root_required">Root permission is required.</string>
+    <string name="nh_nav_busybox_missing">No busybox is detected. Make sure you have busybox installed.</string>
+    <string name="nh_nav_nhterm_missing">NetHunter terminal is not installed yet.</string>
+    <string name="nh_nav_permissions_title">Permissions required</string>
+    <string name="nh_nav_permissions_restart">Please restart the application to finalize setup.</string>
+    <string name="nh_nav_permissions_missing">Please grant all the permission requests from outside the app, or restart the app to grant the remaining permissions again.</string>
+    <string name="nh_nav_close">Close</string>
+    <string name="nh_nav_ok">OK</string>
+    <string name="nh_nav_yes">Yes</string>
+    <string name="nh_nav_no">No</string>
+    <string name="nh_nav_changelog_title">What\'s new</string>
+    <string name="nh_nav_about_title">About NetHunter</string>
+    <string name="nh_nav_info_fab_cd">About and license info</string>
+    <string name="nh_nav_systemd_issue_title">Systemd issue detected</string>
+    <string name="nh_nav_systemd_issue_message">Apply the recommended workaround? This patch will force apt to skip a broken systemd configuration step so that your package manager can finish installing or fixing updates.</string>
+    <string name="nh_nav_ui_error_title">UI error</string>
+    <string name="nh_nav_ui_error_message">Required views are missing in base_layout.</string>
+    <string name="nh_nav_usbarsenal_unsupported">USB Arsenal (ConfigFS) is only supported by kernels above 4.x. HID, RNDIS and mass storage should be automatically enabled on older devices with NetHunter patches.</string>
+    <string name="nh_nav_kex_missing">NetHunter KeX is not installed yet. Install it from the store.</string>
+    <string name="nh_nav_version">Version: %1$s (%2$d)</string>
+    <string name="nh_nav_build_date">Date: %1$s</string>
+    <!-- END AGENT:s-nav -->
 </resources>
