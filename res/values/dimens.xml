@@ -36,76 +36,55 @@
     <!-- Component gallery demo console height -->
     <dimen name="nh_ui_gallery_console_height">220dp</dimen>
     <!-- END AGENT:foundation-components -->
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-    <!-- AGENT:s-pineapple -->
+
+<!-- AGENT:s-pineapple -->
     <!-- Pineapple connector: phone console cap inside the scrolling content
          (the round screen swaps itself to the watch cap on its own) -->
     <dimen name="nh_pine_console_max">220dp</dimen>
     <!-- END AGENT:s-pineapple -->
-=======
 
-    <!-- AGENT:s-set -->
+<!-- AGENT:s-set -->
     <!-- SET screen (set_main.xml): WebView preview + command console heights -->
     <dimen name="nh_set_preview_height">240dp</dimen>
     <dimen name="nh_set_console_height">160dp</dimen>
     <!-- END AGENT:s-set -->
->>>>>>> wt/s-set
-=======
-    <!-- AGENT:s-wearhunter -->
+
+<!-- AGENT:s-wearhunter -->
     <!-- WearHunter tool screen: fixed console height between the scroller and the run bar -->
     <dimen name="nh_wh_console_height">220dp</dimen>
     <!-- END AGENT:s-wearhunter -->
->>>>>>> wt/s-wearhunter
-=======
 
-    <!-- AGENT:s-searchsploit -->
+<!-- AGENT:s-searchsploit -->
     <!-- Import/HID console: capped height so it never starves the results list -->
     <dimen name="nh_ss_console_max">160dp</dimen>
     <!-- END AGENT:s-searchsploit -->
->>>>>>> wt/s-searchsploit
-=======
-    <!-- AGENT:s-gps -->
+
+<!-- AGENT:s-gps -->
     <!-- Wardriving (gps.xml): the maintainers' console cap + Kismet launch button icon -->
     <dimen name="nh_gps_console_max_height">300dp</dimen>
     <dimen name="nh_gps_launch_icon_size">32dp</dimen>
     <!-- END AGENT:s-gps -->
->>>>>>> wt/s-gps
-=======
 
-    <!-- AGENT:s-wps -->
+<!-- AGENT:s-wps -->
     <!-- WPS target row check mark (no shared inline-icon size token exists) -->
     <dimen name="nh_wps_row_icon_size">20dp</dimen>
     <!-- END AGENT:s-wps -->
->>>>>>> wt/s-wps
-=======
 
-    <!-- AGENT:s-nfc-main -->
+<!-- AGENT:s-nfc-main -->
     <!-- NFC Arsenal Read/Write tab: fixed dump console height between the
          form scroller and the sticky run bar (watch override shrinks it to
          the round-screen console law, WATCH.md) -->
     <dimen name="nh_nfc_console_height">200dp</dimen>
     <!-- END AGENT:s-nfc-main -->
->>>>>>> wt/s-nfc-main
-=======
 
-    <!-- AGENT:s-nav -->
+<!-- AGENT:s-nav -->
     <!-- Drawer header (sidenav_header): the OffSec logo is a 800x393 mdpi asset, so it needs explicit dims -->
     <dimen name="nh_nav_header_logo_width">100dp</dimen>
     <dimen name="nh_nav_header_logo_height">50dp</dimen>
     <!-- END AGENT:s-nav -->
->>>>>>> wt/s-nav
-=======
 
-    <!-- AGENT:s-modules -->
+<!-- AGENT:s-modules -->
     <!-- Kernel modules screen: monospace dialog body cap (modinfo / dmesg) -->
     <dimen name="nh_mod_dialog_scroll_max">280dp</dimen>
     <!-- END AGENT:s-modules -->
->>>>>>> wt/s-modules
 </resources>
