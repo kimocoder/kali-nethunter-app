@@ -1,371 +1,216 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- EvilTwin tool screen (issue #415): status card with the target summary
+     and the real attack state → form sections (interface / target / AP /
+     internet source) → console + empty state → sticky run bar. The run
+     button relabels from the pid-file liveness monitor in the fragment,
+     never from button text. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/eviltwin_scroll"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/system_bg"
+    android:orientation="vertical">
 
-    <LinearLayout
-        android:orientation="vertical"
+    <!-- Status: target summary + attack state from the pid liveness probe -->
+    <com.offsec.nethunter.components.TechCardView
+        android:id="@+id/eviltwin_status_card"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="8dp">
+        android:layout_marginStart="@dimen/system_screen_pad"
+        android:layout_marginTop="@dimen/system_space_sm"
+        android:layout_marginEnd="@dimen/system_screen_pad"
+        app:techTitle="@string/nh_et_status_title">
 
-        <!-- Card 1: Target Configuration -->
-        <com.google.android.material.card.MaterialCardView
+        <com.offsec.nethunter.components.TechStatusRow
+            android:id="@+id/eviltwin_status_attack"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="4dp">
+            android:text="@string/nh_et_attack_label" />
 
-            <LinearLayout
-                android:orientation="vertical"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:padding="12dp"
-                android:background="@android:color/transparent">
-
-                <TextView
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    android:textColor="@android:color/holo_orange_light"
-                    android:paddingBottom="12dp"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="TARGET CONFIGURATION"/>
-
-                <!-- Monitor Interface Label -->
-                <TextView
-                    android:textSize="12sp"
-                    android:textColor="@android:color/holo_orange_light"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="4dp"
-                    android:text="Monitor Interface"/>
-
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:padding="4dp"
-                    app:cardCornerRadius="4dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="@android:color/holo_orange_light"
-                    app:strokeWidth="2dp">
-
-                    <Spinner
-                        android:id="@+id/eviltwin_interface"
-                        android:layout_width="match_parent"
-                        android:layout_height="48dp"
-                        android:spinnerMode="dropdown"
-                        android:textColor="@android:color/white"/>
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- Target Network Label -->
-                <TextView
-                    android:textSize="12sp"
-                    android:textColor="@android:color/holo_orange_light"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:layout_marginBottom="4dp"
-                    android:text="Target Network"/>
-
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:padding="4dp"
-                    app:cardCornerRadius="4dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="@android:color/holo_orange_light"
-                    app:strokeWidth="2dp">
-
-                    <Spinner
-                        android:id="@+id/eviltwin_target"
-                        android:layout_width="match_parent"
-                        android:layout_height="48dp"
-                        android:spinnerMode="dropdown"
-                        android:textColor="@android:color/white"/>
-                </com.google.android.material.card.MaterialCardView>
-
-                <TextView
-                    android:id="@+id/eviltwin_channel"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="Channel: --"
-                    android:textColor="@android:color/holo_orange_light"
-                    android:textSize="14sp"/>
-
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Card 2: Scan Button -->
-        <com.google.android.material.card.MaterialCardView
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/eviltwin_target_summary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="4dp">
+            android:layout_marginTop="@dimen/system_space_xs"
+            android:text="@string/nh_et_target_none"
+            android:textAppearance="@style/Tech.Text.Mono" />
+    </com.offsec.nethunter.components.TechCardView>
 
-            <LinearLayout
-                android:orientation="vertical"
+    <!-- Configuration -->
+    <ScrollView
+        android:id="@+id/eviltwin_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/system_screen_pad">
+
+            <com.offsec.nethunter.components.TechFormSection
+                android:id="@+id/eviltwin_section_interface"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:padding="12dp"
-                android:background="@android:color/transparent"
-                android:gravity="center">
+                app:techTitle="@string/nh_et_section_interface">
 
-                <Button
+                <com.google.android.material.textview.MaterialTextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:labelFor="@id/eviltwin_interface"
+                    android:paddingBottom="@dimen/system_space_xs"
+                    android:text="@string/nh_et_interface_label"
+                    android:textAppearance="@style/Tech.Text.Label" />
+
+                <Spinner
+                    android:id="@+id/eviltwin_interface"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/system_touch_target"
+                    android:background="@drawable/nh_et_spinner_bg"
+                    android:spinnerMode="dropdown" />
+            </com.offsec.nethunter.components.TechFormSection>
+
+            <com.offsec.nethunter.components.TechFormSection
+                android:id="@+id/eviltwin_section_target"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/system_space_md"
+                app:techTitle="@string/nh_et_section_target">
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:labelFor="@id/eviltwin_target"
+                    android:paddingBottom="@dimen/system_space_xs"
+                    android:text="@string/nh_et_target_label"
+                    android:textAppearance="@style/Tech.Text.Label" />
+
+                <Spinner
+                    android:id="@+id/eviltwin_target"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/system_touch_target"
+                    android:background="@drawable/nh_et_spinner_bg"
+                    android:spinnerMode="dropdown" />
+
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/eviltwin_scan"
+                    style="@style/Tech.Button.Primary"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="SCAN NETWORKS"
-                    android:textColor="@android:color/holo_orange_light"
-                    android:background="?attr/selectableItemBackgroundBorderless"/>
+                    android:minHeight="@dimen/system_touch_target"
+                    android:text="@string/nh_et_scan" />
+            </com.offsec.nethunter.components.TechFormSection>
 
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Card 3: AP Configuration -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="4dp">
-
-            <LinearLayout
-                android:orientation="vertical"
+            <com.offsec.nethunter.components.TechFormSection
+                android:id="@+id/eviltwin_section_ap"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:padding="12dp"
-                android:background="@android:color/transparent">
-
-                <TextView
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    android:textColor="@android:color/holo_orange_light"
-                    android:paddingBottom="12dp"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="FAKE ACCESS POINT"/>
+                android:layout_marginTop="@dimen/system_space_md"
+                app:techTitle="@string/nh_et_section_ap">
 
                 <RadioGroup
                     android:id="@+id/eviltwin_ap_source"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp">
+                    android:layout_height="wrap_content">
 
-                    <RadioButton
+                    <com.google.android.material.radiobutton.MaterialRadioButton
                         android:id="@+id/eviltwin_ap_virtual"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Virtual AP from wlan0"
-                        android:textColor="@android:color/white"
-                        android:checked="true"/>
+                        android:checked="true"
+                        android:minHeight="@dimen/system_touch_target"
+                        android:text="@string/nh_et_ap_virtual" />
 
-                    <RadioButton
+                    <com.google.android.material.radiobutton.MaterialRadioButton
                         android:id="@+id/eviltwin_ap_existing"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Use External Adapter"
-                        android:textColor="@android:color/white"/>
-
+                        android:minHeight="@dimen/system_touch_target"
+                        android:text="@string/nh_et_ap_existing" />
                 </RadioGroup>
 
-                <TextView
-                    android:textSize="12sp"
-                    android:textColor="@android:color/holo_orange_light"
+                <com.google.android.material.textfield.TextInputLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="4dp"
-                    android:text="AP Interface Name"/>
+                    android:hint="@string/nh_et_ap_name_label"
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintTextAppearance="@style/Tech.Text.Label"
+                    app:hintTextColor="@color/system_tab_text">
 
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:padding="4dp"
-                    app:cardCornerRadius="4dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="@android:color/holo_orange_light"
-                    app:strokeWidth="2dp">
-
-                    <EditText
+                    <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/eviltwin_ap_name"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="wlan3"
-                        android:textColor="@android:color/white"
-                        android:background="@android:color/transparent"
-                        android:padding="8dp"
-                        android:hint="AP Interface Name"
-                        android:textColorHint="@android:color/darker_gray"/>
+                        android:inputType="text"
+                        android:text="@string/nh_et_ap_name_default" />
+                </com.google.android.material.textfield.TextInputLayout>
+            </com.offsec.nethunter.components.TechFormSection>
 
-                </com.google.android.material.card.MaterialCardView>
-
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Card 4: Internet Source -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="4dp">
-
-            <LinearLayout
-                android:orientation="vertical"
+            <com.offsec.nethunter.components.TechFormSection
+                android:id="@+id/eviltwin_section_internet"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:padding="12dp"
-                android:background="@android:color/transparent">
-
-                <TextView
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    android:textColor="@android:color/holo_orange_light"
-                    android:paddingBottom="12dp"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="INTERNET SOURCE"/>
+                android:layout_marginTop="@dimen/system_space_md"
+                app:techTitle="@string/nh_et_section_internet">
 
                 <RadioGroup
                     android:id="@+id/eviltwin_internet_source"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp">
+                    android:layout_height="wrap_content">
 
-                    <RadioButton
+                    <com.google.android.material.radiobutton.MaterialRadioButton
                         android:id="@+id/eviltwin_internet_auto"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Auto-detect (recommended)"
-                        android:textColor="@android:color/white"
-                        android:checked="true"/>
+                        android:checked="true"
+                        android:minHeight="@dimen/system_touch_target"
+                        android:text="@string/nh_et_internet_auto" />
 
-                    <RadioButton
+                    <com.google.android.material.radiobutton.MaterialRadioButton
                         android:id="@+id/eviltwin_internet_wifi"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="WiFi (wlan0)"
-                        android:textColor="@android:color/white"/>
+                        android:minHeight="@dimen/system_touch_target"
+                        android:text="@string/nh_et_internet_wifi" />
                 </RadioGroup>
+            </com.offsec.nethunter.components.TechFormSection>
+        </LinearLayout>
+    </ScrollView>
 
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+    <!-- Output: attack log tailed by the fragment's watch thread -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/nh_et_console_height"
+        android:layout_marginStart="@dimen/system_screen_pad"
+        android:layout_marginTop="@dimen/system_space_sm"
+        android:layout_marginEnd="@dimen/system_screen_pad">
 
-        <!-- Card 5: Controls - Single Toggle Button -->
-        <com.google.android.material.card.MaterialCardView
+        <com.offsec.nethunter.components.TechConsoleView
+            android:id="@+id/eviltwin_console"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <com.offsec.nethunter.components.TechEmptyView
+            android:id="@+id/eviltwin_empty"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="4dp">
+            android:layout_gravity="center"
+            android:text="@string/nh_et_empty_title"
+            app:techTone="empty" />
+    </FrameLayout>
 
-            <LinearLayout
-                android:orientation="horizontal"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:padding="12dp"
-                android:background="@android:color/transparent"
-                android:gravity="center">
-
-                <Button
-                    android:id="@+id/eviltwin_start"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="START"
-                    android:textColor="@android:color/holo_orange_light"
-                    android:background="?attr/selectableItemBackgroundBorderless"/>
-
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Card 6: Output Logs (WITH orange border) -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="4dp"
-            app:strokeColor="@android:color/holo_orange_light"
-            app:strokeWidth="2dp">
-
-            <LinearLayout
-                android:orientation="vertical"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:padding="12dp"
-                android:background="@android:color/transparent">
-
-                <LinearLayout
-                    android:orientation="horizontal"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:paddingBottom="8dp">
-
-                    <TextView
-                        android:textSize="18sp"
-                        android:textStyle="bold"
-                        android:textColor="@android:color/holo_orange_light"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="OUTPUT"/>
-
-                    <TextView
-                        android:textSize="14sp"
-                        android:textColor="@android:color/white"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:gravity="center"
-                        android:text="Made by @dr.rootsu"/>
-
-                    <Button
-                        android:id="@+id/eviltwin_clear"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="CLEAR"
-                        android:textColor="@android:color/holo_orange_light"
-                        android:background="?attr/selectableItemBackgroundBorderless"/>
-
-                </LinearLayout>
-
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="match_parent"
-                    android:layout_height="300dp"
-                    android:padding="4dp"
-                    app:cardCornerRadius="4dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="@android:color/holo_orange_light"
-                    app:strokeWidth="2dp">
-
-                    <androidx.core.widget.NestedScrollView
-                        android:id="@+id/eviltwin_view"
-                        android:background="@android:color/black"
-                        android:padding="10dp"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:elevation="2dp">
-
-                        <TextView
-                            android:id="@+id/eviltwin_log"
-                            android:textSize="11sp"
-                            android:textColor="#00ff00"
-                            android:fontFamily="monospace"
-                            android:scrollbars="vertical"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="Ready. Select options and click START."/>
-
-                    </androidx.core.widget.NestedScrollView>
-
-                </com.google.android.material.card.MaterialCardView>
-
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-    </LinearLayout>
-</ScrollView>
+    <!-- Start/Stop relabels from the pid liveness monitor; Clear empties the log -->
+    <com.offsec.nethunter.components.TechRunBar
+        android:id="@+id/eviltwin_runbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/system_space_sm"
+        app:techRunLabel="@string/nh_et_start"
+        app:techSecondaryLabel="@string/nh_et_clear" />
+</LinearLayout>

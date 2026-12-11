@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- EvilTwin spinners: the form-input look (system_card_button_bg fill,
+     hairline outlineVariant stroke, sharp corners) so the closed spinner
+     matches the TechFormSection inputs beside it. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/system_card_button_bg" />
+    <stroke
+        android:width="@dimen/system_stroke"
+        android:color="@color/md_theme_dark_outlineVariant" />
+</shape>

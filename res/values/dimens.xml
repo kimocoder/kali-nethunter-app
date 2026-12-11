@@ -36,4 +36,10 @@
     <!-- Component gallery demo console height -->
     <dimen name="nh_ui_gallery_console_height">220dp</dimen>
     <!-- END AGENT:foundation-components -->
+
+    <!-- AGENT:s-eviltwin -->
+    <!-- EvilTwin attack log console height (phone; fixed so the forms keep
+         the scrollable area and the console never collapses to zero) -->
+    <dimen name="nh_et_console_height">220dp</dimen>
+    <!-- END AGENT:s-eviltwin -->
 </resources>

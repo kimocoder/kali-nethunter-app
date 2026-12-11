@@ -1662,4 +1662,57 @@
         <item>[ 0.999 ] copy action is on the toolbar and the row below</item>
     </string-array>
     <!-- END AGENT:foundation-components -->
+
+    <!-- AGENT:s-eviltwin -->
+    <!-- EvilTwin screen (issue #415): layout, run bar, console messages -->
+    <string name="nh_et_status_title">Status</string>
+    <string name="nh_et_attack_label">Attack</string>
+    <string name="nh_et_target_none">No target selected</string>
+    <string name="nh_et_target_summary_fmt">%1$s · ch %2$s · %3$s</string>
+    <string name="nh_et_section_interface">Interface</string>
+    <string name="nh_et_interface_label">Monitor interface</string>
+    <string name="nh_et_section_target">Target network</string>
+    <string name="nh_et_target_label">Scanned networks</string>
+    <string name="nh_et_scan">Scan networks</string>
+    <string name="nh_et_scanning_fmt">Scanning… (%1$ds)</string>
+    <string name="nh_et_section_ap">Fake access point</string>
+    <string name="nh_et_ap_virtual">Virtual AP from wlan0</string>
+    <string name="nh_et_ap_existing">Use external adapter</string>
+    <string name="nh_et_ap_name_label">AP interface name</string>
+    <string name="nh_et_ap_name_default">wlan3</string>
+    <string name="nh_et_section_internet">Internet source</string>
+    <string name="nh_et_internet_auto">Auto-detect (recommended)</string>
+    <string name="nh_et_internet_wifi">Wi-Fi (wlan0)</string>
+    <string name="nh_et_start">Start</string>
+    <string name="nh_et_stop">Stop</string>
+    <string name="nh_et_clear">Clear</string>
+    <string name="nh_et_stopped">Stopped</string>
+    <string name="nh_et_launching">Launching attack…</string>
+    <string name="nh_et_stopping">Stopping attack…</string>
+    <string name="nh_et_empty_title">No output yet</string>
+    <string name="nh_et_empty_detail">Scan for networks or start the attack; output appears here.</string>
+    <!-- About dialog: the module author's credit, kept from the old layout -->
+    <string name="nh_et_credit">Made by @dr.rootsu</string>
+    <!-- Console lines; the tool keeps its [*]/[-]/[!] prefixes -->
+    <string name="nh_et_msg_interfaces_failed_fmt">[-] Failed to load interfaces: %1$s</string>
+    <string name="nh_et_msg_no_iface_adapter">[-] No interface available. Please check your Wi-Fi adapter.</string>
+    <string name="nh_et_msg_bad_interface">[-] Invalid wireless interface.</string>
+    <string name="nh_et_msg_need_interface">[-] No interface selected. Scan and pick one first.</string>
+    <string name="nh_et_msg_need_target">[-] Select a target network</string>
+    <string name="nh_et_msg_need_ap_name">[-] Enter an AP interface name</string>
+    <string name="nh_et_msg_scanning_fmt">[*] Scanning on %1$s</string>
+    <string name="nh_et_msg_already_monitor_fmt">[*] Interface %1$s already in monitor mode</string>
+    <string name="nh_et_msg_setting_monitor_fmt">[*] Setting monitor mode on %1$s</string>
+    <string name="nh_et_msg_monitor_on_fmt">[*] Monitor mode enabled on %1$s</string>
+    <string name="nh_et_msg_monitor_fail_fmt">[-] Monitor mode failed on %1$s</string>
+    <string name="nh_et_msg_monitor_error_fmt">[-] Error setting monitor mode: %1$s</string>
+    <string name="nh_et_msg_scan_done">[*] Scan completed</string>
+    <string name="nh_et_msg_scan_empty">[*] No networks found</string>
+    <string name="nh_et_msg_starting_fmt">[*] Starting attack on %1$s</string>
+    <string name="nh_et_msg_started_fmt">[*] Attack process started in background (pid %1$s). Watch the output below.</string>
+    <string name="nh_et_msg_started">[*] Attack process started in background. Watch the output below.</string>
+    <string name="nh_et_msg_already_running">[!] Attack already running</string>
+    <string name="nh_et_msg_stopping">[*] Stopping attack…</string>
+    <string name="nh_et_msg_stopped">[*] Attack process terminated</string>
+    <!-- END AGENT:s-eviltwin -->
 </resources>
