@@ -6,4 +6,15 @@
     <dimen name="watch_content_top">42dp</dimen>
     <dimen name="watch_content_side">14dp</dimen>
     <dimen name="watch_content_bottom">10dp</dimen>
+    <!-- Spacing / radius law (SPEC/STYLE.md) -->
+    <dimen name="system_space_xs">4dp</dimen>
+    <dimen name="system_space_sm">8dp</dimen>
+    <dimen name="system_space_md">12dp</dimen>
+    <dimen name="system_space_lg">16dp</dimen>
+    <dimen name="system_space_xl">24dp</dimen>
+    <dimen name="system_radius_card">12dp</dimen>
+    <dimen name="system_touch_target">48dp</dimen>
+    <dimen name="system_stroke">1dp</dimen>
+    <dimen name="system_screen_pad">12dp</dimen>
+    <dimen name="system_screen_pad_wide">24dp</dimen>
 </resources>
