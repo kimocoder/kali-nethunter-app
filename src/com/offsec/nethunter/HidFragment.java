@@ -219,9 +219,7 @@ public class HidFragment extends Fragment {
         int uacIndex = sharedpreferences.getInt("UACBypassIndex", 0);
         if (uacIndex < 0 || uacIndex >= UAC_BYPASS_SUFFIXES.length) {
             consoleBuffer.append(getString(R.string.nh_hid_no_option));
-            if (binding != null) {
-                binding.hidRunBar.setStatus(TechStatus.ERROR, getString(R.string.nh_hid_no_option));
-            }
+            binding.hidRunBar.setStatus(TechStatus.ERROR, getString(R.string.nh_hid_no_option));
             return null;
         }
         String suffix = UAC_BYPASS_SUFFIXES[uacIndex];

@@ -1693,6 +1693,7 @@
     <string name="nh_hid_script_name_label">Name</string>
     <string name="nh_hid_script_name_hint">my-script</string>
     <string name="nh_hid_script_name_message">Enter a name for the script.</string>
+    <string name="nh_hid_bad_name">Use letters, numbers, dots, dashes or underscores in the name.</string>
     <string name="nh_hid_mkdir_failed">Could not create directory: %1$s</string>
     <string name="nh_hid_file_create_failed">Could not create file: %1$s</string>
     <string name="nh_hid_file_write_failed">Could not write file: %1$s</string>

@@ -171,8 +171,8 @@ public class HidWindowsCmdFragment extends Fragment {
     /** Plain file write under the app's sdcard tree (no root involved). */
     private void saveScriptAs(String name) {
         name = name.trim();
-        if (name.isEmpty()) {
-            log(getString(R.string.nh_hid_script_name_message));
+        if (name.isEmpty() || !name.matches("[A-Za-z0-9._-]+")) {
+            log(getString(R.string.nh_hid_bad_name));
             return;
         }
         try {
