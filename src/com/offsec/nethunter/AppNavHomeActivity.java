@@ -44,6 +44,9 @@ import com.offsec.nethunter.SQL.KaliServicesSQL;
 import com.offsec.nethunter.SQL.NethunterSQL;
 import com.offsec.nethunter.SQL.USBArsenalSQL;
 import com.offsec.nethunter.bridge.Bridge;
+import com.offsec.nethunter.command.CommandResult;
+import com.offsec.nethunter.command.CommandState;
+import com.offsec.nethunter.command.RootCommand;
 import com.offsec.nethunter.gps.KaliGPSUpdates;
 import com.offsec.nethunter.gps.LocationUpdateService;
 import com.offsec.nethunter.service.CompatCheckService;
@@ -73,6 +76,9 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.view.ContextThemeWrapper;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.res.ResourcesCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
@@ -92,7 +98,7 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
     private ActionBarDrawerToggle mDrawerToggle;
     private com.google.android.material.navigation.NavigationView navigationView;
     private com.google.android.material.navigation.NavigationView navigationViewWear;
-    private CharSequence mTitle = "NetHunter";
+    private CharSequence mTitle;
     private final Stack<String> titles = new Stack<>();
     private SharedPreferences prefs;
     public static MenuItem lastSelectedMenuItem;
@@ -105,8 +111,11 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
     private int desiredFragment = -1;
     public CopyBootFilesExecutor copyBootFilesExecutor;
     public static MenuItem customCMDitem;
-    private final ShellExecuter exe = new ShellExecuter();
     private volatile boolean rootViewInitialized = false;
+    // USB Arsenal configfs support: cached root probe, so a drawer tap never runs su on
+    // the main thread (startup audit, issue #415). Null until the probe lands.
+    private volatile Boolean usbArsenalConfigfs = null;
+    private Thread rootCheckThread;
 
     private Thread permissionWaitThread;
     private NfcAdapter nfcAdapter;
@@ -196,6 +205,12 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
         // Also with its sharepreference listener registered, the CHROOT_PATH variable can be updated immediately on sharepreference changes.
         nhPaths = NhPaths.getInstance(context);
 
+        // Shared root runner (command package) for every screen; init is idempotent and
+        // only stashes the application context. One call here, no per-fragment init.
+        RootCommand.init(context);
+
+        mTitle = getString(R.string.app_name);
+
         // Handle the back button press
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
@@ -245,22 +260,29 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
             }
         });
 
-        // We need to run root check here so nothing else doesn't pile up with dialogs
-        if (!CheckForRoot.isRoot()) {
-            showWarningDialog("NetHunter app cannot be run properly", "Root permission is required!!", true);
-        }
-
-        // This function just delays here until root is given.
-        // Purpose: don't run anything else until root access is given :)
-        new Thread(() -> {
+        // Root gate (startup audit, issue #415): CheckForRoot.isRoot() spawns su and blocks
+        // while a superuser prompt is up, so it never runs on the main thread anymore. The
+        // probe runs in the background; the root dialog waits for its result instead of
+        // stalling onCreate, and the app keeps waiting for root to be granted late.
+        rootCheckThread = new Thread(() -> {
+            if (CheckForRoot.isRoot()) return;
+            runOnUiThread(() -> {
+                if (!isFinishing() && !isDestroyed()) {
+                    showWarningDialog(getString(R.string.nh_nav_cannot_run), getString(R.string.nh_nav_root_required), true);
+                }
+            });
+            // This function just delays here until root is given.
+            // Purpose: don't run anything else until root access is given :)
             while (!CheckForRoot.isRoot()) {
                 try {
                     Thread.sleep(500);
                 } catch (InterruptedException e) {
-                    runOnUiThread(() -> showWarningDialog("NetHunter app cannot be run properly", "Root permission is required!!", true));
+                    Thread.currentThread().interrupt();
+                    return;
                 }
             }
-        }).start();
+        }, "nh-root-gate");
+        rootCheckThread.start();
 
         // Initiate the PermissionCheck class.
         permissionCheck = new PermissionCheck(this, context);
@@ -303,7 +325,7 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
                 //progressBar.setVisibility(View.GONE);
                 Log.d(TAG, "CopyBootFilesExecutor finished with result: " + result);
                 if (result != null && !result.isEmpty()) {
-                    showWarningDialog("NetHunter app cannot be run properly", result, true);
+                    showWarningDialog(getString(R.string.nh_nav_cannot_run), result, true);
                 } else {
                     Log.d(TAG, "Boot files copied successfully.");
                 }
@@ -332,12 +354,12 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
 
                 // Check for busybox installation
                 if (!CheckForRoot.isBusyboxInstalled()) {
-                    showWarningDialog("NetHunter app cannot be run properly", "No busybox is detected, please make sure you have busybox installed!!", true);
+                    showWarningDialog(getString(R.string.nh_nav_cannot_run), getString(R.string.nh_nav_busybox_missing), true);
                 }
 
                 // Check if NetHunter terminal app is installed.
                 if (context.getPackageManager().getLaunchIntentForPackage("com.offsec.nhterm") == null) {
-                    showWarningDialog("NetHunter app cannot be run properly", "NetHunter terminal is not installed yet.", true);
+                    showWarningDialog(getString(R.string.nh_nav_cannot_run), getString(R.string.nh_nav_nhterm_missing), true);
                 }
 
                 // Check if all required permissions are granted.
@@ -392,7 +414,7 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
                     if (permissionCheck.isAllPermitted(PermissionCheck.DEFAULT_PERMISSIONS)) {
                         copyBootFilesExecutor.execute();
                     } else {
-                        showWarningDialog("Permissions required", "Please restart application to finalize setup", true);
+                        showWarningDialog(getString(R.string.nh_nav_permissions_title), getString(R.string.nh_nav_permissions_restart), true);
                     }
                 });
             });
@@ -432,7 +454,7 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
             if (allGranted) {
                 ensureRootView();
             } else {
-                showWarningDialog("NetHunter app cannot be run properly", "Please grant all the permission requests from outside the app or restart the app to grant the rest of permissions again.", true);
+                showWarningDialog(getString(R.string.nh_nav_cannot_run), getString(R.string.nh_nav_permissions_missing), true);
             }
         }
     }
@@ -532,6 +554,9 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
         if (permissionWaitThread != null) {
             permissionWaitThread.interrupt();
         }
+        if (rootCheckThread != null) {
+            rootCheckThread.interrupt();
+        }
         unregisterReceiver(nethunterReceiver);
         nhPaths.onDestroy();
     }
@@ -598,32 +623,34 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
     }
 
     private void showChangelog() {
-        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(this, R.style.DialogStyleCompat);
-        int versionCode = BuildConfig.VERSION_CODE;
-        String latest = exe.RunAsRootOutput("curl -fs https://gitlab.com/kalilinux/nethunter/store/nethunter-store-data/-/raw/master/metadata/com.offsec.nethunter/en-US/changelogs/" + versionCode + ".txt");
+        final int versionCode = BuildConfig.VERSION_CODE;
+        // Changelog fetch (startup audit, issue #415): the curl used to run as a blocking
+        // root call on the main thread. RootCommand runs it in the background; the dialog
+        // appears once the text is in — and only when there is text to show, like before.
+        RootCommand.run(60, null, "curl -fs https://gitlab.com/kalilinux/nethunter/store/nethunter-store-data/-/raw/master/metadata/com.offsec.nethunter/en-US/changelogs/" + versionCode + ".txt")
+                .observe(this, state -> {
+                    if (state.isRunning()) return;
+                    CommandResult result = state.result();
+                    if (result == null || !result.isSuccess()) return;
+                    String latest = result.stdout.trim();
+                    if (latest.isEmpty() || isFinishing() || isDestroyed()) return;
 
-        TextView messageView = new TextView(this);
-        ScrollView scrollView = new ScrollView(this);
-        TextView titleView = new TextView(this);
+                    TextView messageView = new TextView(this);
+                    messageView.setText(latest);
+                    messageView.setTextSize(12);
+                    int pad = getResources().getDimensionPixelSize(R.dimen.system_space_md);
+                    messageView.setPadding(pad, pad, pad, pad / 2);
+                    ScrollView scrollView = new ScrollView(this);
+                    scrollView.addView(messageView);
 
-        titleView.setText("What's new");
-        titleView.setTextSize(20);
-        titleView.setPadding(30, 20, 30, 0);
-
-        messageView.setText(latest);
-        messageView.setTextSize(12);
-        messageView.setPadding(30, 30, 30, 10);
-        LinearLayout container = new LinearLayout(this);
-        container.setOrientation(LinearLayout.VERTICAL);
-        container.addView(titleView);
-        container.addView(messageView);
-
-        scrollView.addView(container);
-        builder.setView(scrollView);
-        builder.setPositiveButton("OK", (dialogInterface, i) -> {
-            prefs.edit().putInt("last_changelog", versionCode).apply();
-        });
-        if (!latest.isEmpty()) builder.show();
+                    MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(this, R.style.DialogStyleCompat);
+                    builder.setTitle(getString(R.string.nh_nav_changelog_title));
+                    builder.setView(scrollView);
+                    builder.setPositiveButton(getString(R.string.nh_nav_ok), (dialogInterface, i) -> {
+                        prefs.edit().putInt("last_changelog", versionCode).apply();
+                    });
+                    builder.show();
+                });
     }
 
     private void setRootView() {
@@ -635,7 +662,7 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
 
         if (mDrawerLayout == null || navigationView == null) {
             Log.e(TAG, "Missing DrawerLayout or NavigationView in 'base_layout'.");
-            showWarningDialog("UI error", "Required views are missing in `base_layout`.", true);
+            showWarningDialog(getString(R.string.nh_nav_ui_error_title), getString(R.string.nh_nav_ui_error_message), true);
             return;
         }
 
@@ -687,10 +714,18 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
 
         applySnowfall();
 
-        // Disable USB arsenal for devices without ConfigFS support
+        // Disable USB arsenal for devices without ConfigFS support. The sandbox stat is
+        // the instant first guess; the authoritative root probe lands in the background
+        // and changeDrawer reads its cached result instead of running su on the tap.
         if (!new File("/config/usb_gadget/g1").exists()) {
             hideMenuItemById(R.id.usbarsenal_item);
         }
+        probeUsbArsenalConfigfs();
+
+        // Edge-to-edge (Foundation A): AppCompat's ActionBarOverlayLayout pads the window
+        // action bar below the status bar by itself, but nothing keeps the drawer content
+        // clear of the gesture bar. Phone only; the watch layout insets by dimens.
+        if (!watchUi) applyEdgeToEdgeInsets();
 
         // Header
         LayoutInflater inflater = (LayoutInflater) getSystemService(Context.LAYOUT_INFLATER_SERVICE);
@@ -712,8 +747,8 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
         final String buildTime = SDF.format(BuildConfig.BUILD_TIME);
         TextView buildInfo1 = navigationHeadView.findViewById(R.id.buildinfo1);
         TextView buildInfo2 = navigationHeadView.findViewById(R.id.buildinfo2);
-        if (buildInfo1 != null) buildInfo1.setText(String.format("Version: %s (%s)", BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE));
-        if (buildInfo2 != null) buildInfo2.setText(String.format("Date: %s", buildTime));
+        if (buildInfo1 != null) buildInfo1.setText(getString(R.string.nh_nav_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE));
+        if (buildInfo2 != null) buildInfo2.setText(getString(R.string.nh_nav_build_date, buildTime));
 
         setupDrawerContent(navigationView);
 
@@ -744,14 +779,14 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(this, R.style.DialogStyleCompat);
-                builder.setTitle("Systemd issue detected");
-                builder.setMessage("Apply the recommended workaround? This patch will force apt to skip a broken systemd configuration step so that your package manager can finish installing or fixing updates.");
-                builder.setPositiveButton("Yes", (dialogInterface, i) -> {
+                builder.setTitle(getString(R.string.nh_nav_systemd_issue_title));
+                builder.setMessage(getString(R.string.nh_nav_systemd_issue_message));
+                builder.setPositiveButton(getString(R.string.nh_nav_yes), (dialogInterface, i) -> {
                     run_cmd("echo -ne \"\\033]0;Systemd patch\\007\" && cmp --silent /sdcard/nh_files/modules/start-kismet /usr/bin/start-kismet || cp /sdcard/nh_files/modules/start-kismet /usr/bin/start-kismet; " +
                             "clear; echo '#!/bin/true' > /var/lib/dpkg/info/systemd.postinst && chmod +x /var/lib/dpkg/info/systemd.postinst && " +
                             "apt install -f && sed -i '/[mM]achine-id.*[pP]rotocol driver not attached/d' /var/log/apt/term.log || echo 'Failed to patch systemd.postinst!'; echo 'Done! Exiting..'; sleep 2; exit");
                 });
-                builder.setNegativeButton("No", (dialogInterface, i) -> {
+                builder.setNegativeButton(getString(R.string.nh_nav_no), (dialogInterface, i) -> {
                     dialogInterface.cancel();
                 });
                 builder.show();
@@ -848,9 +883,9 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
         Context themed = new ContextThemeWrapper(this, com.google.android.material.R.style.ThemeOverlay_Material3_MaterialAlertDialog);
 
         MaterialAlertDialogBuilder adb = new MaterialAlertDialogBuilder(themed, R.style.DialogStyle);
-        adb.setTitle("README INFO")
+        adb.setTitle(getString(R.string.nh_nav_about_title))
                 .setMessage(readmeText)
-                .setNegativeButton("Cancel", (dialog, id) -> dialog.cancel())
+                .setNegativeButton(getString(R.string.cancel), (dialog, id) -> dialog.cancel())
                 .setCancelable(true);
 
         AlertDialog ad = adb.create();
@@ -938,6 +973,51 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
         restoreActionBar();
     }
 
+    private void probeUsbArsenalConfigfs() {
+        // /config is not readable from the app sandbox on every kernel, so the menu check
+        // is a real root probe. It runs in the background once the root view exists and the
+        // cached result feeds the drawer tap — the tap itself never spawns su anymore
+        // (startup audit, issue #415).
+        RootCommand.run(15, null, "ls /config/usb_gadget/g1").observe(this, state -> {
+            if (state.isRunning()) return;
+            CommandResult result = state.result();
+            if (result == null) return;
+            if (result.isSuccess()) {
+                usbArsenalConfigfs = true;
+            } else if (state instanceof CommandState.Failed) {
+                usbArsenalConfigfs = false;
+            }
+        });
+    }
+
+    private void applyEdgeToEdgeInsets() {
+        // Phone shell only — the watch base_layout insets itself through dimens. Keep the
+        // section content and the drawer list clear of the gesture/nav bar. The container
+        // consumes the bottom inset so self-insetting children (TechRunBar) don't pad twice.
+        View content = findViewById(R.id.container);
+        if (content != null) {
+            final int basePad = content.getPaddingBottom();
+            ViewCompat.setOnApplyWindowInsetsListener(content, (v, insets) -> {
+                Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()
+                        | WindowInsetsCompat.Type.displayCutout());
+                v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(),
+                        basePad + bars.bottom);
+                return insets.inset(0, 0, 0, bars.bottom);
+            });
+        }
+        View drawerList = findViewById(R.id.navigation_view);
+        if (drawerList != null) {
+            final int basePad = drawerList.getPaddingBottom();
+            ViewCompat.setOnApplyWindowInsetsListener(drawerList, (v, insets) -> {
+                Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()
+                        | WindowInsetsCompat.Type.displayCutout());
+                v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(),
+                        basePad + bars.bottom);
+                return insets;
+            });
+        }
+    }
+
     private void setChrootMenuEnabled(boolean enabled) {
         Menu menu = navigationView.getMenu();
         menu.setGroupEnabled(R.id.chrootDependentGroup, enabled);
@@ -966,10 +1046,14 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
         } else if (itemId == R.id.wifi_item) {
             changeFragment(fragmentManager, WifiFragment.newInstance(itemId));
         } else if (itemId == R.id.usbarsenal_item) {
-            if (exe.RunAsRootReturnValue("ls /config/usb_gadget/g1") == 0) {
+            // Cached configfs probe (probeUsbArsenalConfigfs); the sandbox stat stands in
+            // until the background probe lands. Never a root call on the tap itself.
+            Boolean configfs = usbArsenalConfigfs;
+            if (configfs == null) configfs = new File("/config/usb_gadget/g1").exists();
+            if (configfs) {
                 changeFragment(fragmentManager, USBArsenalFragment.newInstance(itemId));
             } else {
-                showWarningDialog("", "USB Arsenal (ConfigFS) is only supported by kernels above 4.x. Please note that HID, RNDIS, and Mass Storage should be automatically enabled on older devices with NetHunter patches.", false);
+                showWarningDialog("", getString(R.string.nh_nav_usbarsenal_unsupported), false);
             }
         } else if (itemId == R.id.badusb_item) {
             changeFragment(fragmentManager, BadusbFragment.newInstance(itemId));
@@ -991,7 +1075,7 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
             changeFragment(fragmentManager, MPCFragment.newInstance(itemId));
         } else if (itemId == R.id.vnc_item) {
             if (context.getPackageManager().getLaunchIntentForPackage("com.offsec.nethunter.kex") == null) {
-                showWarningDialog("", "NetHunter KeX is not installed yet, please install from the store!", false);
+                showWarningDialog("", getString(R.string.nh_nav_kex_missing), false);
             } else {
                 changeFragment(fragmentManager, VNCFragment.newInstance(itemId));
             }
@@ -1035,7 +1119,7 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
     private void openWatchSectionSettings() {
         if (mDrawerLayout != null) mDrawerLayout.closeDrawers();
         Menu m = watchToolbar != null ? watchToolbar.getMenu() : null;
-        CharSequence section = mTitle != null ? mTitle : "NetHunter";
+        CharSequence section = mTitle != null ? mTitle : getString(R.string.app_name);
         // let the drawer finish closing before the full-screen list appears
         new Handler(Looper.getMainLooper()).postDelayed(() -> {
             if (!com.offsec.nethunter.utils.WatchUi.showMenu(this, m, getString(R.string.watch_section_settings, section))) {
@@ -1159,7 +1243,7 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
         warningAD.setCancelable(false);
         warningAD.setTitle(title);
         warningAD.setMessage(message);
-        warningAD.setPositiveButton("CLOSE", (dialog, which) -> {
+        warningAD.setPositiveButton(getString(R.string.nh_nav_close), (dialog, which) -> {
             dialog.dismiss();
             if (NeedToExit)
                 finish();
@@ -1185,7 +1269,7 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
             if (intent.getAction() != null) {
                 switch (intent.getAction()) {
                     case CHECKCOMPAT:
-                        showWarningDialog("NetHunter app cannot be run properly",
+                        showWarningDialog(getString(R.string.nh_nav_cannot_run),
                             intent.getStringExtra("message"),
                             true);
                         break;

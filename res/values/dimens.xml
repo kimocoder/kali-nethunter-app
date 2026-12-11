@@ -42,6 +42,7 @@
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
     <!-- AGENT:s-pineapple -->
     <!-- Pineapple connector: phone console cap inside the scrolling content
          (the round screen swaps itself to the watch cap on its own) -->
@@ -91,4 +92,12 @@
     <dimen name="nh_nfc_console_height">200dp</dimen>
     <!-- END AGENT:s-nfc-main -->
 >>>>>>> wt/s-nfc-main
+=======
+
+    <!-- AGENT:s-nav -->
+    <!-- Drawer header (sidenav_header): the OffSec logo is a 800x393 mdpi asset, so it needs explicit dims -->
+    <dimen name="nh_nav_header_logo_width">100dp</dimen>
+    <dimen name="nh_nav_header_logo_height">50dp</dimen>
+    <!-- END AGENT:s-nav -->
+>>>>>>> wt/s-nav
 </resources>
