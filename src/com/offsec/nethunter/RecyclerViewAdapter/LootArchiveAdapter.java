@@ -2,15 +2,13 @@ package com.offsec.nethunter.RecyclerViewAdapter;
 
 import android.content.Context;
 import android.view.LayoutInflater;
-import android.view.View;
 import android.view.ViewGroup;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.button.MaterialButton;
 import com.offsec.nethunter.R;
+import com.offsec.nethunter.databinding.UsbLootItemBinding;
 import com.offsec.nethunter.models.LootArchive;
 
 import java.util.List;
@@ -34,19 +32,19 @@ public class LootArchiveAdapter extends RecyclerView.Adapter<LootArchiveAdapter.
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(context).inflate(R.layout.usb_loot_item, parent, false);
-        return new ViewHolder(view);
+        return new ViewHolder(UsbLootItemBinding.inflate(
+                LayoutInflater.from(parent.getContext()), parent, false));
     }
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         LootArchive archive = archives.get(position);
-        holder.tvFilename.setText(archive.getFilename());
-        holder.tvSize.setText(context.getString(R.string.nh_exfil_loot_size, archive.getFormattedSize()));
-        holder.tvDate.setText(context.getString(R.string.nh_exfil_loot_date, archive.getFormattedDate()));
+        holder.binding.tvLootFilename.setText(archive.getFilename());
+        holder.binding.tvLootSize.setText(context.getString(R.string.nh_exfil_loot_size, archive.getFormattedSize()));
+        holder.binding.tvLootDate.setText(context.getString(R.string.nh_exfil_loot_date, archive.getFormattedDate()));
 
-        holder.btnView.setOnClickListener(v -> listener.onViewArchive(archive));
-        holder.btnDelete.setOnClickListener(v -> listener.onDeleteArchive(archive));
+        holder.binding.btnViewArchive.setOnClickListener(v -> listener.onViewArchive(archive));
+        holder.binding.btnDeleteArchive.setOnClickListener(v -> listener.onDeleteArchive(archive));
     }
 
     @Override
@@ -55,16 +53,11 @@ public class LootArchiveAdapter extends RecyclerView.Adapter<LootArchiveAdapter.
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
-        TextView tvFilename, tvSize, tvDate;
-        MaterialButton btnView, btnDelete;
+        final UsbLootItemBinding binding;
 
-        public ViewHolder(View view) {
-            super(view);
-            tvFilename = view.findViewById(R.id.tv_loot_filename);
-            tvSize = view.findViewById(R.id.tv_loot_size);
-            tvDate = view.findViewById(R.id.tv_loot_date);
-            btnView = view.findViewById(R.id.btn_view_archive);
-            btnDelete = view.findViewById(R.id.btn_delete_archive);
+        public ViewHolder(UsbLootItemBinding binding) {
+            super(binding.getRoot());
+            this.binding = binding;
         }
     }
 }
