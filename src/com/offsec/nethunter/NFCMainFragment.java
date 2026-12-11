@@ -1,80 +1,169 @@
 package com.offsec.nethunter;
 
-import android.graphics.Color;
+import android.content.Context;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.Html;
-import android.text.SpannableString;
-import android.text.Spanned;
-import android.text.style.ForegroundColorSpan;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
-import android.widget.TextView;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
-import com.offsec.nethunter.utils.ShellExecuter;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.offsec.nethunter.bridge.Bridge;
+import com.offsec.nethunter.command.CommandResult;
+import com.offsec.nethunter.command.RootCommand;
+import com.offsec.nethunter.components.TechStatus;
+import com.offsec.nethunter.databinding.NfcMainBinding;
 
 import java.lang.reflect.Method;
+import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /* ========================================================= */
 /* Main Fragment                                             */
 /* ========================================================= */
 public class NFCMainFragment extends Fragment {
 
-    TextView status, features, limits, hardware, ext_hardware, dev;
+    /** Root probes run here; RootCommand still supervises each process. */
+    private static final ExecutorService PROBE = Executors.newSingleThreadExecutor(r -> {
+        Thread thread = new Thread(r, "nfc-main-probe");
+        thread.setDaemon(true);
+        return thread;
+    });
 
+    /** Per-command deadline for the chipset signal probes. */
+    private static final int PROBE_TIMEOUT_SECONDS = 20;
+
+    private NfcMainBinding binding;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private volatile boolean probing;
+
+    @Nullable
     @Override
-    public View onCreateView(LayoutInflater i, ViewGroup c, Bundle b) {
-        View v = i.inflate(R.layout.nfc_main, c, false);
-
-        status = v.findViewById(R.id.nfcStatus);
-        features = v.findViewById(R.id.nfcFeatures);
-        limits   = v.findViewById(R.id.nfcLimits);
-        hardware = v.findViewById(R.id.nfcHardware);
-        ext_hardware =  v.findViewById(R.id.nfcExtHardware);
-        dev      = v.findViewById(R.id.nfcDev);
-
-        Button extRefresh = v.findViewById(R.id.nfcExtRefresh);
-        extRefresh.setOnClickListener(x -> refreshExternalHardware());
-
-        Button refresh = v.findViewById(R.id.nfcRefresh);
-        refresh.setOnClickListener(x -> refreshStatus());
-
-        refreshStatus();
-        return v;
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+        binding = NfcMainBinding.inflate(inflater, container, false);
+        return binding.getRoot();
     }
 
-    private void refreshExternalHardware() {
-        NfcCapabilityEngine.Capability cap =
-                NfcCapabilityEngine.get(requireContext(), true);
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
 
-        if (!cap.externalAvailable) {
-            ext_hardware.setTextColor(Color.GRAY);
-            ext_hardware.setText("No external NFC hardware detected");
-            return;
+        binding.nfcRefresh.setOnClickListener(x -> refresh(true));
+        binding.nfcInstallTools.setOnClickListener(x -> showInstallToolsDialog());
+        binding.nfcModuleInfo.setOnClickListener(x -> showInfoDialog());
+        renderCredit();
+
+        refresh(false);
+    }
+
+    @Override
+    public void onDestroyView() {
+        binding = null;
+        super.onDestroyView();
+    }
+
+    /* ================= Capability refresh (off the main thread) ================= */
+
+    private void refresh(boolean force) {
+        if (binding == null || probing) return;
+        probing = true;
+
+        RootCommand.init(requireContext());
+        Context appContext = requireContext().getApplicationContext();
+
+        binding.nfcRefresh.setEnabled(false);
+        binding.nfcRowOnboard.setStatus(TechStatus.UNKNOWN);
+        binding.nfcRowExternal.setStatus(TechStatus.UNKNOWN);
+        binding.nfcRowLibnfc.setStatus(TechStatus.UNKNOWN);
+        binding.nfcRowMfoc.setStatus(TechStatus.UNKNOWN);
+        binding.nfcRowProxmark.setStatus(TechStatus.UNKNOWN);
+        binding.nfcHardware.setText(R.string.nh_nfc_checking);
+        binding.nfcExtHardware.setText(R.string.nh_nfc_checking);
+
+        PROBE.execute(() -> {
+            try {
+                NfcCapabilityEngine.Capability cap =
+                        NfcCapabilityEngine.get(appContext, force);
+                // Chipset signals only make sense with an onboard adapter.
+                NfcHwSummary hw = cap.internalAvailable
+                        ? analyzeNfcHardware(collectNfcSignals())
+                        : null;
+                mainHandler.post(() -> renderCapability(cap, hw));
+            } catch (Exception ignored) {
+                // Fragment went away mid-probe; nothing left to render.
+                probing = false;
+            }
+        });
+    }
+
+    private void renderCapability(NfcCapabilityEngine.Capability cap, NfcHwSummary hw) {
+        if (binding == null) return;
+        probing = false;
+        binding.nfcRefresh.setEnabled(true);
+
+        if (cap.internalAvailable && cap.internalEnabled) {
+            binding.nfcRowOnboard.setStatus(TechStatus.ON);
+        } else if (cap.internalAvailable) {
+            binding.nfcRowOnboard.setStatus(TechStatus.OFF);
+        } else {
+            binding.nfcRowOnboard.setStatus(TechStatus.OFF, getString(R.string.nh_nfc_word_absent));
         }
+        if (cap.externalAvailable) {
+            binding.nfcRowExternal.setStatus(TechStatus.ON, cap.adapterLabel());
+        } else {
+            binding.nfcRowExternal.setStatus(TechStatus.OFF);
+        }
+        binding.nfcRowLibnfc.setStatus(cap.libnfcInstalled ? TechStatus.ON : TechStatus.OFF);
+        binding.nfcRowMfoc.setStatus(cap.mfocInstalled ? TechStatus.ON : TechStatus.OFF);
+        binding.nfcRowProxmark.setStatus(cap.proxmarkInstalled ? TechStatus.ON : TechStatus.OFF);
 
-        ext_hardware.setTextColor(Color.parseColor("#2E7D32"));
-        ext_hardware.setText(cap.describeExternal());
+        binding.nfcHardware.setText(renderChipsetInfo(cap, hw));
+        binding.nfcExtHardware.setText(cap.externalAvailable
+                ? cap.describeExternal()
+                : getString(R.string.nh_nfc_ext_none));
+
+        binding.nfcFeatures.setText(R.string.nh_nfc_features);
+        binding.nfcLimits.setText(cap.externalAvailable
+                ? R.string.nh_nfc_limits_external
+                : R.string.nh_nfc_limits_internal);
+    }
+
+    /* ================= Hardware signals (RootCommand, worker thread) ================= */
+
+    /** One root read via RootCommand; stdout only, empty on any failure. */
+    private String rootOutput(String command) {
+        try {
+            CommandResult result = RootCommand.runSync(PROBE_TIMEOUT_SECONDS, command);
+            return result.stdout == null ? "" : result.stdout;
+        } catch (Exception e) {
+            return "";
+        }
     }
 
     private String calculateConfidence(NfcHwSignals s) {
         if (s.sysfs != null && !s.sysfs.trim().isEmpty()) {
-            return "High";
+            return getString(R.string.nh_nfc_conf_high);
         }
         if (s.kernelDriver != null && s.kernelDriver.toLowerCase().contains("nfc")) {
-            return "Medium";
+            return getString(R.string.nh_nfc_conf_medium);
         }
         if (s.halBinary != null && !s.halBinary.isEmpty()) {
-            return "Low";
+            return getString(R.string.nh_nfc_conf_low);
         }
-        return "None";
+        return getString(R.string.nh_nfc_conf_none);
     }
 
-    private String discoverHalBinary(ShellExecuter exe) {
+    private String discoverHalBinary() {
         String[] cmds = {
                 // Standard HAL locations
                 "ls /vendor/bin/hw 2>/dev/null | grep -i nfc",
@@ -90,7 +179,7 @@ public class NFCMainFragment extends Fragment {
         };
 
         for (String cmd : cmds) {
-            String out = exe.RunAsRootOutput(cmd);
+            String out = rootOutput(cmd);
             if (out != null && !out.trim().isEmpty()) {
                 return out.split("\n")[0].trim();
             }
@@ -137,32 +226,31 @@ public class NFCMainFragment extends Fragment {
     }
 
     private NfcHwSignals collectNfcSignals() {
-        ShellExecuter exe = new ShellExecuter();
         NfcHwSignals s = new NfcHwSignals();
 
         // Sysfs exposure
-        s.sysfs = exe.RunAsRootOutput(
+        s.sysfs = rootOutput(
                 "ls -d /sys/class/nfc 2>/dev/null || " +
                         "ls -d /sys/bus/i2c/devices/*nfc* 2>/dev/null || " +
                         "ls -d /sys/bus/spi/devices/*nfc* 2>/dev/null"
         );
 
         // Kernel driver (module or built-in hint)
-        s.kernelDriver = exe.RunAsRootOutput(
+        s.kernelDriver = rootOutput(
                 "grep -i nfc /proc/modules 2>/dev/null | awk '{print $1}'"
         );
 
         if (s.kernelDriver == null || s.kernelDriver.trim().isEmpty()) {
-            s.kernelDriver = exe.RunAsRootOutput(
+            s.kernelDriver = rootOutput(
                     "dmesg | grep -i nfc | head -n 1"
             );
         }
 
         // HAL binary discovery (NO hardcoding)
-        s.halBinary = discoverHalBinary(exe);
+        s.halBinary = discoverHalBinary();
 
         // Init services (dynamic)
-        s.initServices = exe.RunAsRootOutput(
+        s.initServices = rootOutput(
                 "getprop | grep -E '\\.svc.*nfc' | awk '{print $1}'"
         );
 
@@ -227,8 +315,8 @@ public class NFCMainFragment extends Fragment {
 
         // Kernel exposure
         hw.kernelAccess = (s.sysfs != null && !s.sysfs.trim().isEmpty())
-                ? "Exposed"
-                : "Restricted (OEM masked)";
+                ? getString(R.string.nh_nfc_hw_kernel_exposed)
+                : getString(R.string.nh_nfc_hw_kernel_restricted);
 
         // Confidence
         hw.confidence = calculateConfidence(s);
@@ -236,112 +324,83 @@ public class NFCMainFragment extends Fragment {
         return hw;
     }
 
-    private String renderChipsetInfo(NfcCapabilityEngine.Capability cap) {
-        if (!cap.internalAvailable) {
-            return "Android Adapter : Not present\n" +
-                    "Adapter State   : External-only mode\n\n" +
-                    "Onboard NFC is not exposed through the Android NFC stack on this device.\n";
-        }
+    /** One aligned readout row: "Label          : value". */
+    private String row(String label, String value) {
+        return String.format(Locale.US, "%-16s : %s%n", label, value);
+    }
 
-        NfcHwSignals signals = collectNfcSignals();
-        NfcHwSummary hw = analyzeNfcHardware(signals);
-
+    private String renderChipsetInfo(NfcCapabilityEngine.Capability cap, NfcHwSummary hw) {
         StringBuilder sb = new StringBuilder();
 
-        sb.append("Android Adapter : Present\n");
-        sb.append("Adapter State   : ").append(cap.internalEnabled ? "Enabled" : "Disabled").append("\n");
-        sb.append("Controller      : ").append(hw.controller).append("\n");
-        sb.append("HAL Interface   : ").append(hw.hal).append("\n");
-        sb.append("Transport       : ").append(hw.transport).append("\n");
-        sb.append("Kernel Access   : ").append(hw.kernelAccess).append("\n");
-        sb.append("Detection Level : ").append(hw.confidence).append(" confidence\n\n");
+        if (!cap.internalAvailable) {
+            sb.append(row(getString(R.string.nh_nfc_hw_label_adapter), getString(R.string.nh_nfc_hw_not_present)));
+            sb.append(row(getString(R.string.nh_nfc_hw_label_state), getString(R.string.nh_nfc_hw_external_only)));
+            sb.append("\n").append(getString(R.string.nh_nfc_hw_not_present_msg)).append("\n");
+        } else {
+            sb.append(row(getString(R.string.nh_nfc_hw_label_adapter), getString(R.string.nh_nfc_hw_present)));
+            sb.append(row(getString(R.string.nh_nfc_hw_label_state), getString(cap.internalEnabled
+                    ? R.string.nh_nfc_hw_enabled
+                    : R.string.nh_nfc_hw_disabled)));
+            sb.append(row(getString(R.string.nh_nfc_hw_label_controller), hw.controller));
+            sb.append(row(getString(R.string.nh_nfc_hw_label_hal), hw.hal));
+            sb.append(row(getString(R.string.nh_nfc_hw_label_transport), hw.transport));
+            sb.append(row(getString(R.string.nh_nfc_hw_label_kernel), hw.kernelAccess));
+            sb.append(row(getString(R.string.nh_nfc_hw_label_confidence),
+                    getString(R.string.nh_nfc_hw_confidence_fmt, hw.confidence)));
+            sb.append("\n").append(getString(R.string.nh_nfc_hw_oem_masked)).append("\n");
+        }
 
-        sb.append("ℹ Vendor, model or RF capabilities may be masked by OEM firmware.\n");
+        sb.append("\n");
+        sb.append(row(getString(R.string.nh_nfc_hw_label_mode), String.valueOf(cap.interfaceType)));
+        sb.append(row(getString(R.string.nh_nfc_hw_label_ext), cap.adapterLabel()));
+        sb.append(row(getString(R.string.nh_nfc_hw_label_capability), String.valueOf(cap.level)));
 
         return sb.toString();
     }
 
-    private void setStatus(String symbol, int symbolColor, String text) {
-        SpannableString ss = new SpannableString(symbol + " " + text);
-        // Color ONLY the symbol
-        ss.setSpan(
-                new ForegroundColorSpan(symbolColor),
-                0,
-                symbol.length(),
-                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-        );
-        status.setText(ss);
+    /* ================= Module actions ================= */
+
+    private void showInstallToolsDialog() {
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.nh_nfc_install_title)
+                .setMessage(R.string.nh_nfc_install_message)
+                .setPositiveButton(R.string.nh_nfc_install_action, (d, w) ->
+                        startActivity(
+                                Bridge.createExecuteIntent(
+                                        "/data/data/com.offsec.nhterm/files/usr/bin/kali",
+                                        "apt update && apt install libnfc-bin mfoc mfcuk libfreefare-bin pcscd pcsc-tools proxmark3 -y"
+                                )
+                        )
+                )
+                .setNegativeButton(R.string.cancel, null)
+                .show();
     }
 
-    private void refreshStatus() {
-        if (!isAdded()) return;
+    private void showInfoDialog() {
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.nh_nfc_info_title)
+                .setMessage(R.string.nh_nfc_info_message)
+                .setPositiveButton(R.string.nh_nfc_ok, null)
+                .show();
+    }
 
-        NfcCapabilityEngine.Capability cap =
-                NfcCapabilityEngine.get(requireContext(), true);
+    private void renderCredit() {
+        if (binding == null) return;
+        binding.nfcDev.setText(fromHtml(getString(R.string.nh_nfc_dev_credit)));
+        binding.nfcDev.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());
+        binding.nfcDev.setLinkTextColor(
+                ContextCompat.getColor(requireContext(), R.color.system_accent));
+    }
 
-        if (cap.internalAvailable && cap.internalEnabled && cap.externalAvailable) {
-            setStatus("OK", Color.parseColor("#2E7D32"), "Onboard NFC enabled + external adapter detected");
-        } else if (cap.internalAvailable && cap.internalEnabled) {
-            setStatus("OK", Color.parseColor("#2E7D32"), "Onboard NFC enabled");
-        } else if (cap.internalAvailable) {
-            setStatus("!", Color.parseColor("#FFA000"), "Onboard NFC disabled");
-        } else if (cap.externalAvailable) {
-            setStatus("OK", Color.parseColor("#2E7D32"), "External NFC adapter detected");
-        } else {
-            setStatus("X", Color.RED, "No NFC hardware detected");
-        }
-
-        features.setText(
-                "- Onboard tag discovery, NDEF read/write, and Android tag-tech enumeration\n" +
-                        "- MIFARE Classic sector/block editor for Android-supported tags\n" +
-                        "- External reader discovery through USB, sysfs, and Kali tooling\n" +
-                        "- libnfc/mfoc workflows for PN532, ACR122U, and compatible readers\n" +
-                        "- Proxmark3 command routing for full external attack workflows\n" +
-                        "- Tag metadata export to nh_files/NFC"
-        );
-
-        if (cap.externalAvailable) {
-            limits.setText(
-                    "- Onboard NFC uses Android's public tag APIs.\n" +
-                            "- External reader actions run inside the Kali chroot.\n" +
-                            "- UID spoofing and raw RF replay require Proxmark3 support.\n" +
-                            "- PN532/ACR122U/libnfc readers support scan and dump workflows."
-            );
-        } else {
-            limits.setText(
-                    "- UID spoofing is not available with onboard NFC.\n" +
-                            "- Raw RF replay is not available with onboard NFC.\n" +
-                            "- Relay/MITM workflows require external readers.\n\n" +
-                            "Connect a Proxmark3, PN532, ACR122U, or libnfc-compatible reader for external mode."
-            );
-        }
-
-        hardware.setText(renderChipsetInfo(cap));
-
-        hardware.append("\n\nInterface Mode : " + cap.interfaceType);
-        hardware.append("\nExternal       : " + cap.adapterLabel());
-        hardware.append("\nCapability     : " + cap.level);
-
-        if (cap.externalAvailable) {
-            ext_hardware.setTextColor(Color.parseColor("#2E7D32"));
-            ext_hardware.setText(cap.describeExternal());
-        } else {
-            ext_hardware.setTextColor(Color.GRAY);
-            ext_hardware.setText("No external NFC hardware detected");
-        }
-
+    @SuppressWarnings("deprecation")
+    private static CharSequence fromHtml(String text) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            dev.setText(
-                    Html.fromHtml(
-                            "Developed By: <a href=\"https://iamcod3x.dev/\">IamCOD3X</a><br/><br/>" +
-                                    "“Tools don’t break systems — people do.”",
-                            Html.FROM_HTML_MODE_LEGACY
-                    )
-            );
+            return Html.fromHtml(text, Html.FROM_HTML_MODE_LEGACY);
         }
-        dev.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());
-        dev.setLinkTextColor(Color.RED);
+        return Html.fromHtml(text);
     }
+
+    /* ================= System properties (reflection, no root) ================= */
 
     static String getSystemProperty(String key) {
         try {

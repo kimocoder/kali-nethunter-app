@@ -1662,4 +1662,110 @@
         <item>[ 0.999 ] copy action is on the toolbar and the row below</item>
     </string-array>
     <!-- END AGENT:foundation-components -->
+
+    <!-- AGENT:s-nfc-main -->
+    <!-- NFC Arsenal: Main + Read/Write tabs (NFCMainFragment, NFCReadWriteFragment) -->
+    <!-- Main tab: capability status card -->
+    <string name="nh_nfc_title_status">Status</string>
+    <string name="nh_nfc_row_onboard">Onboard NFC adapter</string>
+    <string name="nh_nfc_row_external">External reader</string>
+    <string name="nh_nfc_tool_libnfc">libnfc</string>
+    <string name="nh_nfc_tool_mfoc">mfoc</string>
+    <string name="nh_nfc_tool_proxmark3">proxmark3</string>
+    <string name="nh_nfc_word_absent">Absent</string>
+    <string name="nh_nfc_refresh">Refresh</string>
+    <string name="nh_nfc_checking">Checking…</string>
+    <!-- Main tab: cards -->
+    <string name="nh_nfc_card_device">Onboard NFC hardware</string>
+    <string name="nh_nfc_card_external_hardware">External NFC hardware</string>
+    <string name="nh_nfc_card_features">Features</string>
+    <string name="nh_nfc_card_limits">Limitations</string>
+    <string name="nh_nfc_card_module">Module info</string>
+    <string name="nh_nfc_ext_none">No external NFC hardware detected.</string>
+    <string name="nh_nfc_features">- Onboard tag discovery, NDEF read/write, and Android tag-tech enumeration\n- MIFARE Classic sector/block editor for Android-supported tags\n- External reader discovery through USB, sysfs, and Kali tooling\n- libnfc/mfoc workflows for PN532, ACR122U, and compatible readers\n- Proxmark3 command routing for full external attack workflows\n- Tag metadata export to nh_files/NFC</string>
+    <string name="nh_nfc_limits_external">- Onboard NFC uses Android\'s public tag APIs.\n- External reader actions run inside the Kali chroot.\n- UID spoofing and raw RF replay require Proxmark3 support.\n- PN532/ACR122U/libnfc readers support scan and dump workflows.</string>
+    <string name="nh_nfc_limits_internal">- UID spoofing is not available with onboard NFC.\n- Raw RF replay is not available with onboard NFC.\n- Relay/MITM workflows require external readers.\n\nConnect a Proxmark3, PN532, ACR122U, or libnfc-compatible reader for external mode.</string>
+    <!-- Main tab: chipset readout labels (monospace machine text) -->
+    <string name="nh_nfc_hw_label_adapter">Android Adapter</string>
+    <string name="nh_nfc_hw_label_state">Adapter State</string>
+    <string name="nh_nfc_hw_label_controller">Controller</string>
+    <string name="nh_nfc_hw_label_hal">HAL Interface</string>
+    <string name="nh_nfc_hw_label_transport">Transport</string>
+    <string name="nh_nfc_hw_label_kernel">Kernel Access</string>
+    <string name="nh_nfc_hw_label_confidence">Detection Level</string>
+    <string name="nh_nfc_hw_label_mode">Interface Mode</string>
+    <string name="nh_nfc_hw_label_ext">External</string>
+    <string name="nh_nfc_hw_label_capability">Capability</string>
+    <string name="nh_nfc_hw_present">Present</string>
+    <string name="nh_nfc_hw_not_present">Not present</string>
+    <string name="nh_nfc_hw_enabled">Enabled</string>
+    <string name="nh_nfc_hw_disabled">Disabled</string>
+    <string name="nh_nfc_hw_external_only">External-only mode</string>
+    <string name="nh_nfc_hw_not_present_msg">Onboard NFC is not exposed through the Android NFC stack on this device.</string>
+    <string name="nh_nfc_hw_kernel_exposed">Exposed</string>
+    <string name="nh_nfc_hw_kernel_restricted">Restricted (OEM masked)</string>
+    <string name="nh_nfc_hw_oem_masked">Vendor, model, or RF capabilities may be masked by OEM firmware.</string>
+    <string name="nh_nfc_hw_confidence_fmt">%1$s confidence</string>
+    <string name="nh_nfc_conf_high">High</string>
+    <string name="nh_nfc_conf_medium">Medium</string>
+    <string name="nh_nfc_conf_low">Low</string>
+    <string name="nh_nfc_conf_none">None</string>
+    <!-- Main tab: module info + install actions -->
+    <string name="nh_nfc_dev_credit">Developed by &lt;a href="https://iamcod3x.dev/"&gt;IamCOD3X&lt;/a&gt;&lt;br/&gt;&lt;br/&gt;“Tools don’t break systems — people do.”</string>
+    <string name="nh_nfc_install_tools">Install NFC tools</string>
+    <string name="nh_nfc_install_title">Install NFC tools</string>
+    <string name="nh_nfc_install_message">This installs the following tools inside the Kali NetHunter chroot:\n\n• libnfc-bin\n• mfoc\n• mfcuk\n• libfreefare\n• pcscd / pcsc-tools\n• proxmark3</string>
+    <string name="nh_nfc_install_action">Install</string>
+    <string name="nh_nfc_info_title">NFC Arsenal info</string>
+    <string name="nh_nfc_info_message">NFC Arsenal — NetHunter\n\nOnboard NFC:\n• Android tag discovery\n• NDEF read/write\n• MIFARE Classic access when supported by the device\n\nExternal NFC:\n• libnfc scan/dump workflows\n• Proxmark3 UID spoofing and RF replay\n• Relay workflows with multiple readers\n\nSupported adapters:\n• Proxmark3\n• PN532 / PN53x\n• ACR122U / ACS CCID\n• libnfc-compatible USB readers</string>
+    <string name="nh_nfc_ok">OK</string>
+    <!-- Read/Write tab -->
+    <string name="nh_nfc_rw_read">Read tag</string>
+    <string name="nh_nfc_rw_write">Write tag</string>
+    <string name="nh_nfc_rw_card_write">Write NFC tag</string>
+    <string name="nh_nfc_rw_card_external">External adapter</string>
+    <string name="nh_nfc_rw_write_hint">Text to write (NDEF)</string>
+    <string name="nh_nfc_rw_hint_internal">Onboard NFC — NDEF text only</string>
+    <string name="nh_nfc_rw_hint_none">No onboard NFC adapter detected</string>
+    <string name="nh_nfc_rw_external_checking">Checking external adapter…</string>
+    <string name="nh_nfc_rw_scan">Scan with external adapter</string>
+    <string name="nh_nfc_rw_dump">Dump MIFARE with external adapter</string>
+    <string name="nh_nfc_rw_note">Onboard writing is limited to NDEF-compatible, writable tags. External adapter workflows run in Kali terminal sessions.</string>
+    <string name="nh_nfc_rw_install_hint">External adapter detected. Install NFC tools from the menu if scan or dump are disabled.</string>
+    <string name="nh_nfc_rw_launched">Launched in a Kali terminal session.</string>
+    <string name="nh_nfc_rw_waiting">Waiting for NFC tag…</string>
+    <string name="nh_nfc_rw_time_left">Time left: %1$ds</string>
+    <string name="nh_nfc_rw_timeout">NFC operation timed out</string>
+    <string name="nh_nfc_rw_read_ok">Tag read successful</string>
+    <string name="nh_nfc_rw_write_ok">Write successful</string>
+    <string name="nh_nfc_rw_read_failed">Read failed: %1$s</string>
+    <string name="nh_nfc_rw_write_failed">Write failed: %1$s</string>
+    <string name="nh_nfc_rw_not_ndef">Tag is not NDEF compatible</string>
+    <string name="nh_nfc_rw_read_only">Tag is read-only</string>
+    <string name="nh_nfc_rw_no_data">Nothing to write — enter text first</string>
+    <string name="nh_nfc_rw_too_big">Data exceeds tag capacity</string>
+    <string name="nh_nfc_rw_no_adapter">No onboard NFC adapter detected. Use an external adapter workflow instead.</string>
+    <string name="nh_nfc_rw_adapter_off">Onboard NFC is disabled in Android settings.</string>
+    <string name="nh_nfc_rw_no_external">No external NFC adapter detected.</string>
+    <string name="nh_nfc_rw_pm3_missing">proxmark3 is not installed in the Kali chroot.</string>
+    <string name="nh_nfc_rw_libnfc_missing">nfc-list is not installed in the Kali chroot.</string>
+    <string name="nh_nfc_rw_mfoc_missing">mfoc is not installed in the Kali chroot.</string>
+    <string name="nh_nfc_rw_divider">------------------------------</string>
+    <!-- Read/Write tab: tag dump labels (monospace machine text) -->
+    <string name="nh_nfc_dump_uid">UID / Serial</string>
+    <string name="nh_nfc_dump_tech">Technologies</string>
+    <string name="nh_nfc_dump_atqa">ATQA</string>
+    <string name="nh_nfc_dump_sak">SAK</string>
+    <string name="nh_nfc_dump_type">Tag Type</string>
+    <string name="nh_nfc_dump_memory">Memory</string>
+    <string name="nh_nfc_dump_layout_fmt">Layout  : %1$d sectors × %2$d blocks</string>
+    <string name="nh_nfc_dump_bytes_fmt">%1$d bytes</string>
+    <string name="nh_nfc_dump_ndef">NDEF info</string>
+    <string name="nh_nfc_dump_writable">Writable</string>
+    <string name="nh_nfc_dump_max_size">Max size</string>
+    <string name="nh_nfc_yes">Yes</string>
+    <string name="nh_nfc_no">No</string>
+    <string name="nh_nfc_rw_empty_title">No tag data yet</string>
+    <string name="nh_nfc_rw_empty_detail">Arm a read, then tap a tag against the device.</string>
+    <!-- END AGENT:s-nfc-main -->
 </resources>
