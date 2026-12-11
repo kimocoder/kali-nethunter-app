@@ -6,8 +6,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
-import android.text.TextUtils;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -15,41 +15,34 @@ import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
-import android.widget.CheckBox;
-import android.widget.CompoundButton;
-import android.widget.EditText;
-import android.widget.ProgressBar;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.textfield.TextInputEditText;
 import com.offsec.nethunter.bridge.Bridge;
+import com.offsec.nethunter.command.CommandConsoleBuffer;
+import com.offsec.nethunter.command.CommandResult;
+import com.offsec.nethunter.command.CommandState;
+import com.offsec.nethunter.command.RootCommand;
+import com.offsec.nethunter.command.ServiceProbe;
+import com.offsec.nethunter.command.ServiceStatus;
+import com.offsec.nethunter.databinding.GpsBinding;
+import com.offsec.nethunter.databinding.GpsDialogSettingsBinding;
 import com.offsec.nethunter.gps.KaliGPSUpdates;
 import com.offsec.nethunter.gps.LocationUpdateService;
 import com.offsec.nethunter.utils.NhPaths;
-import com.offsec.nethunter.utils.ShellExecuter;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.widget.SwitchCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.MenuProvider;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.Lifecycle;
-import androidx.core.widget.NestedScrollView;
 
 import java.util.ArrayList;
 import java.util.List;
-
-import java.io.File;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
 
 /**
  * NOTICE: This code is part of the Kali NetHunter project.
@@ -65,7 +58,6 @@ import java.util.concurrent.TimeUnit;
  * <p>
  *   - Add support to clear output 'terminal' window.
  *   - Add support to save logs to file.
- *   - Replace the onOptionsMenu with a more modern approach using Toolbar.
  * <p>
  *   - Feature / IDEA; add hcxdumptool support to Kali GPS service, with the NMEA support
  *     it parses GPS data and passively collects WiFi handshakes in high rate.
@@ -78,15 +70,21 @@ import java.util.concurrent.TimeUnit;
 public class KaliGpsServiceFragment extends Fragment implements KaliGPSUpdates.Receiver {
     private static final String TAG = "KaliGpsServiceFragment";
     private static final String ARG_SECTION_NUMBER = "section_number";
-    private CheckBox sdrcheckbox, sdramrcheckbox, sdradsbcheckbox, mousejackcheckbox;
-    private ProgressBar gpsSignalStrength;
-    private NestedScrollView gpsScrollView;
-    private KaliGPSUpdates.Provider gpsProvider = null;
-    private TextView gpsTextView;
-    private TextInputEditText satellitesEditText;
-    private Context context;
-    private boolean wantKismet = false;
-    private String nexmonPrefix = "";
+
+    // Kismet comes up in the external terminal; re-probe the launch state a few times
+    // before settling, so the button never claims a start that did not happen.
+    private static final int KISMET_START_RECHECKS = 6;
+    private static final long KISMET_RECHECK_DELAY_MS = 5000;
+    // apt update + install + venv build can outlast the default command deadline.
+    private static final int SETUP_TIMEOUT_SECONDS = 3600;
+
+    private static final String PREF_FIRST_RUN = "wardriving_first_run";
+    private static final String PREF_IS_WATCH = "running_on_wearos";
+    private static final String PREF_SOURCE_RTL433 = "wardriving_source_rtl433";
+    private static final String PREF_SOURCE_RTLAMR = "wardriving_source_rtlamr";
+    private static final String PREF_SOURCE_RTLADSB = "wardriving_source_rtladsb";
+    private static final String PREF_SOURCE_MOUSEJACK = "wardriving_source_mousejack";
+
     // Qualcomm qcacld internal Wi-Fi: monitor mode is selected with the driver's con_mode module
     // parameter. The module name varies per device, so resolve the path like isInternalMonitorModeSupported().
     private static final String QCA_FIND_CON_MODE =
@@ -99,19 +97,42 @@ public class KaliGpsServiceFragment extends Fragment implements KaliGPSUpdates.R
             "if [ -n \"$CM\" ] && [ -w \"$CM\" ] && [ \"$(cat \"$CM\")\" = 4 ]; then " +
             "ip link set wlan0 down; echo 0 > \"$CM\"; sleep 3; ip link set wlan0 up; " +
             "cmd wifi set-wifi-enabled enabled; fi";
+    private static final String QCA_CON_MODE_PROBE = "ls /sys/module/*/parameters/con_mode";
+    private static final String NEXMON_PROBE = "strings /vendor/firmware/*bcm* | grep nexmon";
+
+    // Chroot-side 1/0 checks, the old RunAsChrootOutput probes.
+    private static final String KISMET_RUNNING_CHECK =
+            "[[ \"`pidof kismet`\" != \"\" ]] && echo 1 || echo 0";
+    private static final String KISMET_INSTALLED_CHECK =
+            "[[ -f /usr/bin/kismet && -f /usr/sbin/gpsd && -f /root/venv/bin/kismet_analyzer_aplist ]] && echo 1 || echo 0";
+
+    private static final String KISMET_SETUP_CMD =
+            "apt update && apt install kismet gpsd python3-venv -y; " +
+            "if [ ! -f /root/venv/bin/kismet_analyzer_aplist ];then cd /root && python3 -m venv venv && " +
+            "venv/bin/pip install 'setuptools<82.0.0' 'fastkml<1.0' kismet-analyzer; " +
+            "else echo 'Kismet analyzer is already installed!'; fi";
+    private static final String KISMET_UPDATE_CMD =
+            "apt update && apt install kismet gpsd python3-venv -y; " +
+            "if [ -f /root/venv/bin/kismet_analyzer_aplist ];then cd /root && " +
+            "venv/bin/pip install -U setuptools kismet-analyzer; " +
+            "else echo 'Kismet analyzer is not installed yet! Please run setup first.'; fi";
+
+    private GpsBinding binding;
+    private KaliGPSUpdates.Provider gpsProvider = null;
+    private Context context;
+    private SharedPreferences sharedpreferences;
+    private final CommandConsoleBuffer consoleBuffer = new CommandConsoleBuffer();
+    private ServiceProbe.Monitor gpsdMonitor;
+    // Launch state from the pidof probe, never from button text.
+    private boolean kismetRunning = false;
+    private boolean kismetLaunchInFlight = false;
+    private int kismetRechecksLeft;
+    private boolean qcaMonitorSupported = false;
+    private String nexmonPrefix = "";
     private boolean wantHelpView = true;
     private boolean reattachedToRunningService = false;
-    private SwitchCompat switch_gps_provider = null;
-    private SwitchCompat switch_gpsd = null;
-    private final String rtlsdr = "";
-    private final String rtlamr = "";
-    private final String rtladsb = "";
-    private final String mousejack = "";
-    SharedPreferences sharedpreferences;
-    private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
-
-    final ShellExecuter exe = new ShellExecuter();
+    private final Runnable kismetRecheck = this::refreshKismetState;
 
     public KaliGpsServiceFragment() {
         // Required empty public constructor
@@ -135,54 +156,51 @@ public class KaliGpsServiceFragment extends Fragment implements KaliGPSUpdates.R
                 new ActivityResultContracts.RequestPermission(),
                 isGranted -> {
                     if (!isGranted && context != null) {
-                        Toast.makeText(context, "Background location permission denied", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(context, getString(R.string.nh_gps_bg_location_denied), Toast.LENGTH_SHORT).show();
                     }
                 }
         );
 
-        if (context != null && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+        if (context != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             if (ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_BACKGROUND_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-                Toast.makeText(requireActivity().getApplicationContext(), "Please enable location to \"Allow all the time\", then return to app", Toast.LENGTH_LONG).show();
+                Toast.makeText(requireActivity().getApplicationContext(), getString(R.string.nh_gps_location_all_the_time), Toast.LENGTH_LONG).show();
                 backgroundLocationPermissionLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION);
             }
         }
     }
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        return inflater.inflate(R.layout.gps, container, false);
-    }
-
-    private boolean isInternalMonitorModeSupported() {
-        try {
-            Process process = Runtime.getRuntime().exec(new String[]{"su", "-c", "ls /sys/module/*/parameters/con_mode"});
-            int exitCode = process.waitFor();
-            return exitCode == 0;
-        } catch (Exception e) {
-            return false;
-        }
-    }
-
-    private void setCheckedQuietly(CompoundButton button, boolean state) {
-        button.setTag("quiet");
-        button.setChecked(state);
-        button.setTag(null);
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        binding = GpsBinding.inflate(inflater, container, false);
+        return binding.getRoot();
     }
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        RootCommand.init(requireContext());
+
+        binding.gpsTextview.attachTo(consoleBuffer);
+        if (consoleBuffer.snapshot().isEmpty()) {
+            consoleLine(R.string.nh_gps_console_empty);
+        }
+        updateSatelliteReadout(0);
+
         requireActivity().addMenuProvider(new MenuProvider() {
             @Override
             public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {
                 menuInflater.inflate(R.menu.gps_menu, menu);
+                menu.findItem(R.id.action_rtlsdr).setChecked(sharedpreferences.getBoolean(PREF_SOURCE_RTL433, false));
+                menu.findItem(R.id.action_rtlamr).setChecked(sharedpreferences.getBoolean(PREF_SOURCE_RTLAMR, false));
+                menu.findItem(R.id.action_rtladsb).setChecked(sharedpreferences.getBoolean(PREF_SOURCE_RTLADSB, false));
+                menu.findItem(R.id.action_mousejack).setChecked(sharedpreferences.getBoolean(PREF_SOURCE_MOUSEJACK, false));
             }
 
             @Override
             public void onPrepareMenu(@NonNull Menu menu) {
-                android.view.MenuItem wifiItem = menu.findItem(R.id.action_wifi_status);
+                MenuItem wifiItem = menu.findItem(R.id.action_wifi_status);
                 if (wifiItem != null) {
-                    if (isInternalMonitorModeSupported()) {
+                    if (qcaMonitorSupported) {
                         wifiItem.setIcon(R.drawable.ic_wifi_enabled);
                     } else {
                         wifiItem.setIcon(R.drawable.ic_wifi_disabled);
@@ -194,222 +212,381 @@ public class KaliGpsServiceFragment extends Fragment implements KaliGPSUpdates.R
             public boolean onMenuItemSelected(@NonNull MenuItem menuItem) {
                 int id = menuItem.getItemId();
                 if (id == R.id.action_wifi_status) {
-                    String msg = isInternalMonitorModeSupported()
-                            ? "WIFI: MONITOR MODE: SUPPORTED"
-                            : "WIFI: MONITOR MODE: NOT SUPPORTED";
-                    Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show();
+                    Toast.makeText(requireContext(), getString(qcaMonitorSupported
+                            ? R.string.nh_gps_wifi_monitor_supported
+                            : R.string.nh_gps_wifi_monitor_unsupported), Toast.LENGTH_SHORT).show();
                     return true;
                 } else if (id == R.id.action_info) {
                     showWardrivingDescription();
                     return true;
                 } else if (id == R.id.action_settings) {
-                    View dialogView = LayoutInflater.from(requireContext()).inflate(R.layout.gps_dialog_settings, null, false);
-                    AlertDialog dialog = new AlertDialog.Builder(requireContext())
-                            .setView(dialogView)
-                            .create();
-
-                    Button closeButton = dialogView.findViewById(R.id.dialog_close_button);
-                    closeButton.setOnClickListener(v -> dialog.dismiss());
-
-                    dialog.show();
+                    showSettingsDialog();
                     return true;
                 } else if (id == R.id.action_rtlsdr || id == R.id.action_rtlamr ||
                         id == R.id.action_rtladsb || id == R.id.action_mousejack) {
+                    // datasource picks persist and feed kismet_site.conf
                     menuItem.setChecked(!menuItem.isChecked());
+                    sharedpreferences.edit().putBoolean(sourcePrefKey(id), menuItem.isChecked()).apply();
                     return true;
                 } else if (id == R.id.kismet_setup) {
-                    RunSetup();
+                    runKismetCommand(KISMET_SETUP_CMD, R.string.nh_gps_setup_started, R.string.nh_gps_setup_finished);
                     return true;
                 } else if (id == R.id.kismet_update) {
-                    RunUpdate();
+                    runKismetCommand(KISMET_UPDATE_CMD, R.string.nh_gps_update_started, R.string.nh_gps_update_finished);
                     return true;
                 }
                 return false;
             }
         }, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
 
-        super.onViewCreated(view, savedInstanceState);
-        satellitesEditText = view.findViewById(R.id.gps_current_satellites);
-        gpsTextView = view.findViewById(R.id.gps_textview);
-        gpsTextView.setMovementMethod(new android.text.method.ScrollingMovementMethod());
-        TextView gpsHelpView = view.findViewById(R.id.gps_help);
-        switch_gps_provider = view.findViewById(R.id.switch_gps_provider);
-        gpsSignalStrength = view.findViewById(R.id.gps_signal_strength);
-        gpsScrollView = view.findViewById(R.id.gps_scroll);
-        switch_gpsd = view.findViewById(R.id.switch_gpsd);
-        ShellExecuter exe = new ShellExecuter();
-        EditText wlan_interface = view.findViewById(R.id.wlan_interface);
-        EditText bt_interface = view.findViewById(R.id.bt_interface);
-        View watch_padding = view.findViewById(R.id.watch_padding);
-        Button button_launch_app = view.findViewById(R.id.gps_button_launch_app);
-
         //Watch
-        Boolean iswatch = sharedpreferences.getBoolean("running_on_wearos", false);
-        if (iswatch) {
-            watch_padding.setVisibility(View.VISIBLE);
-            gpsTextView.setMaxHeight(250);
+        if (sharedpreferences.getBoolean(PREF_IS_WATCH, false)) {
+            binding.watchPadding.setVisibility(View.VISIBLE);
         }
 
-        // Detect nexmon
-        String isnexmon = exe.RunAsRootOutput("strings /vendor/firmware/*bcm* | grep nexmon");
-        if (!isnexmon.isEmpty()) {
-            Toast.makeText(requireActivity().getApplicationContext(), "Nexmon firmware detected. Make sure monitor mode is enabled.", Toast.LENGTH_LONG).show();
-            nexmonPrefix="LD_PRELOAD=/lib/libnexmonkali.so ";
+        if (!wantHelpView) {
+            binding.gpsHelp.setVisibility(View.GONE);
         }
+
+        if (reattachedToRunningService) {
+            binding.switchGpsProvider.setCheckedQuietly(true);
+        }
+
+        binding.switchGpsProvider.setOnCheckedChangeListener((row, isChecked) -> {
+            Log.d(TAG, "switch_gps_provider clicked: " + isChecked);
+            if (isChecked) {
+                startGpsProvider();
+            } else {
+                stopGpsProvider();
+            }
+        });
+
+        binding.switchGpsd.setOnCheckedChangeListener((row, isChecked) -> {
+            Log.d(TAG, "switch_gpsd clicked: " + isChecked);
+            if (isChecked) {
+                startChrootGpsd();
+            } else {
+                stopChrootGpsd();
+            }
+        });
+
+        binding.gpsButtonLaunchApp.setOnClickListener(v -> {
+            if (kismetRunning) {
+                stopKismet();
+            } else {
+                launchKismet();
+            }
+        });
+        updateLaunchButton();
+
+        // gpsd state is real: the maintainers' ps-grep for the NMEA port, now a probe
+        gpsdMonitor = ServiceProbe.monitor(gpsdCheckCommand());
+        gpsdMonitor.live().observe(getViewLifecycleOwner(), status ->
+                binding.switchGpsd.setCheckedQuietly(status == ServiceStatus.ON));
+
+        probeEnvironment();
+        probeKismetInstalled();
 
         // First run
-        boolean kismetInstalled = isKismetInstalled();
-        if (!kismetInstalled) {
-            SetupDialog();
-        }
-        boolean isFirstRun = sharedpreferences.getBoolean("wardriving_first_run", true);
-        if (isFirstRun) {
+        if (sharedpreferences.getBoolean(PREF_FIRST_RUN, true)) {
             showWardrivingDescription();
-            sharedpreferences.edit().putBoolean("wardriving_first_run", false).apply();
+            sharedpreferences.edit().putBoolean(PREF_FIRST_RUN, false).apply();
         }
 
-        // Initialize checkboxes
-        sdrcheckbox = view.findViewById(R.id.rtlsdr_checkbox);
-        sdramrcheckbox = view.findViewById(R.id.rtlamr_checkbox);
-        sdradsbcheckbox = view.findViewById(R.id.rtladsb_checkbox);
-        mousejackcheckbox = view.findViewById(R.id.mousejack_checkbox);
+        refreshKismetState();
+        refreshGpsdState();
+    }
 
-        button_launch_app.setText(R.string.launch_kismet);
-        if (gpsHelpView != null && !wantHelpView) {
-            gpsHelpView.setVisibility(View.GONE);
-        }
-        Log.d(TAG, "reattachedToRunningService: " + reattachedToRunningService);
-        if (reattachedToRunningService) {
-            if (switch_gps_provider != null) {
-                setCheckedQuietly(switch_gps_provider, true);
+    @Override
+    public void onDestroyView() {
+        if (binding != null) binding.getRoot().removeCallbacks(kismetRecheck);
+        binding = null;
+        super.onDestroyView();
+    }
+
+    private static String sourcePrefKey(int menuItemId) {
+        if (menuItemId == R.id.action_rtlamr) return PREF_SOURCE_RTLAMR;
+        if (menuItemId == R.id.action_rtladsb) return PREF_SOURCE_RTLADSB;
+        if (menuItemId == R.id.action_mousejack) return PREF_SOURCE_MOUSEJACK;
+        return PREF_SOURCE_RTL433;
+    }
+
+    private static String gpsdCheckCommand() {
+        // the maintainers' check: gpsd answering on the app's NMEA port
+        return "ps -ef | grep gpsd | grep " + NhPaths.GPS_PORT + " >/dev/null 2>&1 && echo 1 || echo 0";
+    }
+
+    private void consoleLine(int resId) {
+        consoleBuffer.append(getString(resId));
+    }
+
+    // ---------- environment + install probes (off the main thread) ----------
+
+    private void probeEnvironment() {
+        RootCommand.run(NEXMON_PROBE).observe(getViewLifecycleOwner(), state -> {
+            CommandResult result = state.result();
+            if (state instanceof CommandState.Succeeded && result != null && !result.stdout.trim().isEmpty()) {
+                nexmonPrefix = "LD_PRELOAD=/lib/libnexmonkali.so ";
+                consoleLine(R.string.nh_gps_nexmon_detected);
             }
-        }
+        });
+        RootCommand.run(QCA_CON_MODE_PROBE).observe(getViewLifecycleOwner(), state -> {
+            qcaMonitorSupported = state instanceof CommandState.Succeeded;
+            if (isAdded()) requireActivity().invalidateMenu();
+        });
+    }
 
-        check_gpsd();
-
-        if (switch_gps_provider != null) {
-            switch_gps_provider.setOnCheckedChangeListener((compoundButton, isChecked) -> {
-                if (switch_gps_provider.getTag() != null) return;
-                Log.d(TAG, "switch_gps_provider clicked: " + isChecked);
-                if (isChecked) {
-                    startGpsProvider();
-                } else {
-                    stopGpsProvider();
-                }
-            });
-        }
-
-        if (switch_gpsd != null) {
-            switch_gpsd.setOnCheckedChangeListener((compoundButton, isChecked) -> {
-                if (switch_gpsd.getTag() != null) return;
-                Log.d(TAG, "switch_gpsd clicked: " + isChecked);
-                if (isChecked) {
-                    startChrootGpsd();
-                } else {
-                    stopChrootGpsd();
-                }
-            });
-        }
-
-        button_launch_app.setOnClickListener(view1 -> {
-            // NH_PATCH_WD_BTN: toggle Kismet start/stop
-            if (button_launch_app.getText().toString()
-                    .equals(getString(R.string.launch_kismet))) {
-                enableSystemGps();
-
-                if (switch_gps_provider != null && !switch_gps_provider.isChecked()) {
-                    gpsTextView.append("Android GPS Provider not running!\n");
-                    switch_gps_provider.setChecked(true);
-                }
-                if (switch_gpsd != null && !switch_gpsd.isChecked()) {
-                    gpsTextView.append("chroot gpsd not running!\n");
-                    switch_gpsd.setChecked(true);
-                }
-
-                String wlaniface = wlan_interface != null ? wlan_interface.getText().toString() : "";
-                if (!wlaniface.equals("wlan0")) nexmonPrefix = "";
-                wlaniface = !wlaniface.isEmpty() ? "source=" + wlaniface + "\n" : "";
-
-                String btiface = bt_interface != null ? bt_interface.getText().toString() : "";
-                btiface = !btiface.isEmpty() ? "source=" + btiface + "\n" : "";
-
-                String conf = "log_template=%p/%n\nlog_prefix=/root/captures/\ngps=gpsd:host=localhost,port=2947\n" +
-                        wlaniface +
-                        btiface +
-                        (sdrcheckbox != null && sdrcheckbox.isChecked() ? "source=rtl433-0\n" : "") +
-                        (sdramrcheckbox != null && sdramrcheckbox.isChecked() ? "source=rtlamr-0\n" : "") +
-                        (sdradsbcheckbox != null && sdradsbcheckbox.isChecked() ? "source=rtladsb-0\n" : "") +
-                        (mousejackcheckbox != null && mousejackcheckbox.isChecked() ? "source=mousejack:name=nRF,channel_hoprate=100/sec\n" : "");
-
-                final boolean wantQcaMonitor = nexmonPrefix.isEmpty() && wlaniface.equals("source=wlan0\n");
-                executor.execute(() -> {
-                    // internal Qualcomm Wi-Fi: switch wlan0 to monitor mode (no-op elsewhere)
-                    if (wantQcaMonitor) {
-                        exe.RunAsRoot(new String[]{QCA_MONITOR_ON});
-                    }
-                    exe.RunAsRoot(new String[]{"echo \"" + conf + "\" > " + NhPaths.APP_SD_FILES_PATH + "/kismet_site.conf"});
-                    exe.RunAsRoot(new String[]{NhPaths.APP_SCRIPTS_PATH + "/bootkali custom_cmd mv /sdcard/nh_files/kismet_site.conf /etc/kismet/"});
-                    // Launch Kismet right away: it adds GPS coordinates as soon as gpsd has a fix.
-                    // Waiting for the first position meant nothing happened at all indoors/without a fix.
-                    android.app.Activity act = getActivity();
-                    if (act != null) act.runOnUiThread(() -> {
-                        if (gpsTextView != null) gpsTextView.append("Launching kismet in NetHunter Terminal\n");
-                        startKismet(nexmonPrefix);
-                    });
-                });
-                Toast.makeText(requireActivity().getApplicationContext(), "Starting terminal.. Web UI will be available in browser at 127.0.0.1:2501\"", Toast.LENGTH_LONG).show();
-                wantKismet = false; // launched directly above
-                gpsTextView.append("Kismet is starting; GPS coordinates are added once a fix is available.\n");
-                gpsTextView.append("*** Web UI will be available in browser at 127.0.0.1:2501 ***\n");
-
-                button_launch_app.setText(R.string.stop_kismet);
-            } else {
-                stopKismet();
-                button_launch_app.setText(R.string.launch_kismet);
+    private void probeKismetInstalled() {
+        RootCommand.runChroot(KISMET_INSTALLED_CHECK).observe(getViewLifecycleOwner(), state -> {
+            CommandResult result = state.result();
+            boolean installed = state instanceof CommandState.Succeeded
+                    && result != null && "1".equals(result.stdout.trim());
+            if (!installed) {
+                showSetupDialog();
             }
         });
     }
 
+    // ---------- kismet launch state (real, never button text) ----------
+
+    private void refreshKismetState() {
+        RootCommand.runChroot(KISMET_RUNNING_CHECK).observe(getViewLifecycleOwner(), state -> {
+            if (state.isRunning()) return;
+            CommandResult result = state.result();
+            kismetRunning = state instanceof CommandState.Succeeded
+                    && result != null && "1".equals(result.stdout.trim());
+            if (!kismetRunning && kismetLaunchInFlight && kismetRechecksLeft-- > 0) {
+                scheduleKismetRecheck();
+                return;
+            }
+            kismetLaunchInFlight = false;
+            updateLaunchButton();
+        });
+    }
+
+    private void scheduleKismetRecheck() {
+        View view = getView();
+        if (view != null) {
+            view.removeCallbacks(kismetRecheck);
+            view.postDelayed(kismetRecheck, KISMET_RECHECK_DELAY_MS);
+        }
+    }
+
+    private void updateLaunchButton() {
+        if (binding == null) return;
+        if (kismetLaunchInFlight) {
+            binding.gpsButtonLaunchApp.setText(R.string.nh_gps_launching);
+            binding.gpsButtonLaunchApp.setEnabled(false);
+        } else {
+            binding.gpsButtonLaunchApp.setText(kismetRunning ? R.string.stop_kismet : R.string.launch_kismet);
+            binding.gpsButtonLaunchApp.setEnabled(true);
+        }
+    }
+
+    // ---------- datasources ----------
+
     private void startGpsProvider() {
         if (gpsProvider != null) {
-            gpsTextView.append("Starting Android GPS Publisher\n");
-            gpsTextView.append("GPS NMEA messages will be sent to udp://127.0.0.1:" + NhPaths.GPS_PORT + "\n");
+            consoleLine(R.string.nh_gps_provider_starting);
+            consoleBuffer.append(getString(R.string.nh_gps_provider_udp, NhPaths.GPS_PORT));
             gpsProvider.onLocationUpdatesRequested(KaliGpsServiceFragment.this);
         }
     }
 
     private void stopGpsProvider() {
         if (gpsProvider != null) {
-            gpsTextView.append("Stopping Android GPS Publisher\n");
+            consoleLine(R.string.nh_gps_provider_stopping);
             gpsProvider.onStopRequested();
-            gpsTextView.post(() -> {
-                int scrollAmount = gpsTextView.getLayout().getLineTop(gpsTextView.getLineCount()) - gpsTextView.getHeight();
-                gpsTextView.scrollTo(0, Math.max(scrollAmount, 0));
-            });
         }
     }
 
     private void startChrootGpsd() {
-        gpsTextView.append("Starting gpsd in Kali chroot\n");
-        // do this in a thread because it takes a second or two and lags the UI
-        new Thread(() -> {
-            ShellExecuter exe = new ShellExecuter();
-            String command = NhPaths.APP_SCRIPTS_PATH + File.separator + "bootkali start_gpsd " + NhPaths.GPS_PORT;
-            Log.d(TAG, command);
-            String response = exe.RunAsRootOutput(command);
-            Log.d(TAG, "Response = " + response);
-        }).start();
+        consoleLine(R.string.nh_gps_gpsd_starting);
+        String command = NhPaths.APP_SCRIPTS_PATH + "/bootkali start_gpsd " + NhPaths.GPS_PORT;
+        Log.d(TAG, command);
+        RootCommand.run(consoleBuffer, command).observe(getViewLifecycleOwner(), state -> {
+            if (state.isRunning()) return;
+            if (state.result() != null && !state.result().isSuccess()) {
+                consoleBuffer.append(state.result().describeFailure());
+            }
+            refreshGpsdState();
+        });
     }
 
     private void stopChrootGpsd() {
-        gpsTextView.append("Stopping gpsd in Kali chroot\n");
-        // do this in a thread because it takes a second or two and lags the UI
-        new Thread(() -> {
-            ShellExecuter exe = new ShellExecuter();
-            String command = NhPaths.APP_SCRIPTS_PATH + File.separator + "stop-gpsd";
-            Log.d(TAG, command);
-            exe.RunAsRootOutput(command);
-        }).start();
+        consoleLine(R.string.nh_gps_gpsd_stopping);
+        RootCommand.run(consoleBuffer, NhPaths.APP_SCRIPTS_PATH + "/stop-gpsd").observe(getViewLifecycleOwner(), state -> {
+            if (state.isRunning()) return;
+            if (state.result() != null && !state.result().isSuccess()) {
+                consoleBuffer.append(state.result().describeFailure());
+            }
+            refreshGpsdState();
+        });
+    }
+
+    private void refreshGpsdState() {
+        if (gpsdMonitor != null) gpsdMonitor.refresh();
+    }
+
+    // ---------- kismet launch / stop (terminal routing kept) ----------
+
+    private void launchKismet() {
+        // Auto-start the datasources Kismet needs, like the maintainers wired it.
+        if (!binding.switchGpsProvider.isChecked()) {
+            consoleLine(R.string.nh_gps_provider_not_running);
+            binding.switchGpsProvider.setChecked(true);
+        }
+        if (!binding.switchGpsd.isChecked()) {
+            consoleLine(R.string.nh_gps_gpsd_not_running);
+            binding.switchGpsd.setChecked(true);
+        }
+
+        String wlaniface = binding.wlanInterface.getText() != null ? binding.wlanInterface.getText().toString() : "";
+        if (!wlaniface.equals("wlan0")) nexmonPrefix = "";
+        wlaniface = !wlaniface.isEmpty() ? "source=" + wlaniface + "\n" : "";
+
+        String btiface = binding.btInterface.getText() != null ? binding.btInterface.getText().toString() : "";
+        btiface = !btiface.isEmpty() ? "source=" + btiface + "\n" : "";
+
+        String conf = "log_template=%p/%n\nlog_prefix=/root/captures/\ngps=gpsd:host=localhost,port=2947\n" +
+                wlaniface +
+                btiface +
+                (sharedpreferences.getBoolean(PREF_SOURCE_RTL433, false) ? "source=rtl433-0\n" : "") +
+                (sharedpreferences.getBoolean(PREF_SOURCE_RTLAMR, false) ? "source=rtlamr-0\n" : "") +
+                (sharedpreferences.getBoolean(PREF_SOURCE_RTLADSB, false) ? "source=rtladsb-0\n" : "") +
+                (sharedpreferences.getBoolean(PREF_SOURCE_MOUSEJACK, false) ? "source=mousejack:name=nRF,channel_hoprate=100/sec\n" : "");
+
+        final boolean wantQcaMonitor = nexmonPrefix.isEmpty() && wlaniface.equals("source=wlan0\n");
+        final String nexmon = nexmonPrefix;
+
+        List<String> commands = new ArrayList<>();
+        // NH_PATCH_WD_BTN: toggle the phone's system location service on with the launch
+        commands.add(systemGpsOnCommand());
+        // internal Qualcomm Wi-Fi: switch wlan0 to monitor mode (no-op elsewhere)
+        if (wantQcaMonitor) {
+            commands.add(QCA_MONITOR_ON);
+        }
+        commands.add("echo \"" + conf + "\" > " + NhPaths.APP_SD_FILES_PATH + "/kismet_site.conf");
+        commands.add(NhPaths.APP_SCRIPTS_PATH + "/bootkali custom_cmd mv /sdcard/nh_files/kismet_site.conf /etc/kismet/");
+
+        RootCommand.run(consoleBuffer, commands.toArray(new String[0])).observe(getViewLifecycleOwner(), state -> {
+            if (state.isRunning()) return;
+            CommandResult result = state.result();
+            if (result != null && !result.isSuccess()) {
+                consoleBuffer.append(result.describeFailure());
+            }
+            // Launch Kismet right away: it adds GPS coordinates as soon as gpsd has a fix.
+            // Waiting for the first position meant nothing happened at all indoors/without a fix.
+            consoleLine(R.string.nh_gps_launching_terminal);
+            startKismet(nexmon);
+        });
+        consoleLine(R.string.nh_gps_kismet_starting);
+        consoleLine(R.string.nh_gps_webui_hint);
+        Toast.makeText(requireActivity().getApplicationContext(), getString(R.string.nh_gps_terminal_toast), Toast.LENGTH_LONG).show();
+
+        kismetLaunchInFlight = true;
+        kismetRechecksLeft = KISMET_START_RECHECKS;
+        updateLaunchButton();
+        refreshKismetState();
+    }
+
+    private static String systemGpsOnCommand() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            return "settings put secure location_mode 3";
+        }
+        return "settings put secure location_providers_allowed +gps\n" +
+                "settings put secure location_providers_allowed +network";
+    }
+
+    private void startKismet(String nexmonPrefix) {
+        try {
+            run_cmd("echo -ne \"\\033]0;Kismet\\007\" && cmp --silent /sdcard/nh_files/modules/start-kismet /usr/bin/start-kismet || cp /sdcard/nh_files/modules/start-kismet /usr/bin/start-kismet; " +
+                    "clear;" + nexmonPrefix + "/usr/bin/start-kismet; exit");
+        } catch (Exception e) {
+            NhPaths.showMessage(context, getString(R.string.toast_install_terminal));
+        }
+    }
+
+    // NH_PATCH_WD_STOP
+    private void stopKismet() {
+        final boolean iswatch = sharedpreferences.getBoolean(PREF_IS_WATCH, false);
+        binding.gpsButtonLaunchApp.setText(R.string.nh_gps_stopping);
+        binding.gpsButtonLaunchApp.setEnabled(false);
+        RootCommand.run(consoleBuffer, "kill -INT `pidof kismet`", QCA_MONITOR_OFF)
+                .observe(getViewLifecycleOwner(), state -> {
+            if (state.isRunning()) return;
+            CommandResult result = state.result();
+            if (result != null && !result.isSuccess()) {
+                consoleBuffer.append(result.describeFailure());
+            }
+            // give the datasources back, like the maintainers wired it
+            if (binding != null && binding.switchGpsProvider.isChecked()) {
+                binding.switchGpsProvider.setChecked(false);
+            }
+            if (binding != null && binding.switchGpsd.isChecked()) {
+                binding.switchGpsd.setChecked(false);
+            }
+            consoleLine(R.string.nh_gps_kismet_stopped);
+            consoleLine(R.string.nh_gps_capture_saved);
+            if (iswatch) {
+                showWatchWipeDialog();
+            } else {
+                consoleLine(R.string.nh_gps_return_to_terminal);
+            }
+            refreshKismetState();
+        });
+    }
+
+    private void showWatchWipeDialog() {
+        final MaterialAlertDialogBuilder remove_session_files = new MaterialAlertDialogBuilder(requireActivity(), R.style.DialogStyleCompat);
+        remove_session_files.setMessage(R.string.nh_gps_erase_session_files);
+        remove_session_files.setPositiveButton(R.string.nh_gps_yes, (dialogInterface, i) -> {
+            RootCommand.runChroot(consoleBuffer,
+                    "while pgrep -x \"kismet\" >/dev/null; do sleep 1; done; wipe -f -i -r /root/captures/Kismet-*")
+                    .observe(getViewLifecycleOwner(), state -> {
+                        if (state.isRunning()) return;
+                        CommandResult result = state.result();
+                        if (result != null && result.isSuccess()) {
+                            consoleLine(R.string.nh_gps_session_files_wiped);
+                        } else if (result != null) {
+                            consoleBuffer.append(result.describeFailure());
+                        }
+                    });
+            RootCommand.run("pkill start-kismet");
+            dialogInterface.cancel();
+        });
+        remove_session_files.setNegativeButton(R.string.nh_gps_no, (dialogInterface, i) -> {
+            RootCommand.run("pkill start-kismet");
+            dialogInterface.cancel();
+        });
+        final AlertDialog alert = remove_session_files.create();
+        alert.show();
+    }
+
+    // ---------- NMEA receiver ----------
+
+    @Override
+    public void onPositionUpdate(String nmeaSentences) {
+        List<Integer> snrs = extractSatelliteSnrs(nmeaSentences);
+        updateSatelliteSignalBars(snrs);
+
+        consoleBuffer.append(nmeaSentences);
+
+        // Extract and display satellite count
+        int satelliteCount = extractSatelliteCount(nmeaSentences);
+        updateSatelliteReadout(satelliteCount);
+    }
+
+    private void updateSatelliteReadout(int satelliteCount) {
+        if (binding == null) return;
+        binding.gpsCurrentSatellites.setText(String.valueOf(satelliteCount));
+        binding.gpsCurrentSatellites.setContentDescription(
+                getString(R.string.nh_gps_satellites_cd, satelliteCount));
+    }
+
+    @Override
+    public void onFirstPositionUpdate() {
+        consoleLine(R.string.nh_gps_first_position);
     }
 
     private List<Integer> extractSatelliteSnrs(String nmeaSentences) {
@@ -432,10 +609,9 @@ public class KaliGpsServiceFragment extends Fragment implements KaliGPSUpdates.R
     }
 
     private void updateSatelliteSignalBars(List<Integer> snrs) {
-        if (gpsSignalStrength == null) return;
-        // gpsSignalStrength.setProgress(snrs.size());
+        if (binding == null) return;
         if (snrs == null || snrs.isEmpty()) {
-            gpsSignalStrength.setProgress(0);
+            binding.gpsSignalStrength.setProgress(0);
             return;
         }
         int avgSnr = 0;
@@ -443,8 +619,22 @@ public class KaliGpsServiceFragment extends Fragment implements KaliGPSUpdates.R
             avgSnr += snr;
         }
         avgSnr /= snrs.size();
-        gpsSignalStrength.setProgress(avgSnr);
+        binding.gpsSignalStrength.setProgress(avgSnr);
     }
+
+    // Helper method to extract satellite count from NMEA
+    private int extractSatelliteCount(String nmeaSentences) {
+        // accept any GNSS talker ID ($GPGGA, $GNGGA, $GLGGA, ...)
+        if (nmeaSentences.matches("(?s).*\\$G[A-Z]GGA,.*")) {
+            String[] parts = nmeaSentences.split(",");
+            if (parts.length > 7 && parts[7].matches("\\d+")) {
+                return Integer.parseInt(parts[7]);
+            }
+        }
+        return 0;
+    }
+
+    // ---------- lifecycle ----------
 
     @Override
     public void onResume() {
@@ -452,30 +642,18 @@ public class KaliGpsServiceFragment extends Fragment implements KaliGPSUpdates.R
         Log.d(TAG, "onResume");
         if (LocationUpdateService.isInstanceCreated()) {
             // a LocationUpdateService is already running
-            setCheckedQuietly(switch_gps_provider, true);
+            if (binding != null) binding.switchGpsProvider.setCheckedQuietly(true);
             // make sure it has a handle to this fragment so it can display updates
             if (this.gpsProvider != null) {
                 reattachedToRunningService = this.gpsProvider.onReceiverReattach(this);
             }
         } else {
-            setCheckedQuietly(switch_gps_provider, false);
+            if (binding != null) binding.switchGpsProvider.setCheckedQuietly(false);
         }
 
-        // check if kismet is already running
-        Button button_launch_app = getView().findViewById(R.id.gps_button_launch_app);
-        if (isKismetRunning()) button_launch_app.setText(R.string.stop_kismet);
-
-        // check if gpsd is already running
-        check_gpsd();
-    }
-
-    private void check_gpsd() {
-        ShellExecuter exe = new ShellExecuter();
-        String command = "ps -ef | grep gpsd";
-        Log.d(TAG, "command = " + command);
-        String response = exe.RunAsRootOutput(command);
-        Log.d(TAG, "response = '" + response + "'");
-        setCheckedQuietly(switch_gpsd, response.contains("10110"));
+        // re-probe the real kismet + gpsd state (never from the button or switch position)
+        refreshKismetState();
+        refreshGpsdState();
     }
 
     @Override
@@ -491,75 +669,51 @@ public class KaliGpsServiceFragment extends Fragment implements KaliGPSUpdates.R
         super.onAttach(context);
     }
 
-    @Override
-    public void onPositionUpdate(String nmeaSentences) {
-        CharSequence charSequence = gpsTextView.getText();
-        if (charSequence == null || charSequence.length() == 0) {
-            return;
-        }
-        int maxLines = 20;
-        int index = TextUtils.lastIndexOf(charSequence, '\n', charSequence.length() - 1, maxLines);
-        if (index > 0) {
-            gpsTextView.getEditableText().delete(0, index);
-        }
+    // ---------- dialogs + terminal ----------
 
-        List<Integer> snrs = extractSatelliteSnrs(nmeaSentences);
-        updateSatelliteSignalBars(snrs);
-
-        gpsTextView.append(nmeaSentences + "\n");
-        gpsScrollView.post(() -> gpsScrollView.fullScroll(View.FOCUS_DOWN));
-
-        // Extract and display satellite count
-        int satelliteCount = extractSatelliteCount(nmeaSentences);
-        if (satellitesEditText != null) {
-            satellitesEditText.setText(String.valueOf(satelliteCount));
-        }
-
-        if (wantKismet) {
-            wantKismet = false;
-            gpsTextView.append("Launching kismet in NetHunter Terminal\n");
-            startKismet(nexmonPrefix);
-        }
+    private void showWardrivingDescription() {
+        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(requireActivity(), R.style.DialogStyleCompat);
+        builder.setTitle(R.string.nh_gps_info_title);
+        builder.setMessage(getString(R.string.gps_description));
+        builder.setPositiveButton(android.R.string.ok, null);
+        builder.show();
     }
 
-    // Helper method to extract satellite count from NMEA
-    private int extractSatelliteCount(String nmeaSentences) {
-        // accept any GNSS talker ID ($GPGGA, $GNGGA, $GLGGA, ...)
-        if (nmeaSentences.matches("(?s).*\\$G[A-Z]GGA,.*")) {
-            String[] parts = nmeaSentences.split(",");
-            if (parts.length > 7 && parts[7].matches("\\d+")) {
-                return Integer.parseInt(parts[7]);
+    // First setup
+    private void showSetupDialog() {
+        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(requireActivity(), R.style.DialogStyleCompat);
+        builder.setTitle(R.string.nh_gps_setup_title);
+        builder.setMessage(R.string.nh_gps_setup_message);
+        builder.setPositiveButton(R.string.nh_gps_install, (dialog, which) -> {
+            runKismetCommand(KISMET_SETUP_CMD, R.string.nh_gps_setup_started, R.string.nh_gps_setup_finished);
+        });
+        builder.show();
+    }
+
+    private void runKismetCommand(String chrootCommand, int startedRes, int finishedRes) {
+        consoleLine(startedRes);
+        RootCommand.runChroot(SETUP_TIMEOUT_SECONDS, consoleBuffer, chrootCommand)
+                .observe(getViewLifecycleOwner(), state -> {
+            if (state.isRunning()) return;
+            CommandResult result = state.result();
+            if (result != null && result.isSuccess()) {
+                consoleLine(finishedRes);
+            } else if (result != null) {
+                consoleBuffer.append(result.describeFailure());
             }
-        }
-        return 0;
+        });
     }
 
-    @Override
-    public void onFirstPositionUpdate() {
-        gpsTextView.append("First position received\n");
-    }
+    private void showSettingsDialog() {
+        GpsDialogSettingsBinding dialogBinding =
+                GpsDialogSettingsBinding.inflate(LayoutInflater.from(requireContext()));
+        AlertDialog dialog = new AlertDialog.Builder(requireContext())
+                .setView(dialogBinding.getRoot())
+                .create();
 
-    private void startKismet(String nexmonPrefix) {
-        try {
-            run_cmd("echo -ne \"\\033]0;Kismet\\007\" && cmp --silent /sdcard/nh_files/modules/start-kismet /usr/bin/start-kismet || cp /sdcard/nh_files/modules/start-kismet /usr/bin/start-kismet; " +
-                    "clear;" + nexmonPrefix + "/usr/bin/start-kismet; exit");
-        } catch (Exception e) {
-            NhPaths.showMessage(context, getString(R.string.toast_install_terminal));
-        }
-    }
+        dialogBinding.dialogCloseButton.setOnClickListener(v -> dialog.dismiss());
 
-    @Override
-    public void onDestroy() {
-        super.onDestroy();
-        executor.shutdown();
-        try {
-            if (!executor.awaitTermination(60, TimeUnit.SECONDS)) {
-                executor.shutdownNow();
-            }
-        } catch (InterruptedException e) {
-            executor.shutdownNow();
-            Thread.currentThread().interrupt();
-        }
+        dialog.show();
     }
 
     public void run_cmd(String cmd) {
@@ -568,146 +722,4 @@ public class KaliGpsServiceFragment extends Fragment implements KaliGPSUpdates.R
             context.startActivity(intent);
         }
     }
-    // NH_PATCH_WD_GPS: toggle the phone's system location service
-    private void enableSystemGps() {
-        try {
-            ShellExecuter exe = new ShellExecuter();
-            if (android.os.Build.VERSION.SDK_INT >= 29) {
-                exe.RunAsRoot(new String[]{"settings put secure location_mode 3"});
-            } else {
-                exe.RunAsRoot(new String[]{
-                    "settings put secure location_providers_allowed +gps",
-                    "settings put secure location_providers_allowed +network"
-                });
-            }
-        } catch (Throwable t) { /* ignore */ }
-    }
-
-    private void disableSystemGps() {
-        try {
-            if (android.os.Build.VERSION.SDK_INT >= 29) {
-                exe.RunAsRoot(new String[]{"settings put secure location_mode 0"});
-            } else {
-                exe.RunAsRoot(new String[]{
-                    "settings put secure location_providers_allowed -gps",
-                    "settings put secure location_providers_allowed -network"
-                });
-            }
-        } catch (Throwable t) { /* ignore */ }
-    }
-
-    // info
-    private void showWardrivingDescription() {
-        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(requireActivity(), R.style.DialogStyleCompat);
-        builder.setTitle("Wardriving info");
-        builder.setMessage(getString(R.string.gps_description));
-        builder.setPositiveButton("OK", null);
-        builder.show();
-    }
-
-    // First setup
-    public void SetupDialog() {
-        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(requireActivity(), R.style.DialogStyleCompat);
-        builder.setTitle("Welcome to Wardriving!");
-        builder.setMessage("You have missing packages to run kismet. Install them now?");
-        builder.setPositiveButton("Install", (dialog, which) -> {
-            RunSetup();
-        });
-        builder.show();
-    }
-
-    public void RunSetup() {
-        String cmd = "echo -ne \"\\033]0;Kismet Setup\\007\" && clear && apt update && apt install kismet gpsd python3-venv -y; " +
-                "if [ ! -f /root/venv/bin/kismet_analyzer_aplist ];then cd /root && python3 -m venv venv && venv/bin/pip install 'setuptools<82.0.0' 'fastkml<1.0' kismet-analyzer; else echo 'Kismet analyzer is already installed!'; fi; " +
-                "echo 'Done! Exiting..' && exit";
-        run_cmd(cmd);
-    }
-    public void RunUpdate() {
-        String cmd = "echo -ne \"\\033]0;Kismet Update\\007\" && clear && apt update && apt install kismet gpsd python3-venv -y; " +
-                "if [ -f /root/venv/bin/kismet_analyzer_aplist ];then cd /root && venv/bin/pip install -U setuptools kismet-analyzer; else echo 'Kismet analyzer is not installed yet! Please run setup first.'; fi; " +
-                "echo 'Done! Exiting..' && exit";
-        run_cmd(cmd);
-    }
-
-    private boolean isKismetInstalled() {
-        try {
-            String out = exe.RunAsChrootOutput(
-                    "[[ -f /usr/bin/kismet && -f /usr/sbin/gpsd && -f /root/venv/bin/kismet_analyzer_aplist ]] && echo 1 || echo 0");
-            String v = (out == null) ? "" : out.trim();
-            if ("1".equals(v)) {
-                return true;
-            }
-        } catch (Exception e) {
-        }
-        return false;
-    }
-
-    private boolean isKismetRunning() {
-        try {
-            String out = exe.RunAsChrootOutput(
-                    "[[ \"`pidof kismet`\" != \"\" ]] && echo 1 || echo 0");
-            String v = (out == null) ? "" : out.trim();
-            if ("1".equals(v)) {
-                //Log.d(TAG, "isWp3Installed: chroot probe -> true");
-                return true;
-            }
-            // Log.d(TAG, "isWp3Installed: chroot probe -> false (v='" + v + "')");
-        } catch (Exception e) {
-            //Log.w(TAG, "isWp3Installed: chroot probe failed", e);
-        }
-        return false;
-    }
-
-    // NH_PATCH_WD_STOP
-    private void stopKismet() {
-        final android.app.Activity _act = getActivity();
-        boolean iswatch = sharedpreferences.getBoolean("running_on_wearos", false);
-        new Thread(() -> {
-            try {
-                new ShellExecuter().RunAsRoot(new String[]{"kill -INT `pidof kismet`"});
-                // wait for Kismet to flush its log, then give wlan0 back to Android (managed mode)
-                new ShellExecuter().RunAsRoot(new String[]{QCA_MONITOR_OFF});
-            } catch (Throwable t) { /* ignore */ }
-            if (_act != null) {
-                _act.runOnUiThread(() -> {
-                    try {
-                        if (switch_gps_provider != null && switch_gps_provider.isChecked()) {
-                            switch_gps_provider.setChecked(false);
-                        }
-                    } catch (Throwable t) { /* ignore */ }
-                    try {
-                        if (switch_gpsd != null && switch_gpsd.isChecked()) {
-                            switch_gpsd.setChecked(false);
-                        }
-                    } catch (Throwable t) { /* ignore */ }
-                    try {
-                        if (gpsTextView != null) {
-                            gpsTextView.append("Kismet stopped.\n");
-                            gpsTextView.append("Capture file saved to /sdcard/kismet_captures.\n");
-                            if (iswatch) {
-                                final MaterialAlertDialogBuilder remove_session_files = new MaterialAlertDialogBuilder(requireActivity(), R.style.DialogStyleCompat);
-                                remove_session_files.setMessage("Erase all stored Kismet session files in chroot?");
-                                remove_session_files.setPositiveButton("Yes", (dialogInterface, i) -> {
-                                    new ShellExecuter().RunAsChrootOutput("while pgrep -x \"kismet\" >/dev/null; do sleep 1; done; wipe -f -i -r /root/captures/Kismet-*");
-                                    dialogInterface.cancel();
-                                    gpsTextView.append("Kismet session files wiped in chroot.\n");
-                                    new ShellExecuter().RunAsRoot(new String[]{"pkill start-kismet"});
-                                });
-                                remove_session_files.setNegativeButton("No", (dialogInterface, i) -> {
-                                    new ShellExecuter().RunAsRoot(new String[]{"pkill start-kismet"});
-                                    dialogInterface.cancel();
-                                });
-                                final AlertDialog alert = remove_session_files.create();
-                                alert.show();
-                            } else {
-                                gpsTextView.append("Return to terminal to finish script.\n");
-                            }
-
-                        }
-                    } catch (Throwable t) { /* ignore */ }
-                });
-            }
-        }).start();
-    }
-
 }
