@@ -1,17 +1,20 @@
-<<<<<<< HEAD
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- AGENT:s-nfc-main -->
     <!-- Round screen: the Read/Write dump console shrinks to the watch
          console law height (WATCH.md), matching nh_ui_console_watch_max_height -->
     <dimen name="nh_nfc_console_height">120dp</dimen>
     <!-- END AGENT:s-nfc-main -->
-=======
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
+
     <!-- AGENT:s-carsenal-main -->
     <!-- Round screen: keep the CARsenal consoles inside the usable circle
          (phone value lives in values/dimens.xml) -->
     <dimen name="nh_canmain_console_height">110dp</dimen>
     <!-- END AGENT:s-carsenal-main -->
->>>>>>> wt/s-carsenal-main
+
+    <!-- AGENT:s-eviltwin -->
+    <!-- Round screens: cap the attack console at the watch_log pattern's 120dp
+         so it cannot eat the usable circle (SPEC/WATCH.md). Phone keeps 220dp. -->
+    <dimen name="nh_et_console_height">120dp</dimen>
+    <!-- END AGENT:s-eviltwin -->
 </resources>
