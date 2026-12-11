@@ -3,66 +3,69 @@ package com.offsec.nethunter;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
-import android.widget.Button;
-import android.widget.CheckBox;
-import android.widget.EditText;
-import android.widget.LinearLayout;
-import android.widget.Spinner;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.fragment.app.Fragment;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.ViewModelProvider;
+
+import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 import com.offsec.nethunter.bridge.Bridge;
+import com.offsec.nethunter.command.CommandResult;
+import com.offsec.nethunter.command.CommandState;
+import com.offsec.nethunter.command.RootCommand;
+import com.offsec.nethunter.components.TechStatus;
+import com.offsec.nethunter.components.TechToggleRow;
+import com.offsec.nethunter.databinding.NmapBinding;
+import com.offsec.nethunter.viewmodels.NmapScanViewModel;
 
 import java.util.ArrayList;
 
-import androidx.annotation.Nullable;
-import androidx.appcompat.widget.SwitchCompat;
-import androidx.fragment.app.Fragment;
-
 public class NmapFragment extends Fragment {
-    private static final String TAG = "NMAPFragment";
     private static final String ARG_SECTION_NUMBER = "section_number";
-    // Building command line
+
+    // Building command line; one flag slot per control, composed in getCmd().
     private static final ArrayList<String> CommandComposed = new ArrayList<>();
-    // Nmap switches
-    private String net_interface;
-    private String time_template;
-    private String searchall;
-    private String OSdetect;
-    private String udpscan;
-    private String ipv6check;
-    private String technique;
-    private String sv;
+
+    // Picker options map position -> flag; position 0 is the "none" choice.
+    private static final String[] INTERFACE_FLAGS =
+            {"", " -e wlan0", " -e wlan1", " -e eth0", " -e rndis0"};
+    private static final String[] TIMING_FLAGS =
+            {"", " -T 0", " -T 1", " -T 2", " -T 3", " -T 4", " -T 5"};
+    private static final String[] TECHNIQUE_FLAGS =
+            {"", " -sS", " -sT", " -sA", " -sW", " -sM", " -sN", " -sF", " -sX"};
+
+    // Current flag of each picker; [0] so the selection listener can swap it.
+    private final String[] interfaceFlag = {""};
+    private final String[] timingFlag = {""};
+    private final String[] techniqueFlag = {""};
+
     private String MySearch;
     private String Ports;
-    private String fastmode;
-    private String topports;
-    private EditText searchBar;
-    private EditText portsBar;
-    private Context context;
+    private boolean targetErrorShown;
+
+    @Nullable
+    private NmapBinding binding;
+    @Nullable
+    private NmapScanViewModel scanModel;
 
     public NmapFragment() {
         // Required empty public constructor
         cleanCmd();
-        net_interface = "";
-        time_template = "";
-        searchall = "";
-        OSdetect = "";
-        udpscan = "";
-        ipv6check = "";
-        technique = "";
-        sv = "";
         MySearch = "";
         Ports = "";
-        fastmode = "";
-        topports = "";
     }
 
     public static NmapFragment newInstance(int sectionNumber) {
@@ -74,353 +77,150 @@ public class NmapFragment extends Fragment {
     }
 
     @Override
-    public void onCreate(@Nullable Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        context = getContext();
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        binding = NmapBinding.inflate(inflater, container, false);
+        return binding.getRoot();
     }
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        final View rootView = inflater.inflate(R.layout.nmap, container, false);
-        // Default advanced options as invisible
-        final LinearLayout AdvLayout = rootView.findViewById(R.id.nmap_adv_layout);
-        AdvLayout.setVisibility(View.GONE);
-        context.getSharedPreferences(BuildConfig.APPLICATION_ID, Context.MODE_PRIVATE);
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        scanModel = new ViewModelProvider(this).get(NmapScanViewModel.class);
+        // Idempotent; the shared runner only needs an app context once.
+        RootCommand.init(requireContext());
 
-        // Switch to activate open/close of advanced options
-        SwitchCompat advswitch = rootView.findViewById(R.id.nmap_adv_switch);
-        advswitch.setChecked(false);
-        advswitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            if (isChecked) {
-                Log.d(TAG, "Advanced Options Open");
-                AdvLayout.setVisibility(View.VISIBLE);
-            } else {
-                Log.d(TAG, "Advanced Options Closed");
-                AdvLayout.setVisibility(View.GONE);
-            }
-        });
-
-        final Button searchButton = rootView.findViewById(R.id.nmap_scan_button);
-        searchButton.setOnClickListener(
-                view -> getCmd());
-
-        // NMAP Interface Spinner
-        Spinner typeSpinner = rootView.findViewById(R.id.nmap_int_spinner);
-        ArrayAdapter<CharSequence> typeAdapter = ArrayAdapter.createFromResource(context,
-                R.array.nmap_interface_array, android.R.layout.simple_spinner_item);
-        typeAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        typeSpinner.setAdapter(typeAdapter);
-        net_interface = "wlan0";
-        typeSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int pos, long id) {
-                String selectedItemText = parent.getItemAtPosition(pos).toString();
-                switch (pos) {
-                    case 0:
-                        removeFromCmd(net_interface);
-                        break;
-                    case 1:
-                        removeFromCmd(net_interface);
-                        net_interface = " -e wlan0";
-                        addToCmd(net_interface);
-                        break;
-                    case 2:
-                        removeFromCmd(net_interface);
-                        net_interface = " -e wlan1";
-                        addToCmd(net_interface);
-                        break;
-                    case 3:
-                        removeFromCmd(net_interface);
-                        net_interface = " -e eth0";
-                        addToCmd(net_interface);
-                        break;
-                    case 4:
-                        removeFromCmd(net_interface);
-                        net_interface = " -e rndis0";
-                        addToCmd(net_interface);
-                        break;
-                    default:
-                        throw new IllegalStateException("Unexpected value: " + pos);
-                }
-            }
-
-            @Override
-            public void onNothingSelected(AdapterView<?> parent) {
-                //Another interface callback
-            }
-        });
-
-        // NMAP Technique Spinner
-        Spinner techSpinner = rootView.findViewById(R.id.nmap_scan_tech_spinner);
-        ArrayAdapter<CharSequence> techAdapter = ArrayAdapter.createFromResource(context,
-                R.array.nmap_scantechnique_array, android.R.layout.simple_spinner_item);
-        typeAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        techSpinner.setAdapter(techAdapter);
-        techSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int pos, long id) {
-                String selectedItemText = parent.getItemAtPosition(pos).toString();
-                switch (pos) {
-                    case 0:
-                        removeFromCmd(technique);
-                        break;
-                    case 1:
-                        removeFromCmd(technique);
-                        technique = " -sS";
-                        addToCmd(technique);
-                        break;
-                    case 2:
-                        removeFromCmd(technique);
-                        technique = " -sT";
-                        addToCmd(technique);
-                        break;
-                    case 3:
-                        removeFromCmd(technique);
-                        technique = " -sA";
-                        addToCmd(technique);
-                        break;
-                    case 4:
-                        removeFromCmd(technique);
-                        technique = " -sW";
-                        addToCmd(technique);
-                        break;
-                    case 5:
-                        removeFromCmd(technique);
-                        technique = " -sM";
-                        addToCmd(technique);
-                        break;
-                    case 6:
-                        removeFromCmd(technique);
-                        technique = " -sN";
-                        addToCmd(technique);
-                        break;
-                    case 7:
-                        removeFromCmd(technique);
-                        technique = " -sF";
-                        addToCmd(technique);
-                        break;
-                    case 8:
-                        removeFromCmd(technique);
-                        technique = " -sX";
-                        addToCmd(technique);
-                        break;
-                    default:
-                        throw new IllegalStateException("Unexpected value: " + pos);
-                }
-            }
-
-            @Override
-            public void onNothingSelected(AdapterView<?> parent) {
-                //Another interface callback
-            }
-        });
-
-        // Search button
-        addClickListener(v -> run_cmd("nmap " + getCmd()), rootView);
-
-        // NMAP Timing Spinner
-        Spinner timeSpinner = rootView.findViewById(R.id.nmap_timing_spinner);
-        ArrayAdapter<CharSequence> timeAdapter = ArrayAdapter.createFromResource(context,
-                R.array.nmap_timing_array, android.R.layout.simple_spinner_item);
-        timeAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        timeSpinner.setAdapter(timeAdapter);
-        timeSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int pos, long id) {
-                String selectedItemText = parent.getItemAtPosition(pos).toString();
-                switch (pos) {
-                    case 0:
-                        removeFromCmd(time_template);
-                        break;
-                    case 1:
-                        removeFromCmd(time_template);
-                        time_template = " -T 0";
-                        addToCmd(time_template);
-                        break;
-                    case 2:
-                        removeFromCmd(time_template);
-                        time_template = " -T 1";
-                        addToCmd(time_template);
-                        break;
-                    case 3:
-                        removeFromCmd(time_template);
-                        time_template = " -T 2";
-                        addToCmd(time_template);
-                        break;
-                    case 4:
-                        removeFromCmd(time_template);
-                        time_template = " -T 3";
-                        addToCmd(time_template);
-                        break;
-                    case 5:
-                        removeFromCmd(time_template);
-                        time_template = " -T 4";
-                        addToCmd(time_template);
-                        break;
-                    case 6:
-                        removeFromCmd(time_template);
-                        time_template = " -T 5";
-                        addToCmd(time_template);
-                        break;
-                    default:
-                        throw new IllegalStateException("Unexpected value: " + pos);
-                }
-            }
-
-            @Override
-            public void onNothingSelected(AdapterView<?> parent) {
-                //Another interface callback
-            }
-        });
-
-        final CheckBox allCheckbox = rootView.findViewById(R.id.nmap_all_check);
-        allCheckbox.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            if (buttonView.isChecked()) {
-                searchall = " -A";
-                addToCmd(searchall);
-                Log.d(TAG, searchall);
-            } else {
-                removeFromCmd(searchall);
-                Log.d(TAG, searchall);
-            }
-
-        });
-
-        // Checkbox for Fastmode
-        final CheckBox fastmodeCheckbox = rootView.findViewById(R.id.nmap_fastmode_check);
-        View.OnClickListener checkBoxListener = v -> {
-            if (fastmodeCheckbox.isChecked()) {
-                fastmode = " -F";
-                addToCmd(fastmode);
-            } else {
-                removeFromCmd(fastmode);
-            }
-        };
-        fastmodeCheckbox.setOnClickListener(checkBoxListener);
-
-        // Checkbox for Ping Scan only
-        final CheckBox pingCheckbox = rootView.findViewById(R.id.nmap_ping_check);
-        checkBoxListener = v -> {
-            if (pingCheckbox.isChecked()) {
-                fastmode = " -sn";
-                addToCmd(fastmode);
-            } else {
-                removeFromCmd(fastmode);
-            }
-        };
-        pingCheckbox.setOnClickListener(checkBoxListener);
-
-        // Checkbox for Top Ports
-        final CheckBox topportsCheckbox = rootView.findViewById(R.id.nmap_top_ports_check);
-        checkBoxListener = v -> {
-            if (topportsCheckbox.isChecked()) {
-                topports = " --top-ports 20";
-                addToCmd(topports);
-            } else {
-                removeFromCmd(topports);
-            }
-        };
-        topportsCheckbox.setOnClickListener(checkBoxListener);
-
-        // Checkbox for UDP Scan
-        final CheckBox udpCheckbox = rootView.findViewById(R.id.nmap_udp_checkbox);
-        checkBoxListener = v -> {
-            if (udpCheckbox.isChecked()) {
-                udpscan = " -sU";
-                addToCmd(udpscan);
-            } else {
-                removeFromCmd(udpscan);
-            }
-        };
-        allCheckbox.setOnClickListener(checkBoxListener);
-
-
-        // Checkbox for IPv6
-        final CheckBox ipv6box = rootView.findViewById(R.id.nmap_ipv6_check);
-        checkBoxListener = v -> {
-            if (ipv6box.isChecked()) {
-                ipv6check = " -6";
-                addToCmd(ipv6check);
-            } else {
-                removeFromCmd(ipv6check);
-            }
-        };
-        ipv6box.setOnClickListener(checkBoxListener);
-
-        // Checkbox for Service Version
-        final CheckBox svbox = rootView.findViewById(R.id.nmap_SV_checkbox);
-        checkBoxListener = v -> {
-            if (svbox.isChecked()) {
-                sv = " -sV";
-                addToCmd(sv);
-            } else {
-                removeFromCmd(sv);
-            }
-        };
-        svbox.setOnClickListener(checkBoxListener);
-
-        // Checkbox for OS Detect
-        final CheckBox osdetectbox = rootView.findViewById(R.id.nmap_osonly_check);
-        checkBoxListener = v -> {
-            if (osdetectbox.isChecked()) {
-                OSdetect = " -O";
-                addToCmd(OSdetect);
-            } else {
-                removeFromCmd(OSdetect);
-            }
-        };
-        osdetectbox.setOnClickListener(checkBoxListener);
-
-        searchBar = rootView.findViewById(R.id.nmap_searchbar);
-        searchBar.addTextChangedListener(new TextWatcher() {
-
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-            }
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-            }
-
-            @Override
-            public void afterTextChanged(Editable s) {
-                removeFromCmd(" " + MySearch);
-                MySearch = searchBar.getText().toString();
-                addToCmd(" " + MySearch);
-            }
-        });
-
-        // Ports text field
-        portsBar = rootView.findViewById(R.id.nmap_ports);
-        portsBar.addTextChangedListener(new TextWatcher() {
-
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-            }
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-            }
-
-            @Override
-            public void afterTextChanged(Editable s) {
-                removeFromCmd(" -p" + Ports);
-                Ports = portsBar.getText().toString();
-                addToCmd(" -p" + Ports);
-            }
-        });
-
-        return rootView;
+        wireInsets();
+        wireForm();
+        wireOptions();
+        wireRunBar();
+        wireConsole();
+        updateTargetStatus();
+        updatePreview();
     }
+
+    @Override
+    public void onDestroyView() {
+        binding = null;
+        super.onDestroyView();
+    }
+
+    ////
+    // Builder wiring
+    ////
+
+    private void wireInsets() {
+        // Edge-to-edge: keep the builder below the status bar; the run bar
+        // applies its own bottom inset.
+        ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (v, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()
+                    | WindowInsetsCompat.Type.displayCutout());
+            v.setPadding(0, bars.top, 0, 0);
+            return insets;
+        });
+    }
+
+    private void wireForm() {
+        binding.nmapSearchbar.addTextChangedListener(afterTextChanged(() -> {
+            if (binding == null) return;
+            removeFromCmd(" " + MySearch);
+            MySearch = binding.nmapSearchbar.getText().toString();
+            if (!MySearch.isEmpty()) addToCmd(" " + MySearch);
+            if (targetErrorShown && !MySearch.trim().isEmpty()) {
+                // the missing-target error is resolved; back to honest idle
+                targetErrorShown = false;
+                CommandState current = currentRunState();
+                if (current == null || !current.isRunning()) {
+                    setScanStatus(TechStatus.OFF, getString(R.string.nh_nmap_status_idle));
+                }
+            }
+            updateTargetStatus();
+            updatePreview();
+        }));
+
+        binding.nmapPorts.addTextChangedListener(afterTextChanged(() -> {
+            if (binding == null) return;
+            removeFromCmd(" -p" + Ports);
+            Ports = binding.nmapPorts.getText().toString();
+            if (!Ports.isEmpty()) addToCmd(" -p" + Ports);
+            updatePreview();
+        }));
+
+        bindPicker(binding.nmapIntSpinner, R.array.nmap_interface_array, INTERFACE_FLAGS, interfaceFlag);
+        bindPicker(binding.nmapTimingSpinner, R.array.nmap_timing_array, TIMING_FLAGS, timingFlag);
+        bindPicker(binding.nmapScanTechSpinner, R.array.nmap_scantechnique_array, TECHNIQUE_FLAGS, techniqueFlag);
+    }
+
+    /** Dropdown over a string-array; each position contributes its flag to the command. */
+    private void bindPicker(MaterialAutoCompleteTextView dropdown, int optionsRes,
+                            final String[] flags, final String[] current) {
+        final String[] options = getResources().getStringArray(optionsRes);
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(),
+                android.R.layout.simple_list_item_1, options);
+        dropdown.setAdapter(adapter);
+        dropdown.setText(options[0], false);
+        dropdown.setOnItemClickListener((parent, view, pos, id) -> {
+            removeFromCmd(current[0]);
+            current[0] = pos >= 0 && pos < flags.length ? flags[pos] : "";
+            if (!current[0].isEmpty()) addToCmd(current[0]);
+            updatePreview();
+        });
+    }
+
+    private void wireOptions() {
+        wireToggle(binding.nmapPingCheck, " -sn");
+        wireToggle(binding.nmapSVCheckbox, " -sV");
+        wireToggle(binding.nmapOsonlyCheck, " -O");
+        wireToggle(binding.nmapIpv6Check, " -6");
+        wireToggle(binding.nmapUdpCheckbox, " -sU");
+        wireToggle(binding.nmapTopPortsCheck, " --top-ports 20");
+        wireToggle(binding.nmapFastmodeCheck, " -F");
+        wireToggle(binding.nmapAllCheck, " -A");
+    }
+
+    /** A switch adds or removes its flag; the composed command follows the row. */
+    private void wireToggle(TechToggleRow row, final String flag) {
+        row.setOnCheckedChangeListener((row1, isChecked) -> {
+            if (isChecked) addToCmd(flag);
+            else removeFromCmd(flag);
+            updatePreview();
+        });
+    }
+
+    private void wireRunBar() {
+        binding.nmapRunbar.setOnRunListener(this::onRunTapped);
+        binding.nmapRunbar.setSecondaryListener(this::onClearTapped);
+        setScanStatus(TechStatus.OFF, getString(R.string.nh_nmap_status_idle));
+    }
+
+    private void wireConsole() {
+        binding.nmapConsoleEmpty.setIcon(R.drawable.ic_action_terminal);
+        binding.nmapConsoleEmpty.setTitle(getString(R.string.nh_nmap_console_empty_title));
+        binding.nmapConsoleEmpty.setDetail(getString(R.string.nh_nmap_console_empty_detail));
+        binding.nmapConsole.attachTo(scanModel.getConsole());
+        scanModel.getConsole().live().observe(getViewLifecycleOwner(), lines -> {
+            if (binding == null) return;
+            boolean empty = lines == null || lines.isEmpty();
+            binding.nmapConsole.setVisibility(empty ? View.GONE : View.VISIBLE);
+            binding.nmapConsoleEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
+        });
+
+        // Rotation mid-scan: pick the run back up instead of reporting idle.
+        LiveData<CommandState> active = scanModel.getActiveRun();
+        if (active != null) observeRun(active);
+        else if (scanModel.wasHandedOff()) {
+            setScanStatus(TechStatus.RUNNING, getString(R.string.nh_nmap_status_external));
+        }
+    }
+
+    ////
+    // Command composition (kept from the legacy builder)
+    ////
 
     private String getCmd() {
         StringBuilder genCmd = new StringBuilder();
         for (int j = CommandComposed.size() - 1; j >= 0; j--) {
             genCmd.append(CommandComposed.get(j));
         }
-        //Log.d("NMAP SQL:", "nmap --script sqlite-output --script-args=dbname=/tmp/scan.sqlite,dbtable=scandata " + genCmd);
-        Log.d("NMAP CMD OUTPUT: ", "nmap " + genCmd);
-
         return genCmd.toString();
     }
 
@@ -441,8 +241,114 @@ public class NmapFragment extends Fragment {
         }
     }
 
-    private void addClickListener(View.OnClickListener onClickListener, View rootView) {
-        rootView.findViewById(R.id.nmap_scan_button).setOnClickListener(onClickListener);
+    // The preview shows exactly what Run scan will execute.
+    private void updatePreview() {
+        if (binding == null) return;
+        binding.nmapCmdPreview.setText("nmap" + getCmd());
+    }
+
+    private void updateTargetStatus() {
+        if (binding == null) return;
+        String target = MySearch.trim();
+        if (target.isEmpty()) {
+            binding.nmapStatusTarget.setStatus(TechStatus.OFF, getString(R.string.nh_nmap_target_not_set));
+        } else {
+            binding.nmapStatusTarget.setStatus(TechStatus.ON, target);
+        }
+    }
+
+    ////
+    // Scan execution
+    ////
+
+    private void onRunTapped() {
+        if (binding == null || scanModel == null) return;
+
+        CommandState current = currentRunState();
+        if (current != null && current.isRunning()) {
+            ((CommandState.Running) current).cancel();
+            return;
+        }
+
+        String target = MySearch.trim();
+        if (target.isEmpty()) {
+            scanModel.getConsole().append(getString(R.string.nh_nmap_target_required));
+            targetErrorShown = true;
+            setScanStatus(TechStatus.ERROR, getString(R.string.nh_nmap_status_error));
+            return;
+        }
+
+        String cmd = "nmap" + getCmd();
+        scanModel.getConsole().append(getString(R.string.nh_nmap_line_command, cmd));
+        if (inAppTerminalEnabled()) {
+            observeRun(scanModel.startScan(cmd));
+        } else {
+            // No in-app terminal: hand the scan to NHTerm and say so honestly.
+            scanModel.getConsole().append(getString(R.string.nh_nmap_line_handed_off));
+            scanModel.markHandedOff();
+            setScanStatus(TechStatus.RUNNING, getString(R.string.nh_nmap_status_external));
+            run_cmd(cmd);
+        }
+    }
+
+    private void onClearTapped() {
+        if (scanModel == null) return;
+        scanModel.getConsole().clear();
+    }
+
+    /** Busy/finished state comes from the runner's LiveData, never from button text. */
+    private void observeRun(LiveData<CommandState> run) {
+        run.observe(getViewLifecycleOwner(), state -> {
+            if (binding == null || scanModel == null) return;
+            boolean running = state.isRunning();
+            binding.nmapRunbar.setBusy(running);
+            binding.nmapRunbar.setRunLabel(running ? R.string.nh_nmap_stop : R.string.nh_nmap_run);
+            binding.nmapRunbar.setRunEnabled(!running || !((CommandState.Running) state).cancelRequested());
+
+            if (running) {
+                String word = ((CommandState.Running) state).cancelRequested()
+                        ? getString(R.string.nh_nmap_status_stopping)
+                        : getString(R.string.nh_nmap_status_running);
+                setScanStatus(TechStatus.RUNNING, word);
+                return;
+            }
+
+            CommandResult result = state.result();
+            if (state instanceof CommandState.Succeeded) {
+                setScanStatus(TechStatus.ON, getString(R.string.nh_nmap_status_finished));
+                if (scanModel.markTerminal(state)) {
+                    scanModel.getConsole().append(getString(R.string.nh_nmap_line_finished));
+                }
+            } else if (state instanceof CommandState.Cancelled) {
+                setScanStatus(TechStatus.ERROR, getString(R.string.nh_nmap_status_cancelled));
+                if (scanModel.markTerminal(state) && result != null) {
+                    scanModel.getConsole().append(result.describeFailure());
+                }
+            } else {
+                setScanStatus(TechStatus.ERROR, getString(R.string.nh_nmap_status_error));
+                if (scanModel.markTerminal(state) && result != null) {
+                    scanModel.getConsole().append(result.describeFailure());
+                }
+            }
+        });
+    }
+
+    @Nullable
+    private CommandState currentRunState() {
+        LiveData<CommandState> active = scanModel == null ? null : scanModel.getActiveRun();
+        return active == null ? null : active.getValue();
+    }
+
+    private void setScanStatus(TechStatus status, String word) {
+        if (binding == null) return;
+        binding.nmapStatusScan.setStatus(status, word);
+        binding.nmapRunbar.setStatus(status, word);
+    }
+
+    private boolean inAppTerminalEnabled() {
+        SharedPreferences sp = requireContext()
+                .getSharedPreferences(BuildConfig.APPLICATION_ID, Context.MODE_PRIVATE);
+        return sp.getBoolean("inapp_terminal_enabled", false);
     }
 
     ////
@@ -452,5 +358,26 @@ public class NmapFragment extends Fragment {
     public void run_cmd(String cmd) {
         @SuppressLint("SdCardPath") Intent intent = Bridge.createExecuteIntent("/data/data/com.offsec.nhterm/files/usr/bin/kali", cmd);
         requireContext().startActivity(intent);
+    }
+
+    ////
+    // Helpers
+    ////
+
+    private static TextWatcher afterTextChanged(final Runnable action) {
+        return new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                action.run();
+            }
+        };
     }
 }
