@@ -42,8 +42,8 @@ public class LootArchiveAdapter extends RecyclerView.Adapter<LootArchiveAdapter.
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         LootArchive archive = archives.get(position);
         holder.tvFilename.setText(archive.getFilename());
-        holder.tvSize.setText("Size: " + archive.getFormattedSize());
-        holder.tvDate.setText("Collected: " + archive.getFormattedDate());
+        holder.tvSize.setText(context.getString(R.string.nh_exfil_loot_size, archive.getFormattedSize()));
+        holder.tvDate.setText(context.getString(R.string.nh_exfil_loot_date, archive.getFormattedDate()));
 
         holder.btnView.setOnClickListener(v -> listener.onViewArchive(archive));
         holder.btnDelete.setOnClickListener(v -> listener.onDeleteArchive(archive));

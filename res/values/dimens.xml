@@ -36,4 +36,12 @@
     <!-- Component gallery demo console height -->
     <dimen name="nh_ui_gallery_console_height">220dp</dimen>
     <!-- END AGENT:foundation-components -->
+
+    <!-- AGENT:s-usbexfil -->
+    <!-- USB exfiltration: log console cap (wrap_content + maxHeight; the watch
+         build overrides this with its own 120dp cap inside TechConsoleView) -->
+    <dimen name="nh_exfil_console_max">280dp</dimen>
+    <!-- Loot sheets: fixed list height so bottom sheets stay predictable -->
+    <dimen name="nh_exfil_sheet_list_height">420dp</dimen>
+    <!-- END AGENT:s-usbexfil -->
 </resources>
