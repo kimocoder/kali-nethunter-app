@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- AGENT:s-carsenal-main -->
+    <!-- Round screen: keep the CARsenal consoles inside the usable circle
+         (phone value lives in values/dimens.xml) -->
+    <dimen name="nh_canmain_console_height">110dp</dimen>
+    <!-- END AGENT:s-carsenal-main -->
+</resources>

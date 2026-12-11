@@ -36,4 +36,9 @@
     <!-- Component gallery demo console height -->
     <dimen name="nh_ui_gallery_console_height">220dp</dimen>
     <!-- END AGENT:foundation-components -->
+
+    <!-- AGENT:s-carsenal-main -->
+    <!-- CARsenal Main/Tools tab consoles (phone); values-watch caps it for the round screen -->
+    <dimen name="nh_canmain_console_height">220dp</dimen>
+    <!-- END AGENT:s-carsenal-main -->
 </resources>
