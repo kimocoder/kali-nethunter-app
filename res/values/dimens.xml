@@ -36,4 +36,9 @@
     <!-- Component gallery demo console height -->
     <dimen name="nh_ui_gallery_console_height">220dp</dimen>
     <!-- END AGENT:foundation-components -->
+    <!-- AGENT:s-pineapple -->
+    <!-- Pineapple connector: phone console cap inside the scrolling content
+         (the round screen swaps itself to the watch cap on its own) -->
+    <dimen name="nh_pine_console_max">220dp</dimen>
+    <!-- END AGENT:s-pineapple -->
 </resources>
