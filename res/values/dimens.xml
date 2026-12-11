@@ -36,4 +36,9 @@
     <!-- Component gallery demo console height -->
     <dimen name="nh_ui_gallery_console_height">220dp</dimen>
     <!-- END AGENT:foundation-components -->
+
+    <!-- AGENT:s-mpc -->
+    <!-- Metasploit payload creator: probe console height (phone; the watch caps itself) -->
+    <dimen name="nh_mpc_console_height">120dp</dimen>
+    <!-- END AGENT:s-mpc -->
 </resources>
