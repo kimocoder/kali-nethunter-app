@@ -407,14 +407,12 @@
 
     <!-- Start PineappleFragment -->
     <string name="pineapple_description">The Pineapple connector works with the Hak5 Pineapple Nano and a USB OTG cable. It connects the Pineapple Nano over ethernet and uplinks it to your Wi-Fi connection.</string>
-    <string name="pineapple_gateway">Pineapple Gateway/Web Interface IP</string>
-    <string name="pineapple_port">Pineapple Nano Web Port</string>
+    <string name="pineapple_gateway">Gateway and web interface IP</string>
+    <string name="pineapple_port">Web port</string>
     <string name="pineapple_ip">Client IP</string>
-    <string name="pineapple_cidr">Pineapple CIDR</string>
-    <string name="pineapple_start_OTG">Set up connection</string>
-    <string name="pineapple_stop_OTG">Close connection</string>
+    <string name="pineapple_cidr">Subnet (CIDR)</string>
     <string name="pineapple_noupstream">No upstream</string>
-    <string name="pineapple_transproxy">Forward port 80/443 to 8080/8083</string>
+    <string name="pineapple_transproxy">Transparent proxy</string>
     <string name="pineapple_subnet">172.16.42.0/24</string>
     <string name="pineapple_webport">1471</string>
     <string name="pineapple_gatewayip">172.16.42.1</string>
@@ -1662,4 +1660,26 @@
         <item>[ 0.999 ] copy action is on the toolbar and the row below</item>
     </string-array>
     <!-- END AGENT:foundation-components -->
+    <!-- AGENT:s-pineapple -->
+    <!-- Pineapple connector (PineappleFragment + pineapple.xml) -->
+    <string name="nh_pine_status_title">Connection</string>
+    <string name="nh_pine_status_link">eth0 link</string>
+    <string name="nh_pine_form_title">Setup</string>
+    <string name="nh_pine_options_title">Options</string>
+    <string name="nh_pine_noup_detail">Do not share the device Wi-Fi uplink with the Pineapple.</string>
+    <string name="nh_pine_transproxy_detail">Forward port 80/443 to 8080/8083 for a transparent proxy.</string>
+    <string name="nh_pine_action_start">Start connection</string>
+    <string name="nh_pine_action_stop">Stop connection</string>
+    <string name="nh_pine_action_cancel">Stop command</string>
+    <string name="nh_pine_action_clear">Clear</string>
+    <string name="nh_pine_status_probing">Checking eth0 link...</string>
+    <string name="nh_pine_status_starting">Starting eth0 connection...</string>
+    <string name="nh_pine_status_stopping">Bringing down eth0 connection...</string>
+    <string name="nh_pine_link_up">eth0 link up</string>
+    <string name="nh_pine_link_down">eth0 not connected</string>
+    <string name="nh_pine_probe_error">Could not read the eth0 link state</string>
+    <string name="nh_pine_error_fields">Fill in all connection fields first.</string>
+    <string name="nh_pine_empty_title">No output yet</string>
+    <string name="nh_pine_empty_detail">pine-nano output appears here when a connection starts or stops.</string>
+    <!-- END AGENT:s-pineapple -->
 </resources>
