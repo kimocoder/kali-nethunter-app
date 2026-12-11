@@ -102,6 +102,7 @@
             app:buttonTint="@color/tech_switch_track" />
 
         <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/add_insert_label"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/system_space_lg"
