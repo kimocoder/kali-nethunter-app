@@ -12,7 +12,7 @@
     <item
         android:id="@+id/f_nethunter_action_search"
         android:icon="@drawable/ic_search_black_24dp"
-        android:title="Search"
+        android:title="@string/nh_home_menu_search"
         app:actionViewClass="androidx.appcompat.widget.SearchView"
         app:showAsAction="always" />
     <group
@@ -20,17 +20,17 @@
     <item
         android:id="@+id/f_nethunter_menu_backupDB"
         android:orderInCategory="100"
-        android:title="Backup DB"
+        android:title="@string/nh_home_menu_backup_db"
         app:showAsAction="never" />
     <item
         android:id="@+id/f_nethunter_menu_restoreDB"
         android:orderInCategory="100"
-        android:title="Restore DB"
+        android:title="@string/nh_home_menu_restore_db"
         app:showAsAction="never" />
     <item
         android:id="@+id/f_nethunter_menu_ResetToDefault"
         android:orderInCategory="100"
-        android:title="Reset to Default"
+        android:title="@string/nh_home_menu_reset"
         app:showAsAction="never" />
     </group>
 </menu>

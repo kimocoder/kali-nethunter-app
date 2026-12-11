@@ -36,4 +36,10 @@
     <!-- Component gallery demo console height -->
     <dimen name="nh_ui_gallery_console_height">220dp</dimen>
     <!-- END AGENT:foundation-components -->
+
+    <!-- AGENT:s-home -->
+    <!-- NetHunter home screen -->
+    <!-- Dropdown height for the sheet item pickers (fits ~8 rows) -->
+    <dimen name="nh_home_dropdown_height">300dp</dimen>
+    <!-- END AGENT:s-home -->
 </resources>

@@ -1,13 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Round-screen twin of nethunter_recyclerview_result.xml: same id and type;
+     centered so output lines survive the circle. -->
+<com.google.android.material.textview.MaterialTextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/f_nethunter_item_result_tv"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical">
-
-    <TextView
-        android:id="@+id/f_nethunter_item_result_tv"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:textSize="13sp"
-        android:gravity="center" />
-</LinearLayout>
+    android:gravity="center"
+    android:textAppearance="@style/Tech.Text.Mono" />

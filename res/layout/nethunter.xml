@@ -1,89 +1,98 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- NetHunter home: status card (system information) → custom command list
+     with an empty state → sticky run-bar-like action row. The layout-watch
+     twin keeps view ids and types identical. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/f_nethunter_banner"
+    <com.offsec.nethunter.components.TechCardView
+        android:id="@+id/f_nethunter_status_card"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="8dp"
-        android:gravity="center"
-        android:textSize="18sp"
-        app:layout_constraintTop_toTopOf="parent"
-        android:text="@string/nethunter_system_information">
-    </TextView>
+        android:layout_marginStart="@dimen/system_screen_pad"
+        android:layout_marginEnd="@dimen/system_screen_pad"
+        android:layout_marginTop="@dimen/system_space_sm"
+        app:techTitle="@string/nethunter_system_information">
 
-    <TextView
-        android:id="@+id/f_nethunter_banner2"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="4dp"
-        android:gravity="center"
-        android:textSize="12sp"
-        app:layout_constraintTop_toBottomOf="@+id/f_nethunter_banner"
-        android:text="@string/nethunter_description">
-    </TextView>
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/f_nethunter_banner2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/nethunter_description"
+            android:textAppearance="@style/Tech.Text.Body" />
+    </com.offsec.nethunter.components.TechCardView>
 
-    <androidx.core.widget.NestedScrollView
-        android:id="@+id/f_nethunter_scrollView"
-        android:scrollbars="vertical"
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginBottom="15dp"
-        app:layout_constraintTop_toBottomOf="@+id/f_nethunter_banner2"
-        app:layout_constraintBottom_toTopOf="@+id/f_nethunter_btn_scrollView"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
+        android:layout_weight="1">
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/f_nethunter_recyclerview"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-        </androidx.recyclerview.widget.RecyclerView>
-    </androidx.core.widget.NestedScrollView>
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingBottom="@dimen/system_space_md"
+            android:scrollbars="vertical" />
 
-    <HorizontalScrollView
-        android:id="@+id/f_nethunter_btn_scrollView"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:layout_constraintTop_toBottomOf="@+id/f_nethunter_scrollView"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent">
-
-        <LinearLayout
-            android:id="@+id/f_nethunter_linearlayoutBtn"
-            android:layout_width="wrap_content"
+        <com.offsec.nethunter.components.TechEmptyView
+            android:id="@+id/f_nethunter_empty"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:orientation="horizontal">
+            app:techTone="empty" />
+    </FrameLayout>
 
-            <Button
-                android:id="@+id/f_nethunter_refreshButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/nethunter_refresh" />
+    <!-- Sticky action row: hairline top edge on system_card_bg (run bar
+         contract); the fragment adds the bottom system bar inset. -->
+    <LinearLayout
+        android:id="@+id/f_nethunter_actionbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_tech_run_bar"
+        android:orientation="horizontal"
+        android:padding="@dimen/system_space_md">
 
-            <Button
-                android:id="@+id/f_nethunter_addItemButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/nethunter_add" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/f_nethunter_refreshButton"
+            style="@style/Tech.Button.Outlined"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:minHeight="@dimen/system_touch_target"
+            android:text="@string/nethunter_refresh" />
 
-            <Button
-                android:id="@+id/f_nethunter_deleteItemButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/nethunter_delete" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/f_nethunter_addItemButton"
+            style="@style/Tech.Button.Primary"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/system_space_xs"
+            android:layout_weight="1"
+            android:minHeight="@dimen/system_touch_target"
+            android:text="@string/nethunter_add" />
 
-            <Button
-                android:id="@+id/f_nethunter_moveItemButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/nethunter_move" />
-        </LinearLayout>
-    </HorizontalScrollView>
-</androidx.constraintlayout.widget.ConstraintLayout>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/f_nethunter_deleteItemButton"
+            style="@style/Tech.Button.Danger"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/system_space_xs"
+            android:layout_weight="1"
+            android:minHeight="@dimen/system_touch_target"
+            android:text="@string/nethunter_delete" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/f_nethunter_moveItemButton"
+            style="@style/Tech.Button.Outlined"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/system_space_xs"
+            android:layout_weight="1"
+            android:minHeight="@dimen/system_touch_target"
+            android:text="@string/nethunter_move" />
+    </LinearLayout>
+</LinearLayout>
