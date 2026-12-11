@@ -36,4 +36,9 @@
     <!-- Component gallery demo console height -->
     <dimen name="nh_ui_gallery_console_height">220dp</dimen>
     <!-- END AGENT:foundation-components -->
+
+    <!-- AGENT:s-usbarsenal -->
+    <!-- USB Arsenal console: forms dominate the screen, output is secondary -->
+    <dimen name="nh_usb_console_height">160dp</dimen>
+    <!-- END AGENT:s-usbarsenal -->
 </resources>
