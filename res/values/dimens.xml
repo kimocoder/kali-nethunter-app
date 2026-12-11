@@ -36,4 +36,9 @@
     <!-- Component gallery demo console height -->
     <dimen name="nh_ui_gallery_console_height">220dp</dimen>
     <!-- END AGENT:foundation-components -->
+
+    <!-- AGENT:s-modules -->
+    <!-- Kernel modules screen: monospace dialog body cap (modinfo / dmesg) -->
+    <dimen name="nh_mod_dialog_scroll_max">280dp</dimen>
+    <!-- END AGENT:s-modules -->
 </resources>

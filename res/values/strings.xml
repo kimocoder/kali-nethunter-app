@@ -1662,4 +1662,48 @@
         <item>[ 0.999 ] copy action is on the toolbar and the row below</item>
     </string-array>
     <!-- END AGENT:foundation-components -->
+
+    <!-- AGENT:s-modules -->
+    <!-- Kernel modules screen (ModulesFragment) -->
+    <string name="nh_mod_section_title">Kernel modules</string>
+    <string name="nh_mod_search_hint">Search modules</string>
+    <string name="nh_mod_list_loaded">Loaded modules</string>
+    <string name="nh_mod_loading">Listing modules…</string>
+    <!-- Row status chip (TechStatusRow vocabulary; colors are status-only) -->
+    <string name="nh_mod_status_loaded">Loaded</string>
+    <string name="nh_mod_status_not_loaded">Not loaded</string>
+    <string name="nh_mod_status_busy">Busy</string>
+    <!-- a11y label for the boot auto-load switch (no visible label in the row) -->
+    <string name="nh_mod_autoload_a11y">Auto load %1$s at boot</string>
+    <!-- Options menu -->
+    <string name="nh_mod_menu_search">Search</string>
+    <string name="nh_mod_menu_sort">Sort</string>
+    <string name="nh_mod_sort_title">Sort modules</string>
+    <string name="nh_mod_menu_faulty_check">Faulty module check</string>
+    <!-- Long-press actions and their Tech dialogs -->
+    <string name="nh_mod_longpress_info">Module information</string>
+    <string name="nh_mod_longpress_deps">Dependencies</string>
+    <string name="nh_mod_info_title">Module info: %1$s</string>
+    <string name="nh_mod_deps_title">Module dependencies: %1$s</string>
+    <string name="nh_mod_not_found">Module not found: %1$s</string>
+    <string name="nh_mod_not_found_structure">Module not found in the directory structure.</string>
+    <string name="nh_mod_invalid_name">Not a valid module name: %1$s</string>
+    <string name="nh_mod_no_info">No information available for %1$s</string>
+    <string name="nh_mod_no_deps">No dependencies found for %1$s</string>
+    <string name="nh_mod_dialog_close">Close</string>
+    <!-- Toggle failures (dialog titles; body carries the stderr tail or kernel logs) -->
+    <string name="nh_mod_failed_title">Module action failed: %1$s</string>
+    <string name="nh_mod_faulty_title">Module load failed: %1$s</string>
+    <string name="nh_mod_faulty_logs">Kernel logs:</string>
+    <string name="nh_mod_no_logs">No kernel logs available.</string>
+    <!-- List and empty states (path errors surface in the TechEmptyView) -->
+    <string name="nh_mod_err_path_title">Path not accessible</string>
+    <string name="nh_mod_err_not_exists">%1$s does not exist</string>
+    <string name="nh_mod_err_not_allowed">Searching in /proc or / is not allowed.</string>
+    <string name="nh_mod_empty_no_modules">No modules found</string>
+    <string name="nh_mod_empty_no_modules_detail">No loadable .ko files were found in the configured path.</string>
+    <string name="nh_mod_empty_none_loaded">No modules loaded</string>
+    <string name="nh_mod_empty_none_loaded_detail">Nothing is loaded into the kernel right now.</string>
+    <string name="nh_mod_search_empty">No modules match</string>
+    <!-- END AGENT:s-modules -->
 </resources>
