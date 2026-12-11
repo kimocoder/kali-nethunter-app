@@ -1,0 +1,67 @@
+#!/system/bin/sh
+# The APK owns the command inventory and its private links. No system writes.
+[ "$#" -eq 2 ] || exit 2
+mode=$1
+scripts=$2
+links="$scripts/shell-bin"
+tools='bootkali bootkali_bash bootkali_init bootkali_login bootkali_env bootkali_log killkali busybox_nh curl iw'
+
+case "$mode" in
+    --setup)
+        [ -d "$links" ] && [ ! -L "$links" ] || exit 1
+        failed=0
+        for name in $tools; do
+            case "$name" in
+                busybox_nh|curl|iw) relative="../bin/$name" ;;
+                *) relative="../$name" ;;
+            esac
+            source="$links/$relative"
+            target="$links/$name"
+            [ -f "$source" ] && [ -x "$source" ] || continue
+            if [ -L "$target" ] && [ "$(readlink "$target")" = "$relative" ]; then
+                continue
+            fi
+            if [ -e "$target" ] || [ -L "$target" ]; then
+                echo "Preserving unexpected private link: $target" >&2
+                failed=1
+                continue
+            fi
+            ln -s "$relative" "$target" || failed=1
+        done
+        exit "$failed"
+        ;;
+    --path)
+        # Remove inherited app paths before testing installer/system commands.
+        base=${scripts%/scripts}
+        remaining=${PATH-}
+        clean=
+        separator=
+        while :; do
+            entry=${remaining%%:*}
+            case "$entry" in
+                "$scripts"|"$scripts/bin"|"$links"|\
+                "$base/files/scripts"|"$base/files/scripts/bin"|"$base/files/scripts/shell-bin"|\
+                "$base/assets/scripts"|"$base/assets/scripts/bin"|"") ;;
+                *) clean="$clean$separator$entry"; separator=: ;;
+            esac
+            case "$remaining" in
+                *:*) remaining=${remaining#*:} ;;
+                *) break ;;
+            esac
+        done
+        PATH=$clean
+        export PATH
+        if [ -d "$links" ] && [ ! -L "$links" ]; then
+            for name in $tools; do
+                [ -L "$links/$name" ] && [ -f "$links/$name" ] && [ -x "$links/$name" ] || continue
+                resolved=$(command -v "$name" 2>/dev/null) || resolved=
+                if [ ! -f "$resolved" ] || [ ! -x "$resolved" ]; then
+                    PATH="${PATH:+$PATH:}$links"
+                    break
+                fi
+            done
+        fi
+        printf '%s\n' "$PATH"
+        ;;
+    *) exit 2 ;;
+esac
