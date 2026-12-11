@@ -1,0 +1,7 @@
+<resources>
+    <!-- AGENT:s-nfc-main -->
+    <!-- Round screen: the Read/Write dump console shrinks to the watch
+         console law height (WATCH.md), matching nh_ui_console_watch_max_height -->
+    <dimen name="nh_nfc_console_height">120dp</dimen>
+    <!-- END AGENT:s-nfc-main -->
+</resources>

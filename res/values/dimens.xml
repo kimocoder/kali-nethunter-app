@@ -41,6 +41,7 @@
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
     <!-- AGENT:s-pineapple -->
     <!-- Pineapple connector: phone console cap inside the scrolling content
          (the round screen swaps itself to the watch cap on its own) -->
@@ -81,4 +82,13 @@
     <dimen name="nh_wps_row_icon_size">20dp</dimen>
     <!-- END AGENT:s-wps -->
 >>>>>>> wt/s-wps
+=======
+
+    <!-- AGENT:s-nfc-main -->
+    <!-- NFC Arsenal Read/Write tab: fixed dump console height between the
+         form scroller and the sticky run bar (watch override shrinks it to
+         the round-screen console law, WATCH.md) -->
+    <dimen name="nh_nfc_console_height">200dp</dimen>
+    <!-- END AGENT:s-nfc-main -->
+>>>>>>> wt/s-nfc-main
 </resources>
