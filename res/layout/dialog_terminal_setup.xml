@@ -3,16 +3,18 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="16dp"
-    app:cardCornerRadius="20dp"
-    app:cardUseCompatPadding="true"
-    app:cardBackgroundColor="@color/black">
+    android:layout_margin="@dimen/system_space_md"
+    app:cardCornerRadius="@dimen/system_radius_card"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/md_theme_dark_outlineVariant"
+    app:strokeWidth="1dp"
+    app:cardBackgroundColor="@color/hightech_card">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="@dimen/system_space_lg">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -25,7 +27,7 @@
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:contentDescription="@string/terminal_setup_icon_desc"
-                app:tint="@color/design_default_color_primary"
+                app:tint="@color/system_accent"
                 app:srcCompat="@drawable/ic_system_update_black_36dp" />
 
             <TextView

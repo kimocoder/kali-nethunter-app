@@ -3,16 +3,18 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="16dp"
-    app:cardCornerRadius="20dp"
-    app:cardUseCompatPadding="true"
-    app:cardBackgroundColor="?attr/colorSurface">
+    android:layout_margin="@dimen/system_space_md"
+    app:cardCornerRadius="@dimen/system_radius_card"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/md_theme_dark_outlineVariant"
+    app:strokeWidth="1dp"
+    app:cardBackgroundColor="@color/hightech_card">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="@dimen/system_space_lg">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -25,7 +27,7 @@
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:contentDescription="@string/terminal_initial_command_icon_desc"
-                app:tint="?attr/colorPrimary"
+                app:tint="@color/system_accent"
                 app:srcCompat="@drawable/ic_action_keyboard" />
 
             <TextView
@@ -55,18 +57,24 @@
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/input_layout_cmd"
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="@dimen/system_space_sm"
+            android:hint="@string/terminal_initial_command_hint"
+            app:boxBackgroundColor="@color/system_card_button_bg"
             app:boxBackgroundMode="outline"
-            app:hintEnabled="true">
+            app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+            app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+            app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+            app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+            app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+            app:hintTextAppearance="@style/Tech.Text.Label"
+            app:hintTextColor="@color/system_tab_text">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/input_cmd"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="@string/terminal_initial_command_hint"
                 android:imeOptions="actionDone"
                 android:inputType="textVisiblePassword"
                 android:maxLines="3" />
