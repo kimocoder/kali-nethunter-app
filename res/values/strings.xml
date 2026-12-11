@@ -2115,4 +2115,26 @@
     <string name="nh_mod_empty_none_loaded_detail">Nothing is loaded into the kernel right now.</string>
     <string name="nh_mod_search_empty">No modules match</string>
     <!-- END AGENT:s-modules -->
+    <!-- AGENT:s-badusb -->
+    <!-- BadUSB MITM screen (BadusbFragment) -->
+    <string name="nh_badusb_status_title">Status</string>
+    <string name="nh_badusb_status_label">BadUSB attack</string>
+    <string name="nh_badusb_section_config">Attack setup</string>
+    <string name="nh_badusb_iface_default">rndis0</string>
+    <string name="nh_badusb_iface_error">Interface names use letters, digits, dashes or underscores, up to 15 characters.</string>
+    <string name="nh_badusb_start">Start</string>
+    <string name="nh_badusb_stop">Stop</string>
+    <string name="nh_badusb_refresh">Refresh log</string>
+    <string name="nh_badusb_starting">Starting BadUSB attack...</string>
+    <string name="nh_badusb_stopping">Stopping BadUSB attack...</string>
+    <string name="nh_badusb_started">BadUSB attack started.</string>
+    <string name="nh_badusb_start_failed">Starting the BadUSB attack failed.</string>
+    <string name="nh_badusb_stopped">BadUSB attack stopped.</string>
+    <string name="nh_badusb_stop_failed">Stopping the BadUSB attack failed.</string>
+    <string name="nh_badusb_config_read_failed">Reading the attack config failed.</string>
+    <string name="nh_badusb_config_write_failed">Saving the interface option failed.</string>
+    <string name="nh_badusb_log_header">Log tail: %1$s</string>
+    <string name="nh_badusb_console_empty_title">No output yet</string>
+    <string name="nh_badusb_console_empty_detail">Start the attack, or refresh the log, to see its output here.</string>
+    <!-- END AGENT:s-badusb -->
 </resources>
