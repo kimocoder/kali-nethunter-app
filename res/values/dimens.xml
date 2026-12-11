@@ -36,4 +36,9 @@
     <!-- Component gallery demo console height -->
     <dimen name="nh_ui_gallery_console_height">220dp</dimen>
     <!-- END AGENT:foundation-components -->
+    <!-- AGENT:s-gps -->
+    <!-- Wardriving (gps.xml): the maintainers' console cap + Kismet launch button icon -->
+    <dimen name="nh_gps_console_max_height">300dp</dimen>
+    <dimen name="nh_gps_launch_icon_size">32dp</dimen>
+    <!-- END AGENT:s-gps -->
 </resources>

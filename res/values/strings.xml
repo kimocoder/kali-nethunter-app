@@ -1662,4 +1662,47 @@
         <item>[ 0.999 ] copy action is on the toolbar and the row below</item>
     </string-array>
     <!-- END AGENT:foundation-components -->
+    <!-- AGENT:s-gps -->
+    <!-- Wardriving (KaliGpsServiceFragment, gps layouts + menu) -->
+    <string name="nh_gps_bg_location_denied">Background location permission denied</string>
+    <string name="nh_gps_location_all_the_time">Please set location to &quot;Allow all the time&quot;, then return to the app</string>
+    <string name="nh_gps_console_empty">Waiting for GPS data. Enable the Android GPS provider to start.</string>
+    <string name="nh_gps_nexmon_detected">Nexmon firmware detected. Make sure monitor mode is enabled.</string>
+    <string name="nh_gps_provider_starting">Starting Android GPS publisher</string>
+    <string name="nh_gps_provider_udp">GPS NMEA messages are sent to udp://127.0.0.1:%1$d</string>
+    <string name="nh_gps_provider_stopping">Stopping Android GPS publisher</string>
+    <string name="nh_gps_provider_not_running">Android GPS provider not running, starting it</string>
+    <string name="nh_gps_gpsd_starting">Starting gpsd in the Kali chroot</string>
+    <string name="nh_gps_gpsd_stopping">Stopping gpsd in the Kali chroot</string>
+    <string name="nh_gps_gpsd_not_running">gpsd in the chroot not running, starting it</string>
+    <string name="nh_gps_first_position">First position received</string>
+    <string name="nh_gps_launching">Starting Kismet…</string>
+    <string name="nh_gps_stopping">Stopping Kismet…</string>
+    <string name="nh_gps_launching_terminal">Launching Kismet in the NetHunter terminal</string>
+    <string name="nh_gps_kismet_starting">Kismet is starting; GPS coordinates are added once a fix is available.</string>
+    <string name="nh_gps_webui_hint">Web UI will be available in the browser at 127.0.0.1:2501</string>
+    <string name="nh_gps_terminal_toast">Starting the terminal. The web UI will be available in the browser at 127.0.0.1:2501</string>
+    <string name="nh_gps_kismet_stopped">Kismet stopped.</string>
+    <string name="nh_gps_capture_saved">Capture file saved to /sdcard/kismet_captures.</string>
+    <string name="nh_gps_return_to_terminal">Return to the terminal to finish the script.</string>
+    <string name="nh_gps_session_files_wiped">Kismet session files wiped in the chroot.</string>
+    <string name="nh_gps_erase_session_files">Erase all stored Kismet session files in the chroot?</string>
+    <string name="nh_gps_yes">Yes</string>
+    <string name="nh_gps_no">No</string>
+    <string name="nh_gps_wifi_monitor_supported">Wi-Fi monitor mode: supported</string>
+    <string name="nh_gps_wifi_monitor_unsupported">Wi-Fi monitor mode: not supported</string>
+    <string name="nh_gps_info_title">Wardriving info</string>
+    <string name="nh_gps_setup_title">Welcome to Wardriving</string>
+    <string name="nh_gps_setup_message">You have missing packages to run Kismet. Install them now?</string>
+    <string name="nh_gps_install">Install</string>
+    <string name="nh_gps_setup">Setup</string>
+    <string name="nh_gps_update">Update</string>
+    <string name="nh_gps_setup_started">Kismet setup started</string>
+    <string name="nh_gps_setup_finished">Kismet setup finished</string>
+    <string name="nh_gps_update_started">Kismet update started</string>
+    <string name="nh_gps_update_finished">Kismet update finished</string>
+    <string name="nh_gps_close">Close</string>
+    <string name="nh_gps_signal_strength_cd">Average satellite signal strength</string>
+    <string name="nh_gps_satellites_cd">Current satellites: %1$d</string>
+    <!-- END AGENT:s-gps -->
 </resources>

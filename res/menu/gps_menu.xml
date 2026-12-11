@@ -19,11 +19,11 @@
         app:showAsAction="never" />
     <item
         android:id="@+id/kismet_setup"
-        android:title="Setup"
+        android:title="@string/nh_gps_setup"
         app:showAsAction="never" />
     <item
         android:id="@+id/kismet_update"
-        android:title="Update"
+        android:title="@string/nh_gps_update"
         app:showAsAction="never" />
     <item
         android:id="@+id/action_rtlsdr"
