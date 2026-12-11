@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TechToggleRow/TechStatusRow switch chrome: track system_accent when
+     checked, surfaceVariant hairline gray when not. Doubles as the checkbox
+     buttonTint in TechListDialogs rows. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/system_accent" android:state_checked="true" />
+    <item android:color="@color/md_theme_dark_surfaceVariant" />
+</selector>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TechStatusRow body: label + status chip (dot + monospace word). Inflated
+     with merge so the custom view itself is the row. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/tech_status_label"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textAppearance="@style/Tech.Text.Body" />
+
+    <LinearLayout
+        android:id="@+id/tech_status_chip"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/system_space_sm"
+        android:background="@drawable/bg_tech_status_chip"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/system_space_sm"
+        android:paddingEnd="@dimen/system_space_sm"
+        android:paddingTop="@dimen/system_space_xs"
+        android:paddingBottom="@dimen/system_space_xs">
+
+        <View
+            android:id="@+id/tech_status_dot"
+            android:layout_width="@dimen/nh_ui_status_dot_size"
+            android:layout_height="@dimen/nh_ui_status_dot_size"
+            android:background="@drawable/bg_tech_status_dot"
+            android:importantForAccessibility="no" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/tech_status_word"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/system_space_xs"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAppearance="@style/Tech.Text.Mono" />
+    </LinearLayout>
+</merge>
