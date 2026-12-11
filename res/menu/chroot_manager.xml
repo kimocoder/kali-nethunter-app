@@ -3,14 +3,14 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
         android:id="@+id/menu_autostart_chroot"
-        android:title="Enable Chroot Autostart"
+        android:title="@string/nh_chroot_menu_autostart"
         android:checkable="true"
         android:visible="false"
         app:showAsAction="never" />
 
     <item
         android:id="@+id/menu_check_encryption"
-        android:title="Encryption Status"
+        android:title="@string/nh_chroot_menu_encryption"
         app:showAsAction="never" />
 
     <item
