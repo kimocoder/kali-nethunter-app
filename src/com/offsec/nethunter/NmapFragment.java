@@ -264,9 +264,14 @@ public class NmapFragment extends Fragment {
     private void onRunTapped() {
         if (binding == null || scanModel == null) return;
 
-        CommandState current = currentRunState();
+        LiveData<CommandState> active = scanModel.getActiveRun();
+        CommandState current = active == null ? null : active.getValue();
         if (current != null && current.isRunning()) {
             ((CommandState.Running) current).cancel();
+            return;
+        }
+        if (active != null && current == null) {
+            // queued on the runner but not RUNNING yet; its state is imminent
             return;
         }
 
