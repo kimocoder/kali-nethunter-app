@@ -56,32 +56,35 @@
     <item name="fuchsia" type="color">#FF00FF</item>
     <item name="silver" type="color">#C0C0C0</item>
     <item name="translucent_white" type="color">#80FFFFFF</item>
-    <item name="md_theme_dark_surfaceVariant" type="color">#23272F</item>
-    <item name="md_theme_dark_onSurfaceVariant" type="color">#C6C6D0</item>
-    <item name="md_theme_dark_onSurface" type="color">#E0E0E0</item>
-    <item name="md_theme_dark_primary" type="color">#00B8D4</item>
-    <item name="md_theme_dark_outlineVariant" type="color">#3A3F4B</item>
-    <item name="md_theme_dark_onPrimary" type="color">#FFFFFF</item>
-    <item name="md_theme_dark_background" type="color">#121212</item>
-    <item name="md_theme_dark_secondary" type="color">#03DAC6</item>
     <item name="md_theme_light_surface" type="color">#FFF8F6F3</item>
     <item name="md_theme_light_primary" type="color">#FF9800</item>
     <item name="md_theme_light_surfaceVariant" type="color">#FFEDE7E1</item>
     <item name="hightech_bg" type="color">#121212</item>
-    <item name="hightech_card" type="color">#1E1E1E</item>
     <item name="hightech_accent" type="color">#FF5722</item>
-    <item name="system_bg" type="color">#10131A</item>
-    <item name="system_tab_text" type="color">#B0BEC5</item>
-    <item name="system_tab_selected" type="color">#00FFF6</item>
-    <item name="system_accent" type="color">#00FFF6</item>
-    <item name="system_card_bg" type="color">#181C24</item>
-    <item name="system_tab_ripple" type="color">#33B0BEC5</item>
-    <item name="system_card_button_bg" type="color">#1A2233</item>
+    <item name="terminal_line_selected" type="color">#FFCC80</item>
+    <item name="settings_accent_color" type="color">#00BCD4</item>
+    <item name="settings_font_color" type="color">#FFFFFF</item>
+
+    <!-- Theme-driven tokens: light values here, dark values in values-night/colors.xml.
+         Names stay md_theme_dark_* / system_* / hightech_card per SPEC/STYLE.md. -->
+    <item name="md_theme_dark_surfaceVariant" type="color">#EAEEF2</item>
+    <item name="md_theme_dark_onSurfaceVariant" type="color">#47505A</item>
+    <item name="md_theme_dark_onSurface" type="color">#1B1F24</item>
+    <item name="md_theme_dark_primary" type="color">#00838F</item>
+    <item name="md_theme_dark_outlineVariant" type="color">#E1E6EA</item>
+    <item name="md_theme_dark_onPrimary" type="color">#FFFFFF</item>
+    <item name="md_theme_dark_background" type="color">#F4F6F8</item>
+    <item name="md_theme_dark_secondary" type="color">#00838F</item>
+    <item name="hightech_card" type="color">#FFFFFF</item>
+    <item name="system_bg" type="color">#F4F6F8</item>
+    <item name="system_tab_text" type="color">#47505A</item>
+    <item name="system_tab_selected" type="color">#00838F</item>
+    <item name="system_accent" type="color">#00838F</item>
+    <item name="system_card_bg" type="color">#EAEEF2</item>
+    <item name="system_tab_ripple" type="color">#3347505A</item>
+    <item name="system_card_button_bg" type="color">#FFFFFF</item>
     <item name="system_status_on" type="color">#53B96A</item>
     <item name="system_status_off" type="color">#6B7A85</item>
     <item name="system_status_running" type="color">#FFB74D</item>
     <item name="system_status_error" type="color">#E57373</item>
-    <item name="settings_accent_color" type="color">#00BCD4</item>
-    <item name="settings_font_color" type="color">#FFFFFF</item>
-    <item name="terminal_line_selected" type="color">#FFCC80</item>
 </resources>

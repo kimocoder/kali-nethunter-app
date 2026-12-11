@@ -657,9 +657,6 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
             ab.setDisplayHomeAsUpEnabled(true);
         }
 
-        // Status bar color with safe resolver
-        getWindow().setStatusBarColor(safeGetColor(R.color.darkTitle, 0xFF121212));
-
         // Snowfall enable 2/2
         //prefs.edit().putBoolean("snowfall_enabled", false).apply();
 
