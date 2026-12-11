@@ -310,7 +310,7 @@
 
     <!-- MPC -->
     <string name="mpc_description">MSFvenom Payload Creator (MSFPC) is a wrapper written by g0tmi1k that generates multiple payload types from as little as one input. The goal is to stay as simple as possible.</string>
-    <string name="mpc_type">Type:</string>
+    <string name="mpc_type">Payload type</string>
     <string-array name="mpc_type_array">
         <item>ASP</item>
         <item>ASPX</item>
@@ -326,10 +326,10 @@
         <item>Windows [.exe/.dll]</item>
         <item>Android [.apk]</item>
     </string-array>
-    <string name="mpc_port">Port:</string>
+    <string name="mpc_port">Port</string>
     <string name="mpc_port_default">443</string>
-    <string name="mpc_ip_address">IP address:</string>
-    <string name="mpc_payload">Payload options:</string>
+    <string name="mpc_ip_address">IP address</string>
+    <string name="mpc_payload">Payload options</string>
     <string-array name="mpc_payload_array">
         <item>MSF</item>
         <item>CMD</item>
@@ -346,10 +346,10 @@
         <item>TCP</item>
         <item>HTTP</item>
         <item>HTTPS</item>
-        <item>Find Port</item>
+        <item>Find port</item>
     </string-array>
     <string name="mpc_generateSDCARD">Generate to SD card</string>
-    <string name="mpc_generateHTTP">Generate to HTTP</string>
+    <string name="mpc_generateHTTP">Generate via HTTP</string>
 
     <!-- SearchSploit -->
     <string name="searchsploit_searchbar">Search Exploits</string>
@@ -2875,4 +2875,28 @@
     <string name="nh_btmain_airplane_cd_on">Airplane mode is on</string>
     <string name="nh_btmain_airplane_cd_off">Airplane mode is off</string>
     <!-- END AGENT:s-bt-main -->
+
+    <!-- AGENT:s-mpc -->
+    <!-- Metasploit payload creator (MPCFragment, payload_maker*.xml) -->
+    <string name="nh_mpc_status_title">Payload status</string>
+    <string name="nh_mpc_status_tool">msfpc</string>
+    <string name="nh_mpc_status_payload">Payload file</string>
+    <string name="nh_mpc_status_present">Present</string>
+    <string name="nh_mpc_status_absent">Absent</string>
+    <string name="nh_mpc_path_none">No payload on disk for these options yet.</string>
+    <string name="nh_mpc_copy_path">Copy path</string>
+    <string name="nh_mpc_path_copied">Payload path copied to the clipboard.</string>
+    <string name="nh_mpc_shell">Shell</string>
+    <string name="nh_mpc_callback">Callback</string>
+    <string name="nh_mpc_stager">Stager</string>
+    <string name="nh_mpc_callback_type">Callback type</string>
+    <string name="nh_mpc_ip_required">Enter the IP address for the payload to call back to.</string>
+    <string name="nh_mpc_ip_invalid">Enter a valid IPv4 address.</string>
+    <string name="nh_mpc_port_invalid">Port must be between 1 and 65535.</string>
+    <string name="nh_mpc_bind_tcp_only">Bind payloads only support the TCP transport.</string>
+    <string name="nh_mpc_handed_inapp">Command handed to the in-app terminal; return here to verify the payload.</string>
+    <string name="nh_mpc_handed_bridge">Command handed to the NetHunter terminal; return here to verify the payload.</string>
+    <string name="nh_mpc_expected">Expected output: %1$s</string>
+    <string name="nh_mpc_tool_missing">msfpc was not found in the Kali chroot.</string>
+    <!-- END AGENT:s-mpc -->
 </resources>

@@ -129,4 +129,9 @@
     <!-- Bluetooth Arsenal main tab: output console height inside the scroller -->
     <dimen name="nh_btmain_console_height">140dp</dimen>
     <!-- END AGENT:s-bt-main -->
+
+    <!-- AGENT:s-mpc -->
+    <!-- Metasploit payload creator: probe console height (phone; the watch caps itself) -->
+    <dimen name="nh_mpc_console_height">120dp</dimen>
+    <!-- END AGENT:s-mpc -->
 </resources>
