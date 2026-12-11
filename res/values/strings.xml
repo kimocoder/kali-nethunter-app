@@ -1729,4 +1729,45 @@
     <string name="nh_ksvc_backup_done">Database backed up to %1$s</string>
     <string name="nh_ksvc_restore_done">Database restored from %1$s</string>
     <!-- END AGENT:s-kaliservices -->
+    <!-- AGENT:s-set -->
+    <!-- Social-Engineering Toolkit screen (SETFragment, set_main.xml, menu/set.xml) -->
+    <string name="nh_set_section_status">Status</string>
+    <string name="nh_set_install_label">SET install</string>
+    <string name="nh_set_install_present">Installed</string>
+    <string name="nh_set_install_missing">Missing</string>
+    <string name="nh_set_section_template">Template</string>
+    <string name="nh_set_template_messenger">Messenger</string>
+    <string name="nh_set_template_facebook">Facebook</string>
+    <string name="nh_set_template_twitter">Twitter</string>
+    <string name="nh_set_field_link">Link</string>
+    <string name="nh_set_field_name">Name</string>
+    <string name="nh_set_field_subject">Subject</string>
+    <string name="nh_set_field_pic">Picture URL</string>
+    <string name="nh_set_default_name">E Corp</string>
+    <string name="nh_set_default_pic_url">https://images.squarespace-cdn.com/content/v1/571a9b3cd51cd4f1ca1c03b5/1466795502628-9RGHINLEYWT4KUJE4CGI/Evil_Corp_logo.png</string>
+    <string name="nh_set_section_preview">Preview</string>
+    <string name="nh_set_empty_title">No template selected</string>
+    <string name="nh_set_empty_detail">Pick Messenger, Facebook or Twitter to preview the phishing page.</string>
+    <string name="nh_set_action_apply">Apply</string>
+    <string name="nh_set_action_reset">Reset</string>
+    <string name="nh_set_action_save">Save</string>
+    <string name="nh_set_action_start">Launch SET</string>
+    <string name="nh_set_status_applying">Applying template...</string>
+    <string name="nh_set_status_saving">Writing template...</string>
+    <string name="nh_set_status_applied">Template applied</string>
+    <string name="nh_set_status_saved">Saved to SET templates</string>
+    <string name="nh_set_preview_bundled">Previewing the bundled template (no external storage copy)</string>
+    <string name="nh_set_dialog_title">Welcome to SET</string>
+    <string name="nh_set_dialog_message">An initial setup is required for everything to work.</string>
+    <string name="nh_set_dialog_install">Check and install</string>
+    <string name="nh_set_menu_setup">Setup</string>
+    <string name="nh_set_menu_update">Update</string>
+    <!-- MessageFormat patterns: {0} is the sender name -->
+    <string name="nh_set_subject_messenger">{0} sent you a message on Messenger.</string>
+    <string name="nh_set_subject_facebook">{0} sent you a message on Facebook.</string>
+    <string name="nh_set_subject_twitter">{0} sent you a Direct Message on Twitter.</string>
+    <!-- echo lines for the setup command, shown in the terminal -->
+    <string name="nh_set_cmd_installed">SET is already installed</string>
+    <string name="nh_set_cmd_install_done">SET installed successfully</string>
+    <!-- END AGENT:s-set -->
 </resources>
