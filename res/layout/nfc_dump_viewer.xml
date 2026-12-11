@@ -1,42 +1,53 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- NFC dump history: summary card, Tech-card dump rows, and empty/error
+     states. Rows are inflated from nh_nfcb_dump_item.xml. ScrollView is the
+     outermost scroller for the round-screen crown treatment. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
     <LinearLayout
-        android:padding="16dp"
-        android:orientation="vertical"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/system_screen_pad">
 
-        <TextView
+        <com.offsec.nethunter.components.TechCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="NFC Dump Viewer"
-            android:textStyle="bold"
-            android:textSize="18sp"/>
+            app:techTitle="@string/nh_nfcb_dv_section">
 
-        <Button
-            android:id="@+id/dumpRefresh"
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/dumpSummary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/Tech.Text.Mono"
+                android:textIsSelectable="true" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/dumpRefresh"
+                style="@style/Tech.Button.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/system_space_sm"
+                android:minHeight="@dimen/system_touch_target"
+                android:text="@string/nh_nfcb_dv_refresh" />
+        </com.offsec.nethunter.components.TechCardView>
+
+        <com.offsec.nethunter.components.TechEmptyView
+            android:id="@+id/dumpEmpty"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Refresh History"
-            android:layout_marginTop="12dp"/>
-
-        <TextView
-            android:id="@+id/dumpSummary"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textIsSelectable="true"
-            android:paddingTop="8dp"/>
+            android:layout_marginTop="@dimen/system_space_md"
+            android:visibility="gone"
+            app:techTone="empty" />
 
         <LinearLayout
             android:id="@+id/dumpList"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingTop="12dp"/>
-
+            android:paddingTop="@dimen/system_space_sm" />
     </LinearLayout>
 </ScrollView>

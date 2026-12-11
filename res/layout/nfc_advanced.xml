@@ -1,115 +1,210 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Advanced NFC operations: hardware status card (the one accent section),
+     raw-op form sections, monospace console and a sticky run bar. Commands run
+     through RootCommand, so run/stop state comes from the CommandState stream.
+     The ScrollView stays the outermost scroller for the round-screen crown. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:orientation="vertical">
 
-    <LinearLayout
-        android:padding="16dp"
-        android:orientation="vertical"
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/system_screen_pad">
+
+            <!-- Hardware: real capability state, refreshed off the main thread -->
+            <com.offsec.nethunter.components.TechCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:techAccent="true"
+                app:techTitle="@string/nh_nfcb_adv_section_hw">
+
+                <com.offsec.nethunter.components.TechStatusRow
+                    android:id="@+id/advAdapterStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nh_nfcb_adv_status_adapter" />
+
+                <com.offsec.nethunter.components.TechStatusRow
+                    android:id="@+id/advProxmarkStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nh_nfcb_adv_status_proxmark" />
+
+                <com.offsec.nethunter.components.TechStatusRow
+                    android:id="@+id/advLibnfcStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nh_nfcb_adv_status_libnfc" />
+
+                <com.offsec.nethunter.components.TechStatusRow
+                    android:id="@+id/advMfocStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nh_nfcb_adv_status_mfoc" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/hwStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/system_space_sm"
+                    android:text="@string/nh_nfcb_adv_hw_checking"
+                    android:textAppearance="@style/Tech.Text.Mono"
+                    android:textIsSelectable="true" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/hwHint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/system_space_xs"
+                    android:text="@string/nh_nfcb_adv_hw_missing_detail"
+                    android:textAppearance="@style/Tech.Text.Body"
+                    android:visibility="gone" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/advRefreshHardware"
+                    style="@style/Tech.Button.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/system_space_sm"
+                    android:minHeight="@dimen/system_touch_target"
+                    android:text="@string/nh_nfcb_adv_btn_refresh" />
+            </com.offsec.nethunter.components.TechCardView>
+
+            <!-- Reader operations -->
+            <com.offsec.nethunter.components.TechFormSection
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/system_space_md"
+                app:techTitle="@string/nh_nfcb_adv_section_reader">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/readerDiagnostics"
+                    style="@style/Tech.Button.Primary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/system_touch_target"
+                    android:text="@string/nh_nfcb_adv_btn_diagnostics" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/hfSearch"
+                    style="@style/Tech.Button.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/system_touch_target"
+                    android:text="@string/nh_nfcb_adv_btn_hf_search" />
+            </com.offsec.nethunter.components.TechFormSection>
+
+            <!-- MIFARE Classic attacks (confirmed before launch) -->
+            <com.offsec.nethunter.components.TechFormSection
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/system_space_md"
+                app:techTitle="@string/nh_nfcb_adv_section_mifare">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/mfClassicDump"
+                    style="@style/Tech.Button.Primary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/system_touch_target"
+                    android:text="@string/nh_nfcb_adv_btn_dump" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/mfKeyRecovery"
+                    style="@style/Tech.Button.Primary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/system_touch_target"
+                    android:text="@string/nh_nfcb_adv_btn_keys" />
+            </com.offsec.nethunter.components.TechFormSection>
+
+            <!-- Proxmark-only operations -->
+            <com.offsec.nethunter.components.TechFormSection
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/system_space_md"
+                app:techTitle="@string/nh_nfcb_adv_section_proxmark">
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/uidLayout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/nh_nfcb_adv_hint_uid"
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintTextAppearance="@style/Tech.Text.Label"
+                    app:hintTextColor="@color/system_tab_text">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/uidInput"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="textNoSuggestions|textVisiblePassword"
+                        android:textAppearance="@style/Tech.Text.Mono" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/uidSpoof"
+                    style="@style/Tech.Button.Primary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/system_touch_target"
+                    android:text="@string/nh_nfcb_adv_btn_spoof" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/replayAttack"
+                    style="@style/Tech.Button.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/system_touch_target"
+                    android:text="@string/nh_nfcb_adv_btn_replay" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/relayAttack"
+                    style="@style/Tech.Button.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/system_touch_target"
+                    android:text="@string/nh_nfcb_adv_btn_relay" />
+            </com.offsec.nethunter.components.TechFormSection>
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Console + its empty state, then the sticky bar: actions never scroll away -->
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 
-        <TextView
-            android:text="Advanced NFC Attacks"
-            android:textStyle="bold"
-            android:textSize="18sp"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"/>
-
-        <TextView
-            android:id="@+id/hwStatus"
-            android:text="Checking hardware..."
-            android:paddingTop="12dp"
-            android:textIsSelectable="true"
+        <com.offsec.nethunter.components.TechConsoleView
+            android:id="@+id/advConsole"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"/>
+            android:layout_height="@dimen/nh_nfcb_console_height" />
 
-        <Button
-            android:id="@+id/advRefreshHardware"
-            android:text="Refresh Hardware"
+        <com.offsec.nethunter.components.TechEmptyView
+            android:id="@+id/advConsoleEmpty"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"/>
+            android:layout_gravity="center"
+            app:techTone="empty" />
+    </FrameLayout>
 
-        <TextView
-            android:id="@+id/advCapabilityMatrix"
-            android:text="Capabilities will appear here."
-            android:textIsSelectable="true"
-            android:paddingTop="12dp"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"/>
-
-        <TextView
-            android:text="Reader Operations"
-            android:textStyle="bold"
-            android:textSize="16sp"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"/>
-
-        <Button
-            android:id="@+id/readerDiagnostics"
-            android:text="Reader Diagnostics"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"/>
-
-        <Button
-            android:id="@+id/hfSearch"
-            android:text="HF Search"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"/>
-
-        <Button
-            android:id="@+id/mfClassicDump"
-            android:text="MIFARE Classic Dump"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"/>
-
-        <Button
-            android:id="@+id/mfKeyRecovery"
-            android:text="MIFARE Key Recovery"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"/>
-
-        <TextView
-            android:text="Proxmark Operations"
-            android:textStyle="bold"
-            android:textSize="16sp"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"/>
-
-        <Button
-            android:id="@+id/uidSpoof"
-            android:text="UID Spoofing"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"/>
-
-        <Button
-            android:id="@+id/replayAttack"
-            android:text="RF Replay Attack"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"/>
-
-        <Button
-            android:id="@+id/relayAttack"
-            android:text="Relay Planning"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"/>
-
-        <TextView
-            android:text="These actions require supported external NFC adapters. Proxmark-only actions stay disabled for reader-only hardware."
-            android:textStyle="italic"
-            android:paddingTop="16dp"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"/>
-
-    </LinearLayout>
-</ScrollView>
+    <com.offsec.nethunter.components.TechRunBar
+        android:id="@+id/advRunBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:techRunLabel="@string/nh_nfcb_adv_run_stop"
+        app:techSecondaryLabel="@string/nh_nfcb_adv_run_clear" />
+</LinearLayout>

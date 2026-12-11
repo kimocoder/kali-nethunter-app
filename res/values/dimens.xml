@@ -106,4 +106,12 @@
          the scrollable area and the console never collapses to zero) -->
     <dimen name="nh_et_console_height">220dp</dimen>
     <!-- END AGENT:s-eviltwin -->
+
+    <!-- AGENT:s-nfc-blocks -->
+    <!-- NFC Advanced tab console height (fixed so the run bar never scrolls away;
+         values-watch shrinks it to the round-screen console budget) -->
+    <dimen name="nh_nfcb_console_height">240dp</dimen>
+    <!-- Dump detail dialog: monospace viewer height (capped so long dumps scroll) -->
+    <dimen name="nh_nfcb_detail_height">320dp</dimen>
+    <!-- END AGENT:s-nfc-blocks -->
 </resources>

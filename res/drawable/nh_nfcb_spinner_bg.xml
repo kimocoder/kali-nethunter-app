@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spinner field fill for the NFC tabs: button-surface fill, hairline sides
+     and sharp corners (STYLE.md law); the ripple keeps the press state. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/system_tab_ripple">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/system_card_button_bg" />
+            <stroke
+                android:width="@dimen/system_stroke"
+                android:color="@color/md_theme_dark_outlineVariant" />
+        </shape>
+    </item>
+    <item android:id="@android:id/mask">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/system_accent" />
+        </shape>
+    </item>
+</ripple>

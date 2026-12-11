@@ -2548,4 +2548,127 @@
     <string name="nh_et_msg_stopping">[*] Stopping attack…</string>
     <string name="nh_et_msg_stopped">[*] Attack process terminated</string>
     <!-- END AGENT:s-eviltwin -->
+
+    <!-- AGENT:s-nfc-blocks -->
+    <!-- NFC Block Editor + Dump Viewer + Advanced tabs (issue #415 migration) -->
+    <!-- Block editor -->
+    <string name="nh_nfcb_section_tag">Tag</string>
+    <string name="nh_nfcb_section_auth">Authentication</string>
+    <string name="nh_nfcb_section_block_data">Block data</string>
+    <string name="nh_nfcb_section_result">Result</string>
+    <string name="nh_nfcb_status_tag">MIFARE Classic tag</string>
+    <string name="nh_nfcb_status_onboard">Onboard NFC</string>
+    <string name="nh_nfcb_word_not_classic">Not MIFARE</string>
+    <string name="nh_nfcb_word_absent">Absent</string>
+    <string name="nh_nfcb_label_key_type">Key type</string>
+    <string name="nh_nfcb_label_sector">Sector</string>
+    <string name="nh_nfcb_label_block">Block</string>
+    <string name="nh_nfcb_key_auto">Auto key A/B</string>
+    <string name="nh_nfcb_key_a">Key A</string>
+    <string name="nh_nfcb_key_b">Key B</string>
+    <string-array name="nh_nfcb_key_types">
+        <item>@string/nh_nfcb_key_auto</item>
+        <item>@string/nh_nfcb_key_a</item>
+        <item>@string/nh_nfcb_key_b</item>
+    </string-array>
+    <string name="nh_nfcb_hint_key">Key (12 hex characters)</string>
+    <string name="nh_nfcb_hint_block_data">Block data (32 hex characters)</string>
+    <string name="nh_nfcb_btn_authenticate">Authenticate</string>
+    <string name="nh_nfcb_btn_read">Read block</string>
+    <string name="nh_nfcb_btn_write">Write block</string>
+    <string name="nh_nfcb_allow_trailer">Allow sector trailer writes</string>
+    <string name="nh_nfcb_meta_no_tag">No tag connected</string>
+    <string name="nh_nfcb_meta_line">Sector %1$d, block %2$d (absolute block %3$d)</string>
+    <string name="nh_nfcb_meta_trailer">Sector trailer: keys and access bits live here.</string>
+    <string name="nh_nfcb_empty_no_tag_title">No tag connected</string>
+    <string name="nh_nfcb_cap_no_adapter">No onboard NFC adapter detected. Use the external scan and dump actions on the Read / Write tab.</string>
+    <string name="nh_nfcb_cap_disabled">Onboard NFC is disabled. Enable NFC, then tap a MIFARE Classic tag.</string>
+    <string name="nh_nfcb_cap_ready">Tap a MIFARE Classic tag to enable sector operations.</string>
+    <string name="nh_nfcb_need_tag">Tap a MIFARE Classic tag first.</string>
+    <string name="nh_nfcb_not_classic">Tag is not MIFARE Classic</string>
+    <string name="nh_nfcb_tag_connected">Tag connected: %1$d bytes, %2$d sectors, %3$d blocks</string>
+    <string name="nh_nfcb_connect_failed">Connection failed: %1$s</string>
+    <string name="nh_nfcb_invalid_key">Invalid key: %1$s</string>
+    <string name="nh_nfcb_invalid_data">Invalid data: %1$s</string>
+    <string name="nh_nfcb_key_length">Key must be 6 bytes / 12 hex characters.</string>
+    <string name="nh_nfcb_auth_ok_a">Authenticated sector %1$d with key A</string>
+    <string name="nh_nfcb_auth_ok_b">Authenticated sector %1$d with key B</string>
+    <string name="nh_nfcb_auth_failed">Authentication failed: %1$s</string>
+    <string name="nh_nfcb_auth_failed_sector">Authentication failed for sector %1$d</string>
+    <string name="nh_nfcb_read_ok">Read absolute block %1$d using %2$s</string>
+    <string name="nh_nfcb_trailer_blocked">Sector trailer writes are blocked. Enable the trailer checkbox to continue.</string>
+    <string name="nh_nfcb_data_length">Block data must be 16 bytes / 32 hex characters.</string>
+    <string name="nh_nfcb_write_confirm_title">Write block</string>
+    <string name="nh_nfcb_write_confirm">Write to absolute block %1$d:\n\n%2$s\n\nWrong data can permanently lock the card.</string>
+    <string name="nh_nfcb_write_confirm_trailer">This block is the sector trailer; a wrong write can permanently lock the card.</string>
+    <string name="nh_nfcb_write_ok">Wrote and verified block %1$d using %2$s</string>
+    <string name="nh_nfcb_write_verify_failed">Wrote block %1$d, but the read-back differs. Check the access bits and write again.</string>
+    <!-- Dump viewer -->
+    <string name="nh_nfcb_dv_section">Dump history</string>
+    <string name="nh_nfcb_dv_refresh">Refresh</string>
+    <plurals name="nh_nfcb_dv_count">
+        <item quantity="one">%d dump file found</item>
+        <item quantity="other">%d dump files found</item>
+    </plurals>
+    <string name="nh_nfcb_dv_showing">Showing the %1$d most recent.</string>
+    <string name="nh_nfcb_dv_folder">Folder: %1$s</string>
+    <string name="nh_nfcb_dv_empty_title">No dumps yet</string>
+    <string name="nh_nfcb_dv_empty_detail">Dumps appear here after a scan or a MIFARE dump on the reader tabs.</string>
+    <string name="nh_nfcb_dv_error_title">Could not read the dumps</string>
+    <string name="nh_nfcb_dv_uid_title">UID %1$s</string>
+    <string name="nh_nfcb_dv_source">Source: %1$s</string>
+    <string name="nh_nfcb_dv_techs">Techs: %1$s</string>
+    <string name="nh_nfcb_dv_unknown">Unknown</string>
+    <string name="nh_nfcb_dv_external_preview">External or tool-generated dump. Tap for the path and metadata.</string>
+    <string name="nh_nfcb_dv_binary_preview">Binary or tool-generated dump. Use the path from Kali or Android storage.</string>
+    <string name="nh_nfcb_dv_preview_failed">Preview unavailable: %1$s</string>
+    <string name="nh_nfcb_dv_path">Path:\n%1$s</string>
+    <string name="nh_nfcb_dv_close">Close</string>
+    <string name="nh_nfcb_dv_copy_path">Copy path</string>
+    <string name="nh_nfcb_dv_path_copied">Path copied</string>
+    <string name="nh_nfcb_dv_share">Share</string>
+    <string name="nh_nfcb_dv_clip_label">NFC dump path</string>
+    <string name="nh_nfcb_dv_share_chooser">Share dump</string>
+    <string name="nh_nfcb_dv_share_subject">NFC dump %1$s</string>
+    <!-- Advanced tab -->
+    <string name="nh_nfcb_adv_section_hw">Hardware</string>
+    <string name="nh_nfcb_adv_status_adapter">External adapter</string>
+    <string name="nh_nfcb_adv_status_proxmark">Proxmark3</string>
+    <string name="nh_nfcb_adv_status_libnfc">libnfc</string>
+    <string name="nh_nfcb_adv_status_mfoc">mfoc</string>
+    <string name="nh_nfcb_adv_hw_checking">Checking hardware...</string>
+    <string name="nh_nfcb_adv_hw_missing_detail">Onboard Android NFC covers tag reads and writes; the operations below need USB hardware.</string>
+    <string name="nh_nfcb_adv_btn_refresh">Refresh hardware</string>
+    <string name="nh_nfcb_adv_section_reader">Reader operations</string>
+    <string name="nh_nfcb_adv_btn_diagnostics">Reader diagnostics</string>
+    <string name="nh_nfcb_adv_btn_hf_search">HF search</string>
+    <string name="nh_nfcb_adv_section_mifare">MIFARE Classic</string>
+    <string name="nh_nfcb_adv_btn_dump">Dump card</string>
+    <string name="nh_nfcb_adv_btn_keys">Recover keys</string>
+    <string name="nh_nfcb_adv_section_proxmark">Proxmark operations</string>
+    <string name="nh_nfcb_adv_hint_uid">UID to simulate (8 hex characters, empty for random)</string>
+    <string name="nh_nfcb_adv_btn_spoof">Spoof UID</string>
+    <string name="nh_nfcb_adv_btn_replay">RF replay</string>
+    <string name="nh_nfcb_adv_btn_relay">Relay plan</string>
+    <string name="nh_nfcb_adv_invalid_uid">UID must be 4, 7 or 10 bytes in hex.</string>
+    <string name="nh_nfcb_adv_confirm_dump_title">Dump card</string>
+    <string name="nh_nfcb_adv_confirm_dump">This runs key-recovery attacks against the tag and writes dump files to the NFC folder. Keep the tag on the reader until it finishes.</string>
+    <string name="nh_nfcb_adv_confirm_keys_title">Recover keys</string>
+    <string name="nh_nfcb_adv_confirm_keys">This runs nested key-recovery attacks against the tag. Keep the tag on the reader until it finishes.</string>
+    <string name="nh_nfcb_adv_relay_title">Relay attack</string>
+    <string name="nh_nfcb_adv_relay_msg">Relay attacks need:\n\n• Two NFC readers, one near the victim card and one near the reader terminal.\n\nDetected adapter: %1$s\n\nOnboard Android NFC cannot do this alone.</string>
+    <string name="nh_nfcb_adv_run_stop">Stop</string>
+    <string name="nh_nfcb_adv_run_clear">Clear</string>
+    <string name="nh_nfcb_adv_status_idle">Idle</string>
+    <string name="nh_nfcb_adv_status_running">Running: %1$s</string>
+    <string name="nh_nfcb_adv_status_done">Finished (exit %1$d)</string>
+    <string name="nh_nfcb_adv_need_tools">Install the NFC tools from the menu first.</string>
+    <string name="nh_nfcb_adv_need_scan_tool">No external scan tool available.</string>
+    <string name="nh_nfcb_adv_need_dump_tool">No MIFARE dump tool available.</string>
+    <string name="nh_nfcb_adv_need_recovery_tool">No key-recovery tool available.</string>
+    <string name="nh_nfcb_adv_need_proxmark_uid">UID spoofing needs a Proxmark3.</string>
+    <string name="nh_nfcb_adv_need_proxmark_replay">RF replay needs a Proxmark3.</string>
+    <string name="nh_nfcb_adv_empty_console_title">No output yet</string>
+    <string name="nh_nfcb_adv_empty_console_detail">Run an operation to see its output here.</string>
+    <!-- END AGENT:s-nfc-blocks -->
 </resources>
