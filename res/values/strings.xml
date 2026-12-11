@@ -1682,4 +1682,51 @@
     <string name="nh_pine_empty_title">No output yet</string>
     <string name="nh_pine_empty_detail">pine-nano output appears here when a connection starts or stops.</string>
     <!-- END AGENT:s-pineapple -->
+    <!-- AGENT:s-kaliservices -->
+    <!-- Kali Services screen (issue #372: switch state re-probed from the system) -->
+    <string name="nh_ksvc_menu_search">Search</string>
+    <string name="nh_ksvc_search_hint">Search services</string>
+    <string name="nh_ksvc_status_services">Chroot services</string>
+    <string name="nh_ksvc_status_action">Last action</string>
+    <string name="nh_ksvc_action_none">None</string>
+    <string name="nh_ksvc_action_done">Done</string>
+    <string name="nh_ksvc_action_failed">Failed (exit %1$d)</string>
+    <string name="nh_ksvc_running_count">%1$d of %2$d running</string>
+    <string name="nh_ksvc_recheck">Recheck</string>
+    <string name="nh_ksvc_empty_title">No services</string>
+    <string name="nh_ksvc_empty_detail">Add a service below or restore a backup to get started.</string>
+    <string name="nh_ksvc_empty_search_title">No matches</string>
+    <string name="nh_ksvc_empty_search_detail">No services match your search.</string>
+    <string name="nh_ksvc_run_on_chroot_start">Run on chroot start</string>
+    <string name="nh_ksvc_field_name">Service name</string>
+    <string name="nh_ksvc_field_name_hint">HTTPD</string>
+    <string name="nh_ksvc_field_start">Start command</string>
+    <string name="nh_ksvc_field_start_hint">service httpd start</string>
+    <string name="nh_ksvc_field_stop">Stop command</string>
+    <string name="nh_ksvc_field_stop_hint">service httpd stop</string>
+    <string name="nh_ksvc_field_check">Check command</string>
+    <string name="nh_ksvc_field_check_hint">process name, e.g. sshd</string>
+    <string name="nh_ksvc_field_run_on_chroot_start">Run on chroot start</string>
+    <string name="nh_ksvc_field_insert_at">Insert at</string>
+    <string name="nh_ksvc_field_relative_to">Relative to</string>
+    <string name="nh_ksvc_insert_top">Top</string>
+    <string name="nh_ksvc_insert_bottom">Bottom</string>
+    <string name="nh_ksvc_insert_before">Before</string>
+    <string name="nh_ksvc_insert_after">After</string>
+    <string name="nh_ksvc_error_required">Name and commands cannot be empty.</string>
+    <string name="nh_ksvc_menu_delete">Delete services</string>
+    <string name="nh_ksvc_menu_move">Move services</string>
+    <string name="nh_ksvc_menu_backup_restore">Backup and restore</string>
+    <string name="nh_ksvc_menu_reset">Reset to default</string>
+    <string name="nh_ksvc_menu_help">Field help</string>
+    <string name="nh_ksvc_reset_confirm_title">Reset services</string>
+    <string name="nh_ksvc_reset_confirm_message">Your custom services are removed and the default list is restored.</string>
+    <string name="nh_ksvc_reset">Reset</string>
+    <string name="nh_ksvc_help_title">Service fields</string>
+    <string name="nh_ksvc_deleted">Removed %1$d services.</string>
+    <string name="nh_ksvc_backup_failed_title">Backup failed</string>
+    <string name="nh_ksvc_restore_failed_title">Restore failed</string>
+    <string name="nh_ksvc_backup_done">Database backed up to %1$s</string>
+    <string name="nh_ksvc_restore_done">Database restored from %1$s</string>
+    <!-- END AGENT:s-kaliservices -->
 </resources>
