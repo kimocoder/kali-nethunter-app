@@ -7,11 +7,13 @@
     <!-- As the main content view, the view below consumes the entire
          space available using match_parent in both dimensions. -->
 
-    <!--//Snowfall-->
+    <!-- Decorative only: sits under the content container, never takes clicks
+         or focus; visibility is driven by AppNavHomeActivity.applySnowfall() -->
     <com.jetradarmobile.snowfall.SnowfallView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:id="@+id/snowfall"
+        android:importantForAccessibility="no"
         app:snowflakesNum="250"
         app:snowflakeAlphaMin="150"
         app:snowflakeAlphaMax="255"

@@ -19,10 +19,12 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.IBinder;
+import android.provider.Settings;
 import android.text.SpannableString;
 import android.text.method.LinkMovementMethod;
 import android.text.util.Linkify;
 import android.util.Log;
+import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -61,8 +63,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import androidx.activity.OnBackPressedCallback;
-import androidx.annotation.ColorInt;
-import androidx.annotation.ColorRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
@@ -84,6 +84,7 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
     public static final String CHROOT_INSTALLED_TAG = "CHROOT_INSTALLED_TAG";
     public static final String GPS_BACKGROUND_FRAGMENT_TAG = "BG_FRAGMENT_TAG";
     public static final String BOOT_CHANNEL_ID = "BOOT_CHANNEL";
+    public static final String SNOWFALL_PREF = "snowfall_enabled";
     /**
      * Fragment managing the behaviors, interactions and presentation of the navigation drawer.
      */
@@ -565,15 +566,6 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
         }
     }
 
-    @ColorInt
-    private int safeGetColor(@ColorRes int colorRes, int fallbackArgb) {
-        try {
-            return ResourcesCompat.getColor(getResources(), colorRes, getTheme());
-        } catch (Resources.NotFoundException e) {
-            return fallbackArgb;
-        }
-    }
-
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
@@ -661,8 +653,8 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
             ab.setDisplayHomeAsUpEnabled(true);
         }
 
-        // Snowfall enable 2/2
-        //prefs.edit().putBoolean("snowfall_enabled", false).apply();
+        // Snowfall: applied once here; the NetHunter section toggles the pref
+        // and calls applySnowfall() so it takes effect without a restart
 
         // inapp term enable
         Boolean inappterm;
@@ -671,10 +663,7 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
 
         Boolean iswatch = getBaseContext().getPackageManager().hasSystemFeature(PackageManager.FEATURE_WATCH);
         String model = Build.HARDWARE;
-        Boolean snowfall;
         if (iswatch) {
-            snowfall = prefs.getBoolean("snowfall_enabled", false);
-
             // Safe index-based hiding
             //hideMenuItemById(R.id.terminal_item);
             hideMenuItemById(R.id.settings_item);
@@ -691,17 +680,12 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
             hideMenuItemById(R.id.pineapple_item);
             hideMenuItemById(R.id.can_item);
             hideMenuItemById(R.id.wearhunter_item);
-        } else {
-            snowfall = prefs.getBoolean("snowfall_enabled", true);
         }
 
         // watch: "Settings" at the end of the section menu stands in for the overflow button
         navigationView.getMenu().setGroupVisible(R.id.watchSettingsGroup, iswatch);
 
-        View SnowfallView = findViewById(R.id.snowfall);
-        if (SnowfallView != null) {
-            SnowfallView.setVisibility(snowfall ? View.VISIBLE : View.GONE);
-        }
+        applySnowfall();
 
         // Disable USB arsenal for devices without ConfigFS support
         if (!new File("/config/usb_gadget/g1").exists()) {
@@ -811,6 +795,45 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
             }
             desiredFragment = -1;
         }
+    }
+
+    // Snowfall (HO HO HO): on by default, off on watches. Never rendered in a
+    // light theme, and parked while the system disables animations.
+    public boolean isSnowfallPrefOn() {
+        boolean iswatch = getPackageManager().hasSystemFeature(PackageManager.FEATURE_WATCH);
+        return prefs.getBoolean(SNOWFALL_PREF, !iswatch);
+    }
+
+    public void setSnowfallPref(boolean on) {
+        prefs.edit().putBoolean(SNOWFALL_PREF, on).apply();
+    }
+
+    /** What the pref asks for, minus the cases where snow must not fall. */
+    public boolean isSnowfallWanted() {
+        return isSnowfallPrefOn() && !isLightThemeActive() && !isReducedMotionActive();
+    }
+
+    /** Shows or hides the SnowfallView right now; returns what it decided. */
+    public boolean applySnowfall() {
+        boolean wanted = isSnowfallWanted();
+        View snowfallView = findViewById(R.id.snowfall);
+        if (snowfallView != null) {
+            // the snowfall view resets its flakes on GONE, so toggling is instant
+            snowfallView.setVisibility(wanted ? View.VISIBLE : View.GONE);
+        }
+        return wanted;
+    }
+
+    /** Reduced motion: animator duration scale 0 parks the snow. */
+    public boolean isReducedMotionActive() {
+        return Settings.Global.getFloat(getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f;
+    }
+
+    /** Snow is a dark-theme thing; resolved from the activity theme, not the system mode. */
+    private boolean isLightThemeActive() {
+        TypedValue tv = new TypedValue();
+        if (!getTheme().resolveAttribute(androidx.appcompat.R.attr.isLightTheme, tv, true)) return false;
+        return tv.type == TypedValue.TYPE_INT_BOOLEAN && tv.data != 0;
     }
 
     private void showLicense() {

@@ -5,10 +5,9 @@
     <item
         android:id="@+id/f_nethunter_action_snowfall"
         android:icon="@drawable/snowflake_trigger"
-        android:title="Snowfall"
-        app:showAsAction="always"/><!--
-        android:visible="false"
-     Snowfall enable 1/2 above -->
+        android:title="@string/nh_x5_snowfall"
+        android:checkable="true"
+        app:showAsAction="always"/>
 
     <item
         android:id="@+id/f_nethunter_action_search"

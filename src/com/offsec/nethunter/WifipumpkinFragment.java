@@ -307,16 +307,16 @@ public class WifipumpkinFragment extends Fragment {
         menuHost.addMenuProvider(new MenuProvider() {
             @Override
             public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {
-                menuInflater.inflate(R.menu.bt, menu);
+                menuInflater.inflate(R.menu.nh_x5_wifipumpkin, menu);
             }
 
             @Override
             public boolean onMenuItemSelected(@NonNull MenuItem item) {
                 int id = item.getItemId();
-                if (id == R.id.setup) {
+                if (id == R.id.nh_x5_wp3_setup) {
                     RunSetup();
                     return true;
-                } else if (id == R.id.update) {
+                } else if (id == R.id.nh_x5_wp3_update) {
                     RunUpdate();
                     return true;
                 }

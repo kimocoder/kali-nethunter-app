@@ -144,8 +144,6 @@
     <string name="save">Save</string>
     <string name="execute_attack">Execute attack</string>
 
-    <string name="stop_mana">Stop MANA</string>
-    <string name="start_mana">Start MANA</string>
     <string name="bssid">BSSID</string>
     <string name="ssid">SSID</string>
     <string name="chanel">Channel</string>
@@ -240,19 +238,8 @@
     <string name="kernel_description">Find a kernel for your device and flash it via Magisk. If your device does not support runtime flashing, flash the kernel through recovery. If your device codename is not found automatically in the kernels repo, browse available codenames in the list below.</string>
 
     <!-- chroot stuff -->
-    <array name="f_chrootmanager_build_chroot_arm_opts">
-        <item>arm64</item>
-        <item>armhf</item>
-    </array>
-    <array name="f_chrootmanager_build_chroot_full_or_min">
-        <item>full</item>
-        <item>min</item>
-    </array>
-
-    <string name="thechroottitle">The Kali chroot</string>
     <string name="installkalichrootbutton">Install Kali Chroot</string>
     <string name="removekalichrootbutton">Remove Chroot</string>
-    <string name="MaintainChrootInTerminal">Add metapackages</string>
     <string name="existingchrootfound">An existing Kali chroot directory was found.</string>
     <string name="nokalichrootfound">No Kali chroot directory was found.</string>
     <string name="reallyremovechroot">Really remove the chroot?</string>
@@ -279,7 +266,6 @@
     <string name="nhwarning">Warning:\nNetHunter installs and runs a standard Kali Linux distribution \"under the hood\". To support this, some <u>standard Android security features such as Security Enhanced Linux (SELinux) are disabled</u>. Kali Linux processes may run with full root privileges and can access system functionality well beyond the normal Android security model. Consider this hybrid device less secure than either standard Kali Linux or standard Android; do not install or use NetHunter on daily driver devices or devices that store or access sensitive data.</string>
     <string name="nhteam">Developers:\ngitlab.com/groups/kalilinux/nethunter/-/group_members</string>
     <string name="unknown">Unknown</string>
-    <string name="statusText">Status:</string>
     <string name="licenseInfo">License info:\nNetHunter is licensed under the GPLv2 (gnu.org/licenses/old-licenses/gpl-2.0.en.html) and the source code is available at gitlab.com/kalilinux/nethunter.\nSome icons are licensed from Google, Inc. under CC BY 4.0 (creativecommons.org/licenses/by/4.0). Android-VersionManager and jTar are licensed under Apache 2.0.</string>
     <string name="attack_launched">Attack launched</string>
     <string name="chroot_manager_restore">Restore</string>
@@ -312,8 +298,6 @@
     <string name="drawertitlemodules">Modules</string>
     <string name="drawertitleset">SET</string>
     <string name="InstallAndUpdateButtonText"><![CDATA[Install & Update]]></string>
-    <string name="metapackagesExplanation">Choose \"metapackages\" to install. The chroot is upgraded along the way (via \"apt-get update/dist-upgrade\").\n\nSelecting metapackages that are already installed (or no packages at all) simply updates/upgrades without removing anything.\n\nDepending on what you select, you may be asked for input during install (such as service passwords), so watch the terminal.</string>
-    <string name="metapackagesAdditionalInfo">Local storage requirements can exceed 20 GB. The installation/update runs in a terminal, so watch for issues. When it completes, press the back button.</string>
     <string name="rootdialogmessage">NetHunter requires elevated administrator (root) privileges.\n\nGrant access from the superuser prompt, or open your root manager app (for example Magisk) and allow NetHunter under its superuser list.\n\nDepending on your version of Android, this may require a \"rooting\" procedure to install the <tt>su</tt> binary.\n\nOn LineageOS or similar builds, enable <b>Root access</b> for <b>Apps</b> under <b>Developer options</b> in the device <b>Settings</b>.\n\nMake sure <tt>busybox</tt> is installed as well, usually at <tt>/system/xbin/busybox</tt>.</string>
     <string name="rootdialogtitle">Missing root/busybox</string>
     <string name="rootdialogposbutton">Try again</string>
@@ -371,20 +355,10 @@
     <string name="searchsploit_searchbar">Search Exploits</string>
 
     <!-- Custom Launcher -->
-    <string name="add_lauchner_btn_label">Label: </string>
-    <string name="add_lauchner_btn_command">Command: </string>
     <string name="toast_input_error_launcher">Invalid arguments given.</string>
     <string name="installing_notice">Installing Chroot…</string>
     <string name="drawer_opened">Drawer opened</string>
     <string name="drawer_closed">Drawer closed</string>
-    <string-array name="exec_mode">
-        <item>Background</item>
-        <item>Interactive</item>
-    </string-array>
-    <string-array name="run_in_shell">
-        <item>Kali</item>
-        <item>Android</item>
-    </string-array>
     <string name="cancel">Cancel</string>
     <string name="extract_chroot">Decompressing and deploying the Chroot… (~5–10 min)</string>
 
@@ -500,9 +474,6 @@
     <string name="download_latest_kali_chroot_from_official_image">Download latest Kali chroot from official image</string>
     <string name="download_latest_kali_chroot_from_official_image2">Download latest Kali chroot from official image</string>
     <string name="type_the_full_path_of_your_kali_chroot_tarball_file">Type the full path of your Kali Chroot tarball file:</string>
-    <string name="long_press_to_manage_a_command_dont_forget_to_backup_use_double_quotes_if_needed">Long press to manage a command. Remember to back up. Use double quotes if needed.</string>
-    <string name="search_command">Search commands</string>
-    <string name="add_command">Add Command</string>
     <string name="add">Add</string>
     <string name="delete">Delete</string>
     <string name="move">Move</string>
@@ -1560,4 +1531,16 @@
     <string name="watch_gps_satellites">satellites</string>
     <string name="watch_gps_wlan_hint">Wi-Fi</string>
     <string name="watch_gps_bt_hint">Bluetooth</string>
+
+    <!-- AGENT:x5-deadfiles -->
+    <!-- Snowfall toggle (HO HO HO stays) -->
+    <string name="nh_x5_snowfall">Snowfall</string>
+    <string name="nh_x5_snowfall_reduced_motion">Snowfall (off: reduced motion)</string>
+    <string name="nh_x5_snowfall_on_toast">Snowfall on. HO HO HO!</string>
+    <string name="nh_x5_snowfall_off_toast">Snowfall off.</string>
+    <string name="nh_x5_snowfall_reduced_motion_toast">Snowfall is parked while reduced motion (animator scale 0) is on.</string>
+    <!-- Wifipumpkin3 overflow menu (was borrowing the BT fragment menu) -->
+    <string name="nh_x5_wp3_setup">Setup</string>
+    <string name="nh_x5_wp3_update">Update</string>
+    <!-- END AGENT:x5-deadfiles -->
 </resources>
