@@ -2382,4 +2382,118 @@
         <item>Hungarian</item>
     </string-array>
     <!-- END AGENT:s-hid -->
+    <!-- AGENT:s-chroot -->
+    <!-- Chroot Manager (ChrootManagerFragment + chroot_manager layouts + metapackages sheet) -->
+    <!-- Status card -->
+    <string name="nh_chroot_status_label">Kali chroot</string>
+    <string name="nh_chroot_location_hint">Storage location, tap to change</string>
+    <!-- Sticky action bar -->
+    <string name="nh_chroot_metapackages">Metapackages</string>
+    <string name="nh_chroot_bar_checking">Checking chroot state…</string>
+    <string name="nh_chroot_bar_mounting">Mounting chroot…</string>
+    <string name="nh_chroot_bar_unmounting">Unmounting chroot…</string>
+    <string name="nh_chroot_bar_installing">Installing chroot…</string>
+    <string name="nh_chroot_bar_downloading">Downloading image…</string>
+    <string name="nh_chroot_bar_restoring">Restoring chroot…</string>
+    <string name="nh_chroot_bar_backing_up">Backing up chroot…</string>
+    <string name="nh_chroot_bar_removing">Removing chroot…</string>
+    <string name="nh_chroot_bar_fixing">Applying chroot fixes…</string>
+    <string name="nh_chroot_bar_failed">Failed</string>
+    <string name="nh_chroot_bar_busy">Working…</string>
+    <!-- Empty console state -->
+    <string name="nh_chroot_empty_title">No chroot output yet</string>
+    <string name="nh_chroot_empty_detail">Output from chroot operations appears here.</string>
+    <!-- Remove chroot: two dialogs, the second holds to confirm (3 s countdown) -->
+    <string name="nh_chroot_remove_title">Remove chroot?</string>
+    <string name="nh_chroot_remove_message">This deletes the Kali chroot at %1$s.</string>
+    <string name="nh_chroot_last_chance">Last chance</string>
+    <string name="nh_chroot_remove_confirm_message">This cannot be undone. Everything inside the chroot is lost.</string>
+    <string name="nh_chroot_hold_suffix">%1$s (hold %2$d s)</string>
+    <string name="nh_chroot_hold_hint">Hold the button for three seconds to confirm.</string>
+    <!-- Restore over an existing chroot: same two-dialog shape -->
+    <string name="nh_chroot_restore_replace_title">Replace existing chroot?</string>
+    <string name="nh_chroot_restore_replace_message">The target directory is not empty. The current chroot is removed before the backup is restored.</string>
+    <string name="nh_chroot_restore_confirm_message">This deletes the current chroot before the restore continues.</string>
+    <string name="nh_chroot_restore_remove_continue">Remove and continue</string>
+    <string name="nh_chroot_restore_picker_hint">Select the backup file to restore.</string>
+    <string name="nh_chroot_restore_done">Chroot restored.</string>
+    <string name="nh_chroot_restore_failed">Restore failed (exit %1$d). The console holds the output.</string>
+    <string name="nh_chroot_remove_failed">Failed to remove the existing chroot. The console holds the output.</string>
+    <!-- Chroot path dialog -->
+    <string name="nh_chroot_path_title">Chroot path</string>
+    <string name="nh_chroot_path_prefix_message">The chroot folder is created under %1$s</string>
+    <string name="nh_chroot_path_field_label">Folder name</string>
+    <string name="nh_chroot_path_invalid">Invalid name.</string>
+    <string name="nh_chroot_apply">Apply</string>
+    <!-- Install / download -->
+    <string name="nh_chroot_select_image">Select Kali image</string>
+    <string-array name="nh_chroot_image_variants">
+        <item>Minimal</item>
+        <item>Full</item>
+    </string-array>
+    <string name="nh_chroot_overwrite_title">Overwrite file?</string>
+    <string name="nh_chroot_overwrite_message">The file already exists. Overwrite it?</string>
+    <string name="nh_chroot_overwrite_confirm">Overwrite</string>
+    <string name="nh_chroot_download_failed">Download failed. The console holds the details.</string>
+    <string name="nh_chroot_archive_invalid">Select a .tar.xz or .tar.gz archive.</string>
+    <string name="nh_chroot_storage_unavailable">Unable to access %1$s</string>
+    <string name="nh_chroot_storage_error">Storage error: %1$s</string>
+    <string name="nh_chroot_error">Error: %1$s</string>
+    <!-- Backup -->
+    <string name="nh_chroot_backup_title">Backup chroot</string>
+    <string name="nh_chroot_backup_message">Back up %1$s to:</string>
+    <string name="nh_chroot_backup_field_label">Destination file</string>
+    <string name="nh_chroot_backup_done">Chroot backup created.</string>
+    <!-- Encryption status (#408): honest about what an app can change -->
+    <string name="nh_chroot_encryption_title">Encryption status</string>
+    <string name="nh_chroot_encryption_encrypted">Encrypted</string>
+    <string name="nh_chroot_encryption_unencrypted">Not encrypted</string>
+    <string name="nh_chroot_encryption_unknown">Unknown</string>
+    <string name="nh_chroot_encryption_state">Data encryption: %1$s</string>
+    <string name="nh_chroot_encryption_prop_line">%1$s: %2$s</string>
+    <string name="nh_chroot_encryption_fde_note">An app cannot switch full-disk encryption on or off; that is set by the OS. The fixes below only repair chroot compatibility with encrypted storage.</string>
+    <string name="nh_chroot_apply_fixes">Apply chroot fixes</string>
+    <string name="nh_chroot_fixes_no_chroot">No chroot is installed yet, so there is nothing to fix.</string>
+    <string name="nh_chroot_fixes_done">Chroot fixes applied.</string>
+    <!-- Metapackages bottom sheet -->
+    <string name="nh_chroot_meta_title">Metapackages</string>
+    <string name="nh_chroot_meta_description">Select one or more metapackages to install or upgrade.</string>
+    <string name="nh_chroot_meta_tip">Tap below to browse the full list on the Kali website.</string>
+    <string name="nh_chroot_meta_website">Open kali-metapackages website</string>
+    <string name="nh_chroot_meta_none_selected">Select at least one metapackage.</string>
+    <string name="nh_chroot_meta_terminal_done">(You can close the terminal now)</string>
+    <string-array name="nh_chroot_metapackages">
+        <item>kali-linux-nethunter</item>
+        <item>kali-tools-top10</item>
+        <item>kali-linux-default</item>
+        <item>kali-linux-large</item>
+        <item>kali-linux-everything</item>
+        <item>kali-tools-802-11</item>
+        <item>kali-tools-bluetooth</item>
+        <item>kali-tools-crypto-stego</item>
+        <item>kali-tools-database</item>
+        <item>kali-tools-forensics</item>
+        <item>kali-tools-fuzzing</item>
+        <item>kali-tools-gpu</item>
+        <item>kali-tools-hardware</item>
+        <item>kali-tools-headless</item>
+        <item>kali-tools-information-gathering</item>
+        <item>kali-tools-passwords</item>
+        <item>kali-tools-post-exploitation</item>
+        <item>kali-tools-reporting</item>
+        <item>kali-tools-reverse-engineering</item>
+        <item>kali-tools-rfid</item>
+        <item>kali-tools-sdr</item>
+        <item>kali-tools-sniffing-spoofing</item>
+        <item>kali-tools-social-engineering</item>
+        <item>kali-tools-voip</item>
+        <item>kali-tools-vulnerability</item>
+        <item>kali-tools-web</item>
+        <item>kali-tools-windows-resources</item>
+        <item>kali-tools-wireless</item>
+    </string-array>
+    <!-- Overflow menu -->
+    <string name="nh_chroot_menu_autostart">Enable chroot autostart</string>
+    <string name="nh_chroot_menu_encryption">Encryption status</string>
+    <!-- END AGENT:s-chroot -->
 </resources>
