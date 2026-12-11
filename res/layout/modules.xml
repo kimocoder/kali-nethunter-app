@@ -1,125 +1,121 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Kernel modules screen (issue #415): form section with the module path and
+     the scan / lsmod actions, then the module list as Tech rows with the
+     TechEmptyView covering the loading, empty and path-error states. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@drawable/bg_tech_gradient"
     android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/wps_desc"
+    <com.google.android.material.textview.MaterialTextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal|center"
-        android:gravity="center"
-        android:padding="10dp"
-        android:text="@string/modules_description" />
+        android:layout_marginStart="@dimen/system_screen_pad"
+        android:layout_marginTop="@dimen/system_space_sm"
+        android:layout_marginEnd="@dimen/system_screen_pad"
+        android:paddingBottom="@dimen/system_space_xs"
+        android:text="@string/modules_description"
+        android:textAppearance="@style/Tech.Text.Caption" />
 
-    <View
-        android:id="@+id/divider2"
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="?android:attr/listDivider" />
-
-    <LinearLayout
+    <com.offsec.nethunter.components.TechFormSection
+        android:id="@+id/modulesForm"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:orientation="horizontal"
-        android:padding="10dp">
-
-        <TextView
-            android:id="@+id/textView2"
-            android:layout_width="65dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="20dp"
-            android:layout_weight="1"
-            android:text="@string/modules_path"
-            android:textAppearance="?android:attr/textAppearanceSmall" />
+        android:layout_marginStart="@dimen/system_screen_pad"
+        android:layout_marginEnd="@dimen/system_screen_pad"
+        app:techTitle="@string/nh_mod_section_title">
 
         <com.google.android.material.textfield.TextInputLayout
-            android:layout_width="0dp"
-            android:layout_height="54dp"
-            android:layout_marginStart="50dp"
-            android:layout_weight="5"
-            app:boxStrokeColor="@color/box_stroke_color"
-            app:boxBackgroundColor="@color/transparent"
-            app:hintTextColor="@color/ifc_hint_text"
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/modules_path"
+            app:boxBackgroundColor="@color/system_card_button_bg"
+            app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+            app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+            app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+            app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+            app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+            app:hintTextAppearance="@style/Tech.Text.Label"
+            app:hintTextColor="@color/system_tab_text">
+
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/modulesPath"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
+                android:layout_height="wrap_content"
                 android:autofillHints="none"
-                android:text="@string/modules_system_lib_path"
                 android:inputType="textNoSuggestions"
-                android:textAppearance="?android:attr/textAppearanceSmall" />
+                android:text="@string/modules_system_lib_path"
+                android:textAppearance="@style/Tech.Text.Mono" />
         </com.google.android.material.textfield.TextInputLayout>
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:layout_margin="10dp">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/lsmod"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/modules_lsmod"
-            android:textColor="@color/white"
-            android:contentDescription="Show loaded kernel modules"
-            android:layout_margin="5dp"
-            app:iconPadding="8dp"
-            app:icon="@drawable/ic_list"
-            app:iconTint="@color/orange"
-            app:iconSize="24dp"
-            style="@style/Tech.Button.Outlined.Legacy" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/refresh"
-            android:layout_width="0dp"
+            style="@style/Tech.Button.Primary"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
+            android:minHeight="@dimen/system_touch_target"
             android:text="@string/modules_refresh"
-            android:textColor="@color/white"
-            android:contentDescription="Refresh modules list"
-            android:layout_margin="5dp"
-            app:iconPadding="8dp"
-            app:icon="@drawable/ic_refresh"
-            app:iconTint="@color/orange"
-            app:iconSize="24dp"
-            style="@style/Tech.Button.Outlined.Legacy" />
-    </LinearLayout>
+            app:icon="@drawable/ic_refresh" />
 
-    <TextView
-        android:id="@+id/textView3"
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/lsmod"
+            style="@style/Tech.Button.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/system_touch_target"
+            android:text="@string/modules_lsmod" />
+
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            android:id="@+id/scanProgress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:importantForAccessibility="no"
+            android:indeterminate="true"
+            android:visibility="gone"
+            app:indicatorColor="@color/system_accent"
+            app:indicatorSize="@dimen/nh_ui_progress_size"
+            app:trackColor="@color/md_theme_dark_outlineVariant"
+            app:trackThickness="@dimen/nh_ui_progress_track" />
+    </com.offsec.nethunter.components.TechFormSection>
+
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/modulesListLabel"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="20dp"
+        android:layout_marginStart="@dimen/system_screen_pad"
+        android:layout_marginTop="@dimen/system_space_sm"
+        android:layout_marginEnd="@dimen/system_screen_pad"
+        android:paddingBottom="@dimen/system_space_xs"
         android:text="@string/modules_available_modules"
-        android:textAppearance="?android:attr/textAppearanceSmall" />
+        android:textAppearance="@style/Tech.Text.Caption" />
 
-    <com.google.android.material.divider.MaterialDivider
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="8dp"
-        android:layout_marginTop="8dp"
-        app:dividerColor="@color/cardview_light_background" />
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:baselineAligned="false"
-        android:orientation="horizontal">
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
         <ListView
             android:id="@+id/modulesList"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_marginLeft="15dp"
-            android:layout_marginRight="15dp"
-            android:layout_weight="3" />
-    </LinearLayout>
+            android:clipToPadding="false"
+            android:divider="@null"
+            android:listSelector="@android:color/transparent"
+            android:paddingStart="@dimen/system_screen_pad"
+            android:paddingTop="@dimen/system_space_xs"
+            android:paddingEnd="@dimen/system_screen_pad"
+            android:paddingBottom="@dimen/system_space_sm" />
+
+        <com.offsec.nethunter.components.TechEmptyView
+            android:id="@+id/modulesEmpty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:text="@string/nh_mod_loading"
+            app:techTone="empty" />
+    </FrameLayout>
 </LinearLayout>
