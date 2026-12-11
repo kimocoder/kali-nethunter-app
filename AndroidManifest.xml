@@ -101,7 +101,7 @@
             android:name=".AppNavHomeActivity"
             android:configChanges="orientation|keyboardHidden|screenSize|keyboard"
             android:launchMode="singleTop"
-            android:theme="@style/Theme.Nethunter"
+            android:theme="@style/Theme.Nethunter.Splash"
             android:exported="true">
             <intent-filter android:label="@string/app_nav_home_label">
                 <action android:name="android.intent.action.MAIN" />

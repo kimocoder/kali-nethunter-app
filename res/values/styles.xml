@@ -28,6 +28,15 @@
         <item name="popupMenuStyle">@style/WhitePopupMenu</item>
     </style>
 
+    <!-- System splash screen: AndroidManifest points AppNavHomeActivity at this; the
+         splashscreen library draws it and swaps in the postSplashScreenTheme. The watch
+         path then setTheme()s Theme.Nethunter.Watch on top, as before. -->
+    <style name="Theme.Nethunter.Splash" parent="@style/Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/system_bg</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.Nethunter</item>
+    </style>
+
     <!-- Light counterpart: same token wiring, Material3 light structure. The
          md_theme_dark_* / system_* color names resolve to their light values
          in day mode (values/ vs values-night/ split). -->

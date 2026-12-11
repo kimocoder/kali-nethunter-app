@@ -118,6 +118,10 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
         // Watch (Wear OS): round-screen layouts come from res/layout-watch; they carry their own
         // toolbar, so the window action bar goes, and the screen does not rotate on tilt.
         watchUi = com.offsec.nethunter.utils.WatchUi.isWatch(this);
+        // System splash screen (AndroidManifest theme is Theme.Nethunter.Splash; the lib swaps in
+        // the postSplashScreenTheme), then draw edge to edge under the system bars.
+        androidx.core.splashscreen.SplashScreen.installSplashScreen(this);
+        androidx.activity.EdgeToEdge.enable(this);
         if (watchUi) {
             setTheme(R.style.Theme_Nethunter_Watch);
             setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_NOSENSOR);
