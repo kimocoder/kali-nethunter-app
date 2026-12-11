@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Custom attributes for the shared Tech components (components/ package).
+     Labels for toggle/status/empty rows come from android:text; titles from
+     techTitle so cards and form sections match. -->
+<resources>
+    <attr name="techTitle" format="string" />
+    <attr name="techDescription" format="string" />
+    <attr name="techAccent" format="boolean" />
+    <attr name="techRunLabel" format="string" />
+    <attr name="techSecondaryLabel" format="string" />
+    <attr name="techTone" format="enum">
+        <enum name="empty" value="0" />
+        <enum name="error" value="1" />
+    </attr>
+
+    <declare-styleable name="TechCardView">
+        <attr name="techTitle" />
+        <attr name="techAccent" />
+    </declare-styleable>
+
+    <declare-styleable name="TechFormSection">
+        <attr name="techTitle" />
+    </declare-styleable>
+
+    <declare-styleable name="TechToggleRow">
+        <attr name="techDescription" />
+    </declare-styleable>
+
+    <declare-styleable name="TechRunBar">
+        <attr name="techRunLabel" />
+        <attr name="techSecondaryLabel" />
+    </declare-styleable>
+
+    <declare-styleable name="TechEmptyView">
+        <attr name="techTone" />
+    </declare-styleable>
+</resources>

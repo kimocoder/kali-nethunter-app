@@ -1,0 +1,328 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Component gallery (issue #415): every shared Tech component with its
+     variants, as the reference screen. ScrollView is the outermost scroller so
+     WatchUi.adapt() gives it the round-screen treatment; the console inside is
+     a nested scroller by design. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/system_screen_pad">
+
+        <!-- Cards -->
+        <com.google.android.material.textview.MaterialTextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingBottom="@dimen/system_space_xs"
+            android:text="@string/nh_ui_gallery_card"
+            android:textAppearance="@style/Tech.Text.Caption" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingBottom="@dimen/system_space_xs"
+            android:text="@string/nh_ui_gallery_card_plain"
+            android:textAppearance="@style/Tech.Text.Label" />
+
+        <com.offsec.nethunter.components.TechCardView
+            android:id="@+id/gallery_card_plain"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/gallery_card_mono"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/nh_ui_gallery_card_mono_line"
+                android:textAppearance="@style/Tech.Text.Mono" />
+        </com.offsec.nethunter.components.TechCardView>
+
+        <com.google.android.material.textview.MaterialTextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="@dimen/system_space_sm"
+            android:paddingBottom="@dimen/system_space_xs"
+            android:text="@string/nh_ui_gallery_card_titled"
+            android:textAppearance="@style/Tech.Text.Label" />
+
+        <com.offsec.nethunter.components.TechCardView
+            android:id="@+id/gallery_card_titled"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:techTitle="@string/nh_ui_gallery_card_titled">
+
+            <com.google.android.material.textview.MaterialTextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/nh_ui_gallery_card_body"
+                android:textAppearance="@style/Tech.Text.Body" />
+        </com.offsec.nethunter.components.TechCardView>
+
+        <com.google.android.material.textview.MaterialTextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="@dimen/system_space_sm"
+            android:paddingBottom="@dimen/system_space_xs"
+            android:text="@string/nh_ui_gallery_card_accent"
+            android:textAppearance="@style/Tech.Text.Label" />
+
+        <com.offsec.nethunter.components.TechCardView
+            android:id="@+id/gallery_card_accent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:techAccent="true"
+            app:techTitle="@string/nh_ui_gallery_card_accent">
+
+            <com.google.android.material.textview.MaterialTextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/nh_ui_gallery_card_accent_body"
+                android:textAppearance="@style/Tech.Text.Body" />
+        </com.offsec.nethunter.components.TechCardView>
+
+        <!-- Toggles -->
+        <com.offsec.nethunter.components.TechCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/system_space_md"
+            app:techTitle="@string/nh_ui_gallery_toggles">
+
+            <com.offsec.nethunter.components.TechToggleRow
+                android:id="@+id/gallery_toggle_ssh"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/nh_ui_gallery_toggle_ssh"
+                app:techDescription="@string/nh_ui_gallery_toggle_ssh_description" />
+
+            <com.offsec.nethunter.components.TechToggleRow
+                android:id="@+id/gallery_toggle_boot"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/nh_ui_gallery_toggle_boot" />
+
+            <com.offsec.nethunter.components.TechToggleRow
+                android:id="@+id/gallery_toggle_quiet"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/nh_ui_gallery_toggle_quiet"
+                app:techDescription="@string/nh_ui_gallery_toggle_quiet_description" />
+        </com.offsec.nethunter.components.TechCardView>
+
+        <!-- Status rows -->
+        <com.offsec.nethunter.components.TechCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/system_space_md"
+            app:techTitle="@string/nh_ui_gallery_status">
+
+            <com.offsec.nethunter.components.TechStatusRow
+                android:id="@+id/gallery_status_on"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/nh_ui_gallery_status_ssh" />
+
+            <com.offsec.nethunter.components.TechStatusRow
+                android:id="@+id/gallery_status_off"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/nh_ui_gallery_status_vnc" />
+
+            <com.offsec.nethunter.components.TechStatusRow
+                android:id="@+id/gallery_status_running"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/nh_ui_gallery_status_kali" />
+
+            <com.offsec.nethunter.components.TechStatusRow
+                android:id="@+id/gallery_status_error"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/nh_ui_gallery_status_hid" />
+
+            <com.offsec.nethunter.components.TechStatusRow
+                android:id="@+id/gallery_status_unknown"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/nh_ui_gallery_status_gps" />
+
+            <com.offsec.nethunter.components.TechStatusRow
+                android:id="@+id/gallery_status_custom"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/nh_ui_gallery_status_kali" />
+        </com.offsec.nethunter.components.TechCardView>
+
+        <!-- Form section -->
+        <com.offsec.nethunter.components.TechFormSection
+            android:id="@+id/gallery_form_section"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/system_space_md"
+            app:techTitle="@string/nh_ui_gallery_form">
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/nh_ui_gallery_form_interface"
+                app:boxBackgroundColor="@color/system_card_button_bg"
+                app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                app:hintTextAppearance="@style/Tech.Text.Label"
+                app:hintTextColor="@color/system_tab_text">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/nh_ui_gallery_form_interface_hint"
+                    android:inputType="text" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/nh_ui_gallery_form_channel"
+                app:boxBackgroundColor="@color/system_card_button_bg"
+                app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                app:hintTextAppearance="@style/Tech.Text.Label"
+                app:hintTextColor="@color/system_tab_text">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/nh_ui_gallery_form_channel_hint"
+                    android:inputType="number" />
+            </com.google.android.material.textfield.TextInputLayout>
+        </com.offsec.nethunter.components.TechFormSection>
+
+        <!-- Console -->
+        <com.google.android.material.textview.MaterialTextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/system_space_md"
+            android:paddingBottom="@dimen/system_space_xs"
+            android:text="@string/nh_ui_gallery_console"
+            android:textAppearance="@style/Tech.Text.Caption" />
+
+        <com.offsec.nethunter.components.TechConsoleView
+            android:id="@+id/gallery_console"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/nh_ui_gallery_console_height" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/gallery_console_copy"
+            style="@style/Tech.Button.Outlined"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/system_space_sm"
+            android:minHeight="@dimen/system_touch_target"
+            android:text="@string/nh_ui_copy" />
+
+        <!-- Run bar (sticky in real screens; inline here) -->
+        <com.google.android.material.textview.MaterialTextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/system_space_md"
+            android:paddingBottom="@dimen/system_space_xs"
+            android:text="@string/nh_ui_gallery_runbar"
+            android:textAppearance="@style/Tech.Text.Caption" />
+
+        <com.offsec.nethunter.components.TechRunBar
+            android:id="@+id/gallery_runbar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:techRunLabel="@string/nh_ui_gallery_run_start"
+            app:techSecondaryLabel="@string/nh_ui_gallery_runbar_clear" />
+
+        <!-- Empty states -->
+        <com.google.android.material.textview.MaterialTextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/system_space_md"
+            android:paddingBottom="@dimen/system_space_xs"
+            android:text="@string/nh_ui_gallery_empty"
+            android:textAppearance="@style/Tech.Text.Caption" />
+
+        <com.offsec.nethunter.components.TechCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <com.offsec.nethunter.components.TechEmptyView
+                android:id="@+id/gallery_empty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:techTone="empty" />
+        </com.offsec.nethunter.components.TechCardView>
+
+        <com.offsec.nethunter.components.TechCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/system_space_sm">
+
+            <com.offsec.nethunter.components.TechEmptyView
+                android:id="@+id/gallery_error"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:techTone="error" />
+        </com.offsec.nethunter.components.TechCardView>
+
+        <!-- Dialogs -->
+        <com.offsec.nethunter.components.TechFormSection
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/system_space_md"
+            app:techTitle="@string/nh_ui_gallery_dialogs">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/gallery_dialog_add"
+                style="@style/Tech.Button.Primary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/system_touch_target"
+                android:text="@string/nh_ui_gallery_dialog_add" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/gallery_dialog_edit"
+                style="@style/Tech.Button.Primary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/system_touch_target"
+                android:text="@string/nh_ui_gallery_dialog_edit" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/gallery_dialog_delete"
+                style="@style/Tech.Button.Primary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/system_touch_target"
+                android:text="@string/nh_ui_gallery_dialog_delete" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/gallery_dialog_move"
+                style="@style/Tech.Button.Primary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/system_touch_target"
+                android:text="@string/nh_ui_gallery_dialog_move" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/gallery_dialog_backup"
+                style="@style/Tech.Button.Primary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/system_touch_target"
+                android:text="@string/nh_ui_gallery_dialog_backup" />
+        </com.offsec.nethunter.components.TechFormSection>
+    </LinearLayout>
+</ScrollView>

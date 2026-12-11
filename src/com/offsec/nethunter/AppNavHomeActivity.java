@@ -1013,6 +1013,8 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
             changeFragment(fragmentManager, ModulesFragment.newInstance(itemId));
         } else if (itemId == R.id.set_item) {
             changeFragment(fragmentManager, SETFragment.newInstance(itemId));
+        } else if (itemId == R.id.component_gallery_item) {
+            changeFragment(fragmentManager, com.offsec.nethunter.components.ComponentGalleryFragment.newInstance(itemId));
         }
     }
 

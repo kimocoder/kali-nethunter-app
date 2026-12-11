@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Switch thumb for the tech components: onPrimary on the cyan track,
+     onSurfaceVariant when off. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/md_theme_dark_onPrimary" android:state_checked="true" />
+    <item android:color="@color/md_theme_dark_onSurfaceVariant" />
+</selector>

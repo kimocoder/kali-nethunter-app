@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 8dp status dot; tinted at runtime from TechStatus.colorRes
+     (ViewCompat.setBackgroundTintList). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@color/md_theme_dark_onSurfaceVariant" />
+    <size android:width="@dimen/nh_ui_status_dot_size" android:height="@dimen/nh_ui_status_dot_size" />
+</shape>

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One dialog field row, reused for the text / dropdown / checkbox variants;
+     TechListDialogs flips visibility per DialogField. Inputs on
+     system_card_button_bg with a hairline stroke and sharp corners (STYLE.md). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/tech_dialog_text_layout"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:boxBackgroundColor="@color/system_card_button_bg"
+        app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+        app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+        app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+        app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+        app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+        app:hintTextAppearance="@style/Tech.Text.Label"
+        app:hintTextColor="@color/system_tab_text">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/tech_dialog_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/tech_dialog_dropdown_layout"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        app:boxBackgroundColor="@color/system_card_button_bg"
+        app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+        app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+        app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+        app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+        app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+        app:hintTextAppearance="@style/Tech.Text.Label"
+        app:hintTextColor="@color/system_tab_text">
+
+        <com.google.android.material.textfield.MaterialAutoCompleteTextView
+            android:id="@+id/tech_dialog_dropdown"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="none" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.checkbox.MaterialCheckBox
+        android:id="@+id/tech_dialog_checkbox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/system_touch_target"
+        android:textAppearance="@style/Tech.Text.Label"
+        android:visibility="gone"
+        app:buttonTint="@color/tech_switch_track" />
+</LinearLayout>
