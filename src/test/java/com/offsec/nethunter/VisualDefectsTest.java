@@ -1,6 +1,7 @@
 package com.offsec.nethunter;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
@@ -206,5 +207,63 @@ public class VisualDefectsTest {
                             + context.getResources().getResourceEntryName(child.getId()),
                     child.getRight() <= bar.getWidth() - bar.getPaddingRight());
         }
+    }
+
+    /**
+     * The vision pass read 'headers half-sliced by the console card' on
+     * eviltwin, nmap, bt_carwhisperer, audio, kernel and nfc_advanced. Not a
+     * layout bug: every one of them is a vertical LinearLayout stacking
+     * [status card →] ScrollView(0dp/weight) → console FrameLayout → run bar,
+     * with positive margins and no translations or elevation — a LinearLayout
+     * tiles its children, so the console cannot draw over content. What the
+     * screenshots caught is the ScrollView's own viewport clip: a section
+     * header that lands on the fold at scroll position 0 is cut mid-glyph by
+     * the scroller's bottom edge, and the console card sitting 8-12dp below
+     * that line makes the pixels read as 'sliced by the console'. Scrolling
+     * reveals the rest. This test pins the contract the conclusion rests on:
+     * the console is a sibling below the scroller, never over it.
+     */
+    @Test
+    public void consolesFlowBelowContentNeverOverIt() {
+        int[] layouts = {
+                R.layout.eviltwin, R.layout.nmap, R.layout.bt_carwhisperer,
+                R.layout.audio, R.layout.kernel, R.layout.nfc_advanced};
+        for (int layoutRes : layouts) {
+            Context context = ctx();
+            View root = android.view.LayoutInflater.from(context).inflate(layoutRes, null);
+            FrameLayout host = new FrameLayout(context);
+            host.addView(root, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            measureAtPhone(host);
+
+            android.widget.ScrollView scroller = findScroller(root);
+            assertNotNull("no scroller in " + context.getResources().getResourceEntryName(layoutRes),
+                    scroller);
+            ViewGroup parent = (ViewGroup) scroller.getParent();
+            View below = viewBelow(parent, scroller);
+            assertNotNull("nothing stacked below the scroller", below);
+            assertTrue("console must start at or below the scroller's clip line: "
+                            + context.getResources().getResourceEntryName(layoutRes),
+                    below.getTop() >= scroller.getBottom());
+        }
+    }
+
+    private static android.widget.ScrollView findScroller(View root) {
+        if (root instanceof android.widget.ScrollView) return (android.widget.ScrollView) root;
+        if (root instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) root;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                android.widget.ScrollView found = findScroller(group.getChildAt(i));
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
+    private static View viewBelow(ViewGroup parent, View target) {
+        for (int i = 0; i < parent.getChildCount() - 1; i++) {
+            if (parent.getChildAt(i) == target) return parent.getChildAt(i + 1);
+        }
+        return null;
     }
 }
