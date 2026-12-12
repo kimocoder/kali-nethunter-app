@@ -1,15 +1,14 @@
 package com.offsec.nethunter;
 
-import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
-import android.content.Intent;
-import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -19,72 +18,84 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
-import android.widget.Button;
-import android.widget.CheckBox;
 import android.widget.EditText;
-import android.widget.ImageButton;
-import android.widget.ImageView;
-import android.widget.Spinner;
-import android.widget.TextView;
-import android.widget.Toast;
-
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.common.io.Files;
-import com.offsec.nethunter.bridge.Bridge;
-import com.offsec.nethunter.utils.NhPaths;
-import com.offsec.nethunter.utils.ShellExecuter;
-
-import java.io.File;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.util.Objects;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.fragment.app.Fragment;
 import androidx.core.view.MenuHost;
 import androidx.core.view.MenuProvider;
+import androidx.fragment.app.Fragment;
 import androidx.lifecycle.Lifecycle;
-import androidx.fragment.app.FragmentManager;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.offsec.nethunter.bridge.Bridge;
+import com.offsec.nethunter.command.CommandConsoleBuffer;
+import com.offsec.nethunter.command.CommandResult;
+import com.offsec.nethunter.command.RootCommand;
+import com.offsec.nethunter.command.ServiceProbe;
+import com.offsec.nethunter.command.ServiceStatus;
+import com.offsec.nethunter.components.TechStatus;
+import com.offsec.nethunter.databinding.ManaHostapdWpeBinding;
+import com.offsec.nethunter.databinding.SourceShortBinding;
+import com.offsec.nethunter.databinding.WifipumpkinHostapdBinding;
+import com.offsec.nethunter.utils.NhPaths;
+import com.offsec.nethunter.utils.WatchUi;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Wifipumpkin3 launcher. Run state is the real thing: a ServiceProbe pgrep on
+ * the wifipumpkin3 process the start script spawns, mirrored into the run bar
+ * and the status card — never button text. Start writes the settings to
+ * start-wp3.sh through RootCommand, then hands the script to the Kali terminal;
+ * Stop interrupts the script's own process group so its cleanup trap restores
+ * the AP VIF and iptables.
+ */
 public class WifipumpkinFragment extends Fragment {
-    private SharedPreferences sharedpreferences;
+
     private static final String TAG = "WifipumpkinFragment";
     private static final String ARG_SECTION_NUMBER = "section_number";
-    private String selected_template;
-    private Context context;
-    private Activity activity;
-    final ShellExecuter exe = new ShellExecuter();
 
-    // Minimal shell-quoting for chroot commands
-    private static String shQuote(String s) {
-        if (s == null) return "''";
-        return "'" + s.replace("'", "'\\''") + "'";
-    }
+    /** The spinner's placeholder entry; machine value, not UI copy. */
+    private static final String NONE_TEMPLATE = "None";
+    private static final long PROBE_RETRY_MS = 10_000L;
+    private static final float DISABLED_ALPHA = 0.5f;
 
-    private String template_src;
+    private static final String GENERATE_CERTS_CMD = "cd /etc/hostapd-wpe/certs && ./bootstrap";
+    private static final String HEREDOC_MARK = "NH_WP3_EOF";
+
+    private WifipumpkinHostapdBinding binding;
+    private final CommandConsoleBuffer consoleBuffer = new CommandConsoleBuffer();
+    @Nullable
+    private ServiceProbe.Monitor wp3Monitor;
+    @Nullable
+    private Handler mainHandler;
+
+    private boolean wp3Running;        // mirror of the monitor's real state
+    private boolean startHandedOff;    // start handed to the terminal, probe not confirmed yet
+    private boolean wp3Installed;      // chroot binaries or the standalone app
+    private boolean firstResume = true;
+    private String selectedTemplateName = NONE_TEMPLATE;
 
     private final ActivityResultLauncher<String> pickZipLauncher =
             registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
                 if (uri == null) return;
-                if (!isWp3Installed()) {
-                    NhPaths.showMessage(context, "Run setup first.");
+                Context context = getContext();
+                if (context == null) return;
+                if (!wp3Installed) {
+                    NhPaths.showMessage(context, context.getString(R.string.nh_wp3_run_setup_first));
                     return;
                 }
-                // Keep existing logic, but avoid root sed and bootkali wrapper
-                String FilePath = Objects.requireNonNull(uri.getPath());
-                // Map DocumentsProvider path to external storage path directly in Java
-                FilePath = FilePath.replace("/document/primary:", "/sdcard/");
-
-                // List files inside the zip and extract python filename (without .py)
-                String FilePy = exe.RunAsChrootOutput(
-                        "unzip -Z1 " + shQuote(FilePath) + " | grep .py | awk -F'.' '{print $1}'");
-
-                run_cmd("wifipumpkin3 -x \"use misc.custom_captiveflask; install " + FilePy + " " +  FilePath + "; back; exit\";cp -r /root/.config/wifipumpkin3/config/templates/" + FilePy + " /usr/share/wifipumpkin3/config/templates/; exit");
+                String filePath = Objects.requireNonNull(uri.getPath());
+                filePath = filePath.replace("/document/primary:", "/sdcard/");
+                installTemplateZip(filePath);
             });
 
     public static WifipumpkinFragment newInstance(int sectionNumber) {
@@ -95,214 +106,48 @@ public class WifipumpkinFragment extends Fragment {
         return fragment;
     }
 
+    // Minimal shell-quoting for values passed into root and chroot commands
+    private static String shQuote(String s) {
+        if (s == null) return "''";
+        return "'" + s.replace("'", "'\\''") + "'";
+    }
+
+    /** Strips characters that would break the sed lines or the start script. */
+    private static String sanitize(String value) {
+        if (value == null) return "";
+        return value.replaceAll("[\\\\\"'\\n\\r;$`]", "").trim();
+    }
+
+    /**
+     * The probe behind the run bar: matches only the wifipumpkin3 process our
+     * start script launches ("wifipumpkin3 --xpulp ..."). The bracket keeps the
+     * probe's own wrapper processes from matching themselves.
+     */
+    private static String wp3CheckCommand() {
+        String busybox = NhPaths.BUSYBOX == null ? "" : NhPaths.BUSYBOX;
+        String ps = busybox.isEmpty() ? "ps -eo args" : shQuote(busybox) + " ps -o args";
+        return ps + " 2>/dev/null | grep -v grep | grep -q 'wifipumpkin[3] --xpulp' && echo 1 || echo 0";
+    }
+
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        context = getContext();
-        activity = getActivity();
+        RootCommand.init(requireContext());
+        wp3Monitor = ServiceProbe.monitor(wp3CheckCommand());
     }
 
+    @Nullable
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        View rootView = inflater.inflate(R.layout.wifipumpkin_hostapd, container, false);
-        final Button StartButton = rootView.findViewById(R.id.wp3start_button);
-        sharedpreferences = context.getSharedPreferences("com.offsec.nethunter", Context.MODE_PRIVATE);
-        boolean iswatch = requireContext().getPackageManager().hasSystemFeature(PackageManager.FEATURE_WATCH);
-        CheckBox PreviewCheckbox = rootView.findViewById(R.id.preview_checkbox);
-
-        // First run;
-        String packages = exe.RunAsChrootOutput("if [[ -f /usr/bin/wifipumpkin3 && -f /usr/bin/dnschef ]];then echo Good;else echo Nope;fi");
-
-        // if (!setupwp3done.equals(true))
-        if (packages.equals("Nope")) SetupDialog();
-
-        // Watch optimisation
-        final TextView Wp3desc = rootView.findViewById(R.id.wp3_desc);
-        if (iswatch) {
-            Wp3desc.setVisibility(View.GONE);
-        }
-
-        // Selected iface, name, ssid, bssid, channel, wlan0to1
-        final EditText APinterface = rootView.findViewById(R.id.ap_interface);
-        final EditText NETinterface = rootView.findViewById(R.id.net_interface);
-        final EditText SSID = rootView.findViewById(R.id.ssid);
-        final EditText BSSID = rootView.findViewById(R.id.bssid);
-        final EditText Channel = rootView.findViewById(R.id.channel);
-        final CheckBox Wlan0to1Checkbox = rootView.findViewById(R.id.wlan0to1_checkbox);
-
-        // Templates spinner
-        boolean wp3Installed = isWp3Installed();
-        if (wp3Installed) {
-            refresh_wp3_templates(rootView);
-        } else {
-            setupTemplatesSpinnerEmpty(rootView);
-        }
-        Spinner TemplatesSpinner = rootView.findViewById(R.id.templates);
-
-        // Select Template
-        ImageView previewTemplate = rootView.findViewById(R.id.preview_template);
-        final String[] TemplateString = {""};
-        TemplatesSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @SuppressLint("SetJavaScriptEnabled")
-            @Override
-            public void onItemSelected(AdapterView<?> parentView, View selectedItemView, int pos, long id) {
-                selected_template = parentView.getItemAtPosition(pos).toString();
-                if (selected_template.equals("None")) {
-                    PreviewCheckbox.setChecked(false);
-                    PreviewCheckbox.setEnabled(false);
-                    TemplateString[0] = "";
-                } else {
-                    PreviewCheckbox.setEnabled(true);
-                    if (selected_template.equals("FlaskDemo")) {
-                    template_src = NhPaths.CHROOT_PATH() + "/usr/share/wifipumpkin3/config/templates/" + selected_template + "/templates/En/templates/login.html";
-                    } else {
-                    template_src = NhPaths.CHROOT_PATH() + "/usr/share/wifipumpkin3/config/templates/" + selected_template + "/templates/login.html";
-                    }
-                    String preview_path = NhPaths.CHROOT_PATH() + "/usr/share/wifipumpkin3/config/templates/" + selected_template + "/preview.png";
-                    Bitmap myBitmap = BitmapFactory.decodeFile(preview_path);
-                    if (!new File(preview_path).exists()) Toast.makeText(requireActivity().getApplicationContext(), "Preview not available", Toast.LENGTH_SHORT).show();
-                    previewTemplate.setImageBitmap(myBitmap);
-                    TemplateString[0] = selected_template;
-                }
-            }
-            @Override
-            public void onNothingSelected(AdapterView<?> parentView) {
-            }
-        });
-
-        // Check iptables version
-        if (wp3Installed) {
-            checkiptables();
-        }
-
-        // Check wlan0 AP mode
-        String iwPath;
-        String abi = Build.SUPPORTED_ABIS[0];
-        if (abi.contains("arm64")) {
-            iwPath = NhPaths.APP_SCRIPTS_BIN_PATH + "/iw";
-        } else {
-            iwPath = NhPaths.APP_SCRIPTS_BIN_PATH + "/iw-armeabi";
-        }
-
-        // Fallback to system iw if the binary is not usable
-        File iwFile = new File(iwPath);
-        if (!iwFile.exists() || !iwFile.canExecute()) {
-            Log.w(TAG, "Bundled iw binary not usable, falling back to system iw");
-            iwPath = "iw";
-        }
-
-        Log.d(TAG, "Using iw binary: " + iwPath);
-
-        // Check wlan0 AP mode using selected iw
-        TextView APmode = rootView.findViewById(R.id.wlan0ap);
-        String Wlan0AP = exe.RunAsRootOutput(iwPath + " list | grep '* AP'");
-        if (Wlan0AP.contains("* AP")) {
-            APmode.setText(R.string.wp3_ap_mode_supported);
-        } else {
-            APmode.setText(R.string.wp3_ap_mode_not_supported);
-        }
-
-        // Refresh
-        if (wp3Installed) {
-            refresh_wp3_templates(rootView);
-        }
-        ImageButton RefreshTemplates = rootView.findViewById(R.id.refreshTemplates);
-        RefreshTemplates.setOnClickListener(v -> refresh_wp3_templates(rootView));
-
-        // Load Settings
-        String PrevAPiface = exe.RunAsRootOutput("grep ^APIFACE= " + NhPaths.APP_SD_FILES_PATH + "/modules/start-wp3.sh | awk -F'=' '{print $2}'");
-        APinterface.setText(PrevAPiface);
-        String PrevNETiface = exe.RunAsRootOutput("grep ^NETIFACE= " + NhPaths.APP_SD_FILES_PATH + "/modules/start-wp3.sh | awk -F'=' '{print $2}'");
-        NETinterface.setText(PrevNETiface);
-        String PrevSSID = exe.RunAsRootOutput("grep ^SSID= " + NhPaths.APP_SD_FILES_PATH + "/modules/start-wp3.sh | awk -F'=' '{print $2}' | tr -d '\"'");
-        SSID.setText(PrevSSID);
-        String PrevBSSID = exe.RunAsRootOutput("grep ^BSSID= " + NhPaths.APP_SD_FILES_PATH + "/modules/start-wp3.sh | awk -F'=' '{print $2}'");
-        BSSID.setText(PrevBSSID);
-        String PrevChannel = exe.RunAsRootOutput("grep ^CHANNEL= " + NhPaths.APP_SD_FILES_PATH + "/modules/start-wp3.sh | awk -F'=' '{print $2}'");
-        Channel.setText(PrevChannel);
-        String PrevWlan0to1 = exe.RunAsRootOutput("grep ^WLAN0TO1= " + NhPaths.APP_SD_FILES_PATH + "/modules/start-wp3.sh | awk -F'=' '{print $2}'");
-        Wlan0to1Checkbox.setChecked(PrevWlan0to1.equals("1"));
-
-        // Wlan0to1 Checkbox
-        final String[] Wlan0to1_string = {""};
-
-        // Preview Checkbox
-        View PreView = rootView.findViewById(R.id.pre_view);
-        PreviewCheckbox.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            if (isChecked) {
-                PreView.setVisibility(View.VISIBLE);
-            } else {
-                PreView.setVisibility(View.GONE);
-            }
-        });
-
-        // Start
-        StartButton.setOnClickListener( v -> {
-            if (StartButton.getText().equals("Start")) {
-                String APiface_string = APinterface.getText().toString();
-                String NETiface_string = NETinterface.getText().toString();
-                String SSID_string = SSID.getText().toString();
-                String BSSID_string = BSSID.getText().toString();
-                String Channel_string = Channel.getText().toString();
-                if (Wlan0to1Checkbox.isChecked()) {
-                    Wlan0to1_string[0] = "1";
-                } else {
-                    Wlan0to1_string[0] = "0";
-                }
-                Toast.makeText(requireActivity().getApplicationContext(), "Starting.. you may need to restart wifi for AndroidAP after Wifipumpkin3", Toast.LENGTH_LONG).show();
-
-                exe.RunAsRoot(new String[]{"sed -i '/^APIFACE=/c\\APIFACE=" + APiface_string + "' " + NhPaths.APP_SD_FILES_PATH + "/modules/start-wp3.sh"});
-                exe.RunAsRoot(new String[]{"sed -i '/^NETIFACE=/c\\NETIFACE=" + NETiface_string + "' " + NhPaths.APP_SD_FILES_PATH + "/modules/start-wp3.sh"});
-                exe.RunAsRoot(new String[]{"sed -i '/^SSID=/c\\SSID=\"" + SSID_string + "\"' " + NhPaths.APP_SD_FILES_PATH + "/modules/start-wp3.sh"});
-                exe.RunAsRoot(new String[]{"sed -i '/^BSSID=/c\\BSSID=" + BSSID_string + "' " + NhPaths.APP_SD_FILES_PATH + "/modules/start-wp3.sh"});
-                exe.RunAsRoot(new String[]{"sed -i '/^CHANNEL=/c\\CHANNEL=" + Channel_string + "' " + NhPaths.APP_SD_FILES_PATH + "/modules/start-wp3.sh"});
-                exe.RunAsRoot(new String[]{"sed -i '/^WLAN0TO1=/c\\WLAN0TO1=" + Wlan0to1_string[0] + "' " + NhPaths.APP_SD_FILES_PATH + "/modules/start-wp3.sh"});
-                exe.RunAsRoot(new String[]{"sed -i '/^TEMPLATE=/c\\TEMPLATE=" + TemplateString[0] + "' " + NhPaths.APP_SD_FILES_PATH + "/modules/start-wp3.sh"});
-                run_cmd("echo -ne \"\\033]0;Wifipumpkin3\\007\" && clear;bash /sdcard/nh_files/modules/start-wp3.sh");
-
-            } else if (StartButton.getText().equals("Stop")) {
-                exe.RunAsRoot(new String[]{"kill `ps -ef | grep '[btk]_server' | awk {'print $2'}`"});
-                exe.RunAsRoot(new String[]{"pkill python3"});
-                refresh_wp3_templates(rootView);
-            }
-        });
-
-        // Load from file
-        final Button injectStringButton = rootView.findViewById(R.id.templatebrowse);
-        injectStringButton.setOnClickListener(v -> pickZipLauncher.launch("application/zip"));
-        return rootView;
-    }
-
-    private boolean isWp3Installed() {
-        try {
-            String out = exe.RunAsChrootOutput(
-                    "[[ -f /usr/bin/wifipumpkin3 && -f /usr/bin/dnschef ]] && echo 1 || echo 0");
-            String v = (out == null) ? "" : out.trim();
-            if ("1".equals(v)) {
-                //Log.d(TAG, "isWp3Installed: chroot probe -> true");
-                return true;
-            }
-           // Log.d(TAG, "isWp3Installed: chroot probe -> false (v='" + v + "')");
-        } catch (Exception e) {
-            //Log.w(TAG, "isWp3Installed: chroot probe failed", e);
-        }
-
-        try {
-            requireActivity().getPackageManager().getPackageInfo("com.offsec.wifipumpkin3", 0);
-            //Log.d(TAG, "isWp3Installed: android package present");
-            return true;
-        } catch (PackageManager.NameNotFoundException ignore) {
-            // no-op
-        }
-
-        //Log.d(TAG, "isWp3Installed: not installed");
-        return false;
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+        binding = WifipumpkinHostapdBinding.inflate(inflater, container, false);
+        return binding.getRoot();
     }
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-
+        mainHandler = new Handler(Looper.getMainLooper());
         MenuHost menuHost = requireActivity();
         menuHost.addMenuProvider(new MenuProvider() {
             @Override
@@ -323,361 +168,652 @@ public class WifipumpkinFragment extends Fragment {
                 return false;
             }
         }, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
-    }
 
-    // First setup
-    public void SetupDialog() {
-        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(requireActivity(), R.style.DialogStyleCompat);
-        sharedpreferences = activity.getSharedPreferences("com.offsec.nethunter", Context.MODE_PRIVATE);
-        builder.setTitle("Welcome to Wifipumpkin!");
-        builder.setMessage("You have missing packages to run wifipumpkin3. Install them now?");
-        builder.setPositiveButton("Install", (dialog, which) -> {
-            RunSetup();
+        // Watch: the long description does not fit the round screen
+        if (WatchUi.isWatch(requireContext())) binding.wp3Desc.setVisibility(View.GONE);
+
+        binding.console.attachTo(consoleBuffer);
+        binding.consoleEmpty.setDetail(getString(R.string.nh_wp3_console_empty_detail));
+        consoleBuffer.live().observe(getViewLifecycleOwner(), lines ->
+                binding.consoleEmpty.setVisibility(lines.isEmpty() ? View.VISIBLE : View.GONE));
+
+        if (wp3Monitor != null) {
+            wp3Monitor.live().observe(getViewLifecycleOwner(), this::renderRunState);
+        }
+
+        binding.runbar.setOnRunListener(this::onRunTapped);
+        binding.runbar.setSecondaryListener(() -> consoleBuffer.clear());
+        binding.templatebrowse.setOnClickListener(v -> pickZipLauncher.launch("application/zip"));
+        binding.refreshTemplates.setOnClickListener(v -> {
+            if (wp3Installed) refreshTemplates();
         });
-        builder.show();
-    }
 
-    public void RunSetup() {
-        sharedpreferences = activity.getSharedPreferences("com.offsec.nethunter", Context.MODE_PRIVATE);
-        String cmd = "echo -ne \"\\033]0;Wifipumpkin3 Setup\\007\" && clear && apt update && apt install wifipumpkin3 dnschef xtables-addons-common -y; wp3; " +
-                "if [ -d /sdcard/nh_files/templates ];then cd /sdcard/nh_files/templates; for file in *; do wp3 -x \"use misc.custom_captiveflask; install `echo \"${file%%.*}\"` $file; back; exit\"; done; " +
-                "cp -r /root/.config/wifipumpkin3/config/templates/* /usr/share/wifipumpkin3/config/templates/; else echo 'No templates directory in /sdcard/nh_files'; fi; " +
-                "update-alternatives --set iptables /usr/sbin/iptables-legacy; iptables-save | grep -v \"bpf\" > /sdcard/iptables-default; if ! grep -B1 \"# Completed\" /sdcard/iptables-default | head -n1 | grep -q \"COMMIT\"; then sed -i '/^# Completed/i COMMIT' /sdcard/iptables-default; fi; exit";
-        run_cmd(cmd);
-    }
-    public void RunUpdate() {
-        sharedpreferences = activity.getSharedPreferences("com.offsec.nethunter", Context.MODE_PRIVATE);
-        String cmd = "echo -ne \"\\033]0;Wifipumpkin3 Update\\007\" && clear && apt update && apt install wifipumpkin3 dnschef xtables-addons-common -y; " +
-                "if [ -d /sdcard/nh_files/templates ];then cd /sdcard/nh_files/templates; for file in *; do wp3 -x \"use misc.custom_captiveflask; install `echo \"${file%%.*}\"` $file; back; exit\"; done; " +
-                "cp -r /root/.config/wifipumpkin3/config/templates/* /usr/share/wifipumpkin3/config/templates/; else echo 'No templates directory in /sdcard/nh_files'; fi; " +
-                "update-alternatives --set iptables /usr/sbin/iptables-legacy; iptables-save | grep -v \"bpf\" > /sdcard/iptables-default;  if ! grep -B1 \"# Completed\" /sdcard/iptables-default | head -n1 | grep -q \"COMMIT\"; then sed -i '/^# Completed/i COMMIT' /sdcard/iptables-default; fi; exit";
-        run_cmd(cmd);
-    }
-
-
-    // Helper to route commands through TerminalFragment (saves memory vs external NhTerm)
-    private void openTerminalWithCommand(String cmd) {
-        if (!isAdded()) return;
-        FragmentManager fm = requireActivity().getSupportFragmentManager();
-        Fragment term = TerminalFragment.newInstanceWithCommand(R.id.terminal_item, cmd);
-        if (fm.isStateSaved()) {
-            fm.beginTransaction()
-                    .replace(R.id.container, term)
-                    .addToBackStack(null)
-                    .commitAllowingStateLoss();
-        } else {
-            fm.beginTransaction()
-                    .replace(R.id.container, term)
-                    .addToBackStack(null)
-                    .commit();
-        }
-    }
-
-    // Refresh templates
-    private void refresh_wp3_templates(View root) {
-        long t0 = System.currentTimeMillis();
-        //Log.d(TAG, "refresh_wp3_templates: start");
-        try {
-            boolean installed = isWp3Installed();
-            //Log.d(TAG, "refresh_wp3_templates: isWp3Installed=" + installed);
-            if (!installed) {
-                //Log.w(TAG, "refresh_wp3_templates: WP3 not installed, using empty spinner");
-                setupTemplatesSpinnerEmpty(root);
-                return;
-            }
-
-            if (root == null) {
-                //Log.e(TAG, "refresh_wp3_templates: root view is null");
-                return;
-            }
-
-            Spinner spinner = root.findViewById(R.id.templates);
-            if (spinner == null) {
-                //Log.e(TAG, "refresh_wp3_templates: Spinner R.id.templates not found");
-                return;
-            }
-
-            String cmd = "ls -1 /root/.config/wifipumpkin3/config/templates | sort";
-            //Log.d(TAG, "refresh_wp3_templates: executing chroot cmd: " + cmd);
-            String out = exe.RunAsChrootOutput(cmd);
-            //Log.d(TAG, "refresh_wp3_templates: rawOut=" + (out == null ? "null" : ("len=" + out.length())));
-
-            String trimmed = (out == null) ? "" : out.trim();
-            String outputTemplates = trimmed.isEmpty() ? "None" : "None\n" + trimmed;
-            String[] items = outputTemplates.split("\n");
-            //Log.d(TAG, "refresh_wp3_templates: itemsCount=" + items.length);
-
-            spinner.setAdapter(new ArrayAdapter<>(requireContext(), android.R.layout.simple_list_item_1, items));
-            //Log.d(TAG, "refresh_wp3_templates: adapter set");
-        } catch (Exception e) {
-            Log.e(TAG, "refresh_wp3_templates: error", e);
-            try {
-                setupTemplatesSpinnerEmpty(root);
-            } catch (Exception inner) {
-                Log.e(TAG, "refresh_wp3_templates: fallback setup failed", inner);
-            }
-        } finally {
-            Log.d(TAG, "refresh_wp3_templates: done in " + (System.currentTimeMillis() - t0) + "ms");
-        }
-    }
-
-    private void setupTemplatesSpinnerEmpty(View root) {
-        //Log.d(TAG, "setupTemplatesSpinnerEmpty: start");
-        if (root == null) {
-            //Log.e(TAG, "setupTemplatesSpinnerEmpty: root view is null");
-            return;
-        }
-        Spinner spinner = root.findViewById(R.id.templates);
-        if (spinner == null) {
-            //Log.e(TAG, "setupTemplatesSpinnerEmpty: Spinner R.id.templates not found");
-            return;
-        }
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_list_item_1, new String[]{"None"});
-        spinner.setAdapter(adapter);
-        //Log.d(TAG, "setupTemplatesSpinnerEmpty: adapter set to ['None']");
-    }
-
-    private void checkiptables() {
-        if (!isWp3Installed()) return;
-        String iptables_ver = exe.RunAsChrootOutput("iptables -V 2>/dev/null | grep iptables");
-        if (iptables_ver.equals("iptables v1.6.2")) {
-            MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(activity, R.style.DialogStyleCompat);
-            builder.setTitle("You need to upgrade iptables!");
-            builder.setMessage("We appreciate your patience for using Mana with old iptables. It can be finally upgraded.");
-            builder.setPositiveButton("Upgrade", (dialog, which) -> run_cmd("echo -ne \"\\033]0;Upgrading iptables\\007\" && clear;" +
-                    "apt-mark unhold libip* > /dev/null 2>&1 ; " +
-                    "apt-mark unhold libxtables* > /dev/null 2>&1 ; " +
-                    "apt-mark unhold iptables* > /dev/null 2>&1 ; " +
-                    "apt install iptables -y && sleep 2 && echo 'Done!"));
-            builder.setNegativeButton("Close", (dialog, which) -> {
-            });
-            builder.show();
-        }
-    }
-
-    public class HostapdFragmentWPE extends Fragment {
-        private Context context;
-        private String configFilePath;
-
-        @Override
-        public void onCreate(@Nullable Bundle savedInstanceState) {
-            super.onCreate(savedInstanceState);
-            context = getContext();
-            configFilePath = NhPaths.APP_SD_FILES_PATH + "/configs/hostapd-wpe.conf";
-        }
-
-        @Override
-        public View onCreateView(LayoutInflater inflater, ViewGroup container,
-                                 Bundle savedInstanceState) {
-            View rootView = inflater.inflate(R.layout.mana_hostapd_wpe, container, false);
-
-            Button button = rootView.findViewById(R.id.wpe_updateButton);
-            Button gencerts = rootView.findViewById(R.id.wpe_generate_certs);
-            loadOptions(rootView);
-
-            // Extracted command as a constant
-            final String GENERATE_CERTS_CMD = "cd /etc/hostapd-wpe/certs && ./bootstrap";
-
-            gencerts.setOnClickListener(v -> run_cmd(GENERATE_CERTS_CMD));
-
-            button.setOnClickListener(v -> {
-                ShellExecuter exe = new ShellExecuter();
-                File file = new File(configFilePath);
-                String source;
-                try {
-                    source = Files.asCharSource(file, StandardCharsets.UTF_8).read();
-                } catch (IOException e) {
-                    NhPaths.showMessage(context, "Failed to read the configuration file.");
-                    Log.e(TAG, "Failed to read hostapd-wpe configuration: " + configFilePath, e);
-                    return;
-                }
-
-                View view = getView();
-                if (view == null) {
-                    return;
-                }
-
-                EditText ifc = view.findViewById(R.id.wpe_ifc);
-                EditText bssid = view.findViewById(R.id.wpe_bssid);
-                EditText ssid = view.findViewById(R.id.wpe_ssid);
-                EditText channel = view.findViewById(R.id.wpe_channel);
-                EditText privatekey = view.findViewById(R.id.wpe_private_key);
-
-                source = updateConfig(source, "interface", ifc.getText().toString());
-                source = updateConfig(source, "bssid", bssid.getText().toString());
-                source = updateConfig(source, "ssid", ssid.getText().toString());
-                source = updateConfig(source, "channel", channel.getText().toString());
-                source = updateConfig(source, "private_key_passwd", privatekey.getText().toString());
-
-                exe.SaveFileContents(source, configFilePath);
-                NhPaths.showMessage(context, "Source updated");
-            });
-            return rootView;
-        }
-
-        private String updateConfig(String source, String key, String value) {
-            return source.replaceAll("(?m)^" + key + "=(.*)$", key + "=" + value);
-        }
-
-        private void loadOptions(View rootView) {
-            final EditText ifc = rootView.findViewById(R.id.wpe_ifc);
-            final EditText bssid = rootView.findViewById(R.id.wpe_bssid);
-            final EditText ssid = rootView.findViewById(R.id.wpe_ssid);
-            final EditText channel = rootView.findViewById(R.id.wpe_channel);
-            final EditText privatekey = rootView.findViewById(R.id.wpe_private_key);
-
-            new Thread(() -> {
-                ShellExecuter exe = new ShellExecuter();
-                Log.d("exe: ", configFilePath);
-                String text = exe.ReadFile_SYNC(configFilePath);
-
-                String regExpatInterface = "^interface=(.*)$";
-                Pattern patternIfc = Pattern.compile(regExpatInterface, Pattern.MULTILINE);
-                final Matcher matcherIfc = patternIfc.matcher(text);
-
-                String regExpatbssid = "^bssid=(.*)$";
-                Pattern patternBssid = Pattern.compile(regExpatbssid, Pattern.MULTILINE);
-                final Matcher matcherBssid = patternBssid.matcher(text);
-
-                String regExpatssid = "^ssid=(.*)$";
-                Pattern patternSsid = Pattern.compile(regExpatssid, Pattern.MULTILINE);
-                final Matcher matcherSsid = patternSsid.matcher(text);
-
-                String regExpatChannel = "^channel=(.*)$";
-                Pattern patternChannel = Pattern.compile(regExpatChannel, Pattern.MULTILINE);
-                final Matcher matcherChannel = patternChannel.matcher(text);
-
-                String regExpatEnablePrivateKey = "^private_key_passwd=(.*)$";
-                Pattern patternEnablePrivateKey = Pattern.compile(regExpatEnablePrivateKey, Pattern.MULTILINE);
-                final Matcher matcherPrivateKey = patternEnablePrivateKey.matcher(text);
-
-                ifc.post(() -> {
-                /*
-                 * Interface
-                 */
-                    if (matcherIfc.find()) {
-                        String ifcValue = matcherIfc.group(1);
-                        ifc.setText(ifcValue);
-                    }
-                /*
-                 * bssid
-                 */
-                    if (matcherBssid.find()) {
-                        String bssidVal = matcherBssid.group(1);
-                        bssid.setText(bssidVal);
-                    }
-                /*
-                 * ssid
-                 */
-                    if (matcherSsid.find()) {
-                        String ssidVal = matcherSsid.group(1);
-                        ssid.setText(ssidVal);
-                    }
-                /*
-                 * channel
-                 */
-                    if (matcherChannel.find()) {
-                        String channelVal = matcherChannel.group(1);
-                        channel.setText(channelVal);
-                    }
-                /*
-                 * Private Key File
-                 */
-                    if (matcherPrivateKey.find()) {
-                        String PrivateKeyVal = matcherPrivateKey.group(1);
-                        privatekey.setText(PrivateKeyVal);
-                    }
-                });
-            }).start();
-        }
+        wireTemplateSelection();
+        wirePreviewToggle();
+        probeAll();
     }
 
     @Override
     public void onResume() {
         super.onResume();
-        Log.d(TAG, "onResume");
-        refresh_wp3_templates(getView());
+        if (firstResume) {
+            firstResume = false;
+            return;
+        }
+        // Back from the Kali terminal: re-read everything the session may have changed
+        if (wp3Monitor != null) wp3Monitor.refresh();
+        if (wp3Installed) refreshTemplates();
+        else probeInstalled();
     }
 
-    public static class DhcpdFragment extends Fragment {
-        final ShellExecuter exe = new ShellExecuter();
-        private Context context;
-        private String configFilePath;
-
-        @Override
-        public void onCreate(@Nullable Bundle savedInstanceState) {
-            super.onCreate(savedInstanceState);
-            context = getContext();
-            configFilePath = NhPaths.CHROOT_PATH() + "/etc/dhcp/dhcpd.conf";
+    @Override
+    public void onDestroyView() {
+        if (mainHandler != null) {
+            mainHandler.removeCallbacksAndMessages(null);
+            mainHandler = null;
         }
+        binding = null;
+        super.onDestroyView();
+    }
 
-        @Override
-        public View onCreateView(LayoutInflater inflater, ViewGroup container,
-                                 Bundle savedInstanceState) {
-            final View rootView = inflater.inflate(R.layout.source_short, container, false);
+    // ---- real state ----
 
-            String description = getResources().getString(R.string.mana_dhcpd);
-            TextView desc = rootView.findViewById(R.id.description);
-            desc.setText(description);
-
-            EditText source = rootView.findViewById(R.id.source);
-            exe.ReadFile_ASYNC(configFilePath, source);
-            Button button = rootView.findViewById(R.id.update);
-            button.setOnClickListener(v -> {
-                boolean isSaved = exe.SaveFileContents(source.getText().toString(), configFilePath);
-                if (isSaved) {
-                    NhPaths.showMessage(context, "Source updated");
-                } else {
-                    NhPaths.showMessage(context, "Source not updated");
-                }
-            });
-            return rootView;
+    /** The whole run bar and status card follow the probe, never button text. */
+    private void renderRunState(ServiceStatus status) {
+        if (binding == null) return;
+        wp3Running = status == ServiceStatus.ON;
+        binding.wp3ServiceStatus.setStatus(toTechStatus(status));
+        if (wp3Running) {
+            startHandedOff = false;
+            binding.runbar.setRunLabel(R.string.Stop);
+            binding.runbar.setRunEnabled(true);
+            binding.runbar.setStatus(TechStatus.RUNNING);
+        } else {
+            binding.runbar.setRunLabel(R.string.Start);
+            // a dead probe must not lock the button: ERROR/UNKNOWN re-enable so the user can retry
+            binding.runbar.setRunEnabled(!startHandedOff
+                    || status == ServiceStatus.ERROR
+                    || status == ServiceStatus.UNKNOWN);
+            if (startHandedOff) {
+                // handed to the terminal, probe has not seen the process yet
+                binding.runbar.setStatus(TechStatus.UNKNOWN, getString(R.string.nh_wp3_starting_status));
+            } else {
+                binding.runbar.setStatus(toTechStatus(status));
+            }
         }
     }
 
-    public static class DnsspoofFragment extends Fragment {
-        private Context context;
-        private String configFilePath;
-        final ShellExecuter exe = new ShellExecuter();
-
-        @Override
-        public void onCreate(@Nullable Bundle savedInstanceState) {
-            super.onCreate(savedInstanceState);
-            context = getContext();
-            configFilePath = NhPaths.CHROOT_PATH() + "/etc/mana-toolkit/dnsspoof.conf";
+    private static TechStatus toTechStatus(ServiceStatus status) {
+        switch (status) {
+            case ON: return TechStatus.RUNNING;    // a running attack reads as Running, not On
+            case OFF: return TechStatus.OFF;
+            case ERROR: return TechStatus.ERROR;
+            default: return TechStatus.UNKNOWN;
         }
+    }
 
-        @Override
-        public View onCreateView(LayoutInflater inflater, ViewGroup container,
-                                 Bundle savedInstanceState) {
-            View rootView = inflater.inflate(R.layout.source_short, container, false);
-            String description = getResources().getString(R.string.mana_dnsspoof);
-            TextView desc = rootView.findViewById(R.id.description);
-            desc.setText(description);
+    private void onRunTapped() {
+        if (binding == null) return;
+        if (wp3Running) stopWp3();
+        else startWp3();
+    }
 
-            EditText source = rootView.findViewById(R.id.source);
-            exe.ReadFile_ASYNC(configFilePath, source);
+    private void scheduleProbeRetry() {
+        Handler handler = mainHandler;
+        ServiceProbe.Monitor monitor = wp3Monitor;
+        if (handler == null || monitor == null) return;
+        handler.postDelayed(() -> {
+            if (binding != null) monitor.refresh();
+        }, PROBE_RETRY_MS);
+    }
 
-            Button button = rootView.findViewById(R.id.update);
-            button.setOnClickListener(v -> {
-                if (getView() == null) {
+    // ---- start: settings via RootCommand, then the terminal handoff ----
+
+    private void startWp3() {
+        if (binding == null) return;
+        binding.runbar.setRunEnabled(false);
+        binding.runbar.setBusy(true);
+        binding.runbar.setStatusText(R.string.nh_wp3_applying_settings);
+
+        String script = NhPaths.APP_SD_FILES_PATH + "/modules/start-wp3.sh";
+        String wlan0to1 = binding.wlan0to1Toggle.isChecked() ? "1" : "0";
+        // || exit 1 chains the writes: one failed sed fails the whole run
+        String[] sedLines = {
+                "sed -i '/^APIFACE=/c\\APIFACE=" + sanitize(textOf(binding.apInterface)) + "' " + shQuote(script) + " || exit 1",
+                "sed -i '/^NETIFACE=/c\\NETIFACE=" + sanitize(textOf(binding.netInterface)) + "' " + shQuote(script) + " || exit 1",
+                "sed -i '/^SSID=/c\\SSID=\"" + sanitize(textOf(binding.ssid)) + "\"' " + shQuote(script) + " || exit 1",
+                "sed -i '/^BSSID=/c\\BSSID=" + sanitize(textOf(binding.bssid)) + "' " + shQuote(script) + " || exit 1",
+                "sed -i '/^CHANNEL=/c\\CHANNEL=" + sanitize(textOf(binding.channel)) + "' " + shQuote(script) + " || exit 1",
+                "sed -i '/^WLAN0TO1=/c\\WLAN0TO1=" + wlan0to1 + "' " + shQuote(script) + " || exit 1",
+                "sed -i '/^TEMPLATE=/c\\TEMPLATE=" + sanitize(selectedTemplateValue()) + "' " + shQuote(script) + " || exit 1",
+        };
+
+        RootCommand.run(consoleBuffer, sedLines).observe(getViewLifecycleOwner(), state -> {
+            if (state.isRunning() || binding == null) return;
+            binding.runbar.setBusy(false);
+            CommandResult result = state.result();
+            if (result != null && result.isSuccess()) {
+                consoleBuffer.append(getString(R.string.nh_wp3_settings_applied));
+                consoleBuffer.append(getString(R.string.nh_wp3_starting_note));
+                consoleBuffer.append(getString(R.string.nh_wp3_terminal_note));
+                startHandedOff = true;
+                renderRunState(ServiceStatus.OFF);    // keeps Start disabled + Starting... until the probe flips
+                handOffToKaliTerminal(this, NhPaths.makeTermTitle("Wifipumpkin3")
+                        + "bash " + shQuote(script));
+                if (wp3Monitor != null) wp3Monitor.refresh();
+                scheduleProbeRetry();
+            } else if (result != null) {
+                binding.runbar.setRunEnabled(true);
+                binding.runbar.setStatus(TechStatus.ERROR);
+                consoleBuffer.append(result.describeFailure());
+            }
+        });
+    }
+
+    private String selectedTemplateValue() {
+        return NONE_TEMPLATE.equals(selectedTemplateName) ? "" : selectedTemplateName;
+    }
+
+    // ---- stop: scoped interrupt of the script's process group ----
+
+    /**
+     * The old stop ran a blanket "pkill python3" that killed every Python on
+     * the device. Instead we interrupt only the process group(s) running
+     * start-wp3.sh — the Ctrl+C equivalent — so the script's own trap cleans
+     * up dnschef, restores iptables and removes the AP VIF.
+     */
+    private void stopWp3() {
+        if (binding == null) return;
+        binding.runbar.setRunEnabled(false);
+        binding.runbar.setBusy(true);
+        binding.runbar.setStatusText(R.string.nh_wp3_stopping_status);
+
+        String idleMsg = shQuote(getString(R.string.nh_wp3_stop_not_running));
+        String signalMsg = shQuote(getString(R.string.nh_wp3_stop_signaling));
+        String cmd = "pgs=\"$(ps -eo pgid,args 2>/dev/null | grep '[s]tart-wp3' | awk '{print $1}' | sort -u)\"; "
+                + "if [ -z \"$pgs\" ]; then echo " + idleMsg + "; else "
+                + "for pg in $pgs; do echo " + signalMsg + " $pg; "
+                + "kill -INT -\"$pg\" 2>/dev/null || kill -INT \"$pg\" 2>/dev/null; done; fi";
+
+        RootCommand.runChroot(consoleBuffer, cmd).observe(getViewLifecycleOwner(), state -> {
+            if (state.isRunning() || binding == null) return;
+            binding.runbar.setBusy(false);
+            CommandResult result = state.result();
+            if (result != null && result.isSuccess()) {
+                consoleBuffer.append(getString(R.string.nh_wp3_stopped_note));
+                if (wp3Monitor != null) wp3Monitor.refresh();
+                scheduleProbeRetry();
+            } else if (result != null) {
+                binding.runbar.setRunEnabled(true);
+                binding.runbar.setStatus(TechStatus.ERROR);
+                consoleBuffer.append(result.describeFailure());
+            }
+        });
+    }
+
+    // ---- probes ----
+
+    private void probeAll() {
+        if (wp3Monitor != null) wp3Monitor.refresh();
+        probeInstalled();
+        loadSettings();
+        probeApMode();
+        checkIptables();
+    }
+
+    /** Packages present in the chroot, or the standalone wifipumpkin3 app. */
+    private void probeInstalled() {
+        RootCommand.runChroot("[[ -f /usr/bin/wifipumpkin3 && -f /usr/bin/dnschef ]] && echo 1 || echo 0")
+                .observe(getViewLifecycleOwner(), state -> {
+                    if (state.isRunning()) return;
+                    CommandResult result = state.result();
+                    boolean installed = result != null && result.isSuccess()
+                            && result.stdout.trim().equals("1");
+                    if (!installed) installed = hasStandaloneWp3App();
+                    wp3Installed = installed;
+                    if (binding == null) return;
+                    if (installed) {
+                        refreshTemplates();
+                    } else {
+                        setTemplatesAdapter(new String[]{NONE_TEMPLATE});
+                        showSetupDialog();
+                    }
+                });
+    }
+
+    private boolean hasStandaloneWp3App() {
+        try {
+            requireActivity().getPackageManager().getPackageInfo("com.offsec.wifipumpkin3", 0);
+            return true;
+        } catch (PackageManager.NameNotFoundException | IllegalStateException ignore) {
+            return false;
+        }
+    }
+
+    /** Reads the current settings back out of start-wp3.sh, off the main thread. */
+    private void loadSettings() {
+        String script = NhPaths.APP_SD_FILES_PATH + "/modules/start-wp3.sh";
+        String cmd = "for k in APIFACE NETIFACE SSID BSSID CHANNEL WLAN0TO1; do "
+                + "grep \"^$k=\" " + shQuote(script) + " | head -n 1; done";
+        RootCommand.run(cmd).observe(getViewLifecycleOwner(), state -> {
+            if (state.isRunning() || binding == null) return;
+            CommandResult result = state.result();
+            if (result == null) return;
+            // a missing key makes the last grep exit non-zero; only a fully empty
+            // read (missing file, denied su) is a real failure
+            if (!result.isSuccess() && result.stdout.trim().isEmpty()) {
+                consoleBuffer.append(result.describeFailure());
+                return;
+            }
+            for (String line : result.stdout.split("\n")) applySettingLine(line.trim());
+        });
+    }
+
+    private void applySettingLine(String line) {
+        if (binding == null || line.isEmpty()) return;
+        if (line.startsWith("APIFACE=")) binding.apInterface.setText(line.substring(8));
+        else if (line.startsWith("NETIFACE=")) binding.netInterface.setText(line.substring(9));
+        else if (line.startsWith("SSID=")) binding.ssid.setText(stripQuotes(line.substring(5)));
+        else if (line.startsWith("BSSID=")) binding.bssid.setText(line.substring(6));
+        else if (line.startsWith("CHANNEL=")) binding.channel.setText(line.substring(8));
+        else if (line.startsWith("WLAN0TO1=")) binding.wlan0to1Toggle.setCheckedQuietly("1".equals(line.substring(9)));
+    }
+
+    private static String stripQuotes(String value) {
+        if (value.length() >= 2 && value.startsWith("\"") && value.endsWith("\"")) {
+            return value.substring(1, value.length() - 1);
+        }
+        return value;
+    }
+
+    /** wlan0 AP mode via the bundled iw (arm64 or armeabi), falling back to system iw. */
+    private void probeApMode() {
+        String iwPath;
+        String abi = Build.SUPPORTED_ABIS[0];
+        iwPath = abi.contains("arm64")
+                ? NhPaths.APP_SCRIPTS_BIN_PATH + "/iw"
+                : NhPaths.APP_SCRIPTS_BIN_PATH + "/iw-armeabi";
+        File iwFile = new File(iwPath);
+        if (!iwFile.exists() || !iwFile.canExecute()) {
+            Log.w(TAG, "Bundled iw binary not usable, falling back to system iw");
+            iwPath = "iw";
+        }
+        RootCommand.run("if " + shQuote(iwPath) + " list 2>/dev/null | grep -qF '* AP'; then echo 1; else echo 0; fi")
+                .observe(getViewLifecycleOwner(), state -> {
+                    if (state.isRunning() || binding == null) return;
+                    CommandResult result = state.result();
+                    if (result == null) return;
+                    if (result.isSuccess() && result.stdout.trim().equals("1")) {
+                        binding.wlan0ap.setStatus(TechStatus.ON, getString(R.string.wp3_ap_mode_supported));
+                    } else if (result.isSuccess()) {
+                        binding.wlan0ap.setStatus(TechStatus.OFF, getString(R.string.wp3_ap_mode_not_supported));
+                    } else {
+                        binding.wlan0ap.setStatus(TechStatus.ERROR);
+                        consoleBuffer.append(result.describeFailure());
+                    }
+                });
+    }
+
+    private void checkIptables() {
+        RootCommand.runChroot("iptables -V 2>/dev/null | grep iptables")
+                .observe(getViewLifecycleOwner(), state -> {
+                    if (state.isRunning()) return;
+                    CommandResult result = state.result();
+                    if (result != null && result.isSuccess()
+                            && result.stdout.trim().equals("iptables v1.6.2")) {
+                        showIptablesDialog();
+                    }
+                });
+    }
+
+    // ---- captive portal templates ----
+
+    private void refreshTemplates() {
+        RootCommand.runChroot("ls -1 /root/.config/wifipumpkin3/config/templates | sort")
+                .observe(getViewLifecycleOwner(), state -> {
+                    if (state.isRunning() || binding == null) return;
+                    CommandResult result = state.result();
+                    if (result == null) return;
+                    if (!result.isSuccess()) {
+                        if (wp3Installed) {
+                            consoleBuffer.append(getString(R.string.nh_wp3_templates_failed,
+                                    result.describeFailure()));
+                        }
+                        setTemplatesAdapter(new String[]{NONE_TEMPLATE});
+                        return;
+                    }
+                    List<String> names = new ArrayList<>();
+                    names.add(NONE_TEMPLATE);
+                    for (String line : result.stdout.split("\n")) {
+                        String name = line.trim();
+                        if (!name.isEmpty()) names.add(name);
+                    }
+                    setTemplatesAdapter(names.toArray(new String[0]));
+                });
+    }
+
+    private void setTemplatesAdapter(String[] items) {
+        if (binding == null) return;
+        binding.templates.setAdapter(
+                new ArrayAdapter<>(requireContext(), android.R.layout.simple_list_item_1, items));
+    }
+
+    private void wireTemplateSelection() {
+        binding.templates.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int pos, long id) {
+                if (binding == null) return;
+                String name = parent.getItemAtPosition(pos).toString();
+                selectedTemplateName = name;
+                if (NONE_TEMPLATE.equals(name)) {
+                    binding.previewToggle.setCheckedQuietly(false);
+                    binding.previewToggle.setEnabled(false);
+                    binding.previewToggle.setAlpha(DISABLED_ALPHA);
+                    binding.preView.setVisibility(View.GONE);
                     return;
                 }
-                EditText source1 = getView().findViewById(R.id.source);
-                String newSource = source1.getText().toString();
-                exe.SaveFileContents(newSource, configFilePath);
-                NhPaths.showMessage(context, "Source updated");
-            });
-            return rootView;
+                binding.previewToggle.setEnabled(true);
+                binding.previewToggle.setAlpha(1f);
+                String base = NhPaths.CHROOT_PATH() + "/usr/share/wifipumpkin3/config/templates/" + name;
+                String previewPath = base + "/preview.png";
+                Bitmap bitmap = BitmapFactory.decodeFile(previewPath);
+                if (bitmap == null) {
+                    NhPaths.showMessage(requireContext(), getString(R.string.nh_wp3_preview_unavailable));
+                }
+                binding.previewTemplate.setImageBitmap(bitmap);
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+            }
+        });
+    }
+
+    private void wirePreviewToggle() {
+        binding.previewToggle.setOnCheckedChangeListener((row, checked) -> {
+            if (binding == null) return;
+            if (checked && NONE_TEMPLATE.equals(selectedTemplateName)) {
+                binding.previewToggle.setCheckedQuietly(false);
+                return;
+            }
+            binding.preView.setVisibility(checked ? View.VISIBLE : View.GONE);
+        });
+    }
+
+    /** Installs a portal template from a zip, mirroring the legacy terminal flow. */
+    private void installTemplateZip(String filePath) {
+        RootCommand.runChroot("unzip -Z1 " + shQuote(filePath) + " | grep .py | awk -F'.' '{print $1}'")
+                .observe(getViewLifecycleOwner(), state -> {
+                    if (state.isRunning()) return;
+                    CommandResult result = state.result();
+                    if (result == null) return;
+                    if (!result.isSuccess()) {
+                        consoleBuffer.append(result.describeFailure());
+                        return;
+                    }
+                    String filePy = result.stdout.trim();
+                    if (filePy.contains("\n")) filePy = filePy.split("\n")[0].trim();
+                    if (filePy.isEmpty()) {
+                        consoleBuffer.append(getString(R.string.nh_wp3_zip_no_python));
+                        return;
+                    }
+                    handOffToKaliTerminal(this, "wifipumpkin3 -x \"use misc.custom_captiveflask; install "
+                            + filePy + " " + shQuote(filePath) + "; back; exit\";"
+                            + "cp -r /root/.config/wifipumpkin3/config/templates/" + filePy
+                            + " /usr/share/wifipumpkin3/config/templates/; exit");
+                });
+    }
+
+    // ---- setup, update, dialogs ----
+
+    private void showSetupDialog() {
+        if (!isAdded()) return;
+        new MaterialAlertDialogBuilder(requireActivity(), R.style.DialogStyleCompat)
+                .setTitle(R.string.nh_wp3_setup_title)
+                .setMessage(R.string.nh_wp3_setup_message)
+                .setPositiveButton(R.string.nh_wp3_setup_install, (dialog, which) -> RunSetup())
+                .show();
+    }
+
+    private void showIptablesDialog() {
+        if (!isAdded()) return;
+        new MaterialAlertDialogBuilder(requireActivity(), R.style.DialogStyleCompat)
+                .setTitle(R.string.nh_wp3_iptables_title)
+                .setMessage(R.string.nh_wp3_iptables_message)
+                .setPositiveButton(R.string.nh_wp3_iptables_upgrade, (dialog, which) ->
+                        handOffToKaliTerminal(this, NhPaths.makeTermTitle("Upgrading iptables")
+                                + "apt-mark unhold libip* > /dev/null 2>&1 ; "
+                                + "apt-mark unhold libxtables* > /dev/null 2>&1 ; "
+                                + "apt-mark unhold iptables* > /dev/null 2>&1 ; "
+                                + "apt install iptables -y && sleep 2 && echo 'Done!"))
+                .setNegativeButton(R.string.vnc_close_button, (dialog, which) -> {
+                })
+                .show();
+    }
+
+    public void RunSetup() {
+        handOffToKaliTerminal(this, NhPaths.makeTermTitle("Wifipumpkin3 Setup")
+                + "apt update && apt install wifipumpkin3 dnschef xtables-addons-common -y; wp3; "
+                + "if [ -d /sdcard/nh_files/templates ];then cd /sdcard/nh_files/templates; for file in *; do wp3 -x \"use misc.custom_captiveflask; install `echo \"${file%%.*}\"` $file; back; exit\"; done; "
+                + "cp -r /root/.config/wifipumpkin3/config/templates/* /usr/share/wifipumpkin3/config/templates/; else echo 'No templates directory in /sdcard/nh_files'; fi; "
+                + "update-alternatives --set iptables /usr/sbin/iptables-legacy; iptables-save | grep -v \"bpf\" > /sdcard/iptables-default; if ! grep -B1 \"# Completed\" /sdcard/iptables-default | head -n1 | grep -q \"COMMIT\"; then sed -i '/^# Completed/i COMMIT' /sdcard/iptables-default; fi; exit");
+    }
+
+    public void RunUpdate() {
+        handOffToKaliTerminal(this, NhPaths.makeTermTitle("Wifipumpkin3 Update")
+                + "apt update && apt install wifipumpkin3 dnschef xtables-addons-common -y; "
+                + "if [ -d /sdcard/nh_files/templates ];then cd /sdcard/nh_files/templates; for file in *; do wp3 -x \"use misc.custom_captiveflask; install `echo \"${file%%.*}\"` $file; back; exit\"; done; "
+                + "cp -r /root/.config/wifipumpkin3/config/templates/* /usr/share/wifipumpkin3/config/templates/; else echo 'No templates directory in /sdcard/nh_files'; fi; "
+                + "update-alternatives --set iptables /usr/sbin/iptables-legacy; iptables-save | grep -v \"bpf\" > /sdcard/iptables-default;  if ! grep -B1 \"# Completed\" /sdcard/iptables-default | head -n1 | grep -q \"COMMIT\"; then sed -i '/^# Completed/i COMMIT' /sdcard/iptables-default; fi; exit");
+    }
+
+    // ---- terminal handoff ----
+
+    /** Routes a command to the external Kali terminal (legacy run_cmd path). */
+    private static void handOffToKaliTerminal(Fragment fragment, String cmd) {
+        Activity activity = fragment.getActivity();
+        if (activity == null) return;
+        try {
+            activity.startActivity(Bridge.createExecuteIntent(
+                    "/data/data/com.offsec.nhterm/files/usr/bin/kali", cmd));
+        } catch (Exception e) {
+            Log.e(TAG, "Could not launch the Kali terminal", e);
+            NhPaths.showMessage(activity, activity.getString(R.string.nh_wp3_terminal_missing));
         }
     }
 
-    ////
-    // Bridge side functions
-    ////
+    private static String textOf(EditText field) {
+        return field.getText().toString();
+    }
 
-    public void run_cmd(String cmd) {
-        Intent intent = Bridge.createExecuteIntent("/data/data/com.offsec.nhterm/files/usr/bin/kali", cmd);
-        activity.startActivity(intent);
+    /**
+     * hostapd-wpe editor. Read and the regex save both run through RootCommand;
+     * the save writes via a quoted heredoc like the legacy ShellExecuter path.
+     */
+    public static class HostapdFragmentWPE extends Fragment {
+        @Nullable
+        private ManaHostapdWpeBinding binding;
+        @Nullable
+        private String configSource;    // last loaded text; null until read
+
+        @Nullable
+        @Override
+        public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+                                 @Nullable Bundle savedInstanceState) {
+            binding = ManaHostapdWpeBinding.inflate(inflater, container, false);
+            return binding.getRoot();
+        }
+
+        @Override
+        public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+            super.onViewCreated(view, savedInstanceState);
+            final String configFilePath = NhPaths.APP_SD_FILES_PATH + "/configs/hostapd-wpe.conf";
+            loadOptions(configFilePath);
+            binding.wpeGenerateCerts.setOnClickListener(v ->
+                    handOffToKaliTerminal(this, GENERATE_CERTS_CMD));
+            binding.wpeUpdateButton.setOnClickListener(v -> saveConfig(configFilePath));
+        }
+
+        @Override
+        public void onDestroyView() {
+            binding = null;
+            super.onDestroyView();
+        }
+
+        private void loadOptions(String path) {
+            RootCommand.run("cat " + shQuote(path)).observe(getViewLifecycleOwner(), state -> {
+                if (state.isRunning() || binding == null) return;
+                CommandResult result = state.result();
+                if (result == null) return;
+                if (!result.isSuccess()) {
+                    NhPaths.showMessage(requireContext(), getString(R.string.nh_wp3_read_failed));
+                    Log.e(TAG, "Failed to read hostapd-wpe configuration: " + path);
+                    return;
+                }
+                configSource = result.stdout;
+                binding.wpeIfc.setText(configValue(result.stdout, "interface"));
+                binding.wpeBssid.setText(configValue(result.stdout, "bssid"));
+                binding.wpeSsid.setText(configValue(result.stdout, "ssid"));
+                binding.wpeChannel.setText(configValue(result.stdout, "channel"));
+                binding.wpePrivateKey.setText(configValue(result.stdout, "private_key_passwd"));
+            });
+        }
+
+        private void saveConfig(String path) {
+            ManaHostapdWpeBinding b = binding;
+            String source = configSource;
+            if (b == null || source == null) {
+                NhPaths.showMessage(requireContext(), getString(R.string.nh_wp3_read_failed));
+                return;
+            }
+            source = updateConfig(source, "interface", textOf(b.wpeIfc));
+            source = updateConfig(source, "bssid", textOf(b.wpeBssid));
+            source = updateConfig(source, "ssid", textOf(b.wpeSsid));
+            source = updateConfig(source, "channel", textOf(b.wpeChannel));
+            source = updateConfig(source, "private_key_passwd", textOf(b.wpePrivateKey));
+            final String updated = source;
+            RootCommand.run(writeHeredoc(path, updated)).observe(getViewLifecycleOwner(), state -> {
+                if (state.isRunning() || binding == null) return;
+                CommandResult result = state.result();
+                if (result == null) return;
+                if (result.isSuccess()) {
+                    configSource = updated;
+                    NhPaths.showMessage(requireContext(), getString(R.string.nh_wp3_source_updated));
+                } else {
+                    NhPaths.showMessage(requireContext(), getString(R.string.nh_wp3_source_not_updated));
+                    Log.e(TAG, "Failed to save hostapd-wpe configuration: " + path
+                            + " " + result.describeFailure());
+                }
+            });
+        }
+    }
+
+    /** Reads one "key=value" line out of a config file body. */
+    private static String configValue(String text, String key) {
+        Matcher matcher = Pattern.compile("^" + key + "=(.*)$", Pattern.MULTILINE).matcher(text);
+        return matcher.find() ? matcher.group(1) : "";
+    }
+
+    /** Replaces (not inserts) one "key=value" line, quoting the replacement. */
+    private static String updateConfig(String source, String key, String value) {
+        return source.replaceAll("(?m)^" + key + "=(.*)$",
+                Matcher.quoteReplacement(key + "=" + value));
+    }
+
+    /** Root-side file write with a quoted heredoc, like the legacy SaveFileContents. */
+    private static String writeHeredoc(String path, String contents) {
+        return "cat > " + shQuote(path) + " <<'" + HEREDOC_MARK + "'\n" + contents + "\n" + HEREDOC_MARK;
+    }
+
+    /**
+     * Shared body for the raw config editors: description line, monospace
+     * editor, save through RootCommand. Read failures surface as a message,
+     * never as a silent empty editor.
+     */
+    private abstract static class SourceEditorFragment extends Fragment {
+        @Nullable
+        protected SourceShortBinding binding;
+
+        protected abstract int descriptionRes();
+
+        protected abstract String configPath();
+
+        @Nullable
+        @Override
+        public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+                                 @Nullable Bundle savedInstanceState) {
+            binding = SourceShortBinding.inflate(inflater, container, false);
+            return binding.getRoot();
+        }
+
+        @Override
+        public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+            super.onViewCreated(view, savedInstanceState);
+            binding.description.setText(descriptionRes());
+            loadSource();
+            binding.update.setOnClickListener(v -> saveSource());
+        }
+
+        @Override
+        public void onDestroyView() {
+            binding = null;
+            super.onDestroyView();
+        }
+
+        private void loadSource() {
+            RootCommand.run("cat " + shQuote(configPath())).observe(getViewLifecycleOwner(), state -> {
+                if (state.isRunning() || binding == null) return;
+                CommandResult result = state.result();
+                if (result == null) return;
+                if (result.isSuccess()) {
+                    binding.source.setText(result.stdout);
+                } else {
+                    NhPaths.showMessage(requireContext(), getString(R.string.nh_wp3_read_failed));
+                    Log.e(TAG, "Failed to read " + configPath());
+                }
+            });
+        }
+
+        private void saveSource() {
+            SourceShortBinding b = binding;
+            if (b == null) return;
+            final String contents = b.source.getText().toString();
+            RootCommand.run(writeHeredoc(configPath(), contents))
+                    .observe(getViewLifecycleOwner(), state -> {
+                        if (state.isRunning() || binding == null) return;
+                        CommandResult result = state.result();
+                        if (result == null) return;
+                        if (result.isSuccess()) {
+                            NhPaths.showMessage(requireContext(), getString(R.string.nh_wp3_source_updated));
+                        } else {
+                            NhPaths.showMessage(requireContext(), getString(R.string.nh_wp3_source_not_updated));
+                            Log.e(TAG, "Failed to save " + configPath() + " " + result.describeFailure());
+                        }
+                    });
+        }
+    }
+
+    public static class DhcpdFragment extends SourceEditorFragment {
+        @Override
+        protected int descriptionRes() {
+            return R.string.mana_dhcpd;
+        }
+
+        @Override
+        protected String configPath() {
+            return NhPaths.CHROOT_PATH() + "/etc/dhcp/dhcpd.conf";
+        }
+    }
+
+    public static class DnsspoofFragment extends SourceEditorFragment {
+        @Override
+        protected int descriptionRes() {
+            return R.string.mana_dnsspoof;
+        }
+
+        @Override
+        protected String configPath() {
+            return NhPaths.CHROOT_PATH() + "/etc/mana-toolkit/dnsspoof.conf";
+        }
     }
 }
