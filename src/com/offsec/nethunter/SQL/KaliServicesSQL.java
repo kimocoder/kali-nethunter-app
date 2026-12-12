@@ -35,14 +35,14 @@ public class KaliServicesSQL extends SQLiteOpenHelper {
 		COLUMNS.add("RunOnChrootStart");
 	}
 	private static final String[][] kaliserviceData = {
-			{"1", "APACHE2", "service apache2 start", "service apache2 stop", "apache2", "0"},
-			{"2", "BLUETOOTH", "service bluetooth start", "service bluetooth stop", "bluetoothd", "0"},
-			{"3", "DBUS", "service dbus start", "service dbus stop", "dbus-daemon", "0"},
-			{"4", "DNSMASQ", "service dnsmasq start", "service dnsmasq stop", "dnsmasq", "0"},
-			{"5", "GPSD", "service gpsd start", "service gpsd stop", "gpsd", "0"},
-			{"6", "POSTGRESQL", "service postgresql start", "service postgresql stop", "postgres", "0"},
+			{"1", "Apache", "service apache2 start", "service apache2 stop", "apache2", "0"},
+			{"2", "Bluetooth", "service bluetooth start", "service bluetooth stop", "bluetoothd", "0"},
+			{"3", "DBus", "service dbus start", "service dbus stop", "dbus-daemon", "0"},
+			{"4", "DNSmasq", "service dnsmasq start", "service dnsmasq stop", "dnsmasq", "0"},
+			{"5", "GPSd", "service gpsd start", "service gpsd stop", "gpsd", "0"},
+			{"6", "PostgreSQL", "service postgresql start", "service postgresql stop", "postgres", "0"},
 			{"7", "SSH", "service ssh start", "service ssh stop", "sshd", "0"},
-			{"8", "NETWORKING", "service networking start", "service networking stop", "networking", "0"},
+			{"8", "Networking", "service networking start", "service networking stop", "networking", "0"},
 	};
 
 	public static synchronized KaliServicesSQL getInstance(Context context) {
@@ -91,6 +91,10 @@ public class KaliServicesSQL extends SQLiteOpenHelper {
 	// or edited. Future bumps: add per-version steps here (plain ALTER TABLE
 	// ADD COLUMN when the bump only adds columns); safeRecreate is the
 	// backstop that keeps an unhandled bump from wiping the table.
+	// Seed names were ALL CAPS until 2026-12; they are proper case now
+	// (STYLE.md sentence-case law). Seeds only reach fresh databases —
+	// onCreate and resetData — so no version bump and no migration rewrites
+	// what an install already shows.
 	@Override
 	public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
 		DbMigrations.safeRecreate(db, TABLE_NAME, createTableSql(), COLUMNS);
