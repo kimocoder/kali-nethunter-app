@@ -35,4 +35,18 @@
     <!-- Kernel flasher: console band height between the scroller and run bar -->
     <dimen name="nh_kernel_console_height">96dp</dimen>
     <!-- END AGENT:s-kernel -->
+
+<!-- AGENT:s-watchverify -->
+    <!-- Round screen: fixed-height consoles that had no watch override, capped
+          to the console budget (SPEC/WATCH.md 48–120dp) so they cannot eat the
+          ~233dp usable circle; phone values stay in values/dimens.xml.
+          Found by tools/watch_twin_check.py. -->
+    <dimen name="nh_wh_console_height">120dp</dimen>
+    <dimen name="nh_cancar_console_height">120dp</dimen>
+    <dimen name="nh_ui_gallery_console_height">120dp</dimen>
+    <dimen name="nh_usb_console_height">120dp</dimen>
+    <dimen name="nh_set_console_height">120dp</dimen>
+    <dimen name="nh_settings_console_height">120dp</dimen>
+    <dimen name="nh_btmain_console_height">120dp</dimen>
+    <!-- END AGENT:s-watchverify -->
 </resources>
