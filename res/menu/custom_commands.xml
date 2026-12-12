@@ -1,28 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Custom Commands options: search stays; the legacy Add/Delete/Move button
+     row moved to the run bar (Add) and this menu (Delete/Move). -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item android:id="@+id/f_customcommands_action_search"
         android:icon="@drawable/ic_search_black_24dp"
-        android:title="Search"
-        app:showAsAction="always"
-        app:actionViewClass="androidx.appcompat.widget.SearchView"/>
+        android:title="@string/nh_ccmd_menu_search"
+        app:actionViewClass="androidx.appcompat.widget.SearchView"
+        app:showAsAction="always" />
 
     <group
         android:id="@+id/f_customcommands_menu_group1">
         <item
-            android:id="@+id/f_customcommands_menu_backupDB"
+            android:id="@+id/f_customcommands_menu_deleteItems"
             android:orderInCategory="100"
-            android:title="Backup DB"
+            android:title="@string/nh_ccmd_menu_delete"
             app:showAsAction="never" />
         <item
-            android:id="@+id/f_customcommands_menu_restoreDB"
+            android:id="@+id/f_customcommands_menu_moveItem"
             android:orderInCategory="100"
-            android:title="Restore DB"
+            android:title="@string/nh_ccmd_menu_move"
+            app:showAsAction="never" />
+        <item
+            android:id="@+id/f_customcommands_menu_backupRestore"
+            android:orderInCategory="100"
+            android:title="@string/nh_ccmd_menu_backup_restore"
             app:showAsAction="never" />
         <item
             android:id="@+id/f_customcommands_menu_ResetToDefault"
             android:orderInCategory="100"
-            android:title="Reset to Default"
+            android:title="@string/nh_ccmd_menu_reset"
             app:showAsAction="never" />
     </group>
 

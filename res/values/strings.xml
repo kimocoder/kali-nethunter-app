@@ -1383,8 +1383,8 @@
     <string name="can_advanced_options">Advanced options</string>
     <string name="can_elm327_relay_configuration">ELM327 relay configuration</string>
     <string name="can_no_options_for_module">No options available for this module.</string>
-    <string name="customcommands_full_path_db_restore">Full path of the db file from where you want to restore:</string>
-    <string name="customcommands_full_path_db_save">Full path to where you want to save the database:</string>
+    <!-- customcommands_full_path_db_* removed with the backup/restore dialog
+         clones; TechListDialogs.backupRestore carries the copy now. -->
     <string name="usb_no_usb_function_enabled">No USB function is currently enabled</string>
     <string name="usb_no_image_mounted">No image is mounted.</string>
     <string name="usb_linux_file_cd_storage_gadget">Linux File-CD/Stor gadget (kernel default)</string>
@@ -1662,4 +1662,48 @@
         <item>[ 0.999 ] copy action is on the toolbar and the row below</item>
     </string-array>
     <!-- END AGENT:foundation-components -->
+
+    <!-- AGENT:s-customcommands -->
+    <!-- Custom Commands screen (issue #415 rebuild on Tech components) -->
+    <string name="nh_ccmd_menu_search">Search</string>
+    <string name="nh_ccmd_search_hint">Search commands</string>
+    <string name="nh_ccmd_status_lastrun">Last run</string>
+    <string name="nh_ccmd_lastrun_none">None yet</string>
+    <string name="nh_ccmd_lastrun_running">Running in background</string>
+    <string name="nh_ccmd_lastrun_success">Succeeded</string>
+    <string name="nh_ccmd_lastrun_failed">Failed (exit %1$d)</string>
+    <string name="nh_ccmd_row_success">Succeeded</string>
+    <string name="nh_ccmd_row_failed">Failed</string>
+    <string name="nh_ccmd_row_boot">Boot</string>
+    <string name="nh_ccmd_empty_title">No commands</string>
+    <string name="nh_ccmd_empty_detail">Add a command below or restore a backup to get started.</string>
+    <string name="nh_ccmd_empty_search_title">No matches</string>
+    <string name="nh_ccmd_empty_search_detail">No commands match your search.</string>
+    <string name="nh_ccmd_field_label">Label</string>
+    <string name="nh_ccmd_field_label_hint">Update Kali metapackages</string>
+    <string name="nh_ccmd_field_command">Command</string>
+    <string name="nh_ccmd_field_command_hint">apt update &amp;&amp; apt -y upgrade</string>
+    <string name="nh_ccmd_field_env">Runtime environment</string>
+    <string name="nh_ccmd_field_mode">Execution mode</string>
+    <string name="nh_ccmd_field_run_on_boot">Run on boot</string>
+    <string name="nh_ccmd_field_insert_at">Insert at</string>
+    <string name="nh_ccmd_field_relative_to">Relative to</string>
+    <string name="nh_ccmd_insert_top">Top</string>
+    <string name="nh_ccmd_insert_bottom">Bottom</string>
+    <string name="nh_ccmd_insert_before">Before</string>
+    <string name="nh_ccmd_insert_after">After</string>
+    <string name="nh_ccmd_error_required">Label and command cannot be empty.</string>
+    <string name="nh_ccmd_menu_delete">Delete commands</string>
+    <string name="nh_ccmd_menu_move">Move commands</string>
+    <string name="nh_ccmd_menu_backup_restore">Backup and restore</string>
+    <string name="nh_ccmd_menu_reset">Reset to default</string>
+    <string name="nh_ccmd_reset_confirm_title">Reset commands</string>
+    <string name="nh_ccmd_reset_confirm_message">Your custom commands are removed and the default list is restored.</string>
+    <string name="nh_ccmd_reset">Reset</string>
+    <string name="nh_ccmd_deleted">Removed %1$d commands.</string>
+    <string name="nh_ccmd_backup_done">Database backed up to %1$s</string>
+    <string name="nh_ccmd_restore_done">Database restored from %1$s</string>
+    <string name="nh_ccmd_backup_failed_title">Backup failed</string>
+    <string name="nh_ccmd_restore_failed_title">Restore failed</string>
+    <!-- END AGENT:s-customcommands -->
 </resources>
