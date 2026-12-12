@@ -2,9 +2,6 @@
 <resources>
     <item name="blue" type="color">#A7FFEB</item>
     <item name="darkTitle" type="color">#444</item>
-    <item name="colorPrimary" type="color">#37474F</item>
-    <item name="colorPrimaryDark" type="color">#21272B</item>
-    <item name="textColor" type="color">#FFFFFF</item>
     <item name="orange" type="color">#FF9800</item>
     <item name="light_red" type="color">#FFCDD2</item>
     <item name="terminal_line_selected" type="color">#FFCC80</item>

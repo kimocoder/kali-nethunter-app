@@ -31,10 +31,10 @@ def add_ref(rtype, name):
     if name and re.fullmatch(r'[A-Za-z0-9_.]+', name):
         refs[rtype].add(name)
 
-VAL_FILES = ['res/values/attrs.xml','res/values/colors.xml','res/values/config.xml',
+VAL_FILES = ['res/values/attrs.xml','res/values/colors.xml',
              'res/values/dimens.xml','res/values/ic_launcher_background.xml',
              'res/values/ids.xml','res/values/strings_dialog_terminal_theme.xml',
-             'res/values/strings_terminal.xml','res/values/strings_wifi.xml',
+             'res/values/strings_wifi.xml',
              'res/values/strings.xml','res/values/styles_wifi.xml','res/values/styles.xml']
 TAG2TYPE = {'string':'string','string-array':'array','integer-array':'array',
             'plurals':'plurals','color':'color','dimen':'dimen',
