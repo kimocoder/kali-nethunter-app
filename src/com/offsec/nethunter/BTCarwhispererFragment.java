@@ -1,304 +1,462 @@
 package com.offsec.nethunter;
 
 import android.app.Activity;
-import android.content.Context;
 import android.content.Intent;
 import android.media.AudioAttributes;
 import android.media.AudioFormat;
-import android.media.AudioTrack;
 import android.media.AudioManager;
+import android.media.AudioTrack;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
-import android.widget.Button;
 import android.widget.EditText;
-import android.widget.ImageButton;
-import android.widget.Spinner;
-import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.lifecycle.LiveData;
 
+import com.google.android.material.textfield.TextInputLayout;
+import com.offsec.nethunter.command.CommandConsoleBuffer;
+import com.offsec.nethunter.command.CommandResult;
+import com.offsec.nethunter.command.CommandState;
+import com.offsec.nethunter.command.OwnedProcess;
+import com.offsec.nethunter.command.RootCommand;
+import com.offsec.nethunter.command.ServiceProbe;
+import com.offsec.nethunter.command.ServiceStatus;
+import com.offsec.nethunter.components.TechStatus;
+import com.offsec.nethunter.databinding.BtCarwhispererBinding;
 import com.offsec.nethunter.utils.NhPaths;
-import com.offsec.nethunter.utils.ShellExecuter;
 
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.file.Files;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.Locale;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-// Carwhisperer tab of the Bluetooth arsenal: listen/inject BT audio and TTS
-// generation.
+// Carwhisperer tab of the Bluetooth arsenal: listen/inject BT audio, TTS
+// generation and raw AudioTrack playback. Launch/inject still route to the
+// NetHunter terminal (they are interactive tools); espeak and the kill action
+// run as RootCommands, and TTS success is verified against the written file
+// instead of being toasted optimistically.
 public class BTCarwhispererFragment extends BTShared {
-    private Context context;
-    private String selected_mode;
-    final ShellExecuter exe = new ShellExecuter();
+
     private static final String TTS_DIRECTORY = NhPaths.SD_PATH + "/nh_files/CarWhisperer/TTS";
     private static final String TTS_TEMP_FILE = "/root/tts_output.wav";
+    private static final String RECORDED_FILE = NhPaths.SD_PATH + "/nh_files/CarWhisperer/rec.raw";
+    private static final int SAMPLE_RATE = 22000;
+    private static final int MODE_LISTEN = 0;
+    private static final int MODE_INJECT = 1;
+
+    // Screen-scoped singletons: the console, the current TTS run and playback
+    // outlive view recreation (rotation, tab revisits), like ServiceProbe's
+    // shared monitors.
+    private static final CommandConsoleBuffer CONSOLE = new CommandConsoleBuffer();
+    private static final ExecutorService PLAYBACK = Executors.newSingleThreadExecutor(r -> {
+        Thread thread = new Thread(r, "btcw-playback");
+        thread.setDaemon(true);
+        return thread;
+    });
+    private static volatile AudioTrack playbackTrack;      // guarded by the track itself
+    private static volatile boolean playbackRunning;
+    private static LiveData<CommandState> ttsRun;
+    private static volatile boolean ttsReported;           // one-shot completion guard
+    private static volatile String ttsOutputFile;          // file the last run claims to have written
+
+    private BtCarwhispererBinding binding;
+    private int cwMode = MODE_LISTEN;
 
     // Register activity result launcher for picking audio files
     private final ActivityResultLauncher<Intent> audioPickerLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
-                if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null && getView() != null) {
-                    Intent data = result.getData();
-                    Uri uri = data.getData();
-                    if (uri != null) {
-                        String filePath = uri.getPath();
-                        if (filePath != null) {
-                            filePath = filePath.replace("/document/primary:", NhPaths.SD_PATH);
-                            EditText injectfilename = getView().findViewById(R.id.injectfilename);
-                            if (injectfilename != null) injectfilename.setText(filePath);
-                        }
-                    }
-                }
+                if (result.getResultCode() != Activity.RESULT_OK || result.getData() == null) return;
+                Uri uri = result.getData().getData();
+                String filePath = uri == null ? null : uri.getPath();
+                BtCarwhispererBinding b = binding;
+                if (filePath == null || b == null) return;
+                filePath = filePath.replace("/document/primary:", NhPaths.SD_PATH);
+                b.cwInjectFile.setText(filePath);
             });
 
+    @Nullable
     @Override
-    public void onCreate(@Nullable Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        context = getContext();
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+        binding = BtCarwhispererBinding.inflate(inflater, container, false);
+        return binding.getRoot();
     }
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
-                             Bundle savedInstanceState) {
-        View rootView = inflater.inflate(R.layout.bt_carwhisperer, container, false);
-        // TTS Fields
-        final Spinner ttsDropdown = rootView.findViewById(R.id.tts_message_dropdown);
-        Spinner ttsVoiceSpinner = rootView.findViewById(R.id.tts_voice_spinner);
-        Spinner ttsSpeedSpinner = rootView.findViewById(R.id.tts_speed_spinner);
-        final EditText ttsInput = rootView.findViewById(R.id.tts_input);
-        final Button ttsGenerate = rootView.findViewById(R.id.generate_tts);
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        RootCommand.init(requireContext());
 
-        // Hide the TTS input field by default
-        ttsInput.setVisibility(View.GONE);
-
-        // Create TTS output directory
-        new File(TTS_DIRECTORY).mkdirs();
-
-        // Selected iface
-        final EditText cw_interface = rootView.findViewById(R.id.hci_interface);
-
-        // Target address
-        final EditText cw_address = rootView.findViewById(R.id.hci_address);
-
-        // Set target
-        Button SetTarget = rootView.findViewById(R.id.set_target);
-        SetTarget.setOnClickListener( v -> {
-            String selected_address = PreferencesData.getString(context, "selected_address", "");
-            cw_address.setText(selected_address);
+        binding.cwConsoleEmpty.setDetail(getString(R.string.nh_btcw_console_empty_detail));
+        binding.cwConsole.attachTo(CONSOLE);
+        CONSOLE.live().observe(getViewLifecycleOwner(), lines -> {
+            boolean empty = lines == null || lines.isEmpty();
+            binding.cwConsole.setVisibility(empty ? View.GONE : View.VISIBLE);
+            binding.cwConsoleEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
+            refreshPlaybackUi();   // playback-end lines also re-sync the buttons
         });
 
-        // Channel
-        final EditText hci_channel = rootView.findViewById(R.id.hci_channel);
+        bindSpinners();
+        clearErrorOnEdit(binding.cwInterface, binding.cwInterfaceLayout);
+        clearErrorOnEdit(binding.cwAddress, binding.cwAddressLayout);
+        clearErrorOnEdit(binding.cwChannel, binding.cwChannelLayout);
+        clearErrorOnEdit(binding.cwListenFile, binding.cwListenLayout);
+        clearErrorOnEdit(binding.cwInjectFile, binding.cwInjectLayout);
+        clearErrorOnEdit(binding.cwTtsInput, binding.cwTtsInputLayout);
 
-        // CW Mode
-        Spinner cwmode = rootView.findViewById(R.id.cwmode);
-        final ArrayList<String> modes = new ArrayList<>();
-        modes.add("Listen");
-        modes.add("Inject");
-        cwmode.setAdapter(new ArrayAdapter<>(requireContext(), android.R.layout.simple_list_item_1, modes));
-        cwmode.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parentView, View selectedItemView, int pos, long id) {
-                selected_mode = parentView.getItemAtPosition(pos).toString();
-            }
-            @Override
-            public void onNothingSelected(AdapterView<?> parentView) {
-            }
-        });
+        binding.cwUseTarget.setOnClickListener(v -> binding.cwAddress.setText(
+                PreferencesData.getString(requireContext(), "selected_address", "")));
 
-        // Listening
-        final EditText listenfilename = rootView.findViewById(R.id.listenfilename);
-
-        // Injecting
-        final EditText injectfilename = rootView.findViewById(R.id.injectfilename);
-        final Button injectfilebrowse = rootView.findViewById(R.id.injectfilebrowse);
-        injectfilebrowse.setOnClickListener( v -> {
-            Intent intent = new Intent();
+        binding.cwInjectBrowse.setOnClickListener(v -> {
+            Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
             intent.addCategory(Intent.CATEGORY_OPENABLE);
             intent.setType("audio/*");
-            intent.setAction(Intent.ACTION_GET_CONTENT);
-            audioPickerLauncher.launch(Intent.createChooser(intent, "Select audio file"));
+            audioPickerLauncher.launch(Intent.createChooser(intent,
+                    getString(R.string.nh_btcw_cw_pick_audio)));
         });
 
-        // Populate TTS dropdown
-        String[] ttsOptions = getResources().getStringArray(R.array.tts_phrases);
-        ArrayAdapter<String> ttsAdapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_spinner_item, ttsOptions);
-        ttsAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        ttsDropdown.setAdapter(ttsAdapter);
+        binding.cwPlay.setOnClickListener(v -> startPlayback());
+        binding.cwStop.setOnClickListener(v -> stopPlayback());
+        binding.cwGenerate.setOnClickListener(v -> generateTts());
 
-        // Handle TTS selection
-        ttsDropdown.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+        binding.cwRunbar.setOnRunListener(this::launchCarwhisperer);
+        binding.cwRunbar.setSecondaryListener(this::killCarwhisperer);
+        binding.cwRunbar.setStatus(TechStatus.OFF, getString(R.string.nh_btcw_cw_word_idle));
+
+        // Re-attach to a run that survived a view recreation.
+        LiveData<CommandState> run = ttsRun;
+        if (run != null) run.observe(getViewLifecycleOwner(), this::onTtsState);
+        refreshPlaybackUi();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        refreshPlaybackUi();
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
+    }
+
+    private void bindSpinners() {
+        binding.cwMode.setAdapter(adapter(R.array.nh_btcw_cw_modes));
+        binding.cwMode.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                String selected = ttsOptions[position];
-                if ("Custom TTS message".equals(selected)) {
-                    ttsInput.setVisibility(View.VISIBLE);
-                } else {
-                    ttsInput.setVisibility(View.GONE);
-                }
+            public void onItemSelected(AdapterView<?> parent, View view, int pos, long id) {
+                cwMode = pos;
+                binding.cwListenSection.setVisibility(pos == MODE_LISTEN ? View.VISIBLE : View.GONE);
+                binding.cwInjectSection.setVisibility(pos == MODE_INJECT ? View.VISIBLE : View.GONE);
             }
 
             @Override
             public void onNothingSelected(AdapterView<?> parent) {
-                ttsInput.setVisibility(View.GONE);
             }
         });
 
-        // Text-to-Speech Generation
-        ttsGenerate.setOnClickListener(v -> {
-            String selectedPhrase = ttsDropdown.getSelectedItem().toString();
-            String finalInput;
+        binding.cwTtsVoice.setAdapter(adapter(R.array.nh_btcw_tts_voices));
+        binding.cwTtsSpeed.setAdapter(adapter(R.array.nh_btcw_tts_speeds));
+        binding.cwTtsMessage.setAdapter(adapter(R.array.nh_btcw_tts_phrases));
+        binding.cwTtsMessage.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int pos, long id) {
+                binding.cwTtsInputLayout.setVisibility(pos == 1 ? View.VISIBLE : View.GONE);
+            }
 
-            if (selectedPhrase != null && selectedPhrase.toLowerCase(Locale.ROOT).startsWith("custom")) {
-                finalInput = ttsInput.getText().toString().trim();
-                if (finalInput.isEmpty()) {
-                    Toast.makeText(requireActivity().getApplicationContext(), "Enter text to convert", Toast.LENGTH_SHORT).show();
-                    return;
-                }
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+                binding.cwTtsInputLayout.setVisibility(View.GONE);
+            }
+        });
+    }
+
+    private ArrayAdapter<CharSequence> adapter(int arrayRes) {
+        ArrayAdapter<CharSequence> created = ArrayAdapter.createFromResource(
+                requireContext(), arrayRes, R.layout.nh_btcw_spinner_item);
+        created.setDropDownViewResource(R.layout.nh_btcw_spinner_dropdown_item);
+        return created;
+    }
+
+    ////
+    // Launch / kill: terminal routing with inline validation
+    ////
+
+    private void launchCarwhisperer() {
+        String iface = textOf(binding.cwInterface);
+        String target = textOf(binding.cwAddress);
+        String channel = textOf(binding.cwChannel);
+        boolean valid = requireField(binding.cwInterfaceLayout, iface, R.string.nh_btcw_err_iface);
+        valid &= requireField(binding.cwAddressLayout, target, R.string.nh_btcw_cw_err_address);
+        valid &= requireField(binding.cwChannelLayout, channel, R.string.nh_btcw_cw_err_channel);
+        if (cwMode == MODE_LISTEN) {
+            String listenFile = textOf(binding.cwListenFile);
+            valid &= requireField(binding.cwListenLayout, listenFile, R.string.nh_btcw_cw_err_listen_file);
+            if (!valid) return;
+            run_cmd("echo -ne \"\\033]0;Listening BT audio\\007\" && clear;echo 'Carwhisperer starting..\nReturn to NetHunter to kill, or to listen live!'$'\n';carwhisperer " + iface
+                    + " /root/carwhisperer/in.raw /sdcard/rec.raw " + target + " " + channel
+                    + " && echo 'Converting to wav to target directory..';sox -t raw -r 8000 -e signed -b 16 /sdcard/rec.raw -r 8000 -b 16 /sdcard/"
+                    + OwnedProcess.quote(listenFile)
+                    + ";echo Done! || echo 'No convert file!';sleep 3 && exit");
+        } else {
+            String injectFile = textOf(binding.cwInjectFile);
+            valid &= requireField(binding.cwInjectLayout, injectFile, R.string.nh_btcw_cw_err_inject_file);
+            if (!valid) return;
+            run_cmd("echo -ne \"\\033]0;Injecting BT audio\\007\" && clear;echo 'Carwhisperer starting..';length=$(($(soxi -D "
+                    + OwnedProcess.quote(injectFile) + " | cut -d. -f1)+8));sox " + OwnedProcess.quote(injectFile)
+                    + " -r 8000 -b 16 -c 1 tempi.raw && timeout $length carwhisperer " + iface
+                    + " tempi.raw tempo.raw " + target + " " + channel
+                    + "; rm tempi.raw && rm tempo.raw;echo '\nInjection done.'");
+        }
+    }
+
+    private void killCarwhisperer() {
+        binding.cwRunbar.setBusy(true);
+        binding.cwRunbar.setStatus(TechStatus.RUNNING, getString(R.string.nh_btcw_cw_stopping));
+        String command = "pids=$(pgrep carwhisperer 2>/dev/null); if [ -z \"$pids\" ]; then "
+                + "echo " + OwnedProcess.quote(getString(R.string.nh_btcw_cw_no_process))
+                + "; else kill $pids && echo " + OwnedProcess.quote(getString(R.string.nh_btcw_cw_stopped))
+                + "; fi";
+        RootCommand.run(CONSOLE, command).observe(getViewLifecycleOwner(), state -> {
+            BtCarwhispererBinding b = binding;
+            if (b == null) return;
+            b.cwRunbar.setBusy(state.isRunning());
+            if (state.isRunning() || state.result() == null) return;
+            if (state.result().isSuccess()) {
+                b.cwRunbar.setStatus(TechStatus.OFF, getString(R.string.nh_btcw_cw_word_idle));
             } else {
-                finalInput = selectedPhrase;
+                b.cwRunbar.setStatus(TechStatus.ERROR, state.result().describeFailure());
+                CONSOLE.append(state.result().describeFailure());
             }
-
-            if (selectedPhrase.equals("Choose Message")){
-                Toast.makeText(requireContext(), "Please select a TTS Message", Toast.LENGTH_SHORT).show();
-                return;
-            }
-
-            // Get selected voice and speed
-            String selectedVoice = ttsVoiceSpinner.getSelectedItem().toString();
-            String selectedSpeed = ttsSpeedSpinner.getSelectedItem().toString();
-
-            if (selectedVoice.equals("Voice model") || selectedSpeed.equals("Voice speed")) {
-                Toast.makeText(requireContext(), "Please select both voice model and speed", Toast.LENGTH_SHORT).show();
-                return;
-            }
-
-            String outTmp = "/root/tts_output.wav";
-            String timestamp = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(new Date());
-            String outFinal = TTS_DIRECTORY + "/tts_" + timestamp + ".wav";
-
-            String escapedInput = finalInput.replace("\"", "\\\"");
-
-            String ttsCmd = "espeak -v " + selectedVoice + " -s " + selectedSpeed + " \"" + escapedInput + "\" -w " + outTmp + " && " +
-                    "cp " + outTmp + " " + outFinal + " && chmod 777 " + outFinal + " && sleep 1 && exit";
-
-            run_cmd(ttsCmd);
-            Toast.makeText(requireActivity().getApplicationContext(), "TTS audio generated at: " + outFinal, Toast.LENGTH_LONG).show();
-            injectfilename.setText(outFinal);
         });
+    }
 
-        // Launch
-        Button StartCWButton = rootView.findViewById(R.id.start_cw);
-        StartCWButton.setOnClickListener( v -> {
-            String cw_iface = cw_interface.getText().toString();
-            String cw_target = cw_address.getText().toString();
-            if (!cw_target.isEmpty()) {
-                String cw_channel = hci_channel.getText().toString();
-                String cw_listenfile = listenfilename.getText().toString();
-                String cw_injectfile = injectfilename.getText().toString();
+    ////
+    // TTS generation: RootCommand + honest completion
+    ////
 
-                if (selected_mode.equals("Listen")) {
-                    run_cmd("echo -ne \"\\033]0;Listening BT audio\\007\" && clear;echo 'Carwhisperer starting..\nReturn to NetHunter to kill, or to listen live!'$'\n';carwhisperer " + cw_iface + " /root/carwhisperer/in.raw /sdcard/rec.raw " + cw_target + " " + cw_channel +
-                            " && echo 'Converting to wav to target directory..';sox -t raw -r 8000 -e signed -b 16 /sdcard/rec.raw -r 8000 -b 16 /sdcard/" + cw_listenfile + ";echo Done! || echo 'No convert file!';sleep 3 && exit");
-                } else if (selected_mode.equals("Inject")) {
-                    run_cmd("echo -ne \"\\033]0;Injecting BT audio\\007\" && clear;echo 'Carwhisperer starting..';length=$(($(soxi -D '" + cw_injectfile + "' | cut -d. -f1)+8));sox '" + cw_injectfile + "' -r 8000 -b 16 -c 1 tempi.raw && timeout $length " +
-                            "carwhisperer " + cw_iface + " tempi.raw tempo.raw " + cw_target + " " + cw_channel + "; rm tempi.raw && rm tempo.raw;echo '\nInjection done.");
+    private void generateTts() {
+        int phrasePos = binding.cwTtsMessage.getSelectedItemPosition();
+        if (phrasePos <= 0 || binding.cwTtsMessage.getSelectedItem() == null) {
+            binding.cwRunbar.setStatus(TechStatus.ERROR, getString(R.string.nh_btcw_cw_err_tts_select));
+            return;
+        }
+        String text;
+        if (phrasePos == 1) {
+            text = textOf(binding.cwTtsInput);
+            if (text.isEmpty()) {
+                binding.cwTtsInputLayout.setError(getString(R.string.nh_btcw_cw_err_tts_text));
+                return;
+            }
+        } else {
+            text = binding.cwTtsMessage.getSelectedItem().toString();
+        }
+        if (binding.cwTtsVoice.getSelectedItemPosition() <= 0
+                || binding.cwTtsSpeed.getSelectedItemPosition() <= 0) {
+            binding.cwRunbar.setStatus(TechStatus.ERROR, getString(R.string.nh_btcw_cw_err_voice_speed));
+            return;
+        }
+        String voice = binding.cwTtsVoice.getSelectedItem().toString();
+        String speed = binding.cwTtsSpeed.getSelectedItem().toString();
+        //noinspection ResultOfMethodCallIgnored
+        new File(TTS_DIRECTORY).mkdirs();
+        String timestamp = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(new Date());
+        String outFinal = TTS_DIRECTORY + "/tts_" + timestamp + ".wav";
+        String command = "espeak -v " + OwnedProcess.quote(voice) + " -s " + OwnedProcess.quote(speed)
+                + " " + OwnedProcess.quote(text) + " -w " + OwnedProcess.quote(TTS_TEMP_FILE)
+                + " && cp " + OwnedProcess.quote(TTS_TEMP_FILE) + " " + OwnedProcess.quote(outFinal)
+                + " && chmod 777 " + OwnedProcess.quote(outFinal);
+        ttsReported = false;
+        ttsOutputFile = outFinal;
+        ttsRun = RootCommand.runChroot(CONSOLE, command);
+        ttsRun.observe(getViewLifecycleOwner(), this::onTtsState);
+    }
+
+    private void onTtsState(CommandState state) {
+        BtCarwhispererBinding b = binding;
+        if (b == null) return;
+        boolean running = state.isRunning();
+        b.cwGenerate.setEnabled(!running);
+        b.cwRunbar.setBusy(running);
+        if (running) {
+            b.cwTtsStatus.setStatus(TechStatus.RUNNING);
+            b.cwRunbar.setStatus(TechStatus.RUNNING, getString(R.string.nh_btcw_cw_generating));
+            return;
+        }
+        CommandResult result = state.result();
+        if (state instanceof CommandState.Succeeded) {
+            b.cwTtsStatus.setStatus(TechStatus.ON, getString(R.string.nh_btcw_cw_word_verifying));
+            b.cwRunbar.setStatus(TechStatus.RUNNING, getString(R.string.nh_btcw_cw_word_verifying));
+            verifyTtsOutput();
+        } else if (result != null) {
+            b.cwTtsStatus.setStatus(TechStatus.ERROR, getString(R.string.nh_btcw_cw_word_failed));
+            b.cwRunbar.setStatus(TechStatus.ERROR, result.describeFailure());
+            if (!ttsReported) {
+                ttsReported = true;
+                CONSOLE.append(result.describeFailure());
+            }
+        }
+    }
+
+    // Success is claimed only once the output file is really on disk.
+    private void verifyTtsOutput() {
+        String outFinal = ttsOutputFile;
+        if (outFinal == null) return;
+        ServiceProbe.Monitor verify = ServiceProbe.monitor(
+                "[ -f " + OwnedProcess.quote(outFinal) + " ] && echo 1 || echo 0");
+        verify.live().observe(getViewLifecycleOwner(), status -> {
+            if (status == ServiceStatus.UNKNOWN) return;   // probe in flight
+            BtCarwhispererBinding b = binding;
+            if (b == null || ttsReported) return;
+            ttsReported = true;
+            if (status == ServiceStatus.ON) {
+                CONSOLE.append(getString(R.string.nh_btcw_cw_generated, outFinal));
+                b.cwTtsStatus.setStatus(TechStatus.ON, getString(R.string.nh_btcw_cw_word_done));
+                b.cwRunbar.setStatus(TechStatus.ON, getString(R.string.nh_btcw_cw_word_done));
+                b.cwInjectFile.setText(outFinal);
+            } else {
+                CONSOLE.append(getString(R.string.nh_btcw_cw_tts_missing));
+                b.cwTtsStatus.setStatus(TechStatus.ERROR, getString(R.string.nh_btcw_cw_word_failed));
+                b.cwRunbar.setStatus(TechStatus.ERROR, getString(R.string.nh_btcw_cw_word_failed));
+            }
+        });
+        verify.refresh();
+    }
+
+    ////
+    // Playback: raw AudioTrack streaming with real play/stop state
+    ////
+
+    private void startPlayback() {
+        if (playbackRunning) return;
+        String path = textOf(binding.cwInjectFile);
+        File file = (!path.isEmpty() && new File(path).exists()) ? new File(path) : new File(RECORDED_FILE);
+        if (!file.exists() || file.length() == 0) {
+            binding.cwPlaybackStatus.setStatus(TechStatus.ERROR, getString(R.string.nh_btcw_cw_word_failed));
+            CONSOLE.append(getString(R.string.nh_btcw_cw_playback_missing, file.getPath()));
+            return;
+        }
+        AudioTrack track = buildTrack();
+        playbackTrack = track;
+        playbackRunning = true;
+        refreshPlaybackUi();
+        PLAYBACK.execute(() -> streamPlayback(track, file));
+    }
+
+    private void streamPlayback(AudioTrack track, File file) {
+        try (InputStream in = new FileInputStream(file)) {
+            track.play();
+            byte[] chunk = new byte[200];
+            int read;
+            while ((read = in.read(chunk)) != -1) {
+                synchronized (track) {
+                    if (playbackTrack != track) break;   // stopped from the UI side
+                    track.write(chunk, 0, read);
                 }
-            } else
-                Toast.makeText(requireActivity().getApplicationContext(), "No target address!", Toast.LENGTH_SHORT).show();
-        });
+            }
+        } catch (IOException | IllegalStateException e) {
+            if (isAdded()) CONSOLE.append(getString(R.string.nh_btcw_cw_playback_error, String.valueOf(e)));
+        } finally {
+            synchronized (track) {
+                track.release();
+            }
+            if (playbackTrack == track) {
+                playbackTrack = null;
+                playbackRunning = false;
+            }
+            if (isAdded()) {
+                // also nudges the console observer, which re-syncs playback UI
+                CONSOLE.append(getString(R.string.nh_btcw_cw_playback_finished));
+            }
+        }
+    }
 
-        // Stream or play audio
-        ImageButton PlayAudioButton = rootView.findViewById(R.id.play_audio);
-        ImageButton StopAudioButton = rootView.findViewById(R.id.stop_audio);
-        int sampleRate = 22000;
-        int minBuffer = AudioTrack.getMinBufferSize(sampleRate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT);
-        AudioAttributes attrs = new AudioAttributes.Builder()
+    private void stopPlayback() {
+        AudioTrack track = playbackTrack;
+        if (track == null) {
+            refreshPlaybackUi();
+            return;
+        }
+        playbackTrack = null;   // the worker sees this and stops writing
+        playbackRunning = false;
+        synchronized (track) {
+            track.pause();
+            track.flush();
+        }
+        refreshPlaybackUi();
+    }
+
+    private void refreshPlaybackUi() {
+        BtCarwhispererBinding b = binding;
+        if (b == null) return;
+        b.cwPlaybackStatus.setStatus(playbackRunning ? TechStatus.RUNNING : TechStatus.OFF,
+                getString(playbackRunning ? R.string.nh_btcw_cw_word_playing : R.string.nh_btcw_cw_word_idle));
+        b.cwPlay.setEnabled(!playbackRunning);
+        b.cwStop.setEnabled(playbackRunning);
+    }
+
+    private static AudioTrack buildTrack() {
+        int minBuffer = AudioTrack.getMinBufferSize(SAMPLE_RATE,
+                AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT);
+        AudioAttributes attributes = new AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_MEDIA)
                 .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                 .build();
-        AudioFormat af = new AudioFormat.Builder()
-                .setSampleRate(sampleRate)
+        AudioFormat format = new AudioFormat.Builder()
+                .setSampleRate(SAMPLE_RATE)
                 .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
                 .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
                 .build();
-        AudioTrack audioTrack;
-        audioTrack = new AudioTrack(
-                attrs,
-                af,
-                Math.max(minBuffer, 20000),
-                AudioTrack.MODE_STREAM,
-                AudioManager.AUDIO_SESSION_ID_GENERATE
-        );
-        PlayAudioButton.setOnClickListener(v -> {
-            String selectedPath = injectfilename.getText().toString().trim();
-            File cw_listenfile;
-            if (!selectedPath.isEmpty() && new File(selectedPath).exists()) {
-                cw_listenfile = new File(selectedPath);
-            } else {
-                cw_listenfile = new File(NhPaths.SD_PATH + "/nh_files/CarWhisperer/rec.raw");
+        return new AudioTrack(attributes, format, Math.max(minBuffer, 20000),
+                AudioTrack.MODE_STREAM, AudioManager.AUDIO_SESSION_ID_GENERATE);
+    }
+
+    ////
+    // Small helpers
+    ////
+
+    private boolean requireField(TextInputLayout layout, String value, int errorRes) {
+        if (value == null || value.isEmpty()) {
+            layout.setError(getString(errorRes));
+            return false;
+        }
+        return true;
+    }
+
+    private static void clearErrorOnEdit(EditText field, TextInputLayout layout) {
+        field.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
             }
 
-            if (!cw_listenfile.exists() || cw_listenfile.length() == 0) {
-                Toast.makeText(getContext(), "File not found!", Toast.LENGTH_SHORT).show();
-            } else {
-                Executors.newSingleThreadExecutor().execute(() -> {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                        try (InputStream s = Files.newInputStream(cw_listenfile.toPath())) {
-                            audioTrack.play();
-                            byte[] data = new byte[200];
-                            int n;
-                            while ((n = s.read(data)) != -1) {
-                                synchronized (audioTrack) {
-                                    audioTrack.write(data, 0, n);
-                                }
-                            }
-                        } catch (IOException e) {
-                            e.printStackTrace();
-                        } finally {
-                            audioTrack.release();
-                        }
-                    } else {
-                        try (InputStream s = new FileInputStream(cw_listenfile)) {
-                            assert audioTrack != null;
-                            audioTrack.play();
-                            byte[] data = new byte[200];
-                            int n;
-                            while ((n = s.read(data)) != -1) {
-                                synchronized (audioTrack) {
-                                    audioTrack.write(data, 0, n);
-                                }
-                            }
-                        } catch (IOException e) {
-                            e.printStackTrace();
-                        } finally {
-                            assert audioTrack != null;
-                            audioTrack.release();
-                        }
-                    }
-                });
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                layout.setError(null);
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
             }
         });
-        StopAudioButton.setOnClickListener(v -> {
-            assert audioTrack != null;
-            audioTrack.pause();
-                    audioTrack.flush();
-        });
+    }
 
-        return rootView;
+    private static String textOf(EditText field) {
+        return field.getText().toString().trim();
     }
 }

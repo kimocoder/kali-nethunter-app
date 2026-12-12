@@ -3479,4 +3479,173 @@
     <string name="nh_bttools_err_logfile">Enter a logfile path</string>
     <string name="nh_bttools_err_path_chars">Paths use letters, digits, dots, slashes and dashes</string>
     <!-- END AGENT:s-bt-tools -->
+
+    <!-- AGENT:s-bt-cw -->
+    <!-- BT Carwhisperer + Bad Bluetooth tabs: bt_carwhisperer.xml / bt_badbt.xml
+         and their fragments. Shared tokens first, then per-tab. -->
+    <!-- Shared -->
+    <string name="nh_btcw_console_empty_title">No output yet</string>
+    <string name="nh_btcw_console_empty_detail">Command output appears here.</string>
+    <string name="nh_btcw_iface_label">Bluetooth interface</string>
+    <string name="nh_btcw_iface_hint" translatable="false">hci0</string>
+    <string name="nh_btcw_err_iface">Enter the Bluetooth interface</string>
+
+    <!-- Carwhisperer -->
+    <string name="nh_btcw_cw_section_status">Status</string>
+    <string name="nh_btcw_cw_status_playback">Audio playback</string>
+    <string name="nh_btcw_cw_status_tts">TTS generation</string>
+    <string name="nh_btcw_cw_word_idle">Idle</string>
+    <string name="nh_btcw_cw_word_playing">Playing</string>
+    <string name="nh_btcw_cw_word_done">Done</string>
+    <string name="nh_btcw_cw_word_failed">Failed</string>
+    <string name="nh_btcw_cw_word_verifying">Verifying</string>
+    <string name="nh_btcw_cw_section_target">Target</string>
+    <string name="nh_btcw_cw_address_label">Target address</string>
+    <string name="nh_btcw_cw_address_hint" translatable="false">00:11:22:33:44:55</string>
+    <string name="nh_btcw_cw_use_target">Use selected target</string>
+    <string name="nh_btcw_cw_channel_label">Channel</string>
+    <string name="nh_btcw_cw_channel_default" translatable="false">2</string>
+    <string name="nh_btcw_cw_mode_label">Mode</string>
+    <string name="nh_btcw_cw_section_listen">Listen</string>
+    <string name="nh_btcw_cw_listen_file_label">Recording file name</string>
+    <string name="nh_btcw_cw_listen_file_default" translatable="false">record.wav</string>
+    <string name="nh_btcw_cw_listen_file_helper">Written to /sdcard</string>
+    <string name="nh_btcw_cw_err_listen_file">Enter a recording file name</string>
+    <string name="nh_btcw_cw_section_inject">Inject</string>
+    <string name="nh_btcw_cw_inject_file_label">Sound file to inject</string>
+    <string name="nh_btcw_cw_inject_file_default" translatable="false">/root/carwhisperer/message.wav</string>
+    <string name="nh_btcw_cw_err_address">Enter a target address</string>
+    <string name="nh_btcw_cw_err_channel">Enter a channel</string>
+    <string name="nh_btcw_cw_err_inject_file">Enter a sound file to inject</string>
+    <string name="nh_btcw_cw_browse">Browse</string>
+    <string name="nh_btcw_cw_pick_audio">Select audio file</string>
+    <string name="nh_btcw_cw_section_playback">Playback</string>
+    <string name="nh_btcw_cw_play_desc">Play sound</string>
+    <string name="nh_btcw_cw_stop_desc">Stop playback</string>
+    <string name="nh_btcw_cw_section_tts">Text-to-speech</string>
+    <string name="nh_btcw_cw_tts_voice_label">Voice model</string>
+    <string name="nh_btcw_cw_tts_speed_label">Voice speed</string>
+    <string name="nh_btcw_cw_tts_message_label">Message</string>
+    <string name="nh_btcw_cw_tts_custom_hint">Custom message</string>
+    <string name="nh_btcw_cw_generate">Generate TTS</string>
+    <string name="nh_btcw_cw_launch">Launch</string>
+    <string name="nh_btcw_cw_kill">Kill</string>
+    <string name="nh_btcw_cw_generating">Generating TTS</string>
+    <string name="nh_btcw_cw_generated">TTS audio generated at %1$s</string>
+    <string name="nh_btcw_cw_tts_missing">espeak finished but no audio file was written</string>
+    <string name="nh_btcw_cw_err_tts_text">Enter the text to convert</string>
+    <string name="nh_btcw_cw_err_tts_select">Choose a message first</string>
+    <string name="nh_btcw_cw_err_voice_speed">Choose a voice model and speed</string>
+    <string name="nh_btcw_cw_stopping">Stopping carwhisperer</string>
+    <string name="nh_btcw_cw_no_process">No carwhisperer process is running</string>
+    <string name="nh_btcw_cw_stopped">Carwhisperer stopped</string>
+    <string name="nh_btcw_cw_playback_missing">Playback file not found: %1$s</string>
+    <string name="nh_btcw_cw_playback_error">Playback failed: %1$s</string>
+    <string name="nh_btcw_cw_playback_finished">Playback finished</string>
+    <string-array name="nh_btcw_cw_modes">
+        <item>Listen</item>
+        <item>Inject</item>
+    </string-array>
+    <string-array name="nh_btcw_tts_voices">
+        <item>Choose voice model</item>
+        <item>en-us</item>
+        <item>en-uk</item>
+        <item>en+f3</item>
+        <item>en+m3</item>
+        <item>en-sc</item>
+    </string-array>
+    <string-array name="nh_btcw_tts_speeds">
+        <item>Choose voice speed</item>
+        <item>120</item>
+        <item>150</item>
+        <item>180</item>
+        <item>200</item>
+        <item>250</item>
+    </string-array>
+    <string-array name="nh_btcw_tts_phrases">
+        <item>Choose message</item>
+        <item>Custom message</item>
+        <item>You have been compromised. Enjoy the chaos.</item>
+        <item>Bluetooth access hijacked. This is not a drill.</item>
+        <item>This is a demonstration of total control.</item>
+        <item>Your system is no longer yours.</item>
+    </string-array>
+
+    <!-- Bad Bluetooth -->
+    <string name="nh_btcw_badbt_section_server">BadBT server</string>
+    <string name="nh_btcw_badbt_status_server">Server</string>
+    <string name="nh_btcw_badbt_refresh_desc">Refresh server status</string>
+    <string name="nh_btcw_badbt_toggle">Run server</string>
+    <string name="nh_btcw_badbt_toggle_detail">Runs btk_server in the Kali chroot</string>
+    <string name="nh_btcw_badbt_section_identity">Server identity</string>
+    <string name="nh_btcw_badbt_name_label">Keyboard name</string>
+    <string name="nh_btcw_badbt_name_default" translatable="false">Evil Keyboard</string>
+    <string name="nh_btcw_badbt_bdaddr_label">Bluetooth address</string>
+    <string name="nh_btcw_badbt_bdaddr_default" translatable="false">22:22:EA:CF:3C:1E</string>
+    <string name="nh_btcw_badbt_err_name">Enter a keyboard name</string>
+    <string name="nh_btcw_badbt_err_bdaddr">Enter a Bluetooth address</string>
+    <string name="nh_btcw_badbt_class_label">Device class</string>
+    <string name="nh_btcw_badbt_class_code_label">Class code</string>
+    <string name="nh_btcw_badbt_class_hint" translatable="false">0x000540</string>
+    <string name="nh_btcw_badbt_class_default" translatable="false">0x000540</string>
+    <string name="nh_btcw_badbt_section_attack">Attack</string>
+    <string name="nh_btcw_badbt_mode_label">Mode</string>
+    <string name="nh_btcw_badbt_prefix_label">Prefix</string>
+    <string name="nh_btcw_badbt_preset_label">Preset</string>
+    <string name="nh_btcw_badbt_uac">UAC bypass</string>
+    <string name="nh_btcw_badbt_uac_spinner_desc">UAC bypass target</string>
+    <string name="nh_btcw_badbt_load_file">Load string from file</string>
+    <string name="nh_btcw_badbt_pick_file">Select text file</string>
+    <string name="nh_btcw_badbt_string_label">String to inject</string>
+    <string name="nh_btcw_badbt_string_hint" translatable="false">Hello friend</string>
+    <string name="nh_btcw_badbt_send">Send</string>
+    <string name="nh_btcw_badbt_start_client">Start client</string>
+    <string name="nh_btcw_badbt_starting">Starting BadBT server</string>
+    <string name="nh_btcw_badbt_stopping">Stopping BadBT server</string>
+    <string name="nh_btcw_badbt_checking">Checking server state</string>
+    <string name="nh_btcw_badbt_gated">Start the BadBT server first</string>
+    <string name="nh_btcw_badbt_ready">Server is up</string>
+    <string name="nh_btcw_badbt_dialog_title">Start interactive client?</string>
+    <string name="nh_btcw_badbt_dialog_message">Interactive mode runs in the NetHunter terminal and currently needs a physical keyboard connected.</string>
+    <string name="nh_btcw_badbt_dialog_start">Start</string>
+    <string name="nh_btcw_badbt_dbus_down">dbus is not running in the chroot</string>
+    <string name="nh_btcw_badbt_bt_down">bluetooth is not running in the chroot</string>
+    <string name="nh_btcw_badbt_no_hci">No Bluetooth interface is up</string>
+    <string name="nh_btcw_badbt_server_up">BadBT server is running</string>
+    <string name="nh_btcw_badbt_server_died">btk_server did not stay up; last log lines:</string>
+    <string name="nh_btcw_badbt_server_stopped">btk_server stopped</string>
+    <string-array name="nh_btcw_badbt_classes">
+        <item>Keyboard</item>
+        <item>Headset</item>
+        <item>Speaker</item>
+        <item>Mouse</item>
+        <item>Printer</item>
+        <item>PC</item>
+        <item>Mobile</item>
+        <item>Custom</item>
+    </string-array>
+    <string-array name="nh_btcw_badbt_modes">
+        <item>Send strings</item>
+        <item>Interactive</item>
+    </string-array>
+    <string-array name="nh_btcw_badbt_prefixes">
+        <item>Mobile Home</item>
+        <item>Mobile Browser</item>
+        <item>Windows CMD</item>
+        <item>Mac Terminal</item>
+        <item>Linux Terminal</item>
+        <item>None</item>
+    </string-array>
+    <string-array name="nh_btcw_badbt_presets">
+        <item>None</item>
+        <item>Rickroll</item>
+        <item>Fake Windows Update</item>
+    </string-array>
+    <string-array name="nh_btcw_badbt_uac">
+        <item>Windows 7</item>
+        <item>Windows 8</item>
+        <item>Windows 10</item>
+        <item>Windows 11</item>
+    </string-array>
+    <!-- END AGENT:s-bt-cw -->
 </resources>
