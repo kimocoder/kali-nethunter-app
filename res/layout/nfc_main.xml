@@ -82,6 +82,7 @@
                 android:id="@+id/nfcHardware"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:accessibilityLiveRegion="polite"
                 android:textAppearance="@style/Tech.Text.Mono"
                 android:textIsSelectable="true" />
         </com.offsec.nethunter.components.TechCardView>
@@ -97,6 +98,7 @@
                 android:id="@+id/nfcExtHardware"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:accessibilityLiveRegion="polite"
                 android:textAppearance="@style/Tech.Text.Mono"
                 android:textIsSelectable="true" />
         </com.offsec.nethunter.components.TechCardView>

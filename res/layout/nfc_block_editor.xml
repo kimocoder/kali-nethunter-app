@@ -151,6 +151,7 @@
                 android:id="@+id/blockMeta"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:accessibilityLiveRegion="polite"
                 android:text="@string/nh_nfcb_meta_no_tag"
                 android:textAppearance="@style/Tech.Text.Mono"
                 android:textColor="@color/system_tab_text" />

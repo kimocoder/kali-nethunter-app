@@ -12,6 +12,7 @@
         android:layout_height="52dp"
         android:layout_gravity="center_horizontal"
         android:src="@drawable/carsenal_about"
+        android:contentDescription="@string/nh_a11y_carsenal_logo"
         android:clickable="true"
         android:focusable="true" />
 

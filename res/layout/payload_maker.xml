@@ -49,6 +49,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/system_space_sm"
+                    android:accessibilityLiveRegion="polite"
                     android:text="@string/nh_mpc_path_none"
                     android:textAppearance="@style/Tech.Text.Mono"
                     android:textColor="@color/system_tab_text"

@@ -60,6 +60,7 @@
                         android:id="@+id/current_address"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:accessibilityLiveRegion="polite"
                         android:text="@string/nh_bttools_value_none"
                         android:textAppearance="@style/Tech.Text.Mono"
                         android:textIsSelectable="true" />
@@ -75,6 +76,7 @@
                         android:id="@+id/current_class"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:accessibilityLiveRegion="polite"
                         android:text="@string/nh_bttools_value_none"
                         android:textAppearance="@style/Tech.Text.Mono"
                         android:textIsSelectable="true" />
@@ -90,6 +92,7 @@
                         android:id="@+id/current_class_type"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:accessibilityLiveRegion="polite"
                         android:text="@string/nh_bttools_value_none"
                         android:textAppearance="@style/Tech.Text.Mono"
                         android:textIsSelectable="true" />
@@ -105,6 +108,7 @@
                         android:id="@+id/current_name"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:accessibilityLiveRegion="polite"
                         android:text="@string/nh_bttools_value_none"
                         android:textAppearance="@style/Tech.Text.Mono"
                         android:textIsSelectable="true" />

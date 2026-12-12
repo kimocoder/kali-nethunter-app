@@ -77,6 +77,7 @@
                     android:id="@+id/externalReaderStatus"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:accessibilityLiveRegion="polite"
                     android:text="@string/nh_nfc_rw_external_checking"
                     android:textAppearance="@style/Tech.Text.Mono"
                     android:textIsSelectable="true" />

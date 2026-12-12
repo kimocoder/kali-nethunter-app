@@ -50,6 +50,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/system_space_xs"
+            android:accessibilityLiveRegion="polite"
             android:ellipsize="end"
             android:maxLines="1"
             android:textAppearance="@style/Tech.Text.Mono" />
