@@ -1,7 +1,5 @@
 package com.offsec.nethunter;
 
-import android.app.Activity;
-import android.content.Context;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
@@ -10,198 +8,173 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
-import android.widget.Button;
-import android.widget.EditText;
-import android.widget.Spinner;
-import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.lifecycle.LiveData;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.offsec.nethunter.command.CommandResult;
+import com.offsec.nethunter.command.CommandState;
+import com.offsec.nethunter.command.RootCommand;
+import com.offsec.nethunter.components.TechStatus;
+import com.offsec.nethunter.databinding.BtDuckyBinding;
+import com.offsec.nethunter.utils.DuckyScriptIO;
 import com.offsec.nethunter.utils.NhPaths;
-import com.offsec.nethunter.utils.ShellExecuter;
 
-import java.io.BufferedReader;
-import java.io.BufferedWriter;
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.OutputStream;
-import java.io.OutputStreamWriter;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 public class BtDuckyFragment extends BTFragment {
     private static final String TAG = "BtDuckyFragment";
-    private EditText editSource;
-    final String tmpfilePath = NhPaths.SD_PATH + "/nh_files/.tmpbtdfile.txt";
-    private Context context;
-    private Activity activity;
+    private static final String PRESET_DIR = "duckyscripts";
+    private static final String TMP_FILE = NhPaths.SD_PATH + "/nh_files/.tmpbtdfile.txt";
+    /** Chroot-side BadBT check: prints 1 when a target is connected, 0 when not. */
+    private static final String BADBT_CHECK_CMD =
+            "bluetoothctl info | grep -q 'Connected: yes' && echo 1 || echo 0";
+
+    @Nullable
+    private BtDuckyBinding binding;
+    private boolean btConnected;
 
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        context = getContext();
-        activity = getActivity();
     }
 
-    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        View rootView = inflater.inflate(R.layout.bt_ducky, container, false);
-        Button loadButton = rootView.findViewById(R.id.duckyLoad);
-        Button saveButton = rootView.findViewById(R.id.duckySave);
-        Button injectButton = rootView.findViewById(R.id.duckyInject);
-        editSource = rootView.findViewById(R.id.editSource);
-        ShellExecuter exe = new ShellExecuter();
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        binding = BtDuckyBinding.inflate(inflater, container, false);
 
-        String[] duckyscript_file = getDuckyScriptFiles();
-        Spinner duckyscriptSpinner = rootView.findViewById(R.id.duckhunter_preset_spinner);
-        ArrayAdapter<String> duckyscriptAdapter = new ArrayAdapter<>(requireActivity(), android.R.layout.simple_spinner_item, duckyscript_file);
-        duckyscriptAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        duckyscriptSpinner.setAdapter(duckyscriptAdapter);
+        setupPresetSpinner();
+        binding.duckyLoad.setOnClickListener(v -> openFile());
+        binding.duckySave.setOnClickListener(v ->
+                DuckyScriptIO.showSaveDialog(requireContext(), editorText()));
+        binding.duckyInject.setOnClickListener(v -> inject());
+        binding.btCheckAgain.setOnClickListener(v -> probeBtServer());
+        return binding.getRoot();
+    }
 
-        loadButton.setOnClickListener(v -> openFile());
-        saveButton.setOnClickListener(v -> saveFile(false));
-        injectButton.setOnClickListener(v -> {
-            String statusCMD = exe.RunAsRootOutput(NhPaths.APP_SCRIPTS_PATH + "/bootkali custom_cmd bluetoothctl info | grep 'Connected: yes'");
-            if (!statusCMD.contains("Connected: yes")) {
-                Toast.makeText(requireContext(), "Start the server first", Toast.LENGTH_SHORT).show();
-            } else {
-                saveFile(true);
-                run_cmd("python3 /root/badbt/ducky.py -d " + tmpfilePath + "; exit");
-            }
-        });
-        duckyscriptSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+    @Override
+    public void onResume() {
+        super.onResume();
+        // Real state on entry and on return from the Bad Bluetooth tab; the
+        // inject button is gated on it instead of toasting on failure.
+        probeBtServer();
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
+    }
+
+    private String editorText() {
+        return binding != null && binding.editSource.getText() != null
+                ? binding.editSource.getText().toString() : "";
+    }
+
+    private void setupPresetSpinner() {
+        String[] duckyscriptFiles = getDuckyScriptFiles();
+        boolean hasPresets = duckyscriptFiles.length > 0;
+        binding.presetBlock.setVisibility(hasPresets ? View.VISIBLE : View.GONE);
+        binding.presetEmpty.setVisibility(hasPresets ? View.GONE : View.VISIBLE);
+        if (!hasPresets) {
+            binding.presetEmpty.setTitle(getString(R.string.nh_duck_preset_empty_title));
+            binding.presetEmpty.setDetail(getString(R.string.nh_duck_preset_empty_detail));
+            return;
+        }
+
+        ArrayAdapter<String> duckyscriptAdapter = new ArrayAdapter<>(requireContext(),
+                R.layout.nh_duck_spinner_item, duckyscriptFiles);
+        duckyscriptAdapter.setDropDownViewResource(R.layout.nh_duck_spinner_item);
+        binding.duckhunterPresetSpinner.setAdapter(duckyscriptAdapter);
+        binding.duckhunterPresetSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int pos, long id) {
-                String selectedPreset = parent.getItemAtPosition(pos).toString();
-                String tmp = NhPaths.APP_SD_FILES_PATH + "/duckyscripts/" + selectedPreset;
-                String fileContent = readFileContent(Uri.fromFile(new File(tmp)));
-                editSource.setText(fileContent);
+                if (binding == null) return;
+                String selectedPreset = (String) binding.duckhunterPresetSpinner.getSelectedItem();
+                if (selectedPreset == null) return;
+                File preset = new File(new File(NhPaths.APP_SD_FILES_PATH, PRESET_DIR), selectedPreset);
+                try {
+                    binding.editSource.setText(DuckyScriptIO.readFrom(preset));
+                } catch (IOException e) {
+                    Log.e(TAG, "Error reading preset", e);
+                    NhPaths.showMessage(getContext(), getString(R.string.nh_duck_load_failed,
+                            String.valueOf(e.getMessage())));
+                }
             }
 
             @Override
-            public void onNothingSelected(AdapterView<?> parent) {
-                // Do nothing
-            }
+            public void onNothingSelected(AdapterView<?> parent) { }
         });
-        return rootView;
     }
 
-    private String[] getDuckyScriptFiles() {
-        List<String> result = new ArrayList<>();
-        File script_folder = new File(NhPaths.APP_SD_FILES_PATH + "/duckyscripts");
-        File[] filesInFolder = script_folder.listFiles();
-        assert filesInFolder != null;
-        for (File file : filesInFolder) {
-            if (!file.isDirectory()) {
-                result.add(file.getName());
-            }
-        }
-        Collections.sort(result);
-        return result.toArray(new String[0]);
-    }
+    /** Reads the real BadBT connection state; never guesses from the button. */
+    private void probeBtServer() {
+        if (binding == null) return;
+        btConnected = false;
+        binding.duckyInject.setEnabled(false);
+        binding.btServerStatus.setStatus(TechStatus.RUNNING, getString(R.string.nh_duck_bt_server_checking));
 
-    public void saveFile(boolean tmp) {
-        String content = editSource.getText().toString();
-        String loadFilePath = "/scripts/ducky/";
-
-        try {
-            File scriptsDir = new File(NhPaths.APP_SD_FILES_PATH, loadFilePath);
-            if (!scriptsDir.exists()) scriptsDir.mkdirs();
-        } catch (Exception e) {
-            NhPaths.showMessage(getContext(), e.getMessage());
-        }
-        MaterialAlertDialogBuilder alert = new MaterialAlertDialogBuilder(requireActivity(), R.style.DialogStyleCompat);
-
-        alert.setTitle("Name");
-        alert.setMessage("Please enter a name for your script.");
-
-        // Set an EditText view to get user input
-        final EditText input = new EditText(activity);
-        alert.setView(input);
-
-        alert.setPositiveButton("Ok", (dialog, whichButton) -> {
-            String value = input.getText().toString();
-            if (!value.isEmpty()) {
-                // Save file (ask name)
-                File scriptFile = new File(NhPaths.APP_SD_FILES_PATH + loadFilePath + File.separator + value + ".conf");
-                System.out.println(scriptFile.getAbsolutePath());
-                if (!scriptFile.exists()) {
-                    try {
-                        if (getView() != null) {
-                            saveContentToFile(Uri.fromFile(scriptFile));
-                        }
-                    } catch (Exception e) {
-                        NhPaths.showMessage(context, e.getMessage());
-                    }
-                } else {
-                    NhPaths.showMessage(context, "File already exists");
-                }
+        LiveData<CommandState> run = RootCommand.runChroot(BADBT_CHECK_CMD);
+        run.observe(getViewLifecycleOwner(), state -> {
+            if (binding == null || state.isRunning()) return;
+            CommandResult result = state.result();
+            boolean connected = state instanceof CommandState.Succeeded
+                    && result != null && "1".equals(result.stdout.trim());
+            if (connected) {
+                btConnected = true;
+                binding.btServerStatus.setStatus(TechStatus.ON,
+                        getString(R.string.nh_duck_bt_server_connected));
+                binding.btServerHint.setVisibility(View.GONE);
+                binding.duckyInject.setEnabled(true);
             } else {
-                NhPaths.showMessage(context, "Wrong name provided");
+                btConnected = false;
+                boolean errored = !(state instanceof CommandState.Succeeded);
+                binding.btServerStatus.setStatus(errored ? TechStatus.ERROR : TechStatus.OFF,
+                        getString(errored ? R.string.nh_ui_status_error
+                                : R.string.nh_duck_bt_server_disconnected));
+                String hint = getString(R.string.nh_duck_bt_server_hint);
+                if (errored && result != null) {
+                    hint += "\n" + result.describeFailure();
+                }
+                binding.btServerHint.setText(hint);
+                binding.btServerHint.setVisibility(View.VISIBLE);
+                binding.duckyInject.setEnabled(false);
             }
         });
+    }
 
-        alert.setNegativeButton("Cancel", (dialog, whichButton) -> {
-            ///Do nothing
-        });
-
-        if (tmp) {
-            saveContentToFile(Uri.fromFile(new File(tmpfilePath)));
-        } else {
-            alert.show();
+    private void inject() {
+        if (!btConnected) return;   // gated by the disabled state; the hint says why
+        try {
+            DuckyScriptIO.saveTo(new File(TMP_FILE), editorText());
+        } catch (IOException e) {
+            Log.e(TAG, "Error writing tmp script", e);
+            NhPaths.showMessage(getContext(), getString(R.string.nh_duck_write_failed,
+                    String.valueOf(e.getMessage())));
+            return;
         }
+        run_cmd("python3 /root/badbt/ducky.py -d " + TMP_FILE + "; exit");
     }
 
     private final ActivityResultLauncher<String[]> openFileLauncher =
             registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
-                if (uri != null) {
-                    editSource.setText(readFileContent(uri));
+                if (uri == null || binding == null) return;
+                try {
+                    binding.editSource.setText(DuckyScriptIO.readFrom(requireContext(), uri));
+                } catch (IOException e) {
+                    Log.e(TAG, "Error reading file", e);
+                    NhPaths.showMessage(getContext(), getString(R.string.nh_duck_load_failed,
+                            String.valueOf(e.getMessage())));
                 }
             });
 
     private void openFile() {
         openFileLauncher.launch(new String[]{"*/*"});
-    }
-
-    private String readFileContent(Uri uri) {
-        StringBuilder content = new StringBuilder();
-        try {
-            InputStream inputStream = requireActivity().getContentResolver().openInputStream(uri);
-            BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream));
-            String line;
-
-            while ((line = reader.readLine()) != null) {
-                content.append(line).append("\n");
-            }
-
-            reader.close();
-            assert inputStream != null;
-            inputStream.close();
-        } catch (IOException e) {
-            Log.e(TAG, "Error reading file", e);
-            Toast.makeText(requireContext(), "Error reading file", Toast.LENGTH_SHORT).show();
-        }
-
-        return content.toString();
-    }
-
-    private void saveContentToFile(Uri uri) {
-        try {
-            OutputStream outputStream = requireActivity().getContentResolver().openOutputStream(uri);
-            BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(outputStream));
-            writer.write(editSource.getText().toString());
-            writer.close();
-            assert outputStream != null;
-            outputStream.close();
-            Toast.makeText(requireContext(), "File saved", Toast.LENGTH_SHORT).show();
-
-        } catch (IOException e) {
-            Log.e(TAG, "Error saving file", e);
-            Toast.makeText(requireContext(), "Error saving file", Toast.LENGTH_SHORT).show();
-        }
     }
 }
