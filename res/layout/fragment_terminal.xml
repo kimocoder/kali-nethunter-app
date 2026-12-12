@@ -31,6 +31,19 @@
                 android:accessibilityLiveRegion="polite"
                 android:paddingBottom="72dp" />
 
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/terminal_prompt"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|start"
+                android:layout_margin="@dimen/system_space_sm"
+                android:contentDescription="@null"
+                android:importantForAccessibility="no"
+                android:text="@string/nh_term_prompt"
+                android:textAppearance="@style/Tech.Text.Mono.Large"
+                android:textColor="@color/system_tab_text"
+                android:visibility="gone" />
+
             <com.google.android.material.floatingactionbutton.FloatingActionButton
                 android:id="@+id/fab_go_bottom"
                 android:layout_width="wrap_content"

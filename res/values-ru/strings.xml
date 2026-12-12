@@ -1240,7 +1240,7 @@
     <string name="btn_adb_connect">Подключить</string>
     <string name="btn_adb_disconnect">Отключить</string>
     <string name="btn_adb_devices">Устройства</string>
-    <string name="btn_adb_setprop">setprop service.adb.tcp.port</string>
+    <string name="btn_adb_setprop">Включить ADB по TCP</string>
     <string name="btn_adbd_start">Запустить adbd</string>
     <string name="btn_adbd_stop">Остановить adbd</string>
     <string name="btn_adb_start">Запустить сервер ADB</string>

@@ -122,6 +122,7 @@
                 app:techTitle="@string/nh_bttools_section_target">
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/spoof_interface"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -159,6 +160,7 @@
                 app:techTitle="@string/nh_bttools_section_spoof">
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/target_address"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -170,17 +172,18 @@
                     app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
                     app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
                     app:hintTextAppearance="@style/Tech.Text.Label"
-                    app:hintTextColor="@color/system_tab_text">
+                    app:hintTextColor="@color/system_tab_text"
+                    app:placeholderText="@string/nh_bttools_hint_address_example">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/target_address_edit"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="@string/nh_bttools_hint_address_example"
                         android:inputType="text" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/target_class"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -192,17 +195,18 @@
                     app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
                     app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
                     app:hintTextAppearance="@style/Tech.Text.Label"
-                    app:hintTextColor="@color/system_tab_text">
+                    app:hintTextColor="@color/system_tab_text"
+                    app:placeholderText="@string/nh_bttools_hint_class_example">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/target_class_edit"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="@string/nh_bttools_hint_class_example"
                         android:inputType="text" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/target_name"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -214,13 +218,13 @@
                     app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
                     app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
                     app:hintTextAppearance="@style/Tech.Text.Label"
-                    app:hintTextColor="@color/system_tab_text">
+                    app:hintTextColor="@color/system_tab_text"
+                    app:placeholderText="@string/nh_bttools_hint_name_example">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/target_name_edit"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="@string/nh_bttools_hint_name_example"
                         android:inputType="text" />
                 </com.google.android.material.textfield.TextInputLayout>
             </com.offsec.nethunter.components.TechFormSection>

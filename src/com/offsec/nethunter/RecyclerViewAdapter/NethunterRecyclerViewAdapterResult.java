@@ -7,6 +7,7 @@ import android.view.LayoutInflater;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.offsec.nethunter.R;
@@ -17,10 +18,17 @@ public class NethunterRecyclerViewAdapterResult extends RecyclerView.Adapter<Net
     public static final String TAG = "NethunterRecyclerView";
     private final String[] resultStrings;
     private final Context context;
+    /** Placeholder rows render dim and do not offer copy — they are not data. */
+    private final boolean pending;
 
     public NethunterRecyclerViewAdapterResult(Context context, String[] resultStrings) {
+        this(context, resultStrings, false);
+    }
+
+    public NethunterRecyclerViewAdapterResult(Context context, String[] resultStrings, boolean pending) {
         this.context = context;
         this.resultStrings = resultStrings;
+        this.pending = pending;
     }
 
     @NonNull
@@ -34,6 +42,12 @@ public class NethunterRecyclerViewAdapterResult extends RecyclerView.Adapter<Net
     @Override
     public void onBindViewHolder(@NonNull NethunterRecyclerViewAdapterResult.ItemViewHolder holder, int position) {
         holder.binding.fNethunterItemResultTv.setText(resultStrings[position]);
+        if (pending) {
+            holder.binding.fNethunterItemResultTv.setTextColor(
+                    ContextCompat.getColor(context, R.color.system_tab_text));
+            holder.binding.fNethunterItemResultTv.setOnLongClickListener(null);
+            return;
+        }
         holder.binding.fNethunterItemResultTv.setOnLongClickListener(v -> {
             ClipboardManager cm = (ClipboardManager)context.getSystemService(Context.CLIPBOARD_SERVICE);
             ClipData cData = ClipData.newPlainText("text", holder.binding.fNethunterItemResultTv.getText());

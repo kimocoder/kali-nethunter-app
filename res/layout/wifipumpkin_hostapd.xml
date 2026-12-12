@@ -56,6 +56,7 @@
                 app:techTitle="@string/nh_wp3_section_ap">
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/nh_wp3_ap_iface_label"
@@ -66,19 +67,20 @@
                     app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
                     app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
                     app:hintTextAppearance="@style/Tech.Text.Label"
-                    app:hintTextColor="@color/system_tab_text">
+                    app:hintTextColor="@color/system_tab_text"
+                    app:placeholderText="@string/nh_wp3_hint_ap_iface">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/ap_interface"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="@string/nh_wp3_hint_ap_iface"
                         android:importantForAutofill="no"
                         android:inputType="text"
                         android:textAppearance="@style/Tech.Text.Mono" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/nh_wp3_upstream_label"
@@ -89,19 +91,20 @@
                     app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
                     app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
                     app:hintTextAppearance="@style/Tech.Text.Label"
-                    app:hintTextColor="@color/system_tab_text">
+                    app:hintTextColor="@color/system_tab_text"
+                    app:placeholderText="@string/nh_wp3_hint_upstream">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/net_interface"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="@string/nh_wp3_hint_upstream"
                         android:importantForAutofill="no"
                         android:inputType="text"
                         android:textAppearance="@style/Tech.Text.Mono" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/ssid"
@@ -112,19 +115,20 @@
                     app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
                     app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
                     app:hintTextAppearance="@style/Tech.Text.Label"
-                    app:hintTextColor="@color/system_tab_text">
+                    app:hintTextColor="@color/system_tab_text"
+                    app:placeholderText="@string/nh_wp3_hint_ssid">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/ssid"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="@string/nh_wp3_hint_ssid"
                         android:importantForAutofill="no"
                         android:inputType="text"
                         android:textAppearance="@style/Tech.Text.Mono" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/bssid"
@@ -135,19 +139,20 @@
                     app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
                     app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
                     app:hintTextAppearance="@style/Tech.Text.Label"
-                    app:hintTextColor="@color/system_tab_text">
+                    app:hintTextColor="@color/system_tab_text"
+                    app:placeholderText="@string/nh_wp3_hint_bssid">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/bssid"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="@string/nh_wp3_hint_bssid"
                         android:importantForAutofill="no"
                         android:inputType="text"
                         android:textAppearance="@style/Tech.Text.Mono" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/chanel"
@@ -158,13 +163,13 @@
                     app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
                     app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
                     app:hintTextAppearance="@style/Tech.Text.Label"
-                    app:hintTextColor="@color/system_tab_text">
+                    app:hintTextColor="@color/system_tab_text"
+                    app:placeholderText="@string/nh_wp3_hint_channel">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/channel"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="@string/nh_wp3_hint_channel"
                         android:importantForAutofill="no"
                         android:inputType="number"
                         android:textAppearance="@style/Tech.Text.Mono" />

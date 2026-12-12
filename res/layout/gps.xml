@@ -1,6 +1,6 @@
 <!-- Wardriving: the maintainers' single-card redesign kept (MaterialCardView with
-     16dp margins, big amber Kismet launch button, orange satellite readout as the one
-     legacy accent). Styling converged on the Tech law: hairline instead of elevation,
+     16dp margins, big amber Kismet launch button, the icon is the one legacy
+     accent left). Styling converged on the Tech law: hairline instead of elevation,
      12dp radius, wifi_field_stroke inputs, TechToggleRow service rows and a
      TechConsoleView NMEA log. -->
 <com.google.android.material.card.MaterialCardView
@@ -111,12 +111,14 @@
             app:hintTextAppearance="@style/Tech.Text.Label"
             app:hintTextColor="@color/system_tab_text">
 
-            <!-- the maintainers' orange satellite readout: the one sanctioned legacy accent -->
+            <!-- Satellite count is data, not status: onSurface, like every other
+                 readout. The amber stays on the Kismet launch icon (the one
+                 sanctioned legacy accent). -->
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/gps_current_satellites"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="@color/orange"
+                android:textColor="@color/md_theme_dark_onSurface"
                 android:cursorVisible="false"
                 android:text="@string/gps_current_satellites_null"
                 android:focusable="false"

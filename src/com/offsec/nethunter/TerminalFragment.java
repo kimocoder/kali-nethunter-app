@@ -109,6 +109,8 @@ public class TerminalFragment extends Fragment implements MenuProvider {
     private static final List<CharSequence> persistentLines = new ArrayList<>();
     private FragmentTerminalBinding binding;
     private TerminalAdapter terminalAdapter;
+    @Nullable
+    private RecyclerView.AdapterDataObserver promptObserver;
     private Process process;
     private volatile OutputStream outputStream;
     private static volatile BufferedWriter writer;
@@ -204,6 +206,17 @@ public class TerminalFragment extends Fragment implements MenuProvider {
             da.setSupportsChangeAnimations(false);
             da.setChangeDuration(0);
         }
+
+        // A fresh buffer is a featureless black block; a dim shell prompt in
+        // the corner reads as a terminal that is waiting, not broken. Hides
+        // the moment the first line lands, and clear() brings it back.
+        binding.terminalPrompt.setVisibility(persistentLines.isEmpty() ? View.VISIBLE : View.GONE);
+        promptObserver = new RecyclerView.AdapterDataObserver() {
+            @Override public void onChanged() { syncPrompt(); }
+            @Override public void onItemRangeInserted(int positionStart, int itemCount) { syncPrompt(); }
+            @Override public void onItemRangeRemoved(int positionStart, int itemCount) { syncPrompt(); }
+        };
+        terminalAdapter.registerAdapterDataObserver(promptObserver);
 
         // Batch-populate any persisted lines to leverage AsyncListDiffer diffs
         if (!persistentLines.isEmpty()) {
@@ -815,6 +828,10 @@ public class TerminalFragment extends Fragment implements MenuProvider {
         }
         // Keep fallback: stop only legacy local terminal resources
         new Thread(this::stopTerminal).start();
+        if (terminalAdapter != null && promptObserver != null) {
+            terminalAdapter.unregisterAdapterDataObserver(promptObserver);
+            promptObserver = null;
+        }
         binding = null;
     }
 
@@ -939,6 +956,13 @@ public class TerminalFragment extends Fragment implements MenuProvider {
     private void updateFabVisibilityByScroll(int dy) {
         if (binding == null) return; boolean atBottom = isAtBottom();
         if (atBottom) binding.fabGoBottom.hide(); else { if (dy < 0) binding.fabGoBottom.show(); else if (!binding.fabGoBottom.isShown()) binding.fabGoBottom.show(); }
+    }
+
+    /** Empty buffer shows the shell prompt; any output replaces it. */
+    private void syncPrompt() {
+        if (binding == null || terminalAdapter == null) return;
+        binding.terminalPrompt.setVisibility(
+                terminalAdapter.getItemCount() == 0 ? View.VISIBLE : View.GONE);
     }
 
     private void readStream(InputStream is, boolean isErr) {
