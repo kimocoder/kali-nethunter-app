@@ -204,6 +204,10 @@ public class WifiTargetDialog extends DialogFragment {
         resizeWindow();
     }
 
+    // SOFT_INPUT_ADJUST_RESIZE is deprecated (API 30) in favour of an edge-to-edge
+    // WindowInsets rework; that would change the dialog layout on every API level,
+    // so the resize behaviour is deliberately kept as-is.
+    @SuppressWarnings("deprecation")
     private void resizeWindow() {
         Window window = getDialog() == null ? null : getDialog().getWindow();
         if (window == null) return;
