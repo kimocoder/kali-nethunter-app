@@ -10,10 +10,10 @@
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"
             android:text="@string/wifi_adapter" android:labelFor="@id/wifi_adapter" />
         <Spinner android:id="@+id/wifi_adapter" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:minHeight="48dp" />
+            android:layout_height="wrap_content" android:minHeight="@dimen/system_touch_target" />
         <com.google.android.material.button.MaterialButton android:id="@+id/wifi_refresh_adapters"
             style="@style/Tech.Button.Outlined" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/wifi_refresh_adapters" />
+            android:layout_height="wrap_content" android:minHeight="@dimen/system_touch_target" android:text="@string/wifi_refresh_adapters" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="horizontal" android:baselineAligned="false">
             <com.google.android.material.button.MaterialButton android:id="@+id/wifi_scan"
