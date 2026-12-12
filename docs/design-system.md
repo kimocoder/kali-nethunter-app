@@ -35,7 +35,7 @@ itself — you never hardcode a hex in a layout to "fix" a theme.
 | `md_theme_dark_onSurfaceVariant` | #C6C6D0 | #47505A | tertiary text |
 | `system_tab_text` | #B0BEC5 | #47505A | secondary/label text |
 | `system_accent` | #00FFF6 | #00838F | **the** accent |
-| `system_accent_tint` | 20% cyan | 20% teal | checked-chip fill (`res/color/tech_chip_bg`) |
+| `system_accent_tint` | #3300FFF6 | #1F00838F | checked-chip fill (`res/color/tech_chip_bg`) |
 | `system_status_on/off/running/error` | #53B96A / #6B7A85 / #FFB74D / #E57373 | same | status rows, nothing else |
 
 Dark is the default look; the canvas gradient is `bg_tech_gradient`
@@ -83,10 +83,11 @@ output, paths, addresses, interface names, the word in a status chip — it's
 command tokens (see Localization) are machine text even though humans read
 them. Buttons: `Tech.Button.Primary` (card-button fill, accent text/icons,
 sharp corners, 1dp hairline stroke), `.Outlined` (accent stroke + text),
-`.Danger` (error red, same shape), each with a `.Compact` variant. Pickers
-use `Tech.Chip.Filter` chips in single-selection groups; switch/checkbox
-chrome comes from the `res/color/tech_switch_*` and `tech_chip_*` selectors
-(accent when checked, hairline gray when not).
+`.Danger` (error red, same shape); `Primary`/`Outlined` have `.Compact`
+variants for dense rows. Pickers use `Tech.Chip.Filter` chips in
+single-selection groups; switch/checkbox chrome comes from the
+`res/color/tech_switch_*` and `tech_chip_*` selectors (accent when checked,
+hairline gray when not).
 
 ## Components
 
