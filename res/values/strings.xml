@@ -1735,5 +1735,9 @@
     <string name="nh_bttools_err_spoof_param">Enter at least one value to spoof</string>
     <string name="nh_bttools_err_iface">Enter an interface</string>
     <string name="nh_bttools_err_iface_invalid">Interface names are letters, digits, dots and dashes</string>
+    <string name="nh_bttools_err_addr_chars">Use hex digits, colons and dashes only</string>
+    <string name="nh_bttools_err_numeric">Enter a number</string>
+    <string name="nh_bttools_err_logfile">Enter a logfile path</string>
+    <string name="nh_bttools_err_path_chars">Paths use letters, digits, dots, slashes and dashes</string>
     <!-- END AGENT:s-bt-tools -->
 </resources>
