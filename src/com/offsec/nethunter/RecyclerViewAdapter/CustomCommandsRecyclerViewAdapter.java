@@ -115,6 +115,9 @@ public class CustomCommandsRecyclerViewAdapter extends RecyclerView.Adapter<Cust
 	/** Marks one row with the outcome of its background run and rebinds. */
 	public void setRunState(CustomCommandsModel model, CommandState state) {
 		if (model == null || state == null) return;
+		// Drop entries for rows that no longer exist (delete/restore swap instances)
+		List<CustomCommandsModel> full = CustomCommandsData.getInstance().customCommandsModelListFull;
+		if (full != null) runStates.keySet().retainAll(full);
 		runStates.put(model, state);
 		notifyDataSetChanged();
 	}
