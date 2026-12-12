@@ -36,6 +36,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/system_space_sm"
+                android:accessibilityLiveRegion="polite"
                 android:textAppearance="@style/Tech.Text.Mono"
                 android:textColor="@color/system_tab_text" />
         </LinearLayout>

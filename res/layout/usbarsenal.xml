@@ -42,6 +42,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/system_space_xs"
+            android:accessibilityLiveRegion="polite"
             android:textAppearance="@style/Tech.Text.Mono" />
 
         <com.google.android.material.textview.MaterialTextView
@@ -390,6 +391,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/system_space_xs"
+                            android:accessibilityLiveRegion="polite"
                             android:text="@string/usbarsenal_linux_file_cd_store_gadget"
                             android:textAppearance="@style/Tech.Text.Mono" />
                     </LinearLayout>

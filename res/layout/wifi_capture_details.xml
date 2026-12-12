@@ -83,6 +83,7 @@
                 android:textColor="@color/system_tab_text" app:icon="@drawable/ic_expand_more" app:iconTint="@color/system_tab_text" />
             <TextView android:id="@+id/wifi_capture_verification" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:padding="12dp" android:textIsSelectable="true" android:visibility="gone"
+                android:accessibilityLiveRegion="polite"
                 android:textAppearance="@style/TextAppearance.Material3.BodySmall" android:fontFamily="monospace"
                 android:background="@drawable/bg_card_tech" />
         </LinearLayout>

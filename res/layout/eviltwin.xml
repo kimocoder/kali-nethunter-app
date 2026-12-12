@@ -32,6 +32,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/system_space_xs"
+            android:accessibilityLiveRegion="polite"
             android:text="@string/nh_et_target_none"
             android:textAppearance="@style/Tech.Text.Mono" />
     </com.offsec.nethunter.components.TechCardView>

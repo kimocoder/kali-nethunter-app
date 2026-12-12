@@ -56,6 +56,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/system_space_sm"
+                    android:accessibilityLiveRegion="polite"
                     android:text="@string/nh_nfcb_adv_hw_checking"
                     android:textAppearance="@style/Tech.Text.Mono"
                     android:textIsSelectable="true" />

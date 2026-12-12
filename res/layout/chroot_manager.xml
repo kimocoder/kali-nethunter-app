@@ -133,6 +133,7 @@
                 android:layout_weight="1"
                 android:ellipsize="end"
                 android:maxLines="1"
+                android:accessibilityLiveRegion="polite"
                 android:text="@string/loading_dot_dot_dot"
                 android:textAppearance="@style/Tech.Text.Mono" />
         </LinearLayout>

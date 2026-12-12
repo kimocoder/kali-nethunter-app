@@ -53,6 +53,7 @@
             <androidx.appcompat.widget.AppCompatTextView android:id="@+id/wifi_session_result"
                 android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp"
                 android:drawablePadding="8dp" android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
+                android:accessibilityLiveRegion="polite"
                 app:drawableStartCompat="@drawable/ic_wifi_capture" app:drawableTint="@color/system_accent" android:visibility="gone" />
         </LinearLayout>
         <TextView android:id="@+id/wifi_session_help" android:layout_width="match_parent" android:layout_height="wrap_content"

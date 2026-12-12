@@ -40,6 +40,7 @@
             android:layout_marginStart="@dimen/system_space_xs"
             android:ellipsize="end"
             android:maxLines="1"
+            android:accessibilityLiveRegion="polite"
             android:text="@string/nh_ui_runbar_idle"
             android:textAppearance="@style/Tech.Text.Mono" />
     </LinearLayout>

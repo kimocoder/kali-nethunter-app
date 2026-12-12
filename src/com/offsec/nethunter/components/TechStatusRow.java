@@ -27,7 +27,8 @@ import com.offsec.nethunter.R;
  * </pre>
  *
  * TalkBack announces the row as one focus, "SSH: running" — dot, label and word
- * are folded into the row's contentDescription.
+ * are folded into the row's contentDescription. The row is a polite live
+ * region, so state changes from background probes are announced unprompted.
  */
 public class TechStatusRow extends LinearLayout {
 
@@ -57,6 +58,9 @@ public class TechStatusRow extends LinearLayout {
         int padV = context.getResources().getDimensionPixelSize(R.dimen.system_space_xs);
         setPadding(padH, padV, padH, padV);
         setMinimumHeight(context.getResources().getDimensionPixelSize(R.dimen.system_touch_target));
+        // status rows change off the UI thread's probes; speak the change, not
+        // just the focused read (same contract as TechConsoleView)
+        setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
 
         if (attrs != null) {
             TypedArray a = context.obtainStyledAttributes(attrs, new int[] { android.R.attr.text });
