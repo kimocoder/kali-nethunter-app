@@ -63,6 +63,8 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:minHeight="@dimen/system_touch_target"
+            android:ellipsize="end"
+            android:maxLines="1"
             android:text="@string/nethunter_refresh" />
 
         <com.google.android.material.button.MaterialButton
@@ -73,6 +75,8 @@
             android:layout_marginStart="@dimen/system_space_xs"
             android:layout_weight="1"
             android:minHeight="@dimen/system_touch_target"
+            android:ellipsize="end"
+            android:maxLines="1"
             android:text="@string/nethunter_add" />
 
         <com.google.android.material.button.MaterialButton
@@ -83,6 +87,8 @@
             android:layout_marginStart="@dimen/system_space_xs"
             android:layout_weight="1"
             android:minHeight="@dimen/system_touch_target"
+            android:ellipsize="end"
+            android:maxLines="1"
             android:text="@string/nethunter_delete" />
 
         <com.google.android.material.button.MaterialButton
@@ -93,6 +99,8 @@
             android:layout_marginStart="@dimen/system_space_xs"
             android:layout_weight="1"
             android:minHeight="@dimen/system_touch_target"
+            android:ellipsize="end"
+            android:maxLines="1"
             android:text="@string/nethunter_move" />
     </LinearLayout>
 </LinearLayout>
