@@ -69,7 +69,7 @@
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:contentDescription="@string/Refresh"
                         android:src="@drawable/ic_action_refresh"
-                        android:tint="@color/system_accent" />
+                        app:tint="@color/system_accent" />
                 </LinearLayout>
             </com.offsec.nethunter.components.TechFormSection>
 
@@ -116,7 +116,7 @@
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:contentDescription="@string/nh_cansim_relay_run"
                         android:src="@drawable/ic_action_play"
-                        android:tint="@color/system_accent" />
+                        app:tint="@color/system_accent" />
                 </LinearLayout>
             </com.offsec.nethunter.components.TechFormSection>
 

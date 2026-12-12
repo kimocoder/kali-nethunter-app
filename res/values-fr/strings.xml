@@ -1660,6 +1660,7 @@
     <string name="nh_wps_scanning_detail">Scan de %1$s à la recherche de réseaux avec WPS activé.</string>
     <plurals name="nh_wps_targets_found">
         <item quantity="one">%1$d réseau WPS trouvé</item>
+        <item quantity="many">%1$d de réseaux WPS trouvés</item>
         <item quantity="other">%1$d réseaux WPS trouvés</item>
     </plurals>
     <!-- console -->
@@ -2343,6 +2344,7 @@
     <string name="nh_nfcb_dv_refresh">Actualiser</string>
     <plurals name="nh_nfcb_dv_count">
         <item quantity="one">%d fichier de dump trouvé</item>
+        <item quantity="many">%d de fichiers de dump trouvés</item>
         <item quantity="other">%d fichiers de dump trouvés</item>
     </plurals>
     <string name="nh_nfcb_dv_showing">Affichage des %1$d plus récents.</string>
@@ -2558,6 +2560,7 @@
     <string name="nh_term_no_selection">Aucune ligne sélectionnée</string>
     <plurals name="nh_term_copied_lines">
         <item quantity="one">%1$d ligne copiée</item>
+        <item quantity="many">%1$d de lignes copiées</item>
         <item quantity="other">%1$d lignes copiées</item>
     </plurals>
     <!-- END AGENT:s-terminal -->
@@ -2580,7 +2583,7 @@
     <string name="nh_btmain_targets_none_found">Aucun appareil trouvé.</string>
     <string name="nh_btmain_status_scanning">Scan en cours</string>
     <string name="nh_btmain_status_devices_found">Appareils trouvés : %1$d</string>
-    <string name="nh_btmain_scan_started">Scan de %1$s pendant %2$s secondes</string>
+    <string name="nh_btmain_scan_started">Scan de %1$s pendant %2$d secondes</string>
     <string name="nh_btmain_scan_failed">Échec du scan</string>
     <string name="nh_btmain_scan_cancelled">Scan annulé</string>
     <string name="nh_btmain_clear">Effacer</string>

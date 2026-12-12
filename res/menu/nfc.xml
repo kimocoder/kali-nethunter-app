@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<menu xmlns:android="http://schemas.android.com/apk/res/android">
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
         android:id="@+id/action_install_nfc_tools"
         android:title="@string/nh_nfc_install_tools"
         android:icon="@drawable/ic_download"
-        android:showAsAction="never"/>
+        app:showAsAction="never"/>
 
     <item
         android:id="@+id/action_nfc_info"
         android:title="@string/nh_nfc_card_module"
-        android:showAsAction="never"/>
+        app:showAsAction="never"/>
 
 </menu>

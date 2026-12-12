@@ -2587,7 +2587,7 @@
     <string name="nh_btmain_targets_none_found">Keine Geräte gefunden.</string>
     <string name="nh_btmain_status_scanning">Scan läuft</string>
     <string name="nh_btmain_status_devices_found">Gefundene Geräte: %1$d</string>
-    <string name="nh_btmain_scan_started">Scanne %1$s für %2$s Sekunden</string>
+    <string name="nh_btmain_scan_started">Scanne %1$s für %2$d Sekunden</string>
     <string name="nh_btmain_scan_failed">Scan fehlgeschlagen</string>
     <string name="nh_btmain_scan_cancelled">Scan abgebrochen</string>
     <string name="nh_btmain_clear">Leeren</string>

@@ -27,7 +27,7 @@ import com.offsec.nethunter.BuildConfig;
 import com.offsec.nethunter.R;
 
 public class NotificationChannelService extends Service {
-    private static final String TAG = "NotificationChannelService";
+    private static final String TAG = "NotifChannelService";
     public static final String CHANNEL_ID = "NethunterNotifyChannel";
     public static final int NOTIFY_ID = 1002;
     public static final String REMINDMOUNTCHROOT = BuildConfig.APPLICATION_ID + ".REMINDMOUNTCHROOT";
@@ -180,13 +180,10 @@ public class NotificationChannelService extends Service {
         }
     }
 
-    private boolean canPostNotifications() {
-        return Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
-                || ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
-    }
-
     private void notifyIfPermitted(NotificationManagerCompat notificationManagerCompat, Notification notification) {
-        if (!canPostNotifications()) {
+        // Inlined check (not a helper) so lint's flow analysis sees the guard.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             Log.d(TAG, "POST_NOTIFICATIONS not granted; skipping notification from Service context.");
             return;
         }

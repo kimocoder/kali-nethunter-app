@@ -1,26 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Theme proper nouns, mock terminal output and density labels: intentionally
+         untranslated (same in every locale), so marked not-translatable. -->
     <!-- Dialog terminal theme strings -->
-    <string name="theme_classic_dark">Classic Dark</string>
-    <string name="theme_solarized_dark">Solarized Dark</string>
-    <string name="theme_solarized_light">Solarized Light</string>
-    <string name="theme_dracula">Dracula</string>
-    <string name="theme_one_dark">One Dark</string>
-    <string name="theme_high_contrast">High Contrast</string>
-    <string name="theme_matrix">Matrix</string>
-    <string name="theme_kali_linux">Kali Linux</string>
+    <string name="theme_classic_dark" translatable="false">Classic Dark</string>
+    <string name="theme_solarized_dark" translatable="false">Solarized Dark</string>
+    <string name="theme_solarized_light" translatable="false">Solarized Light</string>
+    <string name="theme_dracula" translatable="false">Dracula</string>
+    <string name="theme_one_dark" translatable="false">One Dark</string>
+    <string name="theme_high_contrast" translatable="false">High Contrast</string>
+    <string name="theme_matrix" translatable="false">Matrix</string>
+    <string name="theme_kali_linux" translatable="false">Kali Linux</string>
 
-    <string name="preview_line1_text">kali@device:~$ ls -la</string>
-    <string name="preview_line2_text">drwxr-xr-x  5 root root  4096 .</string>
-    <string name="preview_line3_text">-rw-r--r--  1 root root  1024 README.md</string>
+    <string name="preview_line1_text" translatable="false">kali@device:~$ ls -la</string>
+    <string name="preview_line2_text" translatable="false">drwxr-xr-x  5 root root  4096 .</string>
+    <string name="preview_line3_text" translatable="false">-rw-r--r--  1 root root  1024 README.md</string>
 
-    <string name="format_minimal">Minimal</string>
-    <string name="format_compact">Compact</string>
-    <string name="format_comfortable">Comfortable</string>
-    <string name="format_large">Large</string>
+    <string name="format_minimal" translatable="false">Minimal</string>
+    <string name="format_compact" translatable="false">Compact</string>
+    <string name="format_comfortable" translatable="false">Comfortable</string>
+    <string name="format_large" translatable="false">Large</string>
 
-    <string name="terminal_btn_reset">Reset</string>
-    <string name="terminal_btn_cancel">Cancel</string>
-    <string name="terminal_btn_apply">Apply</string>
+    <string name="terminal_btn_reset" translatable="false">Reset</string>
+    <string name="terminal_btn_cancel" translatable="false">Cancel</string>
+    <string name="terminal_btn_apply" translatable="false">Apply</string>
 </resources>
 

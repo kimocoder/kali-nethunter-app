@@ -250,7 +250,7 @@
                         android:contentDescription="@string/nh_btcw_cw_play_desc"
                         android:scaleType="center"
                         android:src="@drawable/ic_action_play"
-                        android:tint="@color/system_accent" />
+                        app:tint="@color/system_accent" />
 
                     <ImageButton
                         android:id="@+id/cw_stop"
@@ -262,7 +262,7 @@
                         android:enabled="false"
                         android:scaleType="center"
                         android:src="@drawable/ic_action_stop"
-                        android:tint="@color/system_accent" />
+                        app:tint="@color/system_accent" />
                 </LinearLayout>
             </com.offsec.nethunter.components.TechFormSection>
 

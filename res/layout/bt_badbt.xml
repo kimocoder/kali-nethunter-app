@@ -60,7 +60,7 @@
                         android:contentDescription="@string/nh_btcw_badbt_refresh_desc"
                         android:scaleType="center"
                         android:src="@drawable/ic_action_refresh"
-                        android:tint="@color/system_accent" />
+                        app:tint="@color/system_accent" />
                 </LinearLayout>
 
                 <com.offsec.nethunter.components.TechToggleRow

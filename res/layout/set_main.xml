@@ -181,7 +181,7 @@
 
                 <FrameLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
+                    android:layout_height="@dimen/nh_set_preview_height">
 
                     <WebView
                         android:id="@+id/mybrowser"

@@ -1599,6 +1599,7 @@
     <string name="nh_wps_scanning_detail">Escaneando %1$s en busca de redes con WPS activado.</string>
     <plurals name="nh_wps_targets_found">
         <item quantity="one">%1$d red WPS encontrada</item>
+        <item quantity="many">%1$d redes WPS encontradas</item>
         <item quantity="other">%1$d redes WPS encontradas</item>
     </plurals>
     <!-- console -->
@@ -2247,6 +2248,7 @@
     <string name="nh_nfcb_dv_refresh">Actualizar</string>
     <plurals name="nh_nfcb_dv_count">
         <item quantity="one">%d archivo de volcado encontrado</item>
+        <item quantity="many">%d archivos de volcado encontrados</item>
         <item quantity="other">%d archivos de volcado encontrados</item>
     </plurals>
     <string name="nh_nfcb_dv_showing">Mostrando los %1$d más recientes.</string>
@@ -2462,6 +2464,7 @@
     <string name="nh_term_no_selection">Ninguna línea seleccionada</string>
     <plurals name="nh_term_copied_lines">
         <item quantity="one">Se copió %1$d línea</item>
+        <item quantity="many">Se copiaron %1$d líneas</item>
         <item quantity="other">Se copiaron %1$d líneas</item>
     </plurals>
     <!-- END AGENT:s-terminal -->
@@ -2484,7 +2487,7 @@
     <string name="nh_btmain_targets_none_found">No se encontraron dispositivos.</string>
     <string name="nh_btmain_status_scanning">Escaneando</string>
     <string name="nh_btmain_status_devices_found">Dispositivos encontrados: %1$d</string>
-    <string name="nh_btmain_scan_started">Escaneando %1$s durante %2$s segundos</string>
+    <string name="nh_btmain_scan_started">Escaneando %1$s durante %2$d segundos</string>
     <string name="nh_btmain_scan_failed">Error en el escaneo</string>
     <string name="nh_btmain_scan_cancelled">Escaneo cancelado</string>
     <string name="nh_btmain_clear">Limpiar</string>
