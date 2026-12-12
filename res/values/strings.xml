@@ -3401,4 +3401,82 @@
     <string name="nh_wp3_source_not_updated">Source not updated</string>
     <string name="nh_wp3_templates_failed">Could not list templates: %1$s</string>
     <!-- END AGENT:s-wifipumpkin -->
+
+    <!-- AGENT:s-bt-tools -->
+    <!-- BT arsenal Tools + Spoof tabs (BTToolsFragment, BTSpoofFragment) -->
+    <!-- Shared target form -->
+    <string name="nh_bttools_section_target">Target</string>
+    <string name="nh_bttools_hint_interface">Bluetooth interface</string>
+    <string name="nh_bttools_default_iface">hci0</string>
+    <string name="nh_bttools_use_selected_target">Use selected target</string>
+    <string name="nh_bttools_hint_target">Target address</string>
+    <string name="nh_bttools_hint_address_example">00:11:22:33:44:55</string>
+    <string name="nh_bttools_err_target">Enter a target address</string>
+    <!-- L2ping -->
+    <string name="nh_bttools_section_l2ping">L2ping</string>
+    <string name="nh_bttools_hint_size">Packet size</string>
+    <string name="nh_bttools_default_size">44</string>
+    <string name="nh_bttools_hint_count">Ping count</string>
+    <string name="nh_bttools_default_count">5</string>
+    <string name="nh_bttools_flood">Flood ping</string>
+    <string name="nh_bttools_reverse">Reverse ping</string>
+    <string name="nh_bttools_run_l2ping">Run l2ping</string>
+    <string name="nh_bttools_run_rfcomm">Run rfcomm scan</string>
+    <!-- Redfang -->
+    <string name="nh_bttools_section_redfang">Redfang</string>
+    <string name="nh_bttools_hint_range">Address range</string>
+    <string name="nh_bttools_hint_range_example">00803789EE76-00803789EEff</string>
+    <string name="nh_bttools_err_range">Enter an address range to hunt</string>
+    <string name="nh_bttools_hint_logfile">Logfile path</string>
+    <string name="nh_bttools_default_logfile">/root/redfang.log</string>
+    <string name="nh_bttools_run_redfang">Hunt for devices</string>
+    <!-- Blueranger -->
+    <string name="nh_bttools_section_blueranger">Blueranger</string>
+    <string name="nh_bttools_blueranger_detail">Ranks the target\'s distance from the adapter\'s signal strength.</string>
+    <string name="nh_bttools_run_blueranger">Check proximity</string>
+    <!-- SDP browser -->
+    <string name="nh_bttools_section_sdp">Service discovery</string>
+    <string name="nh_bttools_sdp_detail">Browses the target\'s SDP records; output streams into the console below.</string>
+    <string name="nh_bttools_sdp_run">Discover services</string>
+    <string name="nh_bttools_stop">Stop</string>
+    <string name="nh_bttools_clear">Clear</string>
+    <string name="nh_bttools_sdp_browsing">Browsing services…</string>
+    <string name="nh_bttools_sdp_stopping">Stopping…</string>
+    <string name="nh_bttools_sdp_done">Finished</string>
+    <string name="nh_bttools_sdp_nothing">Nothing found</string>
+    <string name="nh_bttools_console_empty_title">No output yet</string>
+    <string name="nh_bttools_console_empty_detail">Service discovery output appears here.</string>
+    <string name="nh_bttools_no_services_title">No services found</string>
+    <string name="nh_bttools_no_services_detail">The target responded with no SDP records.</string>
+    <!-- Spoof tab -->
+    <string name="nh_bttools_current_title">Current adapter</string>
+    <string name="nh_bttools_refresh">Refresh</string>
+    <string name="nh_bttools_status_adapter">Adapter</string>
+    <string name="nh_bttools_adapter_up">Up</string>
+    <string name="nh_bttools_adapter_down">Down</string>
+    <string name="nh_bttools_adapter_missing">Not present</string>
+    <string name="nh_bttools_adapter_checking">Checking…</string>
+    <string name="nh_bttools_adapter_not_checked">Not checked</string>
+    <string name="nh_bttools_current_address">Address</string>
+    <string name="nh_bttools_current_class">Class</string>
+    <string name="nh_bttools_current_class_type">Device class</string>
+    <string name="nh_bttools_current_name">Name</string>
+    <string name="nh_bttools_value_none">—</string>
+    <string name="nh_bttools_spoof_empty_title">Not checked yet</string>
+    <string name="nh_bttools_spoof_empty_detail">Refresh to read the adapter\'s current address, class and name.</string>
+    <string name="nh_bttools_section_spoof">Spoof settings</string>
+    <string name="nh_bttools_hint_address">Address</string>
+    <string name="nh_bttools_hint_class">Class</string>
+    <string name="nh_bttools_hint_class_example">0x123456</string>
+    <string name="nh_bttools_hint_name">Name</string>
+    <string name="nh_bttools_hint_name_example">OffSec</string>
+    <string name="nh_bttools_apply">Apply spoof</string>
+    <string name="nh_bttools_err_spoof_param">Enter at least one value to spoof</string>
+    <string name="nh_bttools_err_iface">Enter an interface</string>
+    <string name="nh_bttools_err_iface_invalid">Interface names are letters, digits, dots and dashes</string>
+    <string name="nh_bttools_err_addr_chars">Use hex digits, colons and dashes only</string>
+    <string name="nh_bttools_err_numeric">Enter a number</string>
+    <string name="nh_bttools_err_logfile">Enter a logfile path</string>
+    <string name="nh_bttools_err_path_chars">Paths use letters, digits, dots, slashes and dashes</string>
+    <!-- END AGENT:s-bt-tools -->
 </resources>

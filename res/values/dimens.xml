@@ -151,4 +151,10 @@
     <!-- Phone console height shared by the Caribou + CAN-USB tabs -->
     <dimen name="nh_cancar_console_height">220dp</dimen>
     <!-- END AGENT:s-carsenal-caribou -->
+
+    <!-- AGENT:s-bt-tools -->
+    <!-- BT Tools tab: SDP output console height (watch overrides to the
+         capped round-screen console height) -->
+    <dimen name="nh_bttools_console_height">200dp</dimen>
+    <!-- END AGENT:s-bt-tools -->
 </resources>
