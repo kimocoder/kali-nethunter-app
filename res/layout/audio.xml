@@ -55,6 +55,7 @@
                 app:techTitle="@string/nh_audio_section_server">
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/serverField"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -77,6 +78,7 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/portField"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

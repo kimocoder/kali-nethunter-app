@@ -52,6 +52,7 @@
                 app:techTitle="@string/Interface">
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/iface_input_layout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -340,6 +341,7 @@
                 app:techTitle="@string/VinInfo">
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/vin_input_layout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

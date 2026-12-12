@@ -49,6 +49,7 @@
             app:techTitle="@string/nh_nfcb_section_auth">
 
             <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                 android:id="@+id/keyLayout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -157,6 +158,7 @@
                 android:textColor="@color/system_tab_text" />
 
             <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                 android:id="@+id/blockDataLayout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
