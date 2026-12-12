@@ -599,13 +599,13 @@
     </string>
     <string name="kernel_device_details">Device details</string>
     <string name="kernel_info_dialog">Info</string>
-    <string name="kernel_device">Device:</string>
+    <string name="kernel_device">Device</string>
     <string name="kernel_loading">Loading…</string>
-    <string name="kernel_codename">Codename:</string>
-    <string name="kernel_android">Android:</string>
+    <string name="kernel_codename">Codename</string>
+    <string name="kernel_android">Android</string>
     <string name="kernel_custom_codename">Select device</string>
     <string name="kernel_device_codename">Device codename</string>
-    <string name="kernel_check">Search</string>
+    <string name="kernel_check">Check</string>
     <string name="kernel_select_kernel_to_flash">Select kernel to flash</string>
     <string name="kernel_kernel_nethunter_zip">/sdcard/kernel_nethunter.zip</string>
     <string name="kernel_dots">…</string>
@@ -1662,4 +1662,56 @@
         <item>[ 0.999 ] copy action is on the toolbar and the row below</item>
     </string-array>
     <!-- END AGENT:foundation-components -->
+    <!-- AGENT:s-kernel -->
+    <!-- Kernel flasher (KernelFragment): repo list, codename check, download and flash -->
+    <!-- Repo codename list -->
+    <string name="nh_kernel_repo_none">None</string>
+    <string name="nh_kernel_repo_label">Kernel repo codenames</string>
+    <string name="nh_kernel_repo_prompt">Available device codenames</string>
+    <string name="nh_kernel_repo_loading">Loading kernel list…</string>
+    <string name="nh_kernel_repo_unavailable">Kernel list unavailable</string>
+    <string name="nh_kernel_repo_loaded">Kernel list loaded</string>
+    <!-- Codename check -->
+    <string name="nh_kernel_check_running">Checking…</string>
+    <string name="nh_kernel_codename_required">Enter a device codename first.</string>
+    <string name="nh_kernel_status_checking">Checking %1$s on Android %2$s</string>
+    <string name="nh_kernel_support_row">Kernel support</string>
+    <string name="nh_kernel_support_unchecked">Not checked</string>
+    <string name="nh_kernel_support_supported">Supported</string>
+    <string name="nh_kernel_support_not_found">Not found</string>
+    <string name="nh_kernel_not_found_detail">No kernel for %1$s on Android %2$s in the kernels repo. Check the connection, or download the kernel zip manually and use Browse.</string>
+    <!-- Kernel zip picker -->
+    <string name="nh_kernel_zip_label">Kernel zip path</string>
+    <string name="nh_kernel_browse">Browse</string>
+    <string name="nh_kernel_pick_title">Select kernel zip</string>
+    <string name="nh_kernel_no_file">No file selected</string>
+    <string name="nh_kernel_pick_unresolvable">The picked file did not resolve to a storage path. Pick the zip from local storage.</string>
+    <!-- Console -->
+    <string name="nh_kernel_console_empty_detail">Kernel checks and downloads report here.</string>
+    <string name="nh_kernel_clear">Clear</string>
+    <!-- Download and flash -->
+    <string name="nh_kernel_downloading_detail">Downloading %1$s…</string>
+    <string name="nh_kernel_downloaded">Downloaded %1$s</string>
+    <string name="nh_kernel_flash_manual_hint">Tap Flash kernel to install it.</string>
+    <string name="nh_kernel_status_flash_terminal">Flashing in terminal</string>
+    <string name="nh_kernel_flash_sent">Kernel flash handed to the terminal. Reboot once it completes.</string>
+    <string name="nh_kernel_status_failed">Failed</string>
+    <!-- Destructive gate (STYLE.md: confirmation dialog + 3 s hold-to-confirm) -->
+    <string name="nh_kernel_confirm_title">Flash kernel?</string>
+    <string name="nh_kernel_hold_label">Hold to flash</string>
+    <string name="nh_kernel_hold_countdown">Hold to flash: %1$d s</string>
+    <string name="nh_kernel_hold_help">Press and hold for three seconds to confirm.</string>
+    <!-- Supported-kernel auto flow -->
+    <string name="nh_kernel_supported_title">Your device is supported</string>
+    <string name="nh_kernel_supported_message">Do you want to flash the latest kernel?</string>
+    <string name="nh_kernel_yes">Yes</string>
+    <string name="nh_kernel_multi_title">Multiple kernels available</string>
+    <string name="nh_kernel_multi_message">Select the kernel to download and flash:</string>
+    <!-- Terminal-side copy embedded in the flash command -->
+    <string name="nh_kernel_term_flashing">Flashing kernel...</string>
+    <string name="nh_kernel_term_done">Kernel flash completed. Reboot your phone to check the result. Exiting...</string>
+    <!-- Info dialog (menu item + first run) -->
+    <string name="nh_kernel_info_title">Kernel information</string>
+    <string name="nh_kernel_ok">OK</string>
+    <!-- END AGENT:s-kernel -->
 </resources>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hold-to-confirm body for the kernel flash dialog (STYLE.md destructive
+     contract): the danger button counts down while held and resets when
+     released. KernelFragment owns the touch and countdown wiring. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/system_space_lg"
+    android:paddingTop="@dimen/system_space_sm"
+    android:paddingEnd="@dimen/system_space_lg">
+
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/nh_kernel_hold_help"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/nh_kernel_hold_help"
+        android:textAppearance="@style/Tech.Text.Body" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/nh_kernel_hold_button"
+        style="@style/Tech.Button.Danger"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/system_space_md"
+        android:minHeight="@dimen/system_touch_target"
+        android:text="@string/nh_kernel_hold_label" />
+</LinearLayout>

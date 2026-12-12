@@ -36,4 +36,9 @@
     <!-- Component gallery demo console height -->
     <dimen name="nh_ui_gallery_console_height">220dp</dimen>
     <!-- END AGENT:foundation-components -->
+
+    <!-- AGENT:s-kernel -->
+    <!-- Kernel flasher: console band height between the scroller and run bar -->
+    <dimen name="nh_kernel_console_height">180dp</dimen>
+    <!-- END AGENT:s-kernel -->
 </resources>
