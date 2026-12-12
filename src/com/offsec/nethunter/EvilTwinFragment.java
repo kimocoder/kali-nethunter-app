@@ -107,7 +107,7 @@ public class EvilTwinFragment extends Fragment {
     private SharedPreferences sharedpreferences;
 
     private Boolean inappterm;
-    private static final String PREFS_NAME = "nethunter_prefs";
+    private static final String PREFS_NAME = "com.offsec.nethunter";
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {

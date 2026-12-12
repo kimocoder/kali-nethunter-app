@@ -54,7 +54,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public class SearchSploitFragment extends Fragment {
     public static final String TAG = "SearchSploitFragment";
     private static final String ARG_SECTION_NUMBER = "section_number";
-    private static final String PREFS_NAME = "nethunter_prefs";
+    private static final String PREFS_NAME = "com.offsec.nethunter";
     private static final String PREF_FIRST_RUN_KEY = "searchsploit_first_run";
     private static final String DEPS_COMMAND = "apt update && apt install exploitdb python3-six -y";
     private static final String EXPLOITDB_CHROOT_PATH = "/usr/share/exploitdb";
