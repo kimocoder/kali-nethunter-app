@@ -19,6 +19,15 @@ buildscript {
     }
 }
 
+// Hermetic su stub for unit tests (see testOptions below). Written under build/,
+// never committed; every RootCommand probe under Robolectric fails fast through it.
+def suStubDir = new File(project.buildDir, "robolectric-su-stub")
+def suStub = new File(suStubDir, "su")
+suStubDir.mkdirs()
+suStub.text = '#!/bin/sh\n# Robolectric test stub: root is never available in unit tests.\necho "su: Permission denied (unit-test stub)" >&2\nexit 127\n'
+suStub.setExecutable(true, false)
+
+
 repositories {
     google()
     mavenCentral()
@@ -89,11 +98,30 @@ android {
         main {
             manifest.srcFile 'AndroidManifest.xml'
             java.srcDirs = ['src']
+            // src/ is the whole tree in this legacy layout, and the unit tests live
+            // under src/test — keep them out of the app variants (test-only sources).
+            java.excludes = ['test/**']
             aidl.srcDirs = ['src']
             renderscript.srcDirs = ['src']
             res.srcDirs = ['res']
             assets.srcDirs = ['assets']
             // If you later add prebuilt .so files, place them under src/main/jniLibs/<abi>/
+        }
+    }
+
+    // Unit tests (Robolectric). includeAndroidResources gives the tests the
+    // merged res + manifest so layouts, themes and qualifiers resolve for real.
+    testOptions {
+        unitTests {
+            includeAndroidResources = true
+            all {
+                it.maxHeapSize = "1600m"
+                // Hermetic root: the app shells out via ProcessBuilder("su", ...).
+                // The host has a real /usr/bin/su (would prompt on the worker's tty);
+                // point PATH at a stub that fails instantly so RootCommand reports
+                // a failed probe instead of hanging or touching the host.
+                it.environment "PATH", suStubDir.absolutePath
+            }
         }
     }
 
@@ -139,4 +167,9 @@ dependencies {
     implementation 'com.github.jetradarmobile:android-snowfall:1.2.1'
     //debugImplementation 'com.squareup.leakcanary:leakcanary-android:3.0-alpha-8'
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
+
+    // Unit tests (Robolectric on the JVM — no emulator on this hardware)
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
+    testImplementation 'androidx.test:core:1.6.1'
 }
