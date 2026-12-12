@@ -15,7 +15,6 @@
 
     <!-- Terminal strings -->
     <string name="terminal_hint_enter_command">Введите команду</string>
-    <string name="terminal_send_cmd">Отправить</string>
     <string name="terminal_send_command_desc">Отправить команду</string>
 
     <!-- KaliServices -->
@@ -36,7 +35,6 @@
     <string name="usbarsenal_hint1_imagemounter">Поместите все файлы .img или .iso в \"/sdcard/nh_files/diskimage/\"</string>
     <string name="usbarsenal_description">Выберите функцию USB Arsenal. Если список пуст, попробуйте удалить init-файл из меню в правом верхнем углу. Некоторым целям нужно время на включение драйверов HID при первой попытке.</string>
     <string name="usbarsenal_header">Выбор функции USB</string>
-    <string name="usbarsenal_nofunctionsenabled">Сейчас не включена ни одна функция USB</string>
     <string name="usbarsenal_imagemounter_header">Монтировщик образов</string>
     <string name="usbarsenal_imagemounter_description">Для монтировщика образов требуется включённая функция USB \"mass_storage\".</string>
     <string name="usbarsenal_networktethering_header">Тетеринг сети по USB</string>
@@ -108,7 +106,6 @@
     <string name="chanel">Канал</string>
     <string name="admin">Обход UAC</string>
     <string name="choose_language">Раскладка клавиатуры</string>
-    <string name="reset_usb">Сброс USB</string>
 
     <!-- Macchanger -->
     <string name="iface">Интерфейс</string>
@@ -162,7 +159,6 @@
     <string name="aboutchroot">Менеджер chroot для Kali. \"Chroot\" — это полная установка Kali Linux, совместно использующая с Android процессор, сеть, хранилище и другие ресурсы. Она находится во внутренней области хранилища приложения; держите свободными не менее 8 ГБ для минимальной или полной установки, чтобы не заполнить хранилище.</string>
     <string name="nhwarning">Предупреждение:\nNetHunter устанавливает и запускает стандартный дистрибутив Kali Linux \"под капотом\". Для этого некоторые <u>стандартные функции безопасности Android, такие как Security Enhanced Linux (SELinux), отключаются</u>. Процессы Kali Linux могут выполняться с полными правами root и получать доступ к системным функциям далеко за пределами обычной модели безопасности Android. Считайте это гибридное устройство менее защищённым, чем стандартный Kali Linux или стандартный Android; не устанавливайте и не используйте NetHunter на повседневных устройствах или устройствах, которые хранят конфиденциальные данные или работают с ними.</string>
     <string name="nhteam">Разработчики:\ngitlab.com/groups/kalilinux/nethunter/-/group_members</string>
-    <string name="unknown">Неизвестно</string>
     <string name="licenseInfo">Сведения о лицензии:\nNetHunter распространяется по лицензии GPLv2 (gnu.org/licenses/old-licenses/gpl-2.0.en.html), исходный код доступен на gitlab.com/kalilinux/nethunter.\nНекоторые значки лицензированы Google, Inc. по CC BY 4.0 (creativecommons.org/licenses/by/4.0). Android-VersionManager и jTar распространяются по Apache 2.0.</string>
     <string name="chroot_manager_restore">Восстановить</string>
 
@@ -305,7 +301,6 @@
     <string name="gps_description">Находите близкие устройства с Kismet или используйте экран как универсальный GPS-сервер для Kali. Выберите источники данных. Также поддерживаются драйверы Nexmon и QCACLD-3.0 (экспериментально). Включите режим монитора на встроенных беспроводных интерфейсах или на интерфейсе Bluetooth перед запуском Kismet. Импортируйте результаты в приложение с цветными метками, например Organic Maps.</string>
     <string name="gps_help">NetHunter требуется разрешение на местоположение. Предоставьте его в Настройки > Приложения > NetHunter > Разрешения.</string>
     <string name="loading_file">Загрузка файла: %s</string>
-    <string name="scanButtonText">Сканировать</string>
     <string name="gps_notification_lat">"Широта: "</string>
     <string name="gps_notification_long">"Долгота: "</string>
     <string name="gps_notification_accuracy">"+/- "</string>
@@ -314,13 +309,11 @@
     <string name="gps_notification_sats">"Спутники: "</string>
 
     <!--Notification Channel-->
-    <string name="boot_notification_channel">Загрузка</string>
 
     <!--Custom Spinner Array-->
 
     <!-- dummy_accessibility_service -->
     <string name="dummy_accessibility_service">Служба специальных возможностей NetHunter</string>
-    <string name="bootanimation_path_not_found">Путь к загрузочной анимации не найден</string>
     <string name="list_of_available_folders">\nСписок доступных папок в\n\"%s/\":\n\n</string>
     <string name="not_yet_installed">Ещё не установлено</string>
     <string name="running">Работает</string>
@@ -329,9 +322,6 @@
     <string name="add">Добавить</string>
     <string name="delete">Удалить</string>
     <string name="move">Переместить</string>
-    <string name="not_supported">Не поддерживается</string>
-    <string name="supported">Поддерживается</string>
-    <string name="nope">Нет</string>
     <string name="data_local_nhsystem">/data/local/nhsystem/</string>
     <string name="loading_dot_dot_dot">Загрузка…</string>
     <string name="chroot_manager_install">Установить</string>
@@ -366,8 +356,6 @@
 
     <!-- AUDIO -->
     <string name="audio_service_not_connected">Служба ещё не подключена. Подождите.</string>
-    <string name="audio_serverinput">127.0.0.1</string>
-    <string name="audio_portinput">8000</string>
     <string name="audio_service_not_bound">Служба не привязана. Попробуйте ещё раз.</string>
 
     <!-- VNC -->
@@ -378,9 +366,6 @@
     <string name="vnc_show_advanced_settings">Показать расширенные параметры</string>
     <string name="vnc_stopped">Остановлено</string>
     <string name="vnc_kexuser_none">Нет</string>
-    <string name="vnc_running">Работает</string>
-    <string name="vnc_enable_audio2">Включить звук</string>
-    <string name="vnc_disable_audio2">Отключить звук</string>
 
     <!-- MACCHANGER -->
     <string name="macchanger_generate">Сгенерировать</string>
@@ -392,14 +377,7 @@
     <!-- BLUETOOTH (BT) -->
     <string name="bt_interface">Интерфейс</string>
     <string name="bt_smd">Bluetooth SMD</string>
-    <string name="bt_stopped">Остановлено</string>
-    <string name="bt_start">Запустить</string>
-    <string name="bt_running">Работает</string>
     <string name="bt_stop">Остановить</string>
-    <string name="bt_enabled">Включено</string>
-    <string name="bt_disabled">Отключено</string>
-    <string name="bt_up">Поднят</string>
-    <string name="bt_down">Опущен</string>
     <string name="bt_badbt_string_rickroll">https://www.youtube.com/watch?v=dQw4w9WgXcQ</string>
     <string name="bt_badbt_string_fakeupdate">iexplore -k http://fakeupdate.net/win10ue</string>
 
@@ -422,9 +400,7 @@
 
     <!-- KERNEL -->
     <string name="kernel_device_details">Сведения об устройстве</string>
-    <string name="kernel_info_dialog">Информация</string>
     <string name="kernel_device">Устройство</string>
-    <string name="kernel_loading">Загрузка…</string>
     <string name="kernel_codename">Кодовое имя</string>
     <string name="kernel_android">Android</string>
     <string name="kernel_custom_codename">Выберите устройство</string>
@@ -432,7 +408,6 @@
     <string name="kernel_check">Проверить</string>
     <string name="kernel_select_kernel_to_flash">Выберите ядро для прошивки</string>
     <string name="kernel_kernel_nethunter_zip">/sdcard/kernel_nethunter.zip</string>
-    <string name="kernel_dots">…</string>
     <string name="kernel_flash_kernel">Прошить ядро</string>
     <string name="wifi_status">Состояние Wi-Fi</string>
 
@@ -452,14 +427,12 @@
     </string-array>
 
     <!-- USB ARSENAL -->
-    <string name="usbarsenal_no_usb_function_enabled">Сейчас не включена ни одна функция USB</string>
     <string name="usbarsenal_linux_file_cd_store_gadget">Гаджет Linux File-CD/Stor (по умолчанию ядра)</string>
 
     <!-- SETTINGS -->
     <string name="settings_bootanimation_path">Путь к загрузочной анимации не найден</string>
     <string name="settings_set_enforcing">Переключить в Enforcing</string>
     <string name="settings_selinux_disabled">SELinux отключён</string>
-    <string name="settings_selinux_permissive">Переключить в Permissive</string>
 
     <!-- GPS -->
     <string name="gps_button_settings_description">Открыть настройки GPS</string>
@@ -468,8 +441,6 @@
     <string name="gps_bluetooth_device_hint">Интерфейс Bluetooth</string>
     <string name="gps_wlan_interface_text">wlan0</string>
     <string name="gps_wlan_interface_hint">Беспроводной интерфейс</string>
-    <string name="gps_on">Вкл.</string>
-    <string name="gps_off">Выкл.</string>
     <string name="gps_current_satellites_null">0</string>
     <string name="gps_rtl_sdr">RTL SDR</string>
     <string name="gps_rtl_amr">RTL AMR</string>
@@ -478,8 +449,6 @@
     <string name="gps_settings">Настройки GPS</string>
 
     <!-- WIFI PUMPKIN3 -->
-    <string name="wp3_supported">Поддерживается</string>
-    <string name="wp3_not_supported">Не поддерживается</string>
 
     <!-- EvilTwin -->
     <string name="drawertitleeviltwin">Evil Twin</string>
@@ -497,11 +466,8 @@
 
     <!-- CARsenal -->
     <string name="about_carsenal">О CARsenal</string>
-    <string name="audio_host_hint">Хост</string>
     <string name="audio_server_host_text">127.0.0.1</string>
-    <string name="audio_text_port_hint">Порт</string>
     <string name="audio_port_text">8000</string>
-    <string name="audio_logs">Журналы</string>
     <string name="audio_about_module">О модуле</string>
     <string name="audio_settings">Настройки звука</string>
     <string name="audio_clear_logs">Очистить журналы</string>
@@ -509,15 +475,12 @@
     <string name="can_caribou_desc">Дружелюбный инструмент исследования автомобильной безопасности.</string>
     <string name="can_sim_desc">Симулятор приборной панели для SocketCAN (ICSim) и симулятор Unified Diagnostic Services (UDSim)</string>
     <string name="can_msf_desc">Используйте модули Metasploit Automotive.</string>
-    <string name="can_settings">Настройки</string>
-    <string name="can_refresh_button">Обновить</string>
     <!-- Hardcoded String Trash Can -->
     <!-- MAIN MENU -->
     <string name="Interface">Интерфейс</string>
     <string name="can0">can0</string>
     <string name="Start">Запустить</string>
     <string name="Stop">Остановить</string>
-    <string name="Services">Службы</string>
     <string name="Output">Вывод</string>
     <string name="slcand">slcand</string>
     <string name="hlcand">hlcand</string>
@@ -589,7 +552,6 @@
     <string name="MinimumValue">2</string>
     <string name="Maximum">Максимум</string>
     <string name="MaximumValue">5</string>
-    <string name="Modules">Модули</string>
     <string name="Seed">Сид</string>
     <string name="SeedValue">0xabc123</string>
     <string name="StartAddress">Начальный адрес</string>
@@ -1125,19 +1087,13 @@
         \nVERBOSE|false|необязательный
         \nWORKSPACE||необязательный
     </string>
-    <string name="settings_set_to_enforcing">Переключить в Enforcing</string>
-    <string name="settings_selinux_is_disabled">SELinux отключён</string>
     <string name="settings_set_to_permissive">Переключить в Permissive</string>
-    <string name="settings_string_set_to_enforcing">Переключить в Enforcing</string>
-    <string name="settings_bootanimation_path_not_found">Путь к загрузочной анимации не найден</string>
-    <string name="action_debug">Отладка</string>
     <string name="vnc_apply_button">Применить</string>
     <string name="vnc_remove_selected_resolution">Удалить выбранное разрешение</string>
     <string name="vnc_new_resolution">Новое разрешение</string>
     <string name="vnc_reset_button">Сброс</string>
     <string name="vnc_backup_button">Резервная копия</string>
     <string name="vnc_restore_button">Восстановить</string>
-    <string name="vnc_device_resolution_for_hdmi">Разрешение устройства для HDMI</string>
     <string name="vnc_immersive_mode">Полноэкранный режим</string>
     <string name="vnc_remove_selected_kali_user">Удалить выбранного пользователя Kali</string>
     <string name="vnc_add_new_kali_user">Добавить пользователя Kali</string>
@@ -1145,11 +1101,9 @@
     <string name="vnc_backup_resolutions_button">Резервная копия</string>
     <string name="vnc_new_resolution_button">Новое разрешение</string>
     <string name="vnc_remove_selected_resolution_button">Удалить выбранное разрешение</string>
-    <string name="vnc_show_advanced_settings_button">Показать расширенные параметры</string>
     <string name="vnc_open_kex_client">Открыть клиент KeX</string>
     <string name="vnc_stop_server_button">Остановить сервер</string>
     <string name="vnc_start_server_button">Запустить сервер</string>
-    <string name="vnc_enable_audio_button">Включить звук</string>
     <string name="vnc_start_delay_checkbox">Задержка запуска</string>
     <string name="vnc_localhost_only">Только localhost</string>
     <string name="vnc_enable_at_boot">Включать при загрузке</string>
@@ -1157,12 +1111,10 @@
     <string name="vnc_delay_start_timer">20</string>
     <string name="vnc_close_button">Закрыть</string>
     <string name="vnc_information_menu_button">Информация</string>
-    <string name="can_services">Службы</string>
     <string name="can_no_options_for_module">Для этого модуля нет доступных параметров.</string>
     <!-- customcommands_full_path_db_* removed with the backup/restore dialog
          clones; TechListDialogs.backupRestore carries the copy now. -->
     <string name="usb_no_usb_function_enabled">Сейчас не включена ни одна функция USB</string>
-    <string name="usb_linux_file_cd_storage_gadget">Гаджет Linux File-CD/Stor (по умолчанию ядра)</string>
     <string name="usb_exfil_description">Разворачивает HTTP-сервер и прослушиватель raw TCP для эксфильтрации файлов с подключённой по USB цели через RNDIS.</string>
     <string name="wp3_ap_mode_supported">Поддерживается</string>
     <string name="wp3_ap_mode_not_supported">Не поддерживается</string>
@@ -1223,11 +1175,9 @@
     <string name="terminal_title_layout">Раскладка</string>
     <string name="terminal_stop_sessions">Остановить сеанс</string>
     <string name="terminal_button_esc">ESC</string>
-    <string name="terminal_text_copy">Копировать</string>
     <string name="terminal_copy_selected">Копировать выбранные строки</string>
 
     <!-- WearHunter -->
-    <string name="wearhunter">WearHunter</string>
     <string name="adb_shell">Shell ADB</string>
     <string name="adb_input">Ввод ADB</string>
     <string name="adb_install">Установка ADB</string>
@@ -1245,7 +1195,6 @@
     <string name="btn_adbd_stop">Остановить adbd</string>
     <string name="btn_adb_start">Запустить сервер ADB</string>
     <string name="btn_adb_kill">Убить сервер ADB</string>
-    <string name="wearhunter_output">Вывод</string>
     <string name="wearhunter_clear_output">Очистить</string>
     <string name="wearhunter_interactive_bootkali">Интерактивный shell часов NetHunter</string>
     <string name="btn_open_nhapp">Запустить NHApp</string>
@@ -1256,7 +1205,6 @@
     <string name="wearhunter_watch_text_text">whoami</string>
     <string name="adb_shell_cmd_hint">Команда ADB shell</string>
     <string name="adb_shell_cmd_text">uname -a</string>
-    <string name="btn_run_adb">Запустить</string>
     <string name="btn_run_as_root_adb">Запустить от root</string>
     <string name="wearhunter_apk_path_hint">Путь к APK</string>
     <string name="wearhunter_apk_path">/sdcard/Hijacker-release-v1.7.apk</string>

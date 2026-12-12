@@ -15,7 +15,6 @@
 
     <!-- Terminal strings -->
     <string name="terminal_hint_enter_command">Introduce un comando</string>
-    <string name="terminal_send_cmd">Enviar</string>
     <string name="terminal_send_command_desc">Enviar comando</string>
 
     <!-- KaliServices -->
@@ -36,7 +35,6 @@
     <string name="usbarsenal_hint1_imagemounter">Coloca todos tus archivos .img o .iso en \"/sdcard/nh_files/diskimage/\"</string>
     <string name="usbarsenal_description">Selecciona una función de USB Arsenal. Si la lista está en blanco, prueba a quitar el archivo init del menú superior derecho. Algunos objetivos necesitan un momento para activar los controladores HID en el primer intento.</string>
     <string name="usbarsenal_header">Selector de función USB</string>
-    <string name="usbarsenal_nofunctionsenabled">Ninguna función USB está activada actualmente</string>
     <string name="usbarsenal_imagemounter_header">Montador de imágenes</string>
     <string name="usbarsenal_imagemounter_description">El montador de imágenes requiere que la función USB \"mass_storage\" esté activada.</string>
     <string name="usbarsenal_networktethering_header">Compartición de red por USB</string>
@@ -79,7 +77,6 @@
     <string name="chanel">Canal</string>
     <string name="admin">Omisión de UAC</string>
     <string name="choose_language">Distribución de teclado</string>
-    <string name="reset_usb">Restablecer USB</string>
 
     <!-- Macchanger -->
     <string name="iface">Interfaz</string>
@@ -133,7 +130,6 @@
     <string name="aboutchroot">Administrador de chroot para Kali. El \"chroot\" es una instalación completa de Kali Linux que comparte procesamiento, red, almacenamiento y otros recursos con Android. Vive en el área de almacenamiento interno de la app; mantén al menos 8 GB libres para la instalación mínima o completa, de modo que no llene tu almacenamiento.</string>
     <string name="nhwarning">Advertencia:\nNetHunter instala y ejecuta una distribución estándar de Kali Linux \"bajo el capó\". Para posibilitarlo, se desactivan <u>algunas funciones de seguridad estándar de Android, como Security Enhanced Linux (SELinux)</u>. Los procesos de Kali Linux pueden ejecutarse con privilegios root completos y acceder a funciones del sistema muy por encima del modelo de seguridad normal de Android. Considera este dispositivo híbrido menos seguro que Kali Linux estándar o Android estándar; no instales ni uses NetHunter en dispositivos de uso diario ni en dispositivos que guarden o accedan a datos confidenciales.</string>
     <string name="nhteam">Desarrolladores:\ngitlab.com/groups/kalilinux/nethunter/-/group_members</string>
-    <string name="unknown">Desconocido</string>
     <string name="licenseInfo">Información de licencia:\nNetHunter está licenciado bajo la GPLv2 (gnu.org/licenses/old-licenses/gpl-2.0.en.html) y el código fuente está disponible en gitlab.com/kalilinux/nethunter.\nAlgunos iconos están licenciados por Google, Inc. bajo CC BY 4.0 (creativecommons.org/licenses/by/4.0). Android-VersionManager y jTar están licenciados bajo Apache 2.0.</string>
     <string name="chroot_manager_restore">Restaurar</string>
 
@@ -243,7 +239,6 @@
     <string name="gps_description">Encuentra dispositivos cercanos con Kismet o usa esto como un servidor GPS genérico para Kali. Selecciona tus fuentes de datos. También son compatibles los controladores Nexmon y QCACLD-3.0 (experimental). Activa el modo monitor en las interfaces inalámbricas internas, o en la interfaz Bluetooth, antes de iniciar Kismet. Importa los resultados en una app compatible con pines de colores, p. ej. Organic Maps.</string>
     <string name="gps_help">NetHunter necesita el permiso de ubicación. Concédelo en Ajustes > Apps > NetHunter > Permisos.</string>
     <string name="loading_file">Cargando archivo: %s</string>
-    <string name="scanButtonText">Escanear</string>
     <string name="gps_notification_lat">"Lat: "</string>
     <string name="gps_notification_long">"Long: "</string>
     <string name="gps_notification_accuracy">"+/- "</string>
@@ -252,13 +247,11 @@
     <string name="gps_notification_sats">"Sats: "</string>
 
     <!--Notification Channel-->
-    <string name="boot_notification_channel">Arranque</string>
 
     <!--Custom Spinner Array-->
 
     <!-- dummy_accessibility_service -->
     <string name="dummy_accessibility_service">Servicio de accesibilidad de NetHunter</string>
-    <string name="bootanimation_path_not_found">Ruta de bootanimation no encontrada</string>
     <string name="list_of_available_folders">\nLista de carpetas disponibles en\n\"%s/\":\n\n</string>
     <string name="not_yet_installed">Aún no instalado</string>
     <string name="running">En ejecución</string>
@@ -267,9 +260,6 @@
     <string name="add">Agregar</string>
     <string name="delete">Eliminar</string>
     <string name="move">Mover</string>
-    <string name="not_supported">No compatible</string>
-    <string name="supported">Compatible</string>
-    <string name="nope">No</string>
     <string name="data_local_nhsystem">/data/local/nhsystem/</string>
     <string name="loading_dot_dot_dot">Cargando…</string>
     <string name="chroot_manager_install">Instalar</string>
@@ -304,8 +294,6 @@
 
     <!-- AUDIO -->
     <string name="audio_service_not_connected">El servicio aún no está conectado. Espera.</string>
-    <string name="audio_serverinput">127.0.0.1</string>
-    <string name="audio_portinput">8000</string>
     <string name="audio_service_not_bound">El servicio no está vinculado. Vuelve a intentarlo.</string>
 
     <!-- VNC -->
@@ -316,9 +304,6 @@
     <string name="vnc_show_advanced_settings">Mostrar ajustes avanzados</string>
     <string name="vnc_stopped">Detenido</string>
     <string name="vnc_kexuser_none">Ninguno</string>
-    <string name="vnc_running">En ejecución</string>
-    <string name="vnc_enable_audio2">Activar audio</string>
-    <string name="vnc_disable_audio2">Desactivar audio</string>
 
     <!-- MACCHANGER -->
     <string name="macchanger_generate">Generar</string>
@@ -330,14 +315,7 @@
     <!-- BLUETOOTH (BT) -->
     <string name="bt_interface">Interfaz</string>
     <string name="bt_smd">Bluetooth SMD</string>
-    <string name="bt_stopped">Detenido</string>
-    <string name="bt_start">Iniciar</string>
-    <string name="bt_running">En ejecución</string>
     <string name="bt_stop">Detener</string>
-    <string name="bt_enabled">Activado</string>
-    <string name="bt_disabled">Desactivado</string>
-    <string name="bt_up">Activo</string>
-    <string name="bt_down">Inactivo</string>
     <string name="bt_badbt_string_rickroll">https://www.youtube.com/watch?v=dQw4w9WgXcQ</string>
     <string name="bt_badbt_string_fakeupdate">iexplore -k http://fakeupdate.net/win10ue</string>
 
@@ -360,9 +338,7 @@
 
     <!-- KERNEL -->
     <string name="kernel_device_details">Detalles del dispositivo</string>
-    <string name="kernel_info_dialog">Información</string>
     <string name="kernel_device">Dispositivo</string>
-    <string name="kernel_loading">Cargando…</string>
     <string name="kernel_codename">Nombre en código</string>
     <string name="kernel_android">Android</string>
     <string name="kernel_custom_codename">Seleccionar dispositivo</string>
@@ -370,7 +346,6 @@
     <string name="kernel_check">Comprobar</string>
     <string name="kernel_select_kernel_to_flash">Seleccionar kernel para flashear</string>
     <string name="kernel_kernel_nethunter_zip">/sdcard/kernel_nethunter.zip</string>
-    <string name="kernel_dots">…</string>
     <string name="kernel_flash_kernel">Flashear kernel</string>
     <string name="wifi_status">Estado del Wi-Fi</string>
 
@@ -390,14 +365,12 @@
     </string-array>
 
     <!-- USB ARSENAL -->
-    <string name="usbarsenal_no_usb_function_enabled">Ninguna función USB está activada actualmente</string>
     <string name="usbarsenal_linux_file_cd_store_gadget">Gadget Linux File-CD/Stor (predeterminado del kernel)</string>
 
     <!-- SETTINGS -->
     <string name="settings_bootanimation_path">Ruta de bootanimation no encontrada</string>
     <string name="settings_set_enforcing">Cambiar a Enforcing</string>
     <string name="settings_selinux_disabled">SELinux está desactivado</string>
-    <string name="settings_selinux_permissive">Cambiar a Permissive</string>
 
     <!-- GPS -->
     <string name="gps_button_settings_description">Abrir ajustes de GPS</string>
@@ -406,8 +379,6 @@
     <string name="gps_bluetooth_device_hint">Interfaz Bluetooth</string>
     <string name="gps_wlan_interface_text">wlan0</string>
     <string name="gps_wlan_interface_hint">Interfaz inalámbrica</string>
-    <string name="gps_on">Activado</string>
-    <string name="gps_off">Desactivado</string>
     <string name="gps_current_satellites_null">0</string>
     <string name="gps_rtl_sdr">RTL SDR</string>
     <string name="gps_rtl_amr">RTL AMR</string>
@@ -416,8 +387,6 @@
     <string name="gps_settings">Ajustes de GPS</string>
 
     <!-- WIFI PUMPKIN3 -->
-    <string name="wp3_supported">Compatible</string>
-    <string name="wp3_not_supported">No compatible</string>
 
     <!-- EvilTwin -->
     <string name="drawertitleeviltwin">Evil Twin</string>
@@ -435,11 +404,8 @@
 
     <!-- CARsenal -->
     <string name="about_carsenal">Acerca de CARsenal</string>
-    <string name="audio_host_hint">Host</string>
     <string name="audio_server_host_text">127.0.0.1</string>
-    <string name="audio_text_port_hint">Puerto</string>
     <string name="audio_port_text">8000</string>
-    <string name="audio_logs">Registros</string>
     <string name="audio_about_module">Acerca del módulo</string>
     <string name="audio_settings">Ajustes de audio</string>
     <string name="audio_clear_logs">Limpiar registros</string>
@@ -447,15 +413,12 @@
     <string name="can_caribou_desc">Una herramienta amigable de exploración de seguridad automotriz.</string>
     <string name="can_sim_desc">Simulador de tablero de instrumentos para SocketCAN (ICSim) y Simulador de Unified Diagnostic Services (UDSim)</string>
     <string name="can_msf_desc">Usa los módulos de Metasploit Automotive.</string>
-    <string name="can_settings">Ajustes</string>
-    <string name="can_refresh_button">Actualizar</string>
     <!-- Hardcoded String Trash Can -->
     <!-- MAIN MENU -->
     <string name="Interface">Interfaz</string>
     <string name="can0">can0</string>
     <string name="Start">Iniciar</string>
     <string name="Stop">Detener</string>
-    <string name="Services">Servicios</string>
     <string name="Output">Salida</string>
     <string name="slcand">slcand</string>
     <string name="hlcand">hlcand</string>
@@ -527,7 +490,6 @@
     <string name="MinimumValue">2</string>
     <string name="Maximum">Máximo</string>
     <string name="MaximumValue">5</string>
-    <string name="Modules">Módulos</string>
     <string name="Seed">Semilla</string>
     <string name="SeedValue">0xabc123</string>
     <string name="StartAddress">Dirección de inicio</string>
@@ -1061,19 +1023,13 @@
         \nVERBOSE|false|opcional
         \nWORKSPACE||opcional
     </string>
-    <string name="settings_set_to_enforcing">Cambiar a Enforcing</string>
-    <string name="settings_selinux_is_disabled">SELinux está desactivado</string>
     <string name="settings_set_to_permissive">Cambiar a Permissive</string>
-    <string name="settings_string_set_to_enforcing">Cambiar a Enforcing</string>
-    <string name="settings_bootanimation_path_not_found">Ruta de bootanimation no encontrada</string>
-    <string name="action_debug">Depuración</string>
     <string name="vnc_apply_button">Aplicar</string>
     <string name="vnc_remove_selected_resolution">Quitar la resolución seleccionada</string>
     <string name="vnc_new_resolution">Nueva resolución</string>
     <string name="vnc_reset_button">Restablecer</string>
     <string name="vnc_backup_button">Copia de seguridad</string>
     <string name="vnc_restore_button">Restaurar</string>
-    <string name="vnc_device_resolution_for_hdmi">Resolución del dispositivo para HDMI</string>
     <string name="vnc_immersive_mode">Modo inmersivo</string>
     <string name="vnc_remove_selected_kali_user">Quitar el usuario de Kali seleccionado</string>
     <string name="vnc_add_new_kali_user">Agregar nuevo usuario de Kali</string>
@@ -1081,11 +1037,9 @@
     <string name="vnc_backup_resolutions_button">Copia de seguridad</string>
     <string name="vnc_new_resolution_button">Nueva resolución</string>
     <string name="vnc_remove_selected_resolution_button">Quitar la resolución seleccionada</string>
-    <string name="vnc_show_advanced_settings_button">Mostrar ajustes avanzados</string>
     <string name="vnc_open_kex_client">Abrir cliente KeX</string>
     <string name="vnc_stop_server_button">Detener servidor</string>
     <string name="vnc_start_server_button">Iniciar servidor</string>
-    <string name="vnc_enable_audio_button">Activar audio</string>
     <string name="vnc_start_delay_checkbox">Demora de inicio</string>
     <string name="vnc_localhost_only">Solo localhost</string>
     <string name="vnc_enable_at_boot">Activar al arrancar</string>
@@ -1093,12 +1047,10 @@
     <string name="vnc_delay_start_timer">20</string>
     <string name="vnc_close_button">Cerrar</string>
     <string name="vnc_information_menu_button">Información</string>
-    <string name="can_services">Servicios</string>
     <string name="can_no_options_for_module">No hay opciones disponibles para este módulo.</string>
     <!-- customcommands_full_path_db_* removed with the backup/restore dialog
          clones; TechListDialogs.backupRestore carries the copy now. -->
     <string name="usb_no_usb_function_enabled">Ninguna función USB está activada actualmente</string>
-    <string name="usb_linux_file_cd_storage_gadget">Gadget Linux File-CD/Stor (predeterminado del kernel)</string>
     <string name="usb_exfil_description">Despliega un servidor HTTP y un listener TCP para exfiltrar archivos de un objetivo USB conectado mediante RNDIS.</string>
     <string name="wp3_ap_mode_supported">Compatible</string>
     <string name="wp3_ap_mode_not_supported">No compatible</string>
@@ -1159,11 +1111,9 @@
     <string name="terminal_title_layout">Distribución</string>
     <string name="terminal_stop_sessions">Detener sesión</string>
     <string name="terminal_button_esc">ESC</string>
-    <string name="terminal_text_copy">Copiar</string>
     <string name="terminal_copy_selected">Copiar líneas seleccionadas</string>
 
     <!-- WearHunter -->
-    <string name="wearhunter">WearHunter</string>
     <string name="adb_shell">Shell de ADB</string>
     <string name="adb_input">Entrada de ADB</string>
     <string name="adb_install">Instalación de ADB</string>
@@ -1181,7 +1131,6 @@
     <string name="btn_adbd_stop">Detener adbd</string>
     <string name="btn_adb_start">Iniciar servidor ADB</string>
     <string name="btn_adb_kill">Terminar servidor ADB</string>
-    <string name="wearhunter_output">Salida</string>
     <string name="wearhunter_clear_output">Limpiar</string>
     <string name="wearhunter_interactive_bootkali">Shell interactivo del reloj NetHunter</string>
     <string name="btn_open_nhapp">Iniciar NHApp</string>
@@ -1192,7 +1141,6 @@
     <string name="wearhunter_watch_text_text">whoami</string>
     <string name="adb_shell_cmd_hint">Comando de shell ADB</string>
     <string name="adb_shell_cmd_text">uname -a</string>
-    <string name="btn_run_adb">Ejecutar</string>
     <string name="btn_run_as_root_adb">Ejecutar como root</string>
     <string name="wearhunter_apk_path_hint">Ruta del APK</string>
     <string name="wearhunter_apk_path">/sdcard/Hijacker-release-v1.7.apk</string>
