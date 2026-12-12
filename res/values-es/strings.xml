@@ -1176,7 +1176,7 @@
     <string name="btn_adb_connect">Conectar</string>
     <string name="btn_adb_disconnect">Desconectar</string>
     <string name="btn_adb_devices">Dispositivos</string>
-    <string name="btn_adb_setprop">setprop service.adb.tcp.port</string>
+    <string name="btn_adb_setprop">Activar ADB por TCP</string>
     <string name="btn_adbd_start">Iniciar adbd</string>
     <string name="btn_adbd_stop">Detener adbd</string>
     <string name="btn_adb_start">Iniciar servidor ADB</string>

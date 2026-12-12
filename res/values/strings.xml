@@ -1243,7 +1243,7 @@
     <string name="btn_adb_connect">Connect</string>
     <string name="btn_adb_disconnect">Disconnect</string>
     <string name="btn_adb_devices">Devices</string>
-    <string name="btn_adb_setprop">setprop service.adb.tcp.port</string>
+    <string name="btn_adb_setprop">Enable ADB over TCP</string>
     <string name="btn_adbd_start">Start adbd</string>
     <string name="btn_adbd_stop">Stop adbd</string>
     <string name="btn_adb_start">Start ADB server</string>
