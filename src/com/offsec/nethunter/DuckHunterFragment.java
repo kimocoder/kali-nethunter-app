@@ -1,6 +1,5 @@
 package com.offsec.nethunter;
 
-import android.app.Activity;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -8,27 +7,12 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.SharedPreferences.Editor;
 import android.os.Bundle;
-import android.os.Looper;
-import android.os.Handler;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
-
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.tabs.TabLayout;
-import com.google.android.material.tabs.TabLayoutMediator;
-import com.offsec.nethunter.utils.NhPaths;
-import com.offsec.nethunter.utils.SharePrefTag;
-import com.offsec.nethunter.utils.ShellExecuter;
-
-import java.io.File;
-import java.util.HashMap;
-import java.util.Objects;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -40,24 +24,47 @@ import androidx.lifecycle.Lifecycle;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 import androidx.viewpager2.widget.ViewPager2;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.tabs.TabLayout;
+import com.google.android.material.tabs.TabLayoutMediator;
+import com.offsec.nethunter.command.CommandConsoleBuffer;
+import com.offsec.nethunter.command.CommandResult;
+import com.offsec.nethunter.command.CommandState;
+import com.offsec.nethunter.command.RootCommand;
+import com.offsec.nethunter.components.TechStatus;
+import com.offsec.nethunter.databinding.DuckHunterBinding;
+import com.offsec.nethunter.utils.NhPaths;
+import com.offsec.nethunter.utils.SharePrefTag;
+
+import java.io.File;
+import java.util.HashMap;
+import java.util.Objects;
+
 public class DuckHunterFragment extends Fragment {
-    private static final String TAG = "DuckHunter";
-    private final ExecutorService executorService = Executors.newSingleThreadExecutor();
-    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private static final String HID_GADGET = "/dev/hidg0";
+    private static final String ARG_SECTION_NUMBER = "section_number";
+    private static final int POSITION_PREVIEW = 1;
+
+    @Nullable
+    private DuckHunterBinding binding;
+
+    /** Console memory shared by the conversion (preview tab) and the attack runs. */
+    private final CommandConsoleBuffer consoleBuffer = new CommandConsoleBuffer();
     private static SharedPreferences sharedpreferences;
     private boolean showConvert = false;
     private static final HashMap<String, String> map = new HashMap<>();
     public static String lang = "us";
     private static String[] keyboardLayoutString;
-    private static final String ARG_SECTION_NUMBER = "section_number";
-    private Activity activity;
-    private ViewPager2 mViewPager;
     private String duckyInputFile;
     private String duckyOutputFile;
     private boolean isReceiverRegistered;
     private boolean shouldconvert = true;
+
+    /** Real state of whatever command is in flight; null when idle. */
+    @Nullable
+    private CommandState.Running activeRun;
+
     private final DuckHuntBroadcastReceiver duckHuntBroadcastReceiver = new DuckHuntBroadcastReceiver();
-    private final ShellExecuter exe = new ShellExecuter();
 
     public static DuckHunterFragment newInstance(int sectionNumber) {
         DuckHunterFragment fragment = new DuckHunterFragment();
@@ -70,8 +77,6 @@ public class DuckHunterFragment extends Fragment {
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        getContext();
-        activity = getActivity();
         duckyInputFile = NhPaths.APP_SD_FILES_PATH + "/modules/ducky_in.txt";
         duckyOutputFile = NhPaths.APP_SD_FILES_PATH + "/modules/ducky_out.sh";
         map.put("American English", "us");
@@ -100,7 +105,9 @@ public class DuckHunterFragment extends Fragment {
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        View rootView = inflater.inflate(R.layout.duck_hunter, container, false);
+        binding = DuckHunterBinding.inflate(inflater, container, false);
+        RootCommand.init(requireContext());
+
         final MenuHost menuHost = requireActivity();
         menuHost.addMenuProvider(new MenuProvider() {
             @Override
@@ -109,20 +116,8 @@ public class DuckHunterFragment extends Fragment {
             }
 
             @Override
-            public void onPrepareMenu(@NonNull Menu menu) {
-                MenuItem convert = menu.findItem(R.id.duckConvertAttack);
-                if (convert != null) convert.setVisible(showConvert);
-            }
-
-            @Override
             public boolean onMenuItemSelected(@NonNull MenuItem item) {
-                int id = item.getItemId();
-                if (id == R.id.duckConvertAttack) {
-                    //Log.d(TAG, "Attack selected; launching script: " + duckyOutputFile);
-                    launchAttack();
-                    return true;
-                } else if (id == R.id.chooseLanguage) {
-                    //Log.d(TAG, "Choose language selected");
+                if (item.getItemId() == R.id.chooseLanguage) {
                     openLanguageDialog();
                     return true;
                 }
@@ -130,46 +125,41 @@ public class DuckHunterFragment extends Fragment {
             }
         }, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
 
-        TabsPagerAdapter tabsPagerAdapter = new TabsPagerAdapter(this);
-        mViewPager = rootView.findViewById(R.id.pagerDuckHunter);
-        mViewPager.setAdapter(tabsPagerAdapter);
-        mViewPager.setOffscreenPageLimit(1);
-        mViewPager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
+        ViewPager2 pager = binding.pagerDuckHunter;
+        pager.setAdapter(new TabsPagerAdapter(this));
+        pager.setOffscreenPageLimit(1);
+        pager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
             @Override
             public void onPageSelected(int position) {
-                //Log.d(TAG, "onPageSelected position=" + position);
-                showConvert = (position == 1);
-                if (position == 1) {
+                showConvert = (position == POSITION_PREVIEW);
+                updateRunBarVisibility();
+                renderIdleState();
+                if (position == POSITION_PREVIEW) {
                     setLang();
-                    //Log.d(TAG, "Preview tab selected | lang=" + lang + ", shouldconvert=" + shouldconvert);
-                    if (shouldconvert && activity != null) {
-                        //Log.d(TAG, "Sending WRITEDUCKY broadcast to Convert fragment");
-                        activity.sendBroadcast(new Intent()
-                                .putExtra("ACTION", "WRITEDUCKY")
-                                .setAction(BuildConfig.APPLICATION_ID + ".WRITEDUCKY")
-                                .setPackage(activity.getPackageName()));
-                    }
+                    if (shouldconvert) sendWriteDucky();
                 }
-                requireActivity().invalidateOptionsMenu();
             }
         });
 
-        TabLayout tabs = rootView.findViewById(R.id.tabsDuckHunter);
-        new TabLayoutMediator(tabs, mViewPager, (tab, position) -> {
+        TabLayout tabs = binding.tabsDuckHunter;
+        new TabLayoutMediator(tabs, pager, (tab, position) -> {
             switch (position) {
-                case 1:
-                    tab.setText("Preview");
+                case POSITION_PREVIEW:
+                    tab.setText(R.string.nh_duck_tab_preview);
                     break;
                 case 2:
-                    tab.setText("BT Ducky");
+                    tab.setText(R.string.nh_duck_tab_bt);
                     break;
                 default:
-                    tab.setText("Convert");
+                    tab.setText(R.string.nh_duck_tab_convert);
                     break;
             }
         }).attach();
 
-        sharedpreferences = activity.getSharedPreferences(BuildConfig.APPLICATION_ID, Context.MODE_PRIVATE);
+        binding.duckRunBar.setOnRunListener(this::onRunTapped);
+        binding.duckRunBar.setSecondaryListener(consoleBuffer::clear);
+
+        sharedpreferences = requireActivity().getSharedPreferences(BuildConfig.APPLICATION_ID, Context.MODE_PRIVATE);
         if (!sharedpreferences.contains("DuckHunterLanguageIndex")) {
             for (int i = 0; i < keyboardLayoutString.length; i++) {
                 if ("us".equals(map.get(keyboardLayoutString[i]))) {
@@ -178,14 +168,14 @@ public class DuckHunterFragment extends Fragment {
                 }
             }
         }
-        return rootView;
+        return binding.getRoot();
     }
 
     @Override
     public void onResume() {
         super.onResume();
         if (!isReceiverRegistered) {
-            ContextCompat.registerReceiver(activity, duckHuntBroadcastReceiver,
+            ContextCompat.registerReceiver(requireActivity(), duckHuntBroadcastReceiver,
                     new IntentFilter(BuildConfig.APPLICATION_ID + ".SHOULDCONVERT"),
                     ContextCompat.RECEIVER_NOT_EXPORTED);
             isReceiverRegistered = true;
@@ -196,22 +186,152 @@ public class DuckHunterFragment extends Fragment {
     public void onPause() {
         super.onPause();
         if (isReceiverRegistered) {
-            activity.unregisterReceiver(duckHuntBroadcastReceiver);
+            requireActivity().unregisterReceiver(duckHuntBroadcastReceiver);
             isReceiverRegistered = false;
         }
     }
 
     @Override
-    public void onDestroy() {
-        super.onDestroy();
-        executorService.shutdownNow();
-    }
-
-    @Override
     public void onDestroyView() {
         super.onDestroyView();
-        mViewPager = null;
+        binding = null;
     }
+
+    @NonNull
+    public CommandConsoleBuffer getConsoleBuffer() {
+        return consoleBuffer;
+    }
+
+    /** Preview tab signals a conversion start so the run bar stops offering the attack. */
+    public void onConversionStarted() {
+        if (binding == null || activeRun != null) return;
+        binding.duckRunBar.setRunLabel(R.string.duckConvertAttack);
+        binding.duckRunBar.setBusy(true);
+        binding.duckRunBar.setRunEnabled(false);
+        binding.duckRunBar.setStatus(TechStatus.RUNNING, getString(R.string.nh_duck_converting));
+    }
+
+    /** Preview tab signals a conversion result; attack readiness is the output file's existence. */
+    public void onConversionFinished() {
+        renderIdleState();
+    }
+
+    // ---- attack pipeline (RootCommand, state-driven; console narrates each step) ----
+
+    private void onRunTapped() {
+        CommandState.Running running = activeRun;
+        if (running != null) {
+            running.cancel();
+            return;
+        }
+        launchAttack();
+    }
+
+    private void launchAttack() {
+        if (binding == null || activeRun != null) return;
+        renderIdleState();
+        if (new File(duckyOutputFile).exists()) {
+            startAttack(true);
+        }
+    }
+
+    /**
+     * Runs the converted script as root. On failure with a present-but-locked
+     * HID gadget, fixes /dev/hidg* permissions once and retries; every step is
+     * narrated in the console and the run bar reflects the command state.
+     */
+    private void startAttack(boolean allowFixup) {
+        consoleBuffer.append("$ sh " + duckyOutputFile);
+        RootCommand.run(consoleBuffer, "sh " + duckyOutputFile)
+                .observe(getViewLifecycleOwner(), state -> {
+                    if (binding == null) return;
+                    if (state.isRunning()) {
+                        activeRun = (CommandState.Running) state;
+                        renderAttackRunning((CommandState.Running) state);
+                        return;
+                    }
+                    activeRun = null;
+                    if (state instanceof CommandState.Succeeded) {
+                        renderAttackFinished();
+                    } else if (allowFixup && new File(HID_GADGET).exists()) {
+                        fixHidPermissionsAndRetry();
+                    } else {
+                        renderAttackFailed(state.result());
+                    }
+                });
+    }
+
+    private void fixHidPermissionsAndRetry() {
+        if (binding == null) return;
+        consoleBuffer.append(getString(R.string.nh_duck_attack_fix_perms));
+        binding.duckRunBar.setBusy(true);
+        binding.duckRunBar.setRunEnabled(false);
+        binding.duckRunBar.setStatus(TechStatus.RUNNING, getString(R.string.nh_duck_attack_fix_perms));
+        RootCommand.run(consoleBuffer, "chmod 666 /dev/hidg*")
+                .observe(getViewLifecycleOwner(), state -> {
+                    if (binding == null || state.isRunning()) return;
+                    if (state instanceof CommandState.Succeeded) {
+                        consoleBuffer.append(getString(R.string.nh_duck_attack_retry));
+                        startAttack(false);
+                    } else {
+                        renderAttackFailed(state.result());
+                    }
+                });
+    }
+
+    private void renderAttackRunning(CommandState.Running running) {
+        if (binding == null) return;
+        binding.duckRunBar.setRunLabel(R.string.btn_stop);
+        binding.duckRunBar.setBusy(false);
+        binding.duckRunBar.setRunEnabled(true);
+        binding.duckRunBar.setStatus(TechStatus.RUNNING, getString(running.cancelRequested()
+                ? R.string.nh_duck_attack_stopping : R.string.nh_duck_attack_running));
+    }
+
+    private void renderAttackFinished() {
+        if (binding == null) return;
+        consoleBuffer.append(getString(R.string.nh_duck_attack_finished));
+        binding.duckRunBar.setBusy(false);
+        binding.duckRunBar.setStatus(TechStatus.ON, getString(R.string.nh_duck_attack_finished));
+        binding.duckRunBar.setRunLabel(R.string.duckConvertAttack);
+        binding.duckRunBar.setRunEnabled(true);
+    }
+
+    private void renderAttackFailed(@Nullable CommandResult result) {
+        if (binding == null) return;
+        String failure;
+        if (!new File(HID_GADGET).exists()) {
+            failure = getString(R.string.nh_duck_attack_no_hid);
+        } else {
+            failure = result != null ? result.describeFailure() : "";
+        }
+        consoleBuffer.append(failure);
+        binding.duckRunBar.setBusy(false);
+        binding.duckRunBar.setStatus(TechStatus.ERROR, failure);
+        binding.duckRunBar.setRunLabel(R.string.duckConvertAttack);
+        binding.duckRunBar.setRunEnabled(true);
+    }
+
+    /** Idle run bar state from real signals: no command in flight, script file present or not. */
+    private void renderIdleState() {
+        if (binding == null || activeRun != null) return;
+        boolean ready = new File(duckyOutputFile).exists();
+        binding.duckRunBar.setRunLabel(R.string.duckConvertAttack);
+        binding.duckRunBar.setBusy(false);
+        binding.duckRunBar.setRunEnabled(ready);
+        if (ready) {
+            binding.duckRunBar.setStatus(TechStatus.OFF, getString(R.string.nh_ui_runbar_idle));
+        } else {
+            binding.duckRunBar.setStatus(TechStatus.UNKNOWN, getString(R.string.nh_duck_attack_no_script));
+        }
+    }
+
+    private void updateRunBarVisibility() {
+        if (binding == null) return;
+        binding.duckRunBar.setVisibility(showConvert ? View.VISIBLE : View.GONE);
+    }
+
+    // ---- language picker ----
 
     private static void setLang() {
         int keyboardLayoutIndex = sharedpreferences.getInt("DuckHunterLanguageIndex", 0);
@@ -220,56 +340,31 @@ public class DuckHunterFragment extends Fragment {
 
     private void openLanguageDialog() {
         int keyboardLayoutIndex = sharedpreferences.getInt("DuckHunterLanguageIndex", 0);
-        //Log.d(TAG, "openLanguageDialog | currentIndex=" + keyboardLayoutIndex + ", currentLang=" + map.get(keyboardLayoutString[keyboardLayoutIndex]));
-        MaterialAlertDialogBuilder builder = getMaterialAlertDialogBuilder();
+        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(requireActivity(), R.style.DialogStyleCompat);
+        builder.setTitle(R.string.nh_duck_language_title);
         builder.setSingleChoiceItems(keyboardLayoutString, keyboardLayoutIndex, (dialog, which) -> {
             Editor editor = sharedpreferences.edit();
             editor.putInt("DuckHunterLanguageIndex", which);
             editor.putString(SharePrefTag.DUCKHUNTER_LANG_SHAREPREF_TAG, map.get(keyboardLayoutString[which]));
             editor.apply();
-            //Log.d(TAG, "Language selected | index=" + which + ", lang=" + map.get(keyboardLayoutString[which]));
+        });
+        builder.setPositiveButton(android.R.string.ok, (dialog, which) -> {
+            if (binding == null) return;
+            if (binding.pagerDuckHunter.getCurrentItem() == POSITION_PREVIEW) {
+                setLang();
+                sendWriteDucky();
+            }
         });
         builder.show();
     }
 
-    @NonNull
-    private MaterialAlertDialogBuilder getMaterialAlertDialogBuilder() {
-        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(activity, R.style.DialogStyleCompat);
-        builder.setTitle("Language:");
-        builder.setPositiveButton("OK", (dialog, which) -> {
-            //Log.d(TAG, "Language dialog OK clicked | currentItem=" + (mViewPager != null ? mViewPager.getCurrentItem() : -1));
-            if (mViewPager.getCurrentItem() == 1) {
-                if (getView() == null) return;
-                setLang();
-                //Log.d(TAG, "Re-sending WRITEDUCKY after language change | lang=" + lang);
-                activity.sendBroadcast(new Intent()
-                        .putExtra("ACTION", "WRITEDUCKY")
-                        .setAction(BuildConfig.APPLICATION_ID + ".WRITEDUCKY")
-                        .setPackage(activity.getPackageName()));
-            }
-        });
-        return builder;
-    }
-
-    private void launchAttack() {
+    private void sendWriteDucky() {
+        Context activity = getActivity();
         if (activity == null) return;
-        NhPaths.showMessage(activity, "Launching Attack");
-        executorService.execute(() -> {
-            boolean ok = exe.RunAsRootReturnValue("sh " + duckyOutputFile) == 0;
-            mainHandler.post(() -> {
-                if (!ok) {
-                    if (new File("/dev/hidg0").exists()) {
-                        mainHandler.post(() -> NhPaths.showMessage_long(activity, "Checking HID interface permissions.."));
-                        if (!exe.RunAsRootOutput("stat -L -c \"%a %G %U\" /dev/hidg0 | sed 's/ .*//'").equals("666")){
-                            mainHandler.post(() ->NhPaths.showMessage_long(activity, "Setting perms to 0666.."));
-                            exe.RunAsRoot(new String[]{"chmod 666 /dev/hidg*"});
-                        }
-                    } else {
-                        NhPaths.showMessage_long(activity, "HID interfaces are not patched or enabled, please check your kernel configuration.");
-                    }
-                }
-            });
-        });
+        activity.sendBroadcast(new Intent()
+                .putExtra("ACTION", "WRITEDUCKY")
+                .setAction(BuildConfig.APPLICATION_ID + ".WRITEDUCKY")
+                .setPackage(activity.getPackageName()));
     }
 
     public class TabsPagerAdapter extends FragmentStateAdapter {
@@ -279,7 +374,7 @@ public class DuckHunterFragment extends Fragment {
         @Override
         public Fragment createFragment(int position) {
             switch (position) {
-                case 1:
+                case POSITION_PREVIEW:
                     return DuckHunterPreviewFragment.newInstance(duckyInputFile, duckyOutputFile);
                 case 2:
                     return new BtDuckyFragment();
@@ -295,12 +390,9 @@ public class DuckHunterFragment extends Fragment {
     public class DuckHuntBroadcastReceiver extends BroadcastReceiver {
         @Override
         public void onReceive(Context context, Intent intent) {
-            String act = intent != null ? intent.getAction() : null;
             String extra = intent != null ? intent.getStringExtra("ACTION") : null;
-            //Log.d(TAG, "DuckHuntBroadcastReceiver | onReceive action=" + act + ", extra=" + extra);
             if (Objects.equals(extra, "SHOULDCONVERT")) {
                 shouldconvert = intent.getBooleanExtra("SHOULDCONVERT", true);
-                //Log.d(TAG, "Updated shouldconvert=" + shouldconvert);
             }
         }
     }

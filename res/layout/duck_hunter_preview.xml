@@ -1,18 +1,55 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-	android:layout_width="fill_parent"
-    android:layout_height="wrap_content">
+<!-- DuckHunter preview tab (issue #415): status card + TechConsoleView with
+     an empty state. The conversion result streams in from RootCommand; the
+     attack run bar lives on the host below the pager (preview tab only). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:paddingLeft="@dimen/system_screen_pad"
+    android:paddingRight="@dimen/system_screen_pad"
+    android:paddingTop="@dimen/system_space_sm">
 
-    <LinearLayout
-        android:layout_width="fill_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="0dp">
-        
-		<TextView
+    <com.offsec.nethunter.components.TechCardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.offsec.nethunter.components.TechStatusRow
+            android:id="@+id/conversionStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/nh_duck_row_conversion" />
+
+        <com.offsec.nethunter.components.TechStatusRow
+            android:id="@+id/hidStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/nh_duck_row_hid" />
+    </com.offsec.nethunter.components.TechCardView>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="@dimen/system_space_sm">
+
+        <com.offsec.nethunter.components.TechConsoleView
             android:id="@+id/source"
-        	android:layout_width="match_parent"
-        	android:layout_height="wrap_content"
-            android:gravity="top" />
-    </LinearLayout>
-</ScrollView>
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+
+        <com.offsec.nethunter.components.TechCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center">
+
+            <com.offsec.nethunter.components.TechEmptyView
+                android:id="@+id/previewEmpty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:techTone="empty" />
+        </com.offsec.nethunter.components.TechCardView>
+    </FrameLayout>
+</LinearLayout>

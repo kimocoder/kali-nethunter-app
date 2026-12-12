@@ -1,84 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BT Ducky tab (issue #415): same component pattern as the Convert tab
+     (they were near-identical legacy layouts), plus a status card for the
+     BadBT connection the inject depends on. Inject is disabled until the
+     probe says a target is connected — the hint explains why, no toast. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="fill_parent"
-    android:layout_height="wrap_content">
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
     <LinearLayout
-        android:layout_width="fill_parent"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingLeft="16dp"
-        android:paddingRight="16dp"
         android:orientation="vertical"
+        android:padding="@dimen/system_screen_pad"
+        android:paddingBottom="@dimen/system_space_xl"
         android:focusable="true"
         android:focusableInTouchMode="true">
 
-        <TextView
-            android:id="@+id/reference_text"
+        <com.offsec.nethunter.components.TechCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <com.offsec.nethunter.components.TechStatusRow
+                android:id="@+id/btServerStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/nh_duck_bt_row_server" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/btServerHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="@dimen/system_space_xs"
+                android:text="@string/nh_duck_bt_server_hint"
+                android:textAppearance="@style/Tech.Text.Caption" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btCheckAgain"
+                style="@style/Tech.Button.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/system_space_sm"
+                android:minHeight="@dimen/system_touch_target"
+                android:text="@string/nh_duck_bt_check_again" />
+        </com.offsec.nethunter.components.TechCardView>
+
+        <com.offsec.nethunter.components.TechFormSection
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Bluetooth Rubber Ducky"
-            android:layout_gravity="center_horizontal|center"
-            android:gravity="center"
-            android:padding="4dp" />
+            android:layout_marginTop="@dimen/system_space_md"
+            app:techTitle="@string/nh_duck_bt_title">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textAppearance="?android:attr/textAppearanceMedium"
-            android:text="Duckyscripts" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Place your own duckyscripts at /sdcard/nh_files/duckyscripts/"
-            android:textAppearance="?android:attr/textAppearanceMedium"
-            android:textSize="12sp" />
-
-        <Spinner
-            android:id="@+id/duckhunter_preset_spinner"
-            android:layout_width="match_parent"
-            android:layout_height="38dp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textAppearance="?android:attr/textAppearanceMedium"
-            android:text="Preview" />
-
-        <EditText
-            android:id="@+id/editSource"
-            android:autofillHints="none"
-            android:minLines="5"
-            android:gravity="start|top"
-            android:hint="Enter your ducky script here..."
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:includeFontPadding="false"
-            android:inputType="textMultiLine"
-            android:layout_marginLeft="1dip"
-            android:layout_marginRight="1dip" />
-
-        <LinearLayout
-            android:orientation="horizontal"
-            android:layout_width="fill_parent"
-            android:layout_height="fill_parent">
-
-            <Button
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:id="@+id/presetBlock"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/load"
-                android:id="@+id/duckyLoad" />
+                android:orientation="vertical">
 
-            <Button
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/save"
-                android:id="@+id/duckySave" />
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/presetLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingBottom="@dimen/system_space_xs"
+                    android:labelFor="@+id/duckhunter_preset_spinner"
+                    android:text="@string/nh_duck_preset_label"
+                    android:textAppearance="@style/Tech.Text.Caption" />
 
-            <Button
-                android:layout_width="wrap_content"
+                <Spinner
+                    android:id="@+id/duckhunter_preset_spinner"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/system_touch_target"
+                    android:background="@drawable/nh_duck_spinner_bg"
+                    android:contentDescription="@string/nh_duck_preset_label" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingTop="@dimen/system_space_xs"
+                    android:text="@string/nh_duck_preset_hint"
+                    android:textAppearance="@style/Tech.Text.Caption" />
+            </LinearLayout>
+
+            <com.offsec.nethunter.components.TechEmptyView
+                android:id="@+id/presetEmpty"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Inject"
-                android:id="@+id/duckyInject" />
-        </LinearLayout>
+                android:visibility="gone"
+                app:techTone="empty" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/nh_duck_editor_hint"
+                app:boxBackgroundColor="@color/system_card_button_bg"
+                app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                app:hintTextAppearance="@style/Tech.Text.Label"
+                app:hintTextColor="@color/system_tab_text">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/editSource"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:autofillHints="none"
+                    android:gravity="start|top"
+                    android:includeFontPadding="false"
+                    android:inputType="textMultiLine|textNoSuggestions"
+                    android:minLines="5"
+                    android:textAppearance="@style/Tech.Text.Mono" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/duckyLoad"
+                style="@style/Tech.Button.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/system_touch_target"
+                android:text="@string/load" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/duckySave"
+                style="@style/Tech.Button.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/system_touch_target"
+                android:text="@string/save" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/duckyInject"
+                style="@style/Tech.Button.Primary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:enabled="false"
+                android:minHeight="@dimen/system_touch_target"
+                android:text="@string/nh_duck_bt_inject" />
+        </com.offsec.nethunter.components.TechFormSection>
     </LinearLayout>
 </ScrollView>

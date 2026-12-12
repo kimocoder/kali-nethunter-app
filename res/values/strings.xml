@@ -3300,4 +3300,57 @@
     <string name="nh_cancar_err_baudrate">Baudrate must be a number.</string>
     <string name="nh_cancar_err_canspeed">CAN speed must be a number.</string>
     <!-- END AGENT:s-carsenal-caribou -->
+    <!-- AGENT:s-duckhunter -->
+    <!-- DuckHunter HID: host tabs, attack run bar, convert/preview/BT Ducky tabs -->
+    <string name="nh_duck_tab_convert">Convert</string>
+    <string name="nh_duck_tab_preview">Preview</string>
+    <string name="nh_duck_tab_bt">BT Ducky</string>
+    <string name="nh_duck_language_title">Keyboard layout</string>
+    <string name="nh_duck_clear">Clear</string>
+    <!-- Attack pipeline narration (console + run bar); state comes from RootCommand -->
+    <string name="nh_duck_attack_running">Attack running</string>
+    <string name="nh_duck_attack_stopping">Stopping the attack</string>
+    <string name="nh_duck_attack_finished">Attack finished</string>
+    <string name="nh_duck_attack_no_script">Convert a script first</string>
+    <string name="nh_duck_attack_fix_perms">Attack failed; setting /dev/hidg* permissions to 0666</string>
+    <string name="nh_duck_attack_retry">Permissions fixed; retrying the attack</string>
+    <string name="nh_duck_attack_no_hid">HID interfaces are not patched or enabled; check the kernel configuration.</string>
+    <string name="nh_duck_converting">Converting script</string>
+    <!-- Preview tab -->
+    <string name="nh_duck_row_conversion">Conversion</string>
+    <string name="nh_duck_row_hid">HID gadget</string>
+    <string name="nh_duck_status_converted">Converted</string>
+    <string name="nh_duck_status_present">Present</string>
+    <string name="nh_duck_status_missing">Not available</string>
+    <string name="nh_duck_preview_empty_title">Nothing converted yet</string>
+    <string name="nh_duck_preview_empty_detail">The HID script appears here once the Convert tab has one.</string>
+    <!-- Convert tab -->
+    <string name="nh_duck_section_script">Duckyscript</string>
+    <string name="nh_duck_preset_label">Preset</string>
+    <string name="nh_duck_preset_hint">Place your own duckyscripts at /sdcard/nh_files/duckyscripts/</string>
+    <string name="nh_duck_editor_hint">Duckyscript source</string>
+    <string name="nh_duck_preset_empty_title">No presets found</string>
+    <string name="nh_duck_preset_empty_detail">Drop .txt duckyscripts into /sdcard/nh_files/duckyscripts/ to list them here.</string>
+    <!-- BT Ducky tab -->
+    <string name="nh_duck_bt_title">Bluetooth Rubber Ducky</string>
+    <string name="nh_duck_bt_row_server">BadBT connection</string>
+    <string name="nh_duck_bt_server_checking">Checking</string>
+    <string name="nh_duck_bt_server_connected">Connected</string>
+    <string name="nh_duck_bt_server_disconnected">Not connected</string>
+    <string name="nh_duck_bt_server_hint">Start the BadBT server from the Bad Bluetooth tab and pair the target, then check again.</string>
+    <string name="nh_duck_bt_check_again">Check again</string>
+    <string name="nh_duck_bt_inject">Inject</string>
+    <!-- Shared DuckyScriptIO save/load flow -->
+    <string name="nh_duck_save_title">Save script</string>
+    <string name="nh_duck_save_message">Enter a name for the script.</string>
+    <string name="nh_duck_save_field_label">Name</string>
+    <string name="nh_duck_save_exists">A script with that name already exists.</string>
+    <string name="nh_duck_save_empty">Enter a name first.</string>
+    <string name="nh_duck_save_invalid">Use a plain file name, not a path.</string>
+    <string name="nh_duck_saved">Script saved</string>
+    <string name="nh_duck_save_failed">Could not save the script: %1$s</string>
+    <string name="nh_duck_loaded">Script loaded</string>
+    <string name="nh_duck_load_failed">Could not read the script: %1$s</string>
+    <string name="nh_duck_write_failed">Could not write the script: %1$s</string>
+    <!-- END AGENT:s-duckhunter -->
 </resources>

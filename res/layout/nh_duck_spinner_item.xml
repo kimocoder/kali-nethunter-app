@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Duckyscript preset spinner rows (closed + dropdown); ArrayAdapter expects
+     the root itself to be the TextView. -->
+<com.google.android.material.textview.MaterialTextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="@dimen/system_touch_target"
+    android:gravity="center_vertical"
+    android:paddingLeft="@dimen/system_space_sm"
+    android:paddingRight="@dimen/system_space_sm"
+    android:singleLine="true"
+    android:ellipsize="end"
+    android:textAppearance="@style/Tech.Text.Body"
+    android:textColor="@color/md_theme_dark_onSurface"/>
