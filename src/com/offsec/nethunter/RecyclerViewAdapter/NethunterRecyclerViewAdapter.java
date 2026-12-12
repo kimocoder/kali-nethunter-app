@@ -11,6 +11,7 @@ import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.offsec.nethunter.R;
 import com.offsec.nethunter.RecyclerViewData.NethunterData;
 import com.offsec.nethunter.databinding.NethunterRecyclerviewMainBinding;
 import com.offsec.nethunter.models.NethunterModel;
@@ -53,8 +54,23 @@ public class NethunterRecyclerViewAdapter extends RecyclerView.Adapter<Nethunter
         holder.binding.fNethunterItemTitleTv.setText(model.getTitle());
         holder.binding.fNethunterItemResultRecyclerview.setLayoutManager(
                 new LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false));
+        // The seeded rows read root commands (kernel version and friends);
+        // until the probe lands the value area reads as broken — the SQL seeds
+        // a blank line, not zero lines. A dim dash holds the row open instead.
+        String[] result = model.getResult();
+        boolean pending = true;
+        if (result != null) {
+            for (String line : result) {
+                if (line != null && !line.trim().isEmpty()) {
+                    pending = false;
+                    break;
+                }
+            }
+        }
         holder.binding.fNethunterItemResultRecyclerview.setAdapter(
-                new NethunterRecyclerViewAdapterResult(context, model.getResult()));
+                new NethunterRecyclerViewAdapterResult(context,
+                        pending ? new String[] {context.getString(R.string.nh_home_value_pending)} : result,
+                        pending));
         holder.binding.fNethunterItemTitleTv.setOnClickListener(v ->
                 NethunterData.getInstance().runCommandforItem(position));
         holder.binding.fNethunterItemTitleTv.setOnLongClickListener(v -> {

@@ -3559,4 +3559,11 @@
     <string name="nh_clean_menu_floating">Floating</string>
     <string name="nh_clean_menu_about">About</string>
     <!-- END AGENT:s-specclean -->
+    <!-- AGENT:fix-visuals -->
+    <!-- Visual-defect pass strings (per-screen fixes from the vision review) -->
+    <!-- in-app terminal: the dim first-run shell prompt on an empty buffer -->
+    <string name="nh_term_prompt">$</string>
+    <!-- NetHunter home: value rows waiting on root probes -->
+    <string name="nh_home_value_pending">—</string>
+    <!-- END AGENT:fix-visuals -->
 </resources>

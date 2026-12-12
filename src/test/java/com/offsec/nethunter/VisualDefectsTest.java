@@ -12,6 +12,8 @@ import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 
+import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.RecyclerView;
 import androidx.test.core.app.ApplicationProvider;
 
 import com.google.android.material.textfield.TextInputLayout;
@@ -24,7 +26,9 @@ import com.offsec.nethunter.test.Harness;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
 
@@ -265,5 +269,63 @@ public class VisualDefectsTest {
             if (parent.getChildAt(i) == target) return parent.getChildAt(i + 1);
         }
         return null;
+    }
+
+    /**
+     * A fresh terminal rendered as a featureless black block — nothing said
+     * "waiting for input". The screen now shows a dim monospace shell prompt
+     * while the buffer is empty; the screenshot pass caught it working, this
+     * pins it against regressions.
+     */
+    @Test
+    public void freshTerminalShowsTheShellPrompt() {
+        ActivityController<com.offsec.nethunter.test.HostActivity> controller =
+                host(TerminalFragment.newInstance(R.id.terminal_item));
+        Harness.settle(1600);
+        View prompt = controller.get().findViewById(R.id.terminal_prompt);
+        assertNotNull("terminal prompt view missing from the layout", prompt);
+        assertEquals("empty buffer must show the prompt",
+                View.VISIBLE, prompt.getVisibility());
+        controller.pause().stop().destroy();
+        Harness.settle(150);
+    }
+
+    /**
+     * NetHunter home rows read root commands (kernel version and friends);
+     * while the probe is out, the value area was blank and the rows looked
+     * broken. A dim dash holds each row open until data lands.
+     */
+    @Test
+    public void netHunterRowsHoldAPlaceholderWhileProbing() {
+        ActivityController<com.offsec.nethunter.test.HostActivity> controller =
+                host(NetHunterFragment.newInstance(R.id.nethunter_item));
+        RecyclerView list = controller.get().findViewById(R.id.f_nethunter_recyclerview);
+        Harness.settleUntil(8000, () -> list != null && list.getChildCount() > 0);
+        Harness.settle(400);
+        assertTrue("home rows never loaded", list.getChildCount() > 0);
+
+        View firstRow = list.getChildAt(0);
+        RecyclerView results = firstRow.findViewById(R.id.f_nethunter_item_result_recyclerview);
+        assertNotNull("row result view missing", results);
+        Harness.settleUntil(4000, () -> results.getChildCount() > 0);
+        assertTrue("result lines never laid out", results.getChildCount() > 0);
+        TextView line = (TextView) results.getChildAt(0);
+        assertEquals("probing row must hold the placeholder",
+                ctx().getString(R.string.nh_home_value_pending), line.getText().toString());
+        controller.pause().stop().destroy();
+        Harness.settle(150);
+    }
+
+    private ActivityController<com.offsec.nethunter.test.HostActivity> host(Fragment fragment) {
+        ActivityController<com.offsec.nethunter.test.HostActivity> controller =
+                Robolectric.buildActivity(com.offsec.nethunter.test.HostActivity.class);
+        Harness.seedPrefs(ApplicationProvider.getApplicationContext());
+        Harness.stubBoundServices();
+        com.offsec.nethunter.test.HostActivity activity = controller.create().get();
+        activity.getSupportFragmentManager().beginTransaction()
+                .replace(com.offsec.nethunter.test.HostActivity.CONTAINER_ID, fragment)
+                .commitNow();
+        controller.start().resume().visible();
+        return controller;
     }
 }
