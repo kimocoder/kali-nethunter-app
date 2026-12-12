@@ -134,4 +134,9 @@
     <!-- Metasploit payload creator: probe console height (phone; the watch caps itself) -->
     <dimen name="nh_mpc_console_height">120dp</dimen>
     <!-- END AGENT:s-mpc -->
+
+    <!-- AGENT:s-usbarsenal -->
+    <!-- USB Arsenal console: forms dominate the screen, output is secondary -->
+    <dimen name="nh_usb_console_height">160dp</dimen>
+    <!-- END AGENT:s-usbarsenal -->
 </resources>

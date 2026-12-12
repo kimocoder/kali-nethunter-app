@@ -54,11 +54,11 @@
     <string name="usbarsenal_header">USB function selector</string>
     <string name="usbarsenal_enabledfunctions">USB functions currently enabled:</string>
     <string name="usbarsenal_nofunctionsenabled">No USB function is currently enabled</string>
-    <string name="usbarsenal_imagemounter_header">Image Mounter</string>
+    <string name="usbarsenal_imagemounter_header">Image mounter</string>
     <string name="usbarsenal_imagemounter_description">The Image Mounter requires the \"mass_storage\" USB function to be enabled.</string>
-    <string name="usbarsenal_networktethering_header">USB Network Tethering</string>
+    <string name="usbarsenal_networktethering_header">USB network tethering</string>
     <string name="usbarsenal_networktethering_description">USB Network Tethering requires the \"rndis\" or \"acmecm\" USB function to be enabled.</string>
-    <string name="usbarsenal_usbexfiltration_header">USB Exfiltration</string>
+    <string name="usbarsenal_usbexfiltration_header">USB exfiltration</string>
     <string name="usbarsenal_usbexfiltration_open">Open USB Exfiltration</string>
     <string-array name="usbarsenal_target_platform">
         <item>Windows</item>
@@ -2957,4 +2957,116 @@
     <string name="nh_audio_log_error">Playback error: %1$s</string>
     <string name="nh_audio_empty_service_title">Waiting for the service</string>
     <!-- END AGENT:s-audio -->
+
+    <!-- AGENT:s-usbarsenal -->
+    <!-- USB Arsenal (gadget switcher). Section headers reuse the legacy
+         usbarsenal_* names this screen owns; everything new is nh_usb_*. -->
+    <!-- Status card -->
+    <string name="nh_usb_status_gadget">USB gadget</string>
+    <string name="nh_usb_status_init">Init file</string>
+    <string name="nh_usb_status_action">Last action</string>
+    <string name="nh_usb_gadget_checking">Checking</string>
+    <string name="nh_usb_gadget_ready">Ready</string>
+    <string name="nh_usb_gadget_active">Active</string>
+    <string name="nh_usb_gadget_none">None</string>
+    <string name="nh_usb_gadget_unsupported">Unsupported</string>
+    <string name="nh_usb_init_present">Present</string>
+    <string name="nh_usb_init_absent">Absent</string>
+    <string name="nh_usb_action_busy">Working</string>
+    <string name="nh_usb_action_done">Done</string>
+    <string name="nh_usb_action_failed">Failed</string>
+    <string name="nh_usb_action_set">USB function set</string>
+    <string name="nh_usb_action_saved">Config saved</string>
+    <string name="nh_usb_action_mounted">Image mounted</string>
+    <string name="nh_usb_action_unmounted">Image unmounted</string>
+    <string name="nh_usb_action_backed_up">Database backed up</string>
+    <string name="nh_usb_action_restored">Database restored</string>
+    <string name="nh_usb_action_reset">Database reset</string>
+    <string name="nh_usb_action_removed">Init file removed</string>
+    <!-- Gadget switcher form -->
+    <string name="nh_usb_field_target">Target platform</string>
+    <string name="nh_usb_field_function">USB function</string>
+    <string name="nh_usb_field_adb">ADB</string>
+    <string name="nh_usb_field_adb_desc">Expose the ADB interface to the target</string>
+    <string name="nh_usb_field_vendor">Vendor ID</string>
+    <string name="nh_usb_hint_vendor">0x046d</string>
+    <string name="nh_usb_field_product_id">Product ID</string>
+    <string name="nh_usb_hint_product_id">0xc316</string>
+    <string name="nh_usb_field_manufacturer">Manufacturer</string>
+    <string name="nh_usb_field_product">Product</string>
+    <string name="nh_usb_field_serial">Serial number</string>
+    <string name="nh_usb_hint_optional">Optional</string>
+    <string name="nh_usb_hint_serial">10 uppercase characters</string>
+    <string name="nh_usb_save_config">Save config</string>
+    <string name="nh_usb_set_function">Set USB function</string>
+    <string name="nh_usb_recheck">Recheck</string>
+    <!-- Image mounter -->
+    <string name="nh_usb_field_image">Image file</string>
+    <string name="nh_usb_hint_image">filename.img or filename.iso</string>
+    <string name="nh_usb_toggle_readonly">Read only</string>
+    <string name="nh_usb_toggle_readonly_desc">Mount without write access</string>
+    <string name="nh_usb_btn_mount">Mount image</string>
+    <string name="nh_usb_btn_unmount">Unmount image</string>
+    <string name="nh_usb_status_mounted">Mounted image</string>
+    <string name="nh_usb_mount_none">None</string>
+    <string name="nh_usb_field_inquiry">Inquiry string</string>
+    <string name="nh_usb_hint_inquiry">Empty resets to the kernel default</string>
+    <string name="nh_usb_btn_change">Change</string>
+    <string name="nh_usb_current_inquiry">Current inquiry string</string>
+    <!-- USB network tethering -->
+    <string name="nh_usb_field_attack_mode">Attack mode</string>
+    <string name="nh_usb_field_upstream">Upstream interface</string>
+    <string name="nh_usb_hint_upstream">wlan0, rmnet_data0</string>
+    <string name="nh_usb_field_usb_iface">USB network interface</string>
+    <string name="nh_usb_hint_usb_iface">rndis0, usb0</string>
+    <string name="nh_usb_field_target_ip">Target IP address</string>
+    <string name="nh_usb_hint_target_ip">192.168.192.100</string>
+    <string name="nh_usb_field_gateway_ip">Gateway IP address</string>
+    <string name="nh_usb_hint_gateway_ip">192.168.192.1</string>
+    <string name="nh_usb_field_subnet">Subnet mask</string>
+    <string name="nh_usb_hint_subnet">255.255.255.0</string>
+    <string name="nh_usb_btn_run_tethering">Run in NetHunter terminal</string>
+    <!-- Unsupported-kernel state -->
+    <string name="nh_usb_unsupported_title">USB gadget unsupported</string>
+    <string name="nh_usb_unsupported_detail">This kernel does not expose ConfigFS USB gadget support at /config/usb_gadget, which USB Arsenal needs. HID, RNDIS and mass storage may still work on older devices through the NetHunter kernel patches.</string>
+    <!-- Validation -->
+    <string name="nh_usb_err_vendor_product">Expected 0x followed by four hex digits.</string>
+    <string name="nh_usb_err_word">Letters, numbers and underscores only.</string>
+    <string name="nh_usb_err_serial">Ten uppercase characters, or leave empty.</string>
+    <string name="nh_usb_err_inquiry">At most 28 characters, no single quotes.</string>
+    <string name="nh_usb_err_no_image">Select an image file first.</string>
+    <!-- Console lines -->
+    <string name="nh_usb_console_set">USB function set.</string>
+    <string name="nh_usb_console_mounted">Mounted %1$s.</string>
+    <string name="nh_usb_console_mount_failed">Failed to mount %1$s.</string>
+    <string name="nh_usb_console_unmounted">Image unmounted.</string>
+    <string name="nh_usb_console_unmount_failed">Failed to unmount %1$s. Eject the drive on the host first, then try again.</string>
+    <string name="nh_usb_console_inquiry_set">Inquiry string set to \'%1$s\'.</string>
+    <string name="nh_usb_console_inquiry_reset">Inquiry string reset to the kernel default.</string>
+    <string name="nh_usb_console_inquiry_failed">Failed to set the inquiry string.</string>
+    <string name="nh_usb_console_saved">Config saved.</string>
+    <string name="nh_usb_console_save_failed">Failed to save %1$s.</string>
+    <string name="nh_usb_console_net_save_failed">Failed to save the tethering config. Check the values.</string>
+    <string name="nh_usb_console_backed_up">Database backed up to %1$s.</string>
+    <string name="nh_usb_console_restored">Database restored from %1$s.</string>
+    <string name="nh_usb_console_reset">Database reset to defaults.</string>
+    <string name="nh_usb_console_remove_init_done">Init file removed. Restart USB Arsenal to switch functions from the app.</string>
+    <string name="nh_usb_console_remove_init_failed">Failed to remove /init.nethunter.rc. Try removing it manually.</string>
+    <string name="nh_usb_console_launched">Launched usbtethering in the NetHunter terminal.</string>
+    <!-- Menu + dialogs -->
+    <string name="nh_usb_menu_backup_restore">Backup and restore</string>
+    <string name="nh_usb_menu_reset">Reset to defaults</string>
+    <string name="nh_usb_menu_remove_init">Remove init file</string>
+    <string name="nh_usb_db_backup_failed">Backup failed</string>
+    <string name="nh_usb_db_restore_failed">Restore failed</string>
+    <string name="nh_usb_db_reset_failed">Reset failed</string>
+    <string name="nh_usb_reset_title">Reset to defaults</string>
+    <string name="nh_usb_reset_message">Drops your saved USB Arsenal settings (vendor and product IDs, tethering values) and restores the defaults.</string>
+    <string name="nh_usb_reset_confirm">Reset</string>
+    <string name="nh_usb_remove_init_title">Remove init file</string>
+    <string name="nh_usb_remove_init_message">Deletes /init.nethunter.rc so USB functions are switched by the app instead of the boot init script. Runs: mount -o rw,remount /; rm /init.nethunter.rc; mount -o ro,remount /</string>
+    <string name="nh_usb_remove_init_confirm">Remove init</string>
+    <string name="nh_usb_hold_suffix">%1$s (hold %2$d s)</string>
+    <string name="nh_usb_hold_hint">Hold the button for three seconds to confirm.</string>
+    <!-- END AGENT:s-usbarsenal -->
 </resources>
