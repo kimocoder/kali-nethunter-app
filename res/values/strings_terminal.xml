@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- Section caption shared with the theme dialog; English-only for now
-         (see strings_dialog_terminal_theme.xml). -->
-    <string name="terminal_theme_title" translatable="false">Theme</string>
-</resources>
