@@ -63,20 +63,20 @@ class NfcCapabilityEngine {
         boolean canRelay()    { return externalAvailable; }
         boolean canBlockEdit(){ return internalAvailable || (externalAvailable && mfocInstalled); }
 
-        String adapterLabel() {
+        String adapterLabel(Context ctx) {
             switch (adapter) {
                 case PROXMARK3:
-                    return "Proxmark3";
+                    return ctx.getString(R.string.nh_host_nfc_adapter_proxmark3);
                 case PN532:
-                    return "PN532 / PN53x";
+                    return ctx.getString(R.string.nh_host_nfc_adapter_pn532);
                 case ACR122U:
-                    return "ACR122U / ACS CCID";
+                    return ctx.getString(R.string.nh_host_nfc_adapter_acr122u);
                 case LIBNFC:
-                    return "libnfc-compatible reader";
+                    return ctx.getString(R.string.nh_host_nfc_adapter_libnfc);
                 case UNKNOWN_SERIAL:
-                    return "Unknown USB serial adapter";
+                    return ctx.getString(R.string.nh_host_nfc_adapter_unknown_serial);
                 default:
-                    return "None";
+                    return ctx.getString(R.string.nh_host_nfc_adapter_none);
             }
         }
 
@@ -84,31 +84,31 @@ class NfcCapabilityEngine {
             return externalDevicePath.startsWith("/dev/") ? " " + externalDevicePath : "";
         }
 
-        String describeExternal() {
+        String describeExternal(Context ctx) {
             if (!externalAvailable) {
-                return "No external NFC hardware detected";
+                return ctx.getString(R.string.nh_host_nfc_ext_none);
             }
 
             StringBuilder sb = new StringBuilder();
-            sb.append("Adapter        : ").append(adapterLabel()).append("\n");
+            sb.append(ctx.getString(R.string.nh_host_nfc_ext_label_adapter)).append(adapterLabel(ctx)).append("\n");
             if (!externalProduct.isEmpty()) {
-                sb.append("USB Device     : ").append(externalProduct).append("\n");
+                sb.append(ctx.getString(R.string.nh_host_nfc_ext_label_usb_device)).append(externalProduct).append("\n");
             }
             if (!externalDevicePath.isEmpty()) {
-                sb.append("Device Path    : ").append(externalDevicePath).append("\n");
+                sb.append(ctx.getString(R.string.nh_host_nfc_ext_label_device_path)).append(externalDevicePath).append("\n");
             }
             if (!usbDevices.isEmpty()) {
-                sb.append("\nUSB Inventory:\n").append(usbDevices.trim()).append("\n");
+                sb.append("\n").append(ctx.getString(R.string.nh_host_nfc_ext_usb_inventory)).append("\n").append(usbDevices.trim()).append("\n");
             }
             if (!serialDevices.isEmpty()) {
-                sb.append("\nSerial Nodes:\n").append(serialDevices.trim()).append("\n");
+                sb.append("\n").append(ctx.getString(R.string.nh_host_nfc_ext_serial_nodes)).append("\n").append(serialDevices.trim()).append("\n");
             }
-            sb.append("\nKali Tools     : ");
+            sb.append("\n").append(ctx.getString(R.string.nh_host_nfc_ext_label_kali_tools));
             List<String> tools = new ArrayList<>();
             if (libnfcInstalled) tools.add("nfc-list");
             if (mfocInstalled) tools.add("mfoc");
             if (proxmarkInstalled) tools.add("proxmark3");
-            sb.append(tools.isEmpty() ? "not installed" : joinLines(tools, ", "));
+            sb.append(tools.isEmpty() ? ctx.getString(R.string.nh_host_nfc_ext_tools_not_installed) : joinLines(tools, ", "));
             return sb.toString();
         }
     }

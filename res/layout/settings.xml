@@ -147,7 +147,7 @@
                     <VideoView
                         android:id="@+id/f_settings_video"
                         android:layout_width="match_parent"
-                        android:layout_height="@dimen/nh_sett_preview_height"
+                        android:layout_height="@dimen/nh_settings_preview_height"
                         android:contentDescription="@string/nh_set_video_desc" />
                 </com.offsec.nethunter.components.TechCardView>
 
@@ -393,7 +393,7 @@
     <!-- Shared command console + its empty state -->
     <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="@dimen/nh_set_console_height"
+        android:layout_height="@dimen/nh_settings_console_height"
         android:layout_marginStart="@dimen/system_screen_pad"
         android:layout_marginTop="@dimen/system_space_sm"
         android:layout_marginEnd="@dimen/system_screen_pad">

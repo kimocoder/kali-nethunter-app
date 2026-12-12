@@ -119,7 +119,7 @@ public class NFCMainFragment extends Fragment {
             binding.nfcRowOnboard.setStatus(TechStatus.OFF, getString(R.string.nh_nfc_word_absent));
         }
         if (cap.externalAvailable) {
-            binding.nfcRowExternal.setStatus(TechStatus.ON, cap.adapterLabel());
+            binding.nfcRowExternal.setStatus(TechStatus.ON, cap.adapterLabel(requireContext()));
         } else {
             binding.nfcRowExternal.setStatus(TechStatus.OFF);
         }
@@ -129,7 +129,7 @@ public class NFCMainFragment extends Fragment {
 
         binding.nfcHardware.setText(renderChipsetInfo(cap, hw));
         binding.nfcExtHardware.setText(cap.externalAvailable
-                ? cap.describeExternal()
+                ? cap.describeExternal(requireContext())
                 : getString(R.string.nh_nfc_ext_none));
 
         binding.nfcFeatures.setText(R.string.nh_nfc_features);
@@ -352,7 +352,7 @@ public class NFCMainFragment extends Fragment {
 
         sb.append("\n");
         sb.append(row(getString(R.string.nh_nfc_hw_label_mode), String.valueOf(cap.interfaceType)));
-        sb.append(row(getString(R.string.nh_nfc_hw_label_ext), cap.adapterLabel()));
+        sb.append(row(getString(R.string.nh_nfc_hw_label_ext), cap.adapterLabel(requireContext())));
         sb.append(row(getString(R.string.nh_nfc_hw_label_capability), String.valueOf(cap.level)));
 
         return sb.toString();

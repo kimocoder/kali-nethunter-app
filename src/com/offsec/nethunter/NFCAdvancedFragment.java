@@ -101,7 +101,7 @@ public class NFCAdvancedFragment extends Fragment {
         binding.advLibnfcStatus.setStatus(libnfcReady ? TechStatus.ON : TechStatus.OFF);
         binding.advMfocStatus.setStatus(mfocReady ? TechStatus.ON : TechStatus.OFF);
 
-        binding.hwStatus.setText(cap.describeExternal());
+        binding.hwStatus.setText(cap.describeExternal(requireContext()));
         binding.hwHint.setVisibility(cap.externalAvailable ? View.GONE : View.VISIBLE);
 
         recomputeOperationButtons(cap);
@@ -251,7 +251,7 @@ public class NFCAdvancedFragment extends Fragment {
         if (cap == null) return;
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.nh_nfcb_adv_relay_title)
-                .setMessage(getString(R.string.nh_nfcb_adv_relay_msg, cap.adapterLabel()))
+                .setMessage(getString(R.string.nh_nfcb_adv_relay_msg, cap.adapterLabel(requireContext())))
                 .setPositiveButton(R.string.nh_nfcb_dv_close, null)
                 .show();
     }

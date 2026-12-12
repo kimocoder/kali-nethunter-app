@@ -16,6 +16,7 @@ import com.google.android.material.tabs.TabLayoutMediator;
 import com.offsec.nethunter.command.CommandConsoleBuffer;
 import com.offsec.nethunter.command.CommandResult;
 import com.offsec.nethunter.command.CommandState;
+import com.offsec.nethunter.command.OwnedProcess;
 import com.offsec.nethunter.command.RootCommand;
 import com.offsec.nethunter.command.ServiceProbe;
 import com.offsec.nethunter.command.ServiceStatus;
@@ -285,12 +286,23 @@ public class HidFragment extends Fragment {
 
     // ---------- Reset USB (run bar secondary) ----------
 
+    /**
+     * Mirrors BadusbFragment's stop: the modern name first when a full install
+     * put it on the root shell's PATH, else the lollipop pair this app ships
+     * into its scripts dir. The bare modern name under APP_SCRIPTS_PATH does
+     * not exist there and only yields exit 127.
+     */
+    private static String resetCommand() {
+        return "if command -v stop-badusb >/dev/null 2>&1; then stop-badusb; else "
+                + OwnedProcess.quote(NhPaths.APP_SCRIPTS_PATH + "/stop-badusb-lollipop") + "; fi";
+    }
+
     private void resetUsb() {
         if (binding == null || attackRunning) return;
         // Real in-flight check from the runner's state, never a sticky boolean.
         if (resetRun != null && !CommandState.finished(resetRun)) return;
         resetReported = false;
-        String command = NhPaths.APP_SCRIPTS_PATH + "/stop-badusb";
+        String command = resetCommand();
         consoleBuffer.append("$ " + command);
         resetRun = RootCommand.run(consoleBuffer, command);
         resetRun.observe(getViewLifecycleOwner(), this::onResetState);

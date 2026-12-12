@@ -3772,4 +3772,37 @@
     <string name="nh_kernel_info_title">Kernel information</string>
     <string name="nh_kernel_ok">OK</string>
     <!-- END AGENT:s-kernel -->
+    <!-- AGENT:x-hostpolish -->
+    <!-- Cross-cutting host/shared polish (NFC + BT hosts, NFCShared, BTShared) -->
+    <string name="nh_host_nfc_tab_main">Main</string>
+    <string name="nh_host_nfc_tab_read_write">Read / Write</string>
+    <string name="nh_host_nfc_tab_block_editor">Block Editor</string>
+    <string name="nh_host_nfc_tab_dump_viewer">Dump Viewer</string>
+    <string name="nh_host_nfc_tab_advanced">Advanced</string>
+    <string name="nh_host_nfc_adapter_proxmark3">Proxmark3</string>
+    <string name="nh_host_nfc_adapter_pn532">PN532 / PN53x</string>
+    <string name="nh_host_nfc_adapter_acr122u">ACR122U / ACS CCID</string>
+    <string name="nh_host_nfc_adapter_libnfc">libnfc-compatible reader</string>
+    <string name="nh_host_nfc_adapter_unknown_serial">Unknown USB serial adapter</string>
+    <string name="nh_host_nfc_adapter_none">None</string>
+    <string name="nh_host_nfc_ext_none">No external NFC hardware detected</string>
+    <string name="nh_host_nfc_ext_label_adapter">"Adapter        : "</string>
+    <string name="nh_host_nfc_ext_label_usb_device">"USB Device     : "</string>
+    <string name="nh_host_nfc_ext_label_device_path">"Device Path    : "</string>
+    <string name="nh_host_nfc_ext_usb_inventory">USB Inventory:</string>
+    <string name="nh_host_nfc_ext_serial_nodes">Serial Nodes:</string>
+    <string name="nh_host_nfc_ext_label_kali_tools">"Kali Tools     : "</string>
+    <string name="nh_host_nfc_ext_tools_not_installed">not installed</string>
+    <string name="nh_host_nfc_install_confirm">This will install the following tools inside Kali NetHunter:\n\n• libnfc-bin\n• mfoc\n• mfcuk\n• libfreefare\n• pcscd / pcsc-tools\n• proxmark3\n\nProceed?</string>
+    <string name="nh_host_bt_tab_main">Main Page</string>
+    <string name="nh_host_bt_tab_tools">Tools</string>
+    <string name="nh_host_bt_tab_spoof">Spoof</string>
+    <string name="nh_host_bt_tab_carwhisperer">Carwhisperer</string>
+    <string name="nh_host_bt_tab_badbt">Bad Bluetooth</string>
+    <string name="nh_host_bt_perm_connect_granted">Bluetooth connect permission granted</string>
+    <string name="nh_host_bt_perm_connect_denied">Bluetooth connect permission denied</string>
+    <string name="nh_host_bt_perm_bt_denied">Bluetooth permissions denied; some features may be limited.</string>
+    <string name="nh_host_bt_perm_media_denied">Media permissions denied; file browsing/playback may fail.</string>
+    <string name="nh_host_bt_perm_all_files">Grant \'All files access\' to enable file browsing from this screen.</string>
+    <!-- END AGENT:x-hostpolish -->
 </resources>
