@@ -1670,5 +1670,79 @@
     <string name="nh_cancar_refresh_icsim">Refreshing ICSim and UDSim display</string>
     <string name="nh_cancar_browse_title">Select file</string>
     <string name="nh_cancar_browse_loading">Loading…</string>
+    <!-- Caribou tab -->
+    <string name="nh_cancar_section_status">Status</string>
+    <string name="nh_cancar_iface_label">CAN interface</string>
+    <string name="nh_cancar_action_label">Last action</string>
+    <string name="nh_cancar_word_idle">Idle</string>
+    <string name="nh_cancar_word_none">None</string>
+    <string name="nh_cancar_word_sent">Sent to terminal</string>
+    <string name="nh_cancar_launched_note">%1$s sent to the terminal on %2$s. Press CTRL+C there to stop it.</string>
+    <string name="nh_cancar_section_module">Module</string>
+    <string name="nh_cancar_label_module">Module</string>
+    <string name="nh_cancar_label_submodule">Submodule</string>
+    <string name="nh_cancar_module_hint">Modules</string>
+    <string name="nh_cancar_submodule_hint">Sub-modules</string>
+    <string name="nh_cancar_section_params">Parameters</string>
+    <string name="nh_cancar_params_empty_title">No module selected</string>
+    <string name="nh_cancar_params_empty_detail">Pick a module and submodule to see their parameters.</string>
+    <string name="nh_cancar_label_ecu_reset_type">ECU reset type</string>
+    <string name="nh_cancar_ecu_reset_hint">Select ECU reset type</string>
+    <string name="nh_cancar_label_ecu_reset_method">ECU reset method</string>
+    <string name="nh_cancar_ecu_reset_method_hint">Select ECU reset method</string>
+    <string name="nh_cancar_label_session_type">Session type</string>
+    <string name="nh_cancar_session_type_hint">Select session type</string>
+    <string name="nh_cancar_label_security_level">Security level</string>
+    <string name="nh_cancar_security_level_hint">Select security level</string>
+    <string name="nh_cancar_hint_specific_value">Enter a specific value</string>
+    <string name="nh_cancar_toggle_responses">Responses to stdout</string>
+    <string name="nh_cancar_toggle_requests">Requests to stdout</string>
+    <string name="nh_cancar_toggle_skipverify">Skip verification step</string>
+    <string name="nh_cancar_toggle_spr">Suppress positive response</string>
+    <string name="nh_cancar_hint_timeout">Timeout (default: 0.2)</string>
+    <string name="nh_cancar_hint_duration">Duration</string>
+    <string name="nh_cancar_hint_min_did">Minimum device identifier (DID)</string>
+    <string name="nh_cancar_hint_max_did">Maximum device identifier (DID)</string>
+    <string name="nh_cancar_hint_whitelist">Whitelist arbitration IDs (separate with space)</string>
+    <string name="nh_cancar_hint_arbid">Arbitration ID (dot-marked indices to mutate, e.g. 7f..)</string>
+    <string name="nh_cancar_hint_data">Hex data (dot-marked indices to mutate, e.g. 123.AB..)</string>
+    <string name="nh_cancar_hint_number">Security seed number</string>
+    <string name="nh_cancar_hint_index">Index (for resuming a previous session)</string>
+    <string name="nh_cancar_hint_blacklist">Blacklist arbitration IDs</string>
+    <string name="nh_cancar_hint_autoblacklist">Auto blacklist (scan for interfering signals for X seconds)</string>
+    <string name="nh_cancar_hint_dtype">Diagnostic session control subsession byte (dtype)</string>
+    <string name="nh_cancar_hint_stype">Service ID</string>
+    <string name="nh_cancar_hint_mem_length">Memory length</string>
+    <string name="nh_cancar_hint_mem_size">Memory size</string>
+    <string name="nh_cancar_hint_addr_byte_size">Address byte size</string>
+    <string name="nh_cancar_hint_mem_length_byte_size">Memory length byte size</string>
+    <string name="nh_cancar_hint_session_seq">Session sequence</string>
+    <string name="nh_cancar_hint_seed_target">Seed target</string>
+    <string name="nh_cancar_hint_iterations">Iterations of seed requests</string>
+    <string name="nh_cancar_hint_inter_delay">Intermediate delay between messages</string>
+    <!-- Field defaults (command tokens, not copy) -->
+    <string name="nh_cancar_default_timeout" translatable="false">0.2</string>
+    <string name="nh_cancar_default_duration" translatable="false">5</string>
+    <string name="nh_cancar_default_min_did" translatable="false">0x0000</string>
+    <string name="nh_cancar_default_max_did" translatable="false">0xFFFF</string>
+    <string name="nh_cancar_default_whitelist" translatable="false">0x733 0x734</string>
+    <string name="nh_cancar_default_arbid" translatable="false">7f..</string>
+    <string name="nh_cancar_default_data" translatable="false">123.AB..</string>
+    <string name="nh_cancar_default_mem_length" translatable="false">256</string>
+    <string name="nh_cancar_default_mem_size" translatable="false">16</string>
+    <string name="nh_cancar_default_addr_byte_size" translatable="false">4</string>
+    <string name="nh_cancar_default_mem_length_byte_size" translatable="false">2</string>
+    <string name="nh_cancar_default_session_seq" translatable="false">1003110210052705</string>
+    <string name="nh_cancar_default_seed_target" translatable="false">41414141414141</string>
+    <string name="nh_cancar_default_iterations" translatable="false">1000</string>
+    <string name="nh_cancar_default_inter_delay" translatable="false">0.1</string>
+    <!-- Console + validation (was toasts) -->
+    <string name="nh_cancar_console_empty_title">No output yet</string>
+    <string name="nh_cancar_console_empty_detail">Launch notes, commands and results appear here.</string>
+    <string name="nh_cancar_err_iface">Select a CAN interface first.</string>
+    <string name="nh_cancar_err_module">Select a module and submodule first.</string>
+    <string name="nh_cancar_err_message">Type a message first.</string>
+    <string name="nh_cancar_err_file">Choose a file first.</string>
+    <string name="nh_cancar_err_unknown">Unknown %1$s submodule: %2$s</string>
     <!-- END AGENT:s-carsenal-caribou -->
 </resources>
