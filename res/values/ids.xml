@@ -14,16 +14,7 @@
 -->
 <resources>
     <item name="intent_toggle_service" type="id" />
-    <item name="kernel_description" type="id" />
-    <item name="dialog_kernel_description" type="id" />
-    <item name="nav_host_fragment" type="id" />
-    <item name="rtlsdr_checkbox" type="id" />
-    <item name="rtlamr_checkbox" type="id" />
-    <item name="rtladsb_checkbox" type="id" />
-    <item name="mousejack_checkbox" type="id" />
     <item name="action_restart" type="id" />
-    <item name="btn_custom_command" type="id" />
-    <item name="terminal_copy_selected" type="id" />
     <item name="fab_copy_terminal" type="id" />
     <!-- snowfall view removed from base_layout on the watch; keep the id so the
          optional lookup in AppNavHomeActivity still compiles (returns null) -->

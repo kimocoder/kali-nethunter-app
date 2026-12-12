@@ -1,7 +1,5 @@
 <resources>
     <!-- Default screen margins, per the Android Design guidelines. -->
-    <dimen name="base_listItem_LR">14dp</dimen>
-    <dimen name="base_listItem_TB">12dp</dimen>
     <!-- Round watch: inset content from the bezel -->
     <dimen name="watch_content_top">42dp</dimen>
     <dimen name="watch_content_side">14dp</dimen>
@@ -16,7 +14,6 @@
     <dimen name="system_touch_target">48dp</dimen>
     <dimen name="system_stroke">1dp</dimen>
     <dimen name="system_screen_pad">12dp</dimen>
-    <dimen name="system_screen_pad_wide">24dp</dimen>
 
     <!-- AGENT:foundation-components -->
     <!-- Shared Tech components (src/com/offsec/nethunter/components) -->
