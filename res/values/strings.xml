@@ -1744,5 +1744,13 @@
     <string name="nh_cancar_err_message">Type a message first.</string>
     <string name="nh_cancar_err_file">Choose a file first.</string>
     <string name="nh_cancar_err_unknown">Unknown %1$s submodule: %2$s</string>
+    <!-- CAN-USB tab -->
+    <string name="nh_cancar_usb_label">USB device</string>
+    <string name="nh_cancar_config_title">CAN-USB configuration</string>
+    <string name="nh_cancar_apply">Apply</string>
+    <string name="nh_cancar_hint_data_value">Data value</string>
+    <string name="nh_cancar_err_device">Select a USB device first.</string>
+    <string name="nh_cancar_err_baudrate">Baudrate must be a number.</string>
+    <string name="nh_cancar_err_canspeed">CAN speed must be a number.</string>
     <!-- END AGENT:s-carsenal-caribou -->
 </resources>

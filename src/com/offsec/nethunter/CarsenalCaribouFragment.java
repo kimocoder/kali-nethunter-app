@@ -1,7 +1,7 @@
 package com.offsec.nethunter;
 
-import android.content.Context;
-import android.os.Bundle;import android.view.LayoutInflater;
+import android.os.Bundle;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
@@ -22,6 +22,7 @@ import com.offsec.nethunter.databinding.CarsenalCaribouBinding;
 import com.offsec.nethunter.utils.ShellExecuter;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -108,7 +109,7 @@ public class CarsenalCaribouFragment extends CarsenalShared {
         renderRunBar();
     }
 
-    private void renderConsoleState(java.util.List<String> lines) {
+    private void renderConsoleState(List<String> lines) {
         if (binding == null) return;
         binding.consoleEmpty.setVisibility(
                 lines == null || lines.isEmpty() ? View.VISIBLE : View.GONE);
