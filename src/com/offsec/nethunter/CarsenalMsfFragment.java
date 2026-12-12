@@ -363,9 +363,14 @@ public class CarsenalMsfFragment extends CarsenalShared {
     //// Run actions — terminal routing preserved
     ////
 
+    /** Spinner slot 0 is the shared util's header entry, not a device. */
+    private boolean hasInterfaceSelected() {
+        return selected_caniface != null && !selected_caniface.isEmpty()
+                && binding.deviceInterface.getSelectedItemPosition() != 0;
+    }
+
     private void runElm327Relay() {
-        if (selected_caniface == null || selected_caniface.isEmpty()
-                || selected_caniface.equals("Interfaces")) {
+        if (!hasInterfaceSelected()) {
             setRunBarNotice(getString(R.string.nh_cansim_select_iface), TechStatus.ERROR);
             return;
         }
