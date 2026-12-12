@@ -107,12 +107,21 @@ public class PineappleViewModel extends ViewModel {
             activeProbe.removeObserver(probeObserver);
         }
         activeProbe = RootCommand.run(PROBE_SECONDS, null, "ip link show eth0");
-        probeObserver = state -> {
-            if (state.isRunning()) {
-                return;
+        probeObserver = new Observer<CommandState>() {
+            @Override
+            public void onChanged(CommandState state) {
+                if (state.isRunning()) {
+                    return;
+                }
+                // finished probes detach; a finished run never leaks its observer
+                LiveData<CommandState> run = activeProbe;
+                if (run != null) run.removeObserver(this);
+                if (probeObserver == this) {
+                    probeObserver = null;
+                }
+                probeInFlight = false;
+                linkStatus.setValue(linkFrom(state));
             }
-            probeInFlight = false;
-            linkStatus.setValue(linkFrom(state));
         };
         activeProbe.observeForever(probeObserver);
     }
@@ -135,15 +144,25 @@ public class PineappleViewModel extends ViewModel {
         // echo the command so the console reads like a session
         consoleBuffer.append(script.substring(script.lastIndexOf('/') + 1));
         activeRun = RootCommand.run(timeoutSeconds, consoleBuffer, script);
-        runObserver = state -> {
-            commandState.setValue(state);
-            if (!state.isRunning()) {
-                CommandResult result = state.result();
-                if (!(state instanceof CommandState.Succeeded) && result != null) {
-                    consoleBuffer.append(result.describeFailure());
+        runObserver = new Observer<CommandState>() {
+            @Override
+            public void onChanged(CommandState state) {
+                commandState.setValue(state);
+                if (!state.isRunning()) {
+                    // finished runs detach; a finished run never leaks its observer
+                    LiveData<CommandState> run = activeRun;
+                    if (run != null) run.removeObserver(this);
+                    if (runObserver == this) {
+                        runObserver = null;
+                        activeRun = null;
+                    }
+                    CommandResult result = state.result();
+                    if (!(state instanceof CommandState.Succeeded) && result != null) {
+                        consoleBuffer.append(result.describeFailure());
+                    }
+                    // the interface is the truth either way: re-read the link
+                    probeLink();
                 }
-                // the interface is the truth either way: re-read the link
-                probeLink();
             }
         };
         activeRun.observeForever(runObserver);

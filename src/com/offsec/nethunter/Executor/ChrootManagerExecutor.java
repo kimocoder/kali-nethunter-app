@@ -211,8 +211,9 @@ public class ChrootManagerExecutor {
      */
     private int runRoot(String command, CommandConsoleBuffer console) {
         int code = -1;
+        Process process = null;
         try {
-            Process process = new ProcessBuilder("su", "-mm")
+            process = new ProcessBuilder("su", "-mm")
                     .redirectErrorStream(true)
                     .start();
             java.io.OutputStream stdin = process.getOutputStream();
@@ -235,6 +236,9 @@ public class ChrootManagerExecutor {
         } catch (InterruptedException e) {
             Log.e(TAG, "Interrupted while executing: " + command, e);
             Thread.currentThread().interrupt();
+        } finally {
+            // chroot restores run for many minutes; never leave their su alive
+            if (process != null) process.destroy();
         }
         return code;
     }

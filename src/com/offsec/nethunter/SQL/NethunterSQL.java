@@ -104,38 +104,37 @@ public class NethunterSQL extends SQLiteOpenHelper {
     }
 
     public List<NethunterModel> bindData(List<NethunterModel> nethunterModelArrayList) {
-        SQLiteDatabase db = getWritableDatabase();
-        Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_NAME + " ORDER BY " + COLUMNS.get(0) + ";", null);
-        while (cursor.moveToNext()) {
-            int columnIndex1 = cursor.getColumnIndex(COLUMNS.get(1));
-            int columnIndex2 = cursor.getColumnIndex(COLUMNS.get(2));
-            int columnIndex3 = cursor.getColumnIndex(COLUMNS.get(3));
-            int columnIndex4 = cursor.getColumnIndex(COLUMNS.get(4));
+        try (SQLiteDatabase db = getWritableDatabase();
+             Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_NAME + " ORDER BY " + COLUMNS.get(0) + ";", null)) {
+            while (cursor.moveToNext()) {
+                int columnIndex1 = cursor.getColumnIndex(COLUMNS.get(1));
+                int columnIndex2 = cursor.getColumnIndex(COLUMNS.get(2));
+                int columnIndex3 = cursor.getColumnIndex(COLUMNS.get(3));
+                int columnIndex4 = cursor.getColumnIndex(COLUMNS.get(4));
 
-            String columnValue1 = columnIndex1 != -1 ? cursor.getString(columnIndex1) : null;
-            String columnValue2 = columnIndex2 != -1 ? cursor.getString(columnIndex2) : null;
-            String columnValue3 = columnIndex3 != -1 ? cursor.getString(columnIndex3) : null;
-            String columnValue4 = columnIndex4 != -1 ? cursor.getString(columnIndex4) : null;
+                String columnValue1 = columnIndex1 != -1 ? cursor.getString(columnIndex1) : null;
+                String columnValue2 = columnIndex2 != -1 ? cursor.getString(columnIndex2) : null;
+                String columnValue3 = columnIndex3 != -1 ? cursor.getString(columnIndex3) : null;
+                String columnValue4 = columnIndex4 != -1 ? cursor.getString(columnIndex4) : null;
 
-            // Check for GPU Info row
-            if ("GPU Info".equals(columnValue1) && "vulkan_check".equals(columnValue2)) {
-                boolean supported = VulkanChecker.isVulkanSupported(context);
-                columnValue2 = supported ? "Vulkan supported" : "Vulkan NOT supported";
-                columnValue4 = "0"; // Prevent accidental execution as a shell command
-            } else if ("vulkan_check".equals(columnValue2)) {
-                columnValue2 = "Invalid command: vulkan_check";
+                // Check for GPU Info row
+                if ("GPU Info".equals(columnValue1) && "vulkan_check".equals(columnValue2)) {
+                    boolean supported = VulkanChecker.isVulkanSupported(context);
+                    columnValue2 = supported ? "Vulkan supported" : "Vulkan NOT supported";
+                    columnValue4 = "0"; // Prevent accidental execution as a shell command
+                } else if ("vulkan_check".equals(columnValue2)) {
+                    columnValue2 = "Invalid command: vulkan_check";
+                }
+
+                nethunterModelArrayList.add(new NethunterModel(
+                        columnValue1,
+                        columnValue2,
+                        columnValue3,
+                        columnValue4,
+                        "".split("\\n")
+                ));
             }
-
-            nethunterModelArrayList.add(new NethunterModel(
-                    columnValue1,
-                    columnValue2,
-                    columnValue3,
-                    columnValue4,
-                    "".split("\\n")
-            ));
         }
-        cursor.close();
-        db.close();
         return nethunterModelArrayList;
     }
 
@@ -156,15 +155,14 @@ public class NethunterSQL extends SQLiteOpenHelper {
     }
 
     public void deleteData(List<Integer> selectedTargetIds){
-        SQLiteDatabase db = this.getWritableDatabase();
-        db.execSQL("DELETE FROM " + TABLE_NAME + " WHERE " + COLUMNS.get(0) + " in (" + TextUtils.join(",", selectedTargetIds) + ");");
-        Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_NAME + " ORDER BY " + COLUMNS.get(0) + ";", null);
-
-        while (cursor.moveToNext()) {
-            db.execSQL("UPDATE " + TABLE_NAME + " SET " + COLUMNS.get(0) + " = " + cursor.getPosition() + " + 1 WHERE " + COLUMNS.get(0) + " = " + cursor.getInt(0) + ";");
+        try (SQLiteDatabase db = this.getWritableDatabase()) {
+            db.execSQL("DELETE FROM " + TABLE_NAME + " WHERE " + COLUMNS.get(0) + " in (" + TextUtils.join(",", selectedTargetIds) + ");");
+            try (Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_NAME + " ORDER BY " + COLUMNS.get(0) + ";", null)) {
+                while (cursor.moveToNext()) {
+                    db.execSQL("UPDATE " + TABLE_NAME + " SET " + COLUMNS.get(0) + " = " + cursor.getPosition() + " + 1 WHERE " + COLUMNS.get(0) + " = " + cursor.getInt(0) + ";");
+                }
+            }
         }
-        cursor.close();
-        db.close();
     }
 
     public void moveData(Integer originalPosition, Integer targetPosition){
@@ -272,27 +270,22 @@ public class NethunterSQL extends SQLiteOpenHelper {
     }
 
     private boolean verifyDB(String storedDBpath){
-        SQLiteDatabase tempDB = SQLiteDatabase.openDatabase(storedDBpath, null, SQLiteDatabase.OPEN_READWRITE);
-        Cursor c = tempDB.rawQuery("SELECT name FROM sqlite_master WHERE type='table' AND name='" + TABLE_NAME + "'", null);
-        if (c.getCount()==1){
-            c.close();
-            c = tempDB.query(TABLE_NAME, null, null, null, null, null, null);
-            String[] tempColumnNames = c.getColumnNames();
-            c.close();
-            if (tempColumnNames.length != COLUMNS.size()) {
-                tempDB.close();
-                return false;
+        try (SQLiteDatabase tempDB = SQLiteDatabase.openDatabase(storedDBpath, null, SQLiteDatabase.OPEN_READWRITE)) {
+            try (Cursor c = tempDB.rawQuery("SELECT name FROM sqlite_master WHERE type='table' AND name='" + TABLE_NAME + "'", null)) {
+                if (c.getCount() != 1) return false;
             }
-            for (int i = 0; i < tempColumnNames.length; i++){
-                if (!tempColumnNames[i].equals(COLUMNS.get(i))){
-                    tempDB.close();
+            try (Cursor c = tempDB.query(TABLE_NAME, null, null, null, null, null, null)) {
+                String[] tempColumnNames = c.getColumnNames();
+                if (tempColumnNames.length != COLUMNS.size()) {
                     return false;
                 }
+                for (int i = 0; i < tempColumnNames.length; i++){
+                    if (!tempColumnNames[i].equals(COLUMNS.get(i))){
+                        return false;
+                    }
+                }
             }
-            tempDB.close();
             return true;
         }
-        tempDB.close();
-        return false;
     }
 }
