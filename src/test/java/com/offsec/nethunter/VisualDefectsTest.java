@@ -21,7 +21,10 @@ import com.offsec.nethunter.components.TechEmptyView;
 import com.offsec.nethunter.databinding.BtCarwhispererBinding;
 import com.offsec.nethunter.databinding.BtSpoofBinding;
 import com.offsec.nethunter.databinding.BtToolsBinding;
+import com.offsec.nethunter.databinding.MacchangerBinding;
+import com.offsec.nethunter.databinding.UsbarsenalBinding;
 import com.offsec.nethunter.databinding.WifipumpkinHostapdBinding;
+import com.offsec.nethunter.databinding.WpsBinding;
 import com.offsec.nethunter.test.Harness;
 
 import org.junit.Test;
@@ -153,6 +156,27 @@ public class VisualDefectsTest {
         assertPlaceholder(parentOf(hostapd.ssid), R.string.nh_wp3_hint_ssid);
         assertPlaceholder(parentOf(hostapd.bssid), R.string.nh_wp3_hint_bssid);
         assertPlaceholder(parentOf(hostapd.channel), R.string.nh_wp3_hint_channel);
+
+        // Same class of dead edit-level examples on the screens the fix pass
+        // caught later: wps pin/delay, usbarsenal ids, macchanger octets.
+        WpsBinding wps = WpsBinding.inflate(android.view.LayoutInflater.from(context));
+        assertPlaceholder(wps.wpsPinLayout, R.string.wps_wpspin_hint);
+        assertPlaceholder(wps.wpsDelayLayout, R.string.wps_delaytime_hint);
+        UsbarsenalBinding usb = UsbarsenalBinding.inflate(android.view.LayoutInflater.from(context));
+        assertPlaceholder(usb.fUsbarsenalTilIdvendor, R.string.nh_usb_hint_vendor);
+        assertPlaceholder(usb.fUsbarsenalTilIdproduct, R.string.nh_usb_hint_product_id);
+        assertPlaceholder(tilOf(usb.fUsbarsenalEtManufacturer), R.string.nh_usb_hint_optional);
+        MacchangerBinding mac = MacchangerBinding.inflate(android.view.LayoutInflater.from(context));
+        // octet fields float no label on purpose; the example is a placeholder
+        assertPlaceholder(tilOf(mac.fMacchangerMac1Et), R.string.TwoMACDigits);
+    }
+
+    private static TextInputLayout tilOf(View edit) {
+        android.view.ViewParent p = edit.getParent();
+        while (!(p instanceof TextInputLayout)) {
+            p = p.getParent();
+        }
+        return (TextInputLayout) p;
     }
 
     private static TextInputLayout parentOf(View edit) {
