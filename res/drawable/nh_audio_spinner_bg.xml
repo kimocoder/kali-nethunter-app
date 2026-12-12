@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spinner input surface matching the form-section inputs: button-bg fill,
+     1dp outlineVariant hairline, sharp corners (STYLE.md form law). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/system_card_button_bg" />
+    <corners android:radius="@dimen/nh_ui_corner_sharp" />
+    <stroke android:width="@dimen/system_stroke" android:color="@color/md_theme_dark_outlineVariant" />
+</shape>

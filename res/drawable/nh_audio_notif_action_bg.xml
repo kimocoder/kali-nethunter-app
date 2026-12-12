@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sharp-cornered notification toggle: system_card_button_bg fill with a 1dp
+     system_accent stroke (button law), plain shape so RemoteViews can inflate
+     it in the shade. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/system_card_button_bg" />
+    <corners android:radius="@dimen/nh_ui_corner_sharp" />
+    <stroke android:width="@dimen/system_stroke" android:color="@color/system_accent" />
+</shape>

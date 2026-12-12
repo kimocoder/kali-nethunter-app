@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Playback notification (RemoteViews): framework views only. Status text
+     reads in monospace; the toggle is a sharp-cornered accent button. Colors
+     ride the app's day/night token split so both shade themes stay readable. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -6,33 +9,38 @@
     android:layout_height="wrap_content"
     android:background="?android:colorBackground"
     android:clipChildren="false"
-    android:minHeight="50dp"
+    android:gravity="center_vertical"
+    android:minHeight="@dimen/system_touch_target"
     android:orientation="horizontal"
     android:theme="@style/NHAudio.Theme.Notification">
 
     <TextView
         android:id="@+id/contentText"
+        style="@style/Tech.Text.Mono.Large"
         android:layout_width="0dp"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:layout_weight="1"
         android:drawableStart="@drawable/ic_stat_ic_nh_notification"
-        android:drawablePadding="3dp"
-        app:drawableTint="?android:colorForeground"
+        android:drawablePadding="@dimen/system_space_xs"
         android:ellipsize="end"
         android:gravity="center_vertical"
         android:maxLines="1"
-        android:paddingStart="13dp"
-        android:paddingEnd="10dp"
-        android:textAppearance="?android:textAppearance"
-        android:textStyle="bold"
+        android:paddingStart="@dimen/system_space_md"
+        android:paddingEnd="@dimen/system_space_sm"
+        app:drawableTint="?android:colorForeground"
         tools:ignore="UseCompatTextViewDrawableXml"
         tools:text="Service status" />
 
     <TextView
         android:id="@+id/toggleButton"
-        style="@style/Widget.AppCompat.Button.Borderless"
         android:layout_width="wrap_content"
-        android:layout_height="match_parent"
-        android:minWidth="100dp"
-        android:text="@string/btn_play" />
+        android:layout_height="wrap_content"
+        android:background="@drawable/nh_audio_notif_action_bg"
+        android:fontFamily="sans-serif-medium"
+        android:minHeight="@dimen/system_touch_target"
+        android:paddingStart="@dimen/system_space_lg"
+        android:paddingEnd="@dimen/system_space_lg"
+        android:text="@string/btn_play"
+        android:textAllCaps="false"
+        android:textColor="@color/system_accent" />
 </LinearLayout>

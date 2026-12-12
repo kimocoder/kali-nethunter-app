@@ -2938,4 +2938,23 @@
     <string name="nh_nmap_console_empty_title">No output yet</string>
     <string name="nh_nmap_console_empty_detail">Run a scan and its output streams here.</string>
     <!-- END AGENT:s-nmap -->
+
+    <!-- AGENT:s-audio -->
+    <!-- Audio (PulseDroid) screen: status card, form, run bar, console -->
+    <string name="nh_audio_status_title">Status</string>
+    <string name="nh_audio_status_service">Service</string>
+    <string name="nh_audio_status_playback">Playback</string>
+    <string name="nh_audio_service_connected">Connected</string>
+    <string name="nh_audio_service_waiting">Waiting</string>
+    <string name="nh_audio_section_server">Server</string>
+    <string name="nh_audio_autostart_description">Start playback when the service connects</string>
+    <string name="nh_audio_buffer_default">Default</string>
+    <string name="nh_audio_port_invalid">Enter a valid port number</string>
+    <string name="nh_audio_server_empty">Server cannot be empty</string>
+    <string name="nh_audio_log_disconnected">Disconnected</string>
+    <string name="nh_audio_log_connecting">Connecting to %1$s:%2$d</string>
+    <string name="nh_audio_log_stopping">Disconnecting</string>
+    <string name="nh_audio_log_error">Playback error: %1$s</string>
+    <string name="nh_audio_empty_service_title">Waiting for the service</string>
+    <!-- END AGENT:s-audio -->
 </resources>
