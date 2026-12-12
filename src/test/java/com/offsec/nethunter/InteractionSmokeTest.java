@@ -196,13 +196,34 @@ public class InteractionSmokeTest {
         return list == null ? -1 : list.size();
     }
 
+    /**
+     * Waits until the backing list is bound and quiescent: non-empty, then its
+     * size holds steady for a settling window. Measuring a still-rebinding
+     * list makes CRUD deltas off-by-one under the slower full-suite JVM.
+     */
+    private static void settleList(List<?> list) {
+        Harness.settleUntil(6000, () -> size(list) > 0);
+        long deadline = System.currentTimeMillis() + 3000;
+        long stableSince = System.currentTimeMillis();
+        int last = size(list);
+        while (System.currentTimeMillis() < deadline) {
+            Harness.settle(150);
+            int now = size(list);
+            if (now != last) {
+                last = now;
+                stableSince = System.currentTimeMillis();
+            } else if (System.currentTimeMillis() - stableSince >= 700) {
+                return; // quiet for 700ms: bound and settled
+            }
+        }
+    }
+
     // ---------- home: refresh, add sheet, delete sheet ----------
 
     @Test
     public void homeAddAndDeleteSheetsRoundTrip() {
         launch(NetHunterFragment.newInstance(R.id.nethunter_item));
-        click(screen().findViewById(R.id.f_nethunter_refreshButton));
-        Harness.settle(600);
+        settleList(NethunterData.getInstance().nethunterModelListFull);
 
         int before = size(NethunterData.getInstance().nethunterModelListFull);
         click(screen().findViewById(R.id.f_nethunter_addItemButton));
@@ -224,6 +245,9 @@ public class InteractionSmokeTest {
                 size(NethunterData.getInstance().nethunterModelListFull) == before);
         assertEquals("delete sheet confirm must remove the row",
                 before, size(NethunterData.getInstance().nethunterModelListFull));
+
+        click(screen().findViewById(R.id.f_nethunter_refreshButton)); // plain refresh survives
+        Harness.settle(600);
     }
 
     // ---------- CRUD trio: kaliservices, customcommands, gallery ----------
@@ -233,6 +257,7 @@ public class InteractionSmokeTest {
         launch(KaliServicesFragment.newInstance(R.id.kaliservices_item));
         Harness.settleUntil(6000, () -> Boolean.FALSE.equals(
                 KaliServicesData.getInstance().isProbing().getValue()));
+        settleList(KaliServicesData.getInstance().kaliServicesModelListFull);
 
         int before = size(KaliServicesData.getInstance().kaliServicesModelListFull);
         click(runBar(R.id.f_kaliservices_runbar).getSecondaryButton()); // secondary = add service
@@ -257,6 +282,7 @@ public class InteractionSmokeTest {
     @Test
     public void customcommandsAddAndDeleteRoundTrip() {
         launch(CustomCommandsFragment.newInstance(R.id.custom_commands_item));
+        settleList(CustomCommandsData.getInstance().customCommandsModelListFull);
 
         int before = size(CustomCommandsData.getInstance().customCommandsModelListFull);
         click(runBar(R.id.f_customcommands_runbar).getRunButton()); // run = add command
