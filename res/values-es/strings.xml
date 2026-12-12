@@ -2,16 +2,9 @@
 <resources>
     <string name="app_name">NetHunter</string>
     <string name="app_nav_home_label">NetHunter</string>
-
-    <string name="hometitle">Información del sistema</string>
     <!--string name="nethunter_description">Welcome to Kali Linux NetHunter by Offensive Security! This application is designed to make it easier to execute attacks and control services. The navigation menu contains links to useful commands, settings, macros, and attack configuration pages. Most configurations work out of the box but some may require some minimal tweaking.</string-->
     <string name="nethunter_description">Puedes agregar, eliminar, mover, buscar, hacer copias de seguridad, restaurar y restablecer tus elementos de comandos personalizados. Mantén pulsada la etiqueta de un elemento para editarlo.</string>
-    <string name="nethunter_current_interfaces">Interfaces de red</string>
-    <string name="nethunter_external_ip">IP externa</string>
     <string name="nethunter_hid_detect">Interfaces HID</string>
-    <string name="nethunter_busybox_detect">Versión de Busybox</string>
-    <string name="nethunter_kernelver_detect">Versión del kernel</string>
-    <string name="nethunter_terminal_detect">Estado de la terminal de NetHunter</string>
     <string name="nethunter_howtouse_cmd">Introduce un comando para ejecutarlo en el entorno de Android. Su salida se muestra abajo.</string>
     <string name="nethunter_howtouse_delimiter">Delimitador usado para dividir la salida en líneas. El valor predeterminado es \"\\n\".</string>
     <string name="nethunter_howtouse_runoncreate">Ejecuta el comando automáticamente al abrir esta pantalla. De lo contrario, se debe pulsar el botón Ejecutar manualmente.</string>
@@ -41,10 +34,8 @@
     <!-- USB Arsenal -->
     <string name="drawertitleusbarsenal">USB Arsenal</string>
     <string name="usbarsenal_hint1_imagemounter">Coloca todos tus archivos .img o .iso en \"/sdcard/nh_files/diskimage/\"</string>
-    <string name="usbarsenal_current_usb_state">Estado USB actual: </string>
     <string name="usbarsenal_description">Selecciona una función de USB Arsenal. Si la lista está en blanco, prueba a quitar el archivo init del menú superior derecho. Algunos objetivos necesitan un momento para activar los controladores HID en el primer intento.</string>
     <string name="usbarsenal_header">Selector de función USB</string>
-    <string name="usbarsenal_enabledfunctions">Funciones USB activadas actualmente:</string>
     <string name="usbarsenal_nofunctionsenabled">Ninguna función USB está activada actualmente</string>
     <string name="usbarsenal_imagemounter_header">Montador de imágenes</string>
     <string name="usbarsenal_imagemounter_description">El montador de imágenes requiere que la función USB \"mass_storage\" esté activada.</string>
@@ -52,40 +43,22 @@
     <string name="usbarsenal_networktethering_description">La compartición de red por USB requiere que la función USB \"rndis\" o \"acmecm\" esté activada.</string>
     <string name="usbarsenal_usbexfiltration_header">Exfiltración por USB</string>
     <string name="usbarsenal_usbexfiltration_open">Abrir exfiltración por USB</string>
-    <string-array name="usbarsenal_usb_adb">
-        <item>Activar</item>
-        <item>Desactivar</item>
-    </string-array>
     <string-array name="usbarsenal_usb_network_attack_mode">
         <item>Solo compartición de red</item>
     </string-array>
 
     <!-- Bad USB -->
-    <string name="badusb_label">Ataque MITM de BadUSB</string>
     <string name="badusb_description">Esta es nuestra implementación del ataque BadUSB tal como se demostró en Black Hat USA 2014. Activar este modo de gadget USB permite que tu dispositivo actúe como interfaz de red USB al conectarlo a una computadora objetivo. Conectar el cable USB a una PC forzará que todo el tráfico de esa PC (Windows o Linux) pase por el dispositivo NetHunter, donde puede someterse a un MITM.</string>
     <string name="wifipumpkin_description">Inicia un punto de acceso Evil Twin e intercepta tráfico HTTP. Portales cautivos personalizados, con enlace ascendente por red móvil (rmnet_data*), enlace ascendente interno por wlan0, modo AP interno wlan0/wlan1 y adaptadores externos.</string>
     <string name="mana_hostapd_wpe">El archivo de configuración de hostapd-wpe usado para el ataque de autenticación 802.1x/EAP. No se usa con MANA.</string>
     <string name="mana_hostapd_wpe_certs">Generar certificados (solo la primera ejecución)</string>
     <string name="mana_dhcpd">El archivo de configuración de dhcpd que usa Mana.</string>
     <string name="mana_dnsspoof">El archivo de configuración de dnsspoof que usa Mana.</string>
-    <string name="mana_nat_full">El script de Mana que hace NAT completo &amp; intercepción SSL.</string>
-    <string name="mana_nat_simple">El script de Mana que hace solo NAT completo.</string>
-    <string name="mana_nat_simple_bdf">El script de Mana que hace NAT completo &amp; enrutado HTTP de BDFProxy al puerto 8080.</string>
-    <string name="bdfproxy_cfg">El archivo de configuración de BDFProxy.</string>
-    <string name="mana_bettercap_description">Enruta el tráfico al proxy de bettercap con el kit de herramientas MANA.</string>
     <string name="hostapd_private_key">Contraseña de la clave privada</string>
 
     <string name="select_language">Idioma</string>
     <string name="duckConvertAttack">Ataque</string>
     <string name="duck_hunter_headline">El script DuckHunter convierte scripts de \"USB Rubber Ducky\" al formato HID de NetHunter. Puedes generar scripts preconfigurados en el sitio <a href="http://www.ducktoolkit.com/Home.jsp">Ducky Toolkit</a>, o leer la sintaxis de Rubber Ducky en el <a href="https://github.com/hak5darren/USB-Rubber-Ducky/wiki/Duckyscript">README</a> oficial.</string>
-    <string-array name="duckhunter_preset_array">
-        <item>Seleccionar preajuste</item>
-        <item>Hello World</item>
-        <item>Shell inversa de Perl para OSX</item>
-        <item>Shell inversa de Ruby para OSX</item>
-        <item>Habilitar RDP de Windows</item>
-        <item>Actualización falsa de Windows 10</item>
-    </string-array>
 
     <string name="payload_select">Selecciona una opción</string>
 
@@ -94,12 +67,6 @@
 
     <string name="start_badusb">Iniciar ataque BadUSB</string>
     <string name="stop_badusb">Detener ataque BadUSB</string>
-
-    <string name="launch_kali_menu">Iniciar menú de Kali en la terminal</string>
-    <string name="launch_kali_shell">Iniciar shell de Kali en la terminal</string>
-    <string name="launch_wifite">Iniciar Wifite</string>
-    <string name="update_kali_chroot">Actualizar chroot de Kali</string>
-    <string name="turn_off_external_wifi">Desactivar el Wi-Fi externo</string>
 
 
     <string name="update">Actualizar</string>
@@ -110,7 +77,6 @@
     <string name="bssid">BSSID</string>
     <string name="ssid">SSID</string>
     <string name="chanel">Canal</string>
-    <string name="enable_karma">Activar karma</string>
     <string name="admin">Omisión de UAC</string>
     <string name="choose_language">Distribución de teclado</string>
     <string name="reset_usb">Restablecer USB</string>
@@ -118,15 +84,10 @@
     <!-- Macchanger -->
     <string name="iface">Interfaz</string>
     <string name="payload">Payload</string>
-    <string name="loading_service">Cargando estado del servicio</string>
-    <string name="get_external_ip">Obtener IP externa</string>
-    <string name="karma_loud">karma loud</string>
 
     <string name="ps_ip_address">Dirección IP (LHOST)</string>
     <string name="ps_port">Puerto (LPORT)</string>
     <string name="ps_payload_url">URL del payload</string>
-
-    <string name="toast_error_permissions">NetHunter no tiene permiso para enviar a la terminal de NetHunter.</string>
     <string name="toast_install_terminal">No se pudo iniciar la terminal de NetHunter. Asegúrate de que la app de terminal esté instalada.</string>
     <string name="descriptiontext" />
 
@@ -140,28 +101,12 @@
     <string name="changeMAC">Cambiar MAC</string>
     <string name="resetMAC">Restablecer MAC</string>
     <string name="reloadMAC">Recargar MAC</string>
-    <string name="randomMAC">MAC aleatoria</string>
-    <string name="customMAC">MAC personalizada</string>
-    <string name="autorunningscripts">Scripts de inicio de NetHunter</string>
-    <string name="toastForNoBusybox">NetHunter no pudo encontrar busybox. Asegúrate de que esté instalado y vuelve a intentarlo.</string>
-    <string name="readonly">Solo lectura</string>
     <string-array name="macchanger_opts">
         <item>MAC aleatoria</item>
         <item>MAC personalizada</item>
     </string-array>
-    <string-array name="interface_opts">
-        <item>wlan0 (tarjeta inalámbrica interna)</item>
-        <item>wlan1 (tarjeta inalámbrica externa)</item>
-        <item>eth0 (Ethernet)</item>
-        <item>rndis0 (USB > Ethernet)</item>
-        <item>usb0 (USB > Ethernet Nexus7 2013 al compartir | badusb)</item>
-    </string-array>
 
     <!-- USB Army(Not in use yet) -->
-    <string-array name="usb_adb">
-        <item>Sin adb</item>
-        <item>adb</item>
-    </string-array>
 
     <!-- KeX -->
     <string name="kex_description">Bienvenido a la experiencia de escritorio de Kali NetHunter.\n\nEjecuta el escritorio completo de Kali Linux desde tu bolsillo, incluso por la salida HDMI. Usa el Administrador de audio para transmitir sonido a través de KeX.</string>
@@ -169,8 +114,6 @@
     <!-- BT Attacks -->
     <string name="bt_description">La compatibilidad con Bluetooth interno está disponible para dispositivos con RFCOMM, UART H4, VHCI y BINDER_IPC activados en el kernel, o dispositivos con el controlador bt_smd. Algunos dispositivos necesitan el modo avión activado antes de iniciar bluebinder.</string>
     <string name="bt_carwhisperer">Escucha o inyecta audio en dispositivos cercanos como altavoces, auriculares, relojes o automóviles con el script Carwhisperer. Aún no es compatible con el Bluetooth interno (VHCI o bt_smd).</string>
-    <string name="bt_spoof">Suplanta la dirección, la clase y el nombre de tu adaptador Bluetooth.</string>
-    <string name="bt_tools">Aplica fuerza bruta a direcciones de dispositivos Bluetooth, haz ping a dispositivos y descubre sus servicios.</string>
     <string name="bt_badbt">Crea un servidor de teclado Bluetooth y envía pulsaciones de teclas directamente desde NetHunter, inspirado en la escena del auto patrulla de Mr. Robot y en el equipo de Flipper XFW. Es posible que debas ejecutar la configuración de nuevo desde el menú superior derecho para instalar BadBT. Ejecutar esto en un reloj inteligente contra tu teléfono vinculado puede desconectar el reloj del teléfono y de la app Wear OS. Los prefijos son experimentales.</string>
 
     <!-- SET -->
@@ -187,41 +130,16 @@
 
     <!-- chroot stuff -->
     <string name="installkalichrootbutton">Instalar chroot de Kali</string>
-    <string name="removekalichrootbutton">Eliminar chroot</string>
-    <string name="existingchrootfound">Se encontró un directorio de chroot de Kali existente.</string>
-    <string name="nokalichrootfound">No se encontró ningún directorio de chroot de Kali.</string>
-    <string name="reallyremovechroot">¿Seguro que quieres eliminar el chroot?</string>
-    <string name="nogoingback">No hay vuelta atrás. Todo lo que hay en tu chroot se perderá.\n\nNota: para asegurarse de que el chroot no esté montado y de que ningún proceso lo esté usando, <b><u>el dispositivo se reiniciará ahora</u></b>, después de lo cual el chroot se eliminará.</string>
-    <string name="rebootbutton">Reiniciar y eliminar el chroot</string>
-    <string name="chickenoutbutton">Olvídalo</string>
-    <string name="rebootingdialogtitle">Reiniciando el dispositivo&#8230;</string>
-    <string name="rebootingdialogbody">El dispositivo se está reiniciando. El chroot se eliminará después del reinicio. Fuiste advertido.</string>
-    <string name="deletingforroom">Eliminando para hacer espacio para la descarga&#8230;</string>
-    <string name="problemdeletingoldfile">No se pudo eliminar el archivo antiguo. Libera espacio y vuelve a intentarlo.</string>
-    <string name="startingdownload">Iniciando descarga. En espera…</string>
-    <string name="unwritablestorageerror">No hay almacenamiento con permiso de escritura. Asegúrate de que el almacenamiento externo esté montado y disponible.</string>
-    <string name="checkingforchroot">"Comprobando chroot en "</string>
-    <string name="toastchrootmountedwarning">El chroot de Kali sigue montado y no se eliminó. Reinicia de nuevo para eliminarlo.</string>
-    <string name="toastdeletingchroot">Eliminando chroot de Kali&#8230;</string>
-    <string name="toastdeletedchroot">El chroot de Kali se ha eliminado.</string>
-    <string name="toastmigratingchroot">Migrando chroot de Kali&#8230;</string>
-    <string name="toastmigratedchroot">El chroot de Kali se ha migrado.</string>
-    <string name="unzippinguntarringdone">Descompresión y extracción completadas.</string>
-    <string name="unzippinganduntarring">Descomprimiendo y extrayendo…</string>
-    <string name="downloadfailscheck">El archivo descargado no superó la verificación. Comprueba tu conexión y vuelve a intentarlo.</string>
     <string name="aboutchroot">Administrador de chroot para Kali. El \"chroot\" es una instalación completa de Kali Linux que comparte procesamiento, red, almacenamiento y otros recursos con Android. Vive en el área de almacenamiento interno de la app; mantén al menos 8 GB libres para la instalación mínima o completa, de modo que no llene tu almacenamiento.</string>
-    <string name="extractinganddeploying">Extrayendo e implementando</string>
     <string name="nhwarning">Advertencia:\nNetHunter instala y ejecuta una distribución estándar de Kali Linux \"bajo el capó\". Para posibilitarlo, se desactivan <u>algunas funciones de seguridad estándar de Android, como Security Enhanced Linux (SELinux)</u>. Los procesos de Kali Linux pueden ejecutarse con privilegios root completos y acceder a funciones del sistema muy por encima del modelo de seguridad normal de Android. Considera este dispositivo híbrido menos seguro que Kali Linux estándar o Android estándar; no instales ni uses NetHunter en dispositivos de uso diario ni en dispositivos que guarden o accedan a datos confidenciales.</string>
     <string name="nhteam">Desarrolladores:\ngitlab.com/groups/kalilinux/nethunter/-/group_members</string>
     <string name="unknown">Desconocido</string>
     <string name="licenseInfo">Información de licencia:\nNetHunter está licenciado bajo la GPLv2 (gnu.org/licenses/old-licenses/gpl-2.0.en.html) y el código fuente está disponible en gitlab.com/kalilinux/nethunter.\nAlgunos iconos están licenciados por Google, Inc. bajo CC BY 4.0 (creativecommons.org/licenses/by/4.0). Android-VersionManager y jTar están licenciados bajo Apache 2.0.</string>
-    <string name="attack_launched">Ataque lanzado</string>
     <string name="chroot_manager_restore">Restaurar</string>
 
     <!-- sidebar menu item titles -->
     <string name="drawertitlenethunter">Inicio</string>
     <string name="drawertitlecreatechroot">Administrador de chroot de Kali</string>
-    <string name="drawertitlecheckupdate">Comprobar actualización de la app</string>
     <string name="drawertitlekaliservices">Servicios de Kali</string>
     <string name="drawertitlecustomcommands">Comandos personalizados</string>
     <string name="drawertitlemacchanger">Cambiador de MAC</string>
@@ -245,16 +163,6 @@
     <string name="drawertitlekernel">Kernel</string>
     <string name="drawertitlemodules">Módulos</string>
     <string name="drawertitleset">SET</string>
-    <string name="InstallAndUpdateButtonText"><![CDATA[Instalar & actualizar]]></string>
-    <string name="rootdialogmessage">NetHunter requiere privilegios elevados de administrador (root).\n\nConcede el acceso desde el aviso de superusuario, o abre tu app administradora de root (por ejemplo Magisk) y permite NetHunter en su lista de superusuarios.\n\nSegún tu versión de Android, esto puede requerir un procedimiento de \"rooteo\" para instalar el binario <tt>su</tt>.\n\nEn LineageOS o compilaciones similares, activa <b>Acceso root</b> para <b>Apps</b> bajo <b>Opciones de desarrollador</b> en los <b>Ajustes</b> del dispositivo.\n\nAsegúrate también de que <tt>busybox</tt> esté instalado, normalmente en <tt>/system/xbin/busybox</tt>.</string>
-    <string name="rootdialogtitle">Falta root/busybox</string>
-    <string name="rootdialogposbutton">Reintentar</string>
-    <string name="rootdialognegbutton">Salir</string>
-
-    <string name="legacychroottitle">Chroot heredado encontrado</string>
-    <string name="legacychrootmessage">Se encontró un chroot de Kali existente de una versión anterior de NetHunter.\n\nMigrarlo a su nueva ubicación requiere un reinicio.\n\nTambién puedes dejar el chroot antiguo como está e instalar uno nuevo; en ese caso, asegúrate de tener almacenamiento suficiente para ambos.</string>
-    <string name="legacychrootposbutton">Migrar (reinicia)</string>
-    <string name="legacychrootnegbutton">Ignorar el actual</string>
 
     <!-- MPC -->
     <string name="mpc_description">MSFvenom Payload Creator (MSFPC) es un envoltorio escrito por g0tmi1k que genera múltiples tipos de payload a partir de apenas una entrada. El objetivo es mantenerse tan simple como sea posible.</string>
@@ -270,12 +178,9 @@
     <string name="searchsploit_searchbar">Buscar exploits</string>
 
     <!-- Custom Launcher -->
-    <string name="toast_input_error_launcher">Argumentos no válidos.</string>
-    <string name="installing_notice">Instalando chroot…</string>
     <string name="drawer_opened">Menú lateral abierto</string>
     <string name="drawer_closed">Menú lateral cerrado</string>
     <string name="cancel">Cancelar</string>
-    <string name="extract_chroot">Descomprimiendo e implementando el chroot… (~5–10 min)</string>
 
     <!-- Start NMAP -->
     <string name="nmap_hint">scanme.nmap.org, 192.168.0.1; 10.0.0–255.1&#8211;254</string>
@@ -286,7 +191,6 @@
         <item>eth0</item>
         <item>rndis0</item>
     </string-array>
-    <string name="nmap_all">Activar detección de versión de SO, escaneo de scripts y traceroute</string>
     <string name="nmap_ipv6">IPv6</string>
     <string name="nmap_timing_template">Plantilla de tiempo</string>
     <string-array name="nmap_timing_array">
@@ -300,7 +204,6 @@
     </string-array>
     <string name="nmap_ports">Puertos</string>
     <string name="nmap_fastmode">Modo rápido</string>
-    <string name="nmap_dontrandomize">No aleatorizar el escaneo de puertos</string>
     <string name="nmap_topports">20 puertos principales</string>
     <string name="nmap_osdetectenable">Detección de SO</string>
     <string name="nmap_servicedetect">Detección de servicio/versión</string>
@@ -337,18 +240,10 @@
     <!-- Start GPSFragment -->
     <string name="switch_gps_provider">Proveedor de GPS de Android</string>
     <string name="switch_gpsd">GPSD en el chroot</string>
-    <string name="switch_nexmon">Compatibilidad con Nexmon</string>
-    <string name="gps_button_launch_app">Iniciar %s en la terminal de NH</string>
     <string name="gps_description">Encuentra dispositivos cercanos con Kismet o usa esto como un servidor GPS genérico para Kali. Selecciona tus fuentes de datos. También son compatibles los controladores Nexmon y QCACLD-3.0 (experimental). Activa el modo monitor en las interfaces inalámbricas internas, o en la interfaz Bluetooth, antes de iniciar Kismet. Importa los resultados en una app compatible con pines de colores, p. ej. Organic Maps.</string>
     <string name="gps_help">NetHunter necesita el permiso de ubicación. Concédelo en Ajustes > Apps > NetHunter > Permisos.</string>
-    <string name="loading_wait">Cargando, espera un momento…</string>
     <string name="loading_file">Cargando archivo: %s</string>
     <string name="scanButtonText">Escanear</string>
-    <string name="advancedOptionsSwitchText">Opciones avanzadas</string>
-    <string name="objects_to_inject">Objetos a inyectar</string>
-    <string name="inject_characteristics">Características de inyección</string>
-    <string name="shellshock_command">Comando shellshock</string>
-    <string name="inject_settings">Ajustes de inyección</string>
     <string name="gps_notification_lat">"Lat: "</string>
     <string name="gps_notification_long">"Long: "</string>
     <string name="gps_notification_accuracy">"+/- "</string>
@@ -358,58 +253,32 @@
 
     <!--Notification Channel-->
     <string name="boot_notification_channel">Arranque</string>
-    <string name="boot_notification_channel_description">Notificaciones de servicios iniciados al arrancar</string>
 
     <!--Custom Spinner Array-->
-    <string-array name="array_move_position">
-        <item>Antes:</item>
-        <item>Después:</item>
-    </string-array>
-
-    <string-array name="array_insert_position">
-        <item>Insertar arriba</item>
-        <item>Insertar abajo</item>
-        <item>Insertar antes de:</item>
-        <item>Insertar después de:</item>
-    </string-array>
 
     <!-- dummy_accessibility_service -->
     <string name="dummy_accessibility_service">Servicio de accesibilidad de NetHunter</string>
     <string name="bootanimation_path_not_found">Ruta de bootanimation no encontrada</string>
-    <string name="launch_kismet_nhterm">Iniciar Kismet en la terminal de NH</string>
     <string name="list_of_available_folders">\nLista de carpetas disponibles en\n\"%s/\":\n\n</string>
     <string name="not_yet_installed">Aún no instalado</string>
     <string name="running">En ejecución</string>
     <string name="stopped">Detenido</string>
     <string name="launch_kismet">Iniciar Kismet</string>
-    <string name="full_path_to_where_you_want_to_save_the_database">Ruta completa donde quieres guardar la base de datos:</string>
-    <string name="full_path_of_the_db_file_from_where_you_want_to_restore2">Ruta completa del archivo de base de datos desde el que quieres restaurar:</string>
-    <string name="download_latest_kali_chroot_from_official_image">Descargar el chroot de Kali más reciente desde la imagen oficial</string>
-    <string name="download_latest_kali_chroot_from_official_image2">Descargar el chroot de Kali más reciente desde la imagen oficial</string>
-    <string name="type_the_full_path_of_your_kali_chroot_tarball_file">Escribe la ruta completa de tu archivo tarball del chroot de Kali:</string>
     <string name="add">Agregar</string>
     <string name="delete">Eliminar</string>
     <string name="move">Mover</string>
     <string name="not_supported">No compatible</string>
     <string name="supported">Compatible</string>
-    <string name="setup_done_key">wp3_setup_done</string>
-    <string name="good">Bien</string>
     <string name="nope">No</string>
-    <string name="wpe_description">hostapd-wpe (Wireless Pwn Edition) captura credenciales de intentos de autenticación 802.1x/EAP.</string>
-    <string name="change_path">Cambiar ruta</string>
     <string name="data_local_nhsystem">/data/local/nhsystem/</string>
-    <string name="kali_arm64">kali-arm64</string>
     <string name="loading_dot_dot_dot">Cargando…</string>
     <string name="chroot_manager_install">Instalar</string>
-    <string name="chroot_manager_add_metapackage">Agregar metapaquete</string>
     <string name="chroot_manager_backup">Copia de seguridad</string>
     <string name="chroot_manager_start">Iniciar</string>
     <string name="chroot_manager_stop">Detener</string>
     <string name="chroot_manager_remove">Eliminar</string>
 
     <!-- Nethunter Audio -->
-    <string name="module_name">NetHunter Audio</string>
-    <string name="audio_description">Transmite audio del chroot de Kali a Android mediante un servidor local, de modo que el audio del chroot suena por los altavoces del dispositivo.</string>
     <string name="auto_start">Inicio automático</string>
     <string name="playback_service_status">Reproducción NH %1$s</string>
     <string name="playback_status_starting">Iniciando</string>
@@ -420,17 +289,11 @@
     <string name="playback_service_label">Reproducción de PulseDroid</string>
     <string name="service_notification_channel">pulsedroid_service</string>
     <string name="btn_play">Reproducir</string>
-    <string name="btn_starting">Iniciando…</string>
-    <string name="btn_buffering">Almacenando en búfer…</string>
     <string name="btn_stop">Detener</string>
     <string name="btn_stopping">Deteniendo…</string>
     <string name="btn_waiting">Esperando…</string>
-    <string name="btn_exit">Salir</string>
     <string name="input_port">Puerto</string>
     <string name="input_host">Host</string>
-    <string name="play_error">Error de reproducción:\n%1$s</string>
-    <string name="buffer_infinite">infinito</string>
-    <string name="buffer_none">ninguno</string>
     <string name="input_buffer_headroom">Margen del búfer</string>
     <string name="input_target_latency">Latencia objetivo</string>
     <string name="builderinfo">IamCOD3X</string>
@@ -444,12 +307,8 @@
     <string name="audio_serverinput">127.0.0.1</string>
     <string name="audio_portinput">8000</string>
     <string name="audio_service_not_bound">El servicio no está vinculado. Vuelve a intentarlo.</string>
-    <string name="error_title_empty">El título no puede estar vacío</string>
-    <string name="expand_collapse">Expandir o contraer</string>
 
     <!-- VNC -->
-    <string name="vnc_watch_status">Estado:</string>
-    <string name="vnc_watch_sessions">Sesiones:</string>
     <string name="vnc_hide_advanced_settings">Ocultar ajustes avanzados</string>
     <string name="vnc_disable_audio">Desactivar audio</string>
     <string name="vnc_enable_audio">Activar audio</string>
@@ -465,18 +324,11 @@
     <string name="macchanger_generate">Generar</string>
     <string name="macchanger_clear">Limpiar</string>
     <string name="macchanger_set_hostname">Establecer nombre de host</string>
-    <string name="macchanger_current_hostname">Nombre de host actual:</string>
 
     <!-- SERVICES -->
-    <string name="kaliservices_full_path_save_db">Ruta completa donde quieres guardar la base de datos:</string>
-    <string name="kaliservices_full_path_restore_db">Ruta completa del archivo de base de datos desde el que quieres restaurar:</string>
-    <string name="service_servicename_start"><![CDATA[service <servicename> start]]></string>
-    <string name="service_servicename_stop"><![CDATA[service <servicename> stop]]></string>
-    <string name="service_servicename"><![CDATA[<servicename>]]></string>
 
     <!-- BLUETOOTH (BT) -->
     <string name="bt_interface">Interfaz</string>
-    <string name="bt_service">Servicio BT</string>
     <string name="bt_smd">Bluetooth SMD</string>
     <string name="bt_stopped">Detenido</string>
     <string name="bt_start">Iniciar</string>
@@ -507,9 +359,6 @@
     <string name="wps_launch_attack">Lanzar ataque</string>
 
     <!-- KERNEL -->
-    <string name="kernel_flash_warning">
-    ⚠️ Advertencia: flashear un kernel personalizado puede dejar el dispositivo sin poder arrancar o, en el peor de los casos, inutilizarlo de forma permanente. Conserva siempre una copia de seguridad completa del kernel y del sistema actuales antes de continuar. Continúa bajo tu propio riesgo.
-    </string>
     <string name="kernel_device_details">Detalles del dispositivo</string>
     <string name="kernel_info_dialog">Información</string>
     <string name="kernel_device">Dispositivo</string>
@@ -541,10 +390,7 @@
     </string-array>
 
     <!-- USB ARSENAL -->
-    <string name="usbarsenal_full_db_path_save">Ruta completa donde quieres guardar la base de datos:</string>
-    <string name="usbarsenal_full_db_path_restore">Ruta completa del archivo de base de datos desde el que quieres restaurar:</string>
     <string name="usbarsenal_no_usb_function_enabled">Ninguna función USB está activada actualmente</string>
-    <string name="usbarsenal_no_image_mounted">No hay ninguna imagen montada.</string>
     <string name="usbarsenal_linux_file_cd_store_gadget">Gadget Linux File-CD/Stor (predeterminado del kernel)</string>
 
     <!-- SETTINGS -->
@@ -552,11 +398,8 @@
     <string name="settings_set_enforcing">Cambiar a Enforcing</string>
     <string name="settings_selinux_disabled">SELinux está desactivado</string>
     <string name="settings_selinux_permissive">Cambiar a Permissive</string>
-    <string name="settings_enforcing">Enforcing</string>
-    <string name="settings_permissive">Permissive</string>
 
     <!-- GPS -->
-    <string name="gps_permissions">Concede a NetHunter acceso a la ubicación para usar las fuentes de datos GPS.</string>
     <string name="gps_button_settings_description">Abrir ajustes de GPS</string>
     <string name="gps_current_satellites_hint">Satélites actuales</string>
     <string name="gps_bluetooth_device_text">hci0</string>
@@ -589,12 +432,9 @@
 
     <!-- NETHUNTER FRAGMENT / APPNAVHOME -->
     <string name="info">Información</string>
-    <string name="nethunter_full_path_save_db">Ruta completa donde quieres guardar la base de datos:</string>
-    <string name="nethunter_full_path_db_restore">Ruta completa del archivo de base de datos desde el que quieres restaurar:</string>
 
     <!-- CARsenal -->
     <string name="about_carsenal">Acerca de CARsenal</string>
-    <string name="audio_audio_control">Control de audio</string>
     <string name="audio_host_hint">Host</string>
     <string name="audio_server_host_text">127.0.0.1</string>
     <string name="audio_text_port_hint">Puerto</string>
@@ -603,28 +443,20 @@
     <string name="audio_about_module">Acerca del módulo</string>
     <string name="audio_settings">Ajustes de audio</string>
     <string name="audio_clear_logs">Limpiar registros</string>
-    <string name="can_description">Configura tus interfaces CAN y decodifica tu número de identificación VIN.</string>
-    <string name="can_tools_desc">Usa el paquete can-utils, diagnostica tu automóvil con Freediag y transfiere tramas CAN entre dos máquinas con Cannelloni.</string>
     <string name="can_canusb_desc">Vuelca y envía señales desde tu analizador CAN USB con usb-can.</string>
     <string name="can_caribou_desc">Una herramienta amigable de exploración de seguridad automotriz.</string>
     <string name="can_sim_desc">Simulador de tablero de instrumentos para SocketCAN (ICSim) y Simulador de Unified Diagnostic Services (UDSim)</string>
     <string name="can_msf_desc">Usa los módulos de Metasploit Automotive.</string>
-    <string name="can_app_name">MyApp</string>
     <string name="can_settings">Ajustes</string>
     <string name="can_refresh_button">Actualizar</string>
     <!-- Hardcoded String Trash Can -->
     <!-- MAIN MENU -->
-    <string name="space">" "</string>
-    <string name="MainMenu">Menú principal</string>
     <string name="Interface">Interfaz</string>
     <string name="can0">can0</string>
     <string name="Start">Iniciar</string>
     <string name="Stop">Detener</string>
     <string name="Services">Servicios</string>
-    <string name="MTU">MTU</string>
-    <string name="txqueuelen">txqueuelen</string>
     <string name="Output">Salida</string>
-    <string name="LongPress">🟧 = Mantén pulsado para editar el comando</string>
     <string name="slcand">slcand</string>
     <string name="hlcand">hlcand</string>
     <string name="ldattach">ldattach</string>
@@ -637,14 +469,12 @@
     <string name="Check">Comprobar</string>
     <string name="Show">Mostrar</string>
     <!-- Basic Tools -->
-    <string name="BasicTools">Herramientas básicas</string>
     <string name="RHOST">RHOST</string>
     <string name="RHOSTValue">192.168.1.42</string>
     <string name="LPORT">LPORT</string>
     <string name="RPORT">RPORT</string>
     <string name="PORTValue">1234</string>
     <string name="Sequence">Secuencia</string>
-    <string name="SequenceValue">01a#11223344AABBCCDD</string>
     <string name="CanLogPath">/root/candump/dump.log</string>
     <string name="CanGen">CanGen</string>
     <string name="CanDump">CanDump</string>
@@ -659,7 +489,6 @@
     <string name="Cannelloni">Cannelloni</string>
     <string name="Input">Entrada</string>
     <string name="Browse">Examinar</string>
-    <string name="AdvancedOptions">Opciones avanzadas</string>
     <string name="Interactive">Interactivo</string>
     <string name="Verbose">Verbose</string>
     <string name="LocalLoopback">Loopback local</string>
@@ -667,23 +496,18 @@
     <string name="CustomCommandValue">canbusload can0@100000 -r -t -b -c</string>
     <string name="Run">Ejecutar</string>
     <!-- CAN-USB -->
-    <string name="CanUSB">CAN-USB</string>
     <string name="run">Ejecutar</string>
     <string name="ID">ID</string>
-    <string name="Data">Datos</string>
     <string name="Counter">Contador</string>
     <string name="Sleep">Espera</string>
     <string name="Mode">Modo</string>
     <string name="Debug">Depuración</string>
-    <string name="DataValue">Datos (p. ej., 0C1A2F3E0C1A2F3)</string>
     <string name="Baudrate">Baudios</string>
     <string name="BaudrateValue">200000</string>
     <string name="Refresh">Actualizar USB</string>
     <string name="CanSpeed">Velocidad CAN</string>
     <string name="CanSpeedValue">500000</string>
-    <string name="SleepMS">Espera (ms)</string>
     <!-- Caring Caribou -->
-    <string name="CaringCaribou">Caring Caribou</string>
     <string name="Message">Mensaje</string>
     <string name="MessageValue">0x7a0#c0.ff.ee.00.11.22.33.44</string>
     <string name="File">Archivo</string>
@@ -703,26 +527,18 @@
     <string name="MinimumValue">2</string>
     <string name="Maximum">Máximo</string>
     <string name="MaximumValue">5</string>
-    <string name="Listener">Listener</string>
-    <string name="Dump">Dump</string>
     <string name="Modules">Módulos</string>
     <string name="Seed">Semilla</string>
     <string name="SeedValue">0xabc123</string>
-    <string name="Min">Mín.</string>
-    <string name="Max">Máx.</string>
     <string name="StartAddress">Dirección de inicio</string>
     <string name="StartAddressValue">0x1fffb000</string>
     <string name="Delay">Espera</string>
     <string name="DelayValue">1</string>
     <string name="IDValue">0x003</string>
     <!-- ICSim -->
-    <string name="sim">Simulador</string>
-    <string name="Configuration">Configuración</string>
     <string name="UDSimConfigFile">Archivo de configuración de UDSim</string>
     <string name="UDSimConfigPath">/opt/car_hacking/udsim_vcan_config</string>
     <!-- MSF Automotive -->
-    <string name="msfautomotive">MSF Automotive</string>
-    <string name="elmrelay">Configuración del relay ELM327</string>
     <string name="baudspeed">Velocidad en baudios</string>
     <string name="baudspeedValue">115200</string>
 
@@ -1248,9 +1064,7 @@
     <string name="settings_set_to_enforcing">Cambiar a Enforcing</string>
     <string name="settings_selinux_is_disabled">SELinux está desactivado</string>
     <string name="settings_set_to_permissive">Cambiar a Permissive</string>
-    <string name="settings_string_enforcing">Enforcing</string>
     <string name="settings_string_set_to_enforcing">Cambiar a Enforcing</string>
-    <string name="settings_string_permissive">Permissive</string>
     <string name="settings_bootanimation_path_not_found">Ruta de bootanimation no encontrada</string>
     <string name="action_debug">Depuración</string>
     <string name="vnc_apply_button">Aplicar</string>
@@ -1263,23 +1077,15 @@
     <string name="vnc_immersive_mode">Modo inmersivo</string>
     <string name="vnc_remove_selected_kali_user">Quitar el usuario de Kali seleccionado</string>
     <string name="vnc_add_new_kali_user">Agregar nuevo usuario de Kali</string>
-    <string name="vnc_manage_kali_users">Administrar usuarios de Kali</string>
     <string name="vnc_restore_resolutions_button">Restaurar</string>
     <string name="vnc_backup_resolutions_button">Copia de seguridad</string>
     <string name="vnc_new_resolution_button">Nueva resolución</string>
     <string name="vnc_remove_selected_resolution_button">Quitar la resolución seleccionada</string>
-    <string name="vnc_kex_server_resolution_optional">Resolución del servidor KeX (opcional)</string>
     <string name="vnc_show_advanced_settings_button">Mostrar ajustes avanzados</string>
     <string name="vnc_open_kex_client">Abrir cliente KeX</string>
-    <string name="vnc_active_sessions">Sesiones activas:</string>
-    <string name="vnc_content_description_none">ninguno</string>
-    <string name="vnc_kex_server_status">Estado del servidor KeX:</string>
     <string name="vnc_stop_server_button">Detener servidor</string>
     <string name="vnc_start_server_button">Iniciar servidor</string>
     <string name="vnc_enable_audio_button">Activar audio</string>
-    <string name="vnc_display_text">Pantalla:</string>
-    <string name="vnc_user_text">Usuario:</string>
-    <string name="vnc_delay_time">Tiempo de espera</string>
     <string name="vnc_start_delay_checkbox">Demora de inicio</string>
     <string name="vnc_localhost_only">Solo localhost</string>
     <string name="vnc_enable_at_boot">Activar al arrancar</string>
@@ -1287,23 +1093,12 @@
     <string name="vnc_delay_start_timer">20</string>
     <string name="vnc_close_button">Cerrar</string>
     <string name="vnc_information_menu_button">Información</string>
-    <string name="nethunter_full_path_savedb">Ruta completa donde quieres guardar la base de datos:</string>
-    <string name="nethunter_full_path_restoredb">Ruta completa del archivo de base de datos desde el que quieres restaurar:</string>
-    <string name="can_hide_services">Ocultar servicios</string>
     <string name="can_services">Servicios</string>
-    <string name="can_hide_configuration">Ocultar configuración</string>
-    <string name="can_configuration">Configuración</string>
-    <string name="can_hide_advanced_options">Ocultar opciones avanzadas</string>
-    <string name="can_advanced_options">Opciones avanzadas</string>
-    <string name="can_elm327_relay_configuration">Configuración del relay ELM327</string>
     <string name="can_no_options_for_module">No hay opciones disponibles para este módulo.</string>
     <!-- customcommands_full_path_db_* removed with the backup/restore dialog
          clones; TechListDialogs.backupRestore carries the copy now. -->
     <string name="usb_no_usb_function_enabled">Ninguna función USB está activada actualmente</string>
-    <string name="usb_no_image_mounted">No hay ninguna imagen montada.</string>
     <string name="usb_linux_file_cd_storage_gadget">Gadget Linux File-CD/Stor (predeterminado del kernel)</string>
-    <string name="usb_full_path_db_save">Ruta completa donde quieres guardar la base de datos:</string>
-    <string name="usb_full_path_db_restore">Ruta completa del archivo de base de datos desde el que quieres restaurar:</string>
     <string name="usb_exfil_description">Despliega un servidor HTTP y un listener TCP para exfiltrar archivos de un objetivo USB conectado mediante RNDIS.</string>
     <string name="wp3_ap_mode_supported">Compatible</string>
     <string name="wp3_ap_mode_not_supported">No compatible</string>
@@ -1319,43 +1114,15 @@
     <string name="copying_new_files">Copiando archivos nuevos…</string>
 
     <!-- TTS Voice Model-->
-    <string-array name="tts_voices">
-        <item>Modelo de voz</item>
-        <item>en-us</item>
-        <item>en-uk</item>
-        <item>en+f3</item>
-        <item>en+m3</item>
-        <item>en-sc</item>
-    </string-array>
 
     <!-- TTS Speed -->
-    <string-array name="tts_speeds">
-        <item>Velocidad de voz</item>
-        <item>120</item>
-        <item>150</item>
-        <item>180</item>
-        <item>200</item>
-        <item>250</item>
-    </string-array>
 
     <!-- TTS Messages-->
-    <string-array name="tts_phrases">
-        <item>Elige un mensaje</item>
-        <item>Has sido comprometido. Disfruta el caos.</item>
-        <item>Acceso Bluetooth secuestrado. Esto no es un simulacro.</item>
-        <item>Esto es una demostración de control total.</item>
-        <item>Tu sistema ya no es tuyo.</item>
-    </string-array>
 
     <!-- NFC -->
     <string name="nfc_main_desc">
         NFC Arsenal te permite escanear, leer, escribir, volcar y analizar etiquetas NFC.
         Las funciones avanzadas se integran con Kali NetHunter para pruebas de penetración.
-    </string>
-
-    <string name="nfc_tools_desc">
-        Instala y administra herramientas relacionadas con NFC dentro del chroot de Kali NetHunter,
-        como libnfc, mfoc, mfcuk y nfc-tools.
     </string>
 
     <!-- Terminal Setup Dialog -->
@@ -1385,8 +1152,6 @@
     <string name="terminal_button_clear">Limpiar</string>
     <string name="terminal_button_arrow_down">▼</string>
     <string name="terminal_button_arrow_up">▲</string>
-    <string name="terminal_button_arrow_right">→</string>
-    <string name="terminal_button_arrow_left">←</string>
     <string name="terminal_button_goto_bottom">Ir al final</string>
     <string name="terminal_button_tab">Tab</string>
     <string name="terminal_label_theme">Tema</string>
@@ -2224,8 +1989,6 @@
     <string name="nh_canmain_err_output">Establece primero un archivo de salida.</string>
     <string name="nh_canmain_err_sequence">Establece primero una secuencia CAN.</string>
     <string name="nh_canmain_err_input">Establece primero un archivo de entrada.</string>
-    <string name="nh_canmain_err_io">Establece primero los archivos de entrada y salida.</string>
-    <string name="nh_canmain_err_iface_io">Establece primero la interfaz y los archivos de entrada y salida.</string>
     <string name="nh_canmain_err_custom">Escribe primero un comando.</string>
     <string name="nh_canmain_err_rhost">RHOST debe ser una dirección IP, p. ej. 192.168.1.100.</string>
     <string name="nh_canmain_err_ports">Los puertos deben ser números del 1 al 65535.</string>
@@ -2266,7 +2029,6 @@
     <string name="nh_hid_script_saved">Script guardado: %1$s</string>
     <string name="nh_hid_save_script_title">Guardar script</string>
     <string name="nh_hid_script_name_label">Nombre</string>
-    <string name="nh_hid_script_name_hint">mi-script</string>
     <string name="nh_hid_script_name_message">Introduce un nombre para el script.</string>
     <string name="nh_hid_bad_name">Usa letras, números, puntos, guiones o guiones bajos en el nombre.</string>
     <string name="nh_hid_mkdir_failed">No se pudo crear el directorio: %1$s</string>
@@ -2308,7 +2070,6 @@
     <string name="nh_chroot_bar_checking">Comprobando estado del chroot…</string>
     <string name="nh_chroot_bar_mounting">Montando chroot…</string>
     <string name="nh_chroot_bar_unmounting">Desmontando chroot…</string>
-    <string name="nh_chroot_bar_installing">Instalando chroot…</string>
     <string name="nh_chroot_bar_downloading">Descargando imagen…</string>
     <string name="nh_chroot_bar_restoring">Restaurando chroot…</string>
     <string name="nh_chroot_bar_backing_up">Haciendo copia de seguridad del chroot…</string>
@@ -2333,8 +2094,6 @@
     <string name="nh_chroot_restore_remove_continue">Eliminar y continuar</string>
     <string name="nh_chroot_restore_picker_hint">Selecciona el archivo de copia de seguridad que quieres restaurar.</string>
     <string name="nh_chroot_restore_done">Chroot restaurado.</string>
-    <string name="nh_chroot_restore_failed">Error al restaurar (código de salida %1$d). La consola contiene la salida.</string>
-    <string name="nh_chroot_remove_failed">Error al eliminar el chroot existente. La consola contiene la salida.</string>
     <!-- Chroot path dialog -->
     <string name="nh_chroot_path_title">Ruta del chroot</string>
     <string name="nh_chroot_path_prefix_message">La carpeta del chroot se crea bajo %1$s</string>
@@ -2350,7 +2109,6 @@
     <string name="nh_chroot_overwrite_title">¿Sobrescribir el archivo?</string>
     <string name="nh_chroot_overwrite_message">El archivo ya existe. ¿Sobrescribirlo?</string>
     <string name="nh_chroot_overwrite_confirm">Sobrescribir</string>
-    <string name="nh_chroot_download_failed">Error en la descarga. La consola contiene los detalles.</string>
     <string name="nh_chroot_archive_invalid">Selecciona un archivo .tar.xz o .tar.gz.</string>
     <string name="nh_chroot_storage_unavailable">No se puede acceder a %1$s</string>
     <string name="nh_chroot_storage_error">Error de almacenamiento: %1$s</string>
@@ -2611,7 +2369,6 @@
     <!-- Sessions card -->
     <string name="nh_kex_sessions_title">Sesiones</string>
     <string name="nh_kex_sessions_empty_title">No hay sesiones activas</string>
-    <string name="nh_kex_sessions_empty_detail">Inicia el servidor para crear una sesión de KeX.</string>
     <string name="nh_kex_session_row">%1$s en la pantalla %2$s</string>
     <string name="nh_kex_runbar_running">En ejecución · %1$s</string>
     <!-- Server form -->
@@ -2630,8 +2387,6 @@
     <string name="nh_kex_vncres_label">Resolución del servidor KeX</string>
     <string name="nh_kex_hdmires_label">Resolución del dispositivo para HDMI</string>
     <!-- Resolution dialogs -->
-    <string name="nh_kex_add_hdmi_res_title">Agregar resolución del dispositivo</string>
-    <string name="nh_kex_add_vnc_res_title">Agregar resolución del servidor VNC</string>
     <string name="nh_kex_field_width">Ancho</string>
     <string name="nh_kex_field_height">Alto</string>
     <string name="nh_kex_field_density">Densidad (ppi)</string>
@@ -2640,7 +2395,6 @@
     <string name="nh_kex_width_gt_height_msg">Una resolución horizontal normalmente es solo para tablets; un valor incorrecto puede dejar el dispositivo sin respuesta.</string>
     <string name="nh_kex_keep">Mantener</string>
     <string name="nh_kex_back">Atrás</string>
-    <string name="nh_kex_backup_location">Ubicación de la copia de seguridad: %1$s</string>
     <string name="nh_kex_backup_done">Copia de seguridad escrita en %1$s</string>
     <string name="nh_kex_backup_missing">No se encontró ningún archivo de copia de seguridad.</string>
     <string name="nh_kex_restore_done">Resoluciones restauradas.</string>
@@ -2681,7 +2435,6 @@
     <string name="nh_kex_client_missing">Cliente de NetHunter KeX no encontrado.</string>
     <!-- Console empty state -->
     <string name="nh_kex_console_empty_title">Aún no hay salida</string>
-    <string name="nh_kex_console_empty_detail">La salida de comandos y los resultados de sondeo aparecen aquí.</string>
     <!-- END AGENT:s-vnc -->
     <!-- AGENT:s-terminal -->
     <!-- In-app terminal (TerminalFragment keyboard card, search, save output) -->
@@ -2883,7 +2636,6 @@
     <string name="nh_usb_recheck">Volver a comprobar</string>
     <!-- Image mounter -->
     <string name="nh_usb_field_image">Archivo de imagen</string>
-    <string name="nh_usb_hint_image">nombrearchivo.img o nombrearchivo.iso</string>
     <string name="nh_usb_toggle_readonly">Solo lectura</string>
     <string name="nh_usb_toggle_readonly_desc">Montar sin acceso de escritura</string>
     <string name="nh_usb_btn_mount">Montar imagen</string>

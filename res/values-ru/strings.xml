@@ -2,16 +2,9 @@
 <resources>
     <string name="app_name">NetHunter</string>
     <string name="app_nav_home_label">NetHunter</string>
-
-    <string name="hometitle">Информация о системе</string>
     <!--string name="nethunter_description">Welcome to Kali Linux NetHunter by Offensive Security! This application is designed to make it easier to execute attacks and control services. The navigation menu contains links to useful commands, settings, macros, and attack configuration pages. Most configurations work out of the box but some may require some minimal tweaking.</string-->
     <string name="nethunter_description">Доступны добавление, удаление, перемещение, поиск, резервное копирование, восстановление и сброс элементов пользовательских команд. Долгое нажатие на метку элемента открывает редактирование.</string>
-    <string name="nethunter_current_interfaces">Сетевые интерфейсы</string>
-    <string name="nethunter_external_ip">Внешний IP</string>
     <string name="nethunter_hid_detect">HID-интерфейсы</string>
-    <string name="nethunter_busybox_detect">Версия busybox</string>
-    <string name="nethunter_kernelver_detect">Версия ядра</string>
-    <string name="nethunter_terminal_detect">Состояние терминала NetHunter</string>
     <string name="nethunter_howtouse_cmd">Введите команду для выполнения в окружении Android. Её вывод отображается ниже.</string>
     <string name="nethunter_howtouse_delimiter">Разделитель, по которому вывод разбивается на строки. По умолчанию "\\n".</string>
     <string name="nethunter_howtouse_runoncreate">Выполнять команду автоматически при открытии этого экрана. В противном случае кнопку «Запустить» нужно нажать вручную.</string>
@@ -37,22 +30,12 @@
 
     <!-- CustomCommands -->
     <string name="custom_commands_description">Доступны добавление, удаление, перемещение, поиск, резервное копирование, восстановление и сброс элементов пользовательских команд. Долгое нажатие на метку элемента открывает редактирование.</string>
-    <string-array name="custom_commands_sendto_array">
-        <item>android</item>
-        <item>kali</item>
-    </string-array>
-    <string-array name="custom_commands_execmode_array">
-        <item>interactive</item>
-        <item>background</item>
-    </string-array>
 
     <!-- USB Arsenal -->
     <string name="drawertitleusbarsenal">USB Arsenal</string>
     <string name="usbarsenal_hint1_imagemounter">Поместите все файлы .img или .iso в \"/sdcard/nh_files/diskimage/\"</string>
-    <string name="usbarsenal_current_usb_state">Текущее состояние USB: </string>
     <string name="usbarsenal_description">Выберите функцию USB Arsenal. Если список пуст, попробуйте удалить init-файл из меню в правом верхнем углу. Некоторым целям нужно время на включение драйверов HID при первой попытке.</string>
     <string name="usbarsenal_header">Выбор функции USB</string>
-    <string name="usbarsenal_enabledfunctions">Функции USB, включённые сейчас:</string>
     <string name="usbarsenal_nofunctionsenabled">Сейчас не включена ни одна функция USB</string>
     <string name="usbarsenal_imagemounter_header">Монтировщик образов</string>
     <string name="usbarsenal_imagemounter_description">Для монтировщика образов требуется включённая функция USB \"mass_storage\".</string>
@@ -85,40 +68,22 @@
         <item>acm,ecm,mass_storage</item>
         <item>acm,ecm,hid,mass_storage</item>
     </string-array>
-    <string-array name="usbarsenal_usb_adb">
-        <item>Включить</item>
-        <item>Отключить</item>
-    </string-array>
     <string-array name="usbarsenal_usb_network_attack_mode">
         <item>Только тетеринг сети</item>
     </string-array>
 
     <!-- Bad USB -->
-    <string name="badusb_label">MITM-атака BadUSB</string>
     <string name="badusb_description">Это наша реализация атаки BadUSB, показанной на Black Hat USA 2014. Включение этого режима USB-гаджета позволит устройству выступать сетевым USB-интерфейсом при подключении к целевому компьютеру. Подключение USB-кабеля к ПК направит весь трафик этого ПК (Windows или Linux) через устройство NetHunter, где он может быть перехвачен по схеме MITM.</string>
     <string name="wifipumpkin_description">Запускает точку доступа Evil Twin и перехватывает HTTP-трафик. Поддерживаются настраиваемые captive-порталы, аплинк через мобильную сеть (rmnet_data*), аплинк через внутренний wlan0, режим точки доступа на внутреннем wlan0/wlan1 и внешние адаптеры.</string>
     <string name="mana_hostapd_wpe">Файл конфигурации hostapd-wpe для атаки на аутентификацию 802.1x/EAP. С MANA не используется.</string>
     <string name="mana_hostapd_wpe_certs">Сгенерировать сертификаты (только первый запуск)</string>
     <string name="mana_dhcpd">Файл конфигурации dhcpd, используемый Mana.</string>
     <string name="mana_dnsspoof">Файл конфигурации dnsspoof, используемый Mana.</string>
-    <string name="mana_nat_full">Скрипт Mana с полным NAT и перехватом SSL.</string>
-    <string name="mana_nat_simple">Скрипт Mana только с полным NAT.</string>
-    <string name="mana_nat_simple_bdf">Скрипт Mana с полным NAT и маршрутизацией HTTP через BDFProxy на порт 8080.</string>
-    <string name="bdfproxy_cfg">Файл конфигурации BDFProxy.</string>
-    <string name="mana_bettercap_description">Направляет трафик в прокси bettercap с помощью набора MANA.</string>
     <string name="hostapd_private_key">Пароль закрытого ключа</string>
 
     <string name="select_language">Язык</string>
     <string name="duckConvertAttack">Атака</string>
     <string name="duck_hunter_headline">Скрипт DuckHunter преобразует скрипты \"USB Rubber Ducky\" в формат HID NetHunter. Готовые скрипты можно создать на сайте <a href="http://www.ducktoolkit.com/Home.jsp">Ducky Toolkit</a> или прочитать синтаксис скриптов Rubber Ducky в официальном <a href="https://github.com/hak5darren/USB-Rubber-Ducky/wiki/Duckyscript">README</a>.</string>
-    <string-array name="duckhunter_preset_array">
-        <item>Выбрать пресет</item>
-        <item>Hello World</item>
-        <item>Реверс-шелл на Perl для OSX</item>
-        <item>Реверс-шелл на Ruby для OSX</item>
-        <item>Включить RDP в Windows</item>
-        <item>Фальшивое обновление Windows 10</item>
-    </string-array>
 
     <string name="payload_select">Выберите вариант</string>
     <string-array name="payloads">
@@ -132,12 +97,6 @@
     <string name="start_badusb">Запустить атаку BadUSB</string>
     <string name="stop_badusb">Остановить атаку BadUSB</string>
 
-    <string name="launch_kali_menu">Запустить меню Kali в терминале</string>
-    <string name="launch_kali_shell">Запустить shell Kali в терминале</string>
-    <string name="launch_wifite">Запустить Wifite</string>
-    <string name="update_kali_chroot">Обновить chroot Kali</string>
-    <string name="turn_off_external_wifi">Выключить внешний Wi-Fi</string>
-
 
     <string name="update">Обновить</string>
     <string name="load">Загрузить</string>
@@ -147,7 +106,6 @@
     <string name="bssid">BSSID</string>
     <string name="ssid">SSID</string>
     <string name="chanel">Канал</string>
-    <string name="enable_karma">Включить karma</string>
     <string name="admin">Обход UAC</string>
     <string name="choose_language">Раскладка клавиатуры</string>
     <string name="reset_usb">Сброс USB</string>
@@ -155,15 +113,10 @@
     <!-- Macchanger -->
     <string name="iface">Интерфейс</string>
     <string name="payload">Полезная нагрузка</string>
-    <string name="loading_service">Загрузка состояния службы</string>
-    <string name="get_external_ip">Узнать внешний IP</string>
-    <string name="karma_loud">karma loud</string>
 
     <string name="ps_ip_address">IP-адрес (LHOST)</string>
     <string name="ps_port">Порт (LPORT)</string>
     <string name="ps_payload_url">URL полезной нагрузки</string>
-
-    <string name="toast_error_permissions">У NetHunter нет разрешения на отправку в терминал NetHunter.</string>
     <string name="toast_install_terminal">Не удалось запустить терминал NetHunter. Убедитесь, что приложение терминала установлено.</string>
     <string name="descriptiontext" />
 
@@ -177,43 +130,12 @@
     <string name="changeMAC">Изменить MAC</string>
     <string name="resetMAC">Сбросить MAC</string>
     <string name="reloadMAC">Обновить MAC</string>
-    <string name="randomMAC">Случайный MAC</string>
-    <string name="customMAC">Свой MAC</string>
-    <string name="autorunningscripts">Стартовые скрипты NetHunter</string>
-    <string name="toastForNoBusybox">NetHunter не нашёл busybox. Убедитесь, что он установлен, и повторите попытку.</string>
-    <string name="readonly">Только чтение</string>
     <string-array name="macchanger_opts">
         <item>Случайный MAC</item>
         <item>Свой MAC</item>
     </string-array>
-    <string-array name="interface_opts">
-        <item>wlan0 (встроенный Wi-Fi-адаптер)</item>
-        <item>wlan1 (внешний Wi-Fi-адаптер)</item>
-        <item>eth0 (Ethernet)</item>
-        <item>rndis0 (USB → Ethernet)</item>
-        <item>usb0 (USB → Ethernet, Nexus 7 2013 в режиме тетеринга | badusb)</item>
-    </string-array>
 
     <!-- USB Army(Not in use yet) -->
-    <string-array name="usb_states">
-        <item>Сброс</item>
-        <item>mtp,hid</item>
-        <item>hid</item>
-        <item>mass_storage</item>
-        <item>rndis</item>
-        <item>hid,mass_storage</item>
-        <item>rndis,hid</item>
-        <item>rndis,mass_storage</item>
-        <item>rndis,hid,mass_storage</item>
-    </string-array>
-    <string-array name="usb_targets">
-        <item>Windows</item>
-        <item>Mac OS</item>
-    </string-array>
-    <string-array name="usb_adb">
-        <item>No adb</item>
-        <item>adb</item>
-    </string-array>
 
     <!-- KeX -->
     <string name="kex_description">Добро пожаловать в десктоп Kali NetHunter.\n\nЗапускайте полный рабочий стол Kali Linux с карманного устройства, даже на HDMI-выходе. Для передачи звука через KeX используйте менеджер аудио.</string>
@@ -221,8 +143,6 @@
     <!-- BT Attacks -->
     <string name="bt_description">Встроенный Bluetooth доступен на устройствах с RFCOMM, UART H4, VHCI и BINDER_IPC в ядре или с драйвером bt_smd. На некоторых устройствах перед запуском bluebinder нужно включить авиарежим.</string>
     <string name="bt_carwhisperer">Прослушивание или внедрение звука на близких устройствах — колонках, гарнитурах, часах или автомобилях — скриптом Carwhisperer. Пока не поддерживается на встроенном Bluetooth (VHCI или bt_smd).</string>
-    <string name="bt_spoof">Подмена адреса, класса и имени Bluetooth-адаптера.</string>
-    <string name="bt_tools">Брутфорс адресов Bluetooth-устройств, пинг устройств и обнаружение их служб.</string>
     <string name="bt_badbt">Создаёт сервер Bluetooth-клавиатуры и отправляет нажатия клавиш прямо из NetHunter; идея навеяна сценой с полицейской машиной в Mr. Robot и командой Flipper XFW. Возможно, потребуется снова запустить установку из меню в правом верхнем углу, чтобы установить BadBT. Запуск на смарт-часах против сопряжённого телефона может отключить часы от телефона и приложения Wear OS. Префиксы экспериментальны.</string>
 
     <!-- SET -->
@@ -239,41 +159,16 @@
 
     <!-- chroot stuff -->
     <string name="installkalichrootbutton">Установить chroot Kali</string>
-    <string name="removekalichrootbutton">Удалить chroot</string>
-    <string name="existingchrootfound">Найден существующий каталог chroot Kali.</string>
-    <string name="nokalichrootfound">Каталог chroot Kali не найден.</string>
-    <string name="reallyremovechroot">Действительно удалить chroot?</string>
-    <string name="nogoingback">Пути назад нет. Всё содержимое chroot будет потеряно.\n\nПримечание: чтобы гарантировать, что chroot не смонтирован и его не используют процессы, <b><u>устройство будет сейчас перезагружено</u></b>, после чего chroot будет удалён.</string>
-    <string name="rebootbutton">Перезагрузить и удалить chroot</string>
-    <string name="chickenoutbutton">Забыть об этом</string>
-    <string name="rebootingdialogtitle">Перезагрузка устройства&#8230;</string>
-    <string name="rebootingdialogbody">Устройство перезапускается. Chroot будет удалён после перезагрузки. Вы были предупреждены.</string>
-    <string name="deletingforroom">Удаление для освобождения места под загрузку&#8230;</string>
-    <string name="problemdeletingoldfile">Не удалось удалить старый файл. Освободите место и повторите попытку.</string>
-    <string name="startingdownload">Начинается загрузка. Ожидайте…</string>
-    <string name="unwritablestorageerror">Нет доступного для записи хранилища. Убедитесь, что внешнее хранилище смонтировано и доступно.</string>
-    <string name="checkingforchroot">"Проверка chroot в "</string>
-    <string name="toastchrootmountedwarning">Chroot Kali всё ещё смонтирован и не был удалён. Перезагрузите устройство ещё раз, чтобы удалить его.</string>
-    <string name="toastdeletingchroot">Удаление chroot Kali&#8230;</string>
-    <string name="toastdeletedchroot">Chroot Kali удалён.</string>
-    <string name="toastmigratingchroot">Перенос chroot Kali&#8230;</string>
-    <string name="toastmigratedchroot">Chroot Kali перенесён.</string>
-    <string name="unzippinguntarringdone">Распаковка zip и tar завершена.</string>
-    <string name="unzippinganduntarring">Распаковка zip и tar…</string>
-    <string name="downloadfailscheck">Загруженный файл не прошёл проверку. Проверьте соединение и повторите попытку.</string>
     <string name="aboutchroot">Менеджер chroot для Kali. \"Chroot\" — это полная установка Kali Linux, совместно использующая с Android процессор, сеть, хранилище и другие ресурсы. Она находится во внутренней области хранилища приложения; держите свободными не менее 8 ГБ для минимальной или полной установки, чтобы не заполнить хранилище.</string>
-    <string name="extractinganddeploying">Распаковка и развёртывание</string>
     <string name="nhwarning">Предупреждение:\nNetHunter устанавливает и запускает стандартный дистрибутив Kali Linux \"под капотом\". Для этого некоторые <u>стандартные функции безопасности Android, такие как Security Enhanced Linux (SELinux), отключаются</u>. Процессы Kali Linux могут выполняться с полными правами root и получать доступ к системным функциям далеко за пределами обычной модели безопасности Android. Считайте это гибридное устройство менее защищённым, чем стандартный Kali Linux или стандартный Android; не устанавливайте и не используйте NetHunter на повседневных устройствах или устройствах, которые хранят конфиденциальные данные или работают с ними.</string>
     <string name="nhteam">Разработчики:\ngitlab.com/groups/kalilinux/nethunter/-/group_members</string>
     <string name="unknown">Неизвестно</string>
     <string name="licenseInfo">Сведения о лицензии:\nNetHunter распространяется по лицензии GPLv2 (gnu.org/licenses/old-licenses/gpl-2.0.en.html), исходный код доступен на gitlab.com/kalilinux/nethunter.\nНекоторые значки лицензированы Google, Inc. по CC BY 4.0 (creativecommons.org/licenses/by/4.0). Android-VersionManager и jTar распространяются по Apache 2.0.</string>
-    <string name="attack_launched">Атака запущена</string>
     <string name="chroot_manager_restore">Восстановить</string>
 
     <!-- sidebar menu item titles -->
     <string name="drawertitlenethunter">Главная</string>
     <string name="drawertitlecreatechroot">Менеджер chroot Kali</string>
-    <string name="drawertitlecheckupdate">Проверить обновление приложения</string>
     <string name="drawertitlekaliservices">Службы Kali</string>
     <string name="drawertitlecustomcommands">Пользовательские команды</string>
     <string name="drawertitlemacchanger">Смена MAC</string>
@@ -297,16 +192,6 @@
     <string name="drawertitlekernel">Ядро</string>
     <string name="drawertitlemodules">Модули</string>
     <string name="drawertitleset">SET</string>
-    <string name="InstallAndUpdateButtonText"><![CDATA[Установка и обновление]]></string>
-    <string name="rootdialogmessage">NetHunter требуются повышенные права администратора (root).\n\nПредоставьте доступ из запроса суперпользователя или откройте приложение менеджера root (например, Magisk) и разрешите NetHunter в его списке суперпользователей.\n\nВ зависимости от версии Android для установки бинарника <tt>su</tt> может потребоваться процедура \"рутирования\".\n\nНа LineageOS и подобных сборках включите <b>Root-доступ</b> для <b>приложений</b> в разделе <b>Для разработчиков</b> в <b>настройках</b> устройства.\n\nТакже убедитесь, что установлен <tt>busybox</tt>, обычно по пути <tt>/system/xbin/busybox</tt>.</string>
-    <string name="rootdialogtitle">Нет root/busybox</string>
-    <string name="rootdialogposbutton">Повторить</string>
-    <string name="rootdialognegbutton">Выйти</string>
-
-    <string name="legacychroottitle">Найден старый chroot</string>
-    <string name="legacychrootmessage">Найден существующий chroot Kali от более старой версии NetHunter.\n\nДля переноса на новое место требуется перезагрузка.\n\nМожно также оставить старый chroot и установить новый; в этом случае убедитесь, что хранилища хватит на оба.</string>
-    <string name="legacychrootposbutton">Перенести (с перезагрузкой)</string>
-    <string name="legacychrootnegbutton">Игнорировать текущий</string>
 
     <!-- MPC -->
     <string name="mpc_description">MSFvenom Payload Creator (MSFPC) — обёртка, написанная g0tmi1k, которая генерирует множество типов полезных нагрузок минимум по одному входному значению. Цель — оставаться максимально простым.</string>
@@ -355,12 +240,9 @@
     <string name="searchsploit_searchbar">Поиск эксплойтов</string>
 
     <!-- Custom Launcher -->
-    <string name="toast_input_error_launcher">Переданы недопустимые аргументы.</string>
-    <string name="installing_notice">Установка chroot…</string>
     <string name="drawer_opened">Меню открыто</string>
     <string name="drawer_closed">Меню закрыто</string>
     <string name="cancel">Отмена</string>
-    <string name="extract_chroot">Распаковка и развёртывание chroot… (~5–10 мин)</string>
 
     <!-- Start NMAP -->
     <string name="nmap_hint">scanme.nmap.org, 192.168.0.1; 10.0.0–255.1&#8211;254</string>
@@ -371,7 +253,6 @@
         <item>eth0</item>
         <item>rndis0</item>
     </string-array>
-    <string name="nmap_all">Включить определение версии ОС, сканирование скриптов и трассировку</string>
     <string name="nmap_ipv6">IPv6</string>
     <string name="nmap_timing_template">Шаблон тайминга</string>
     <string-array name="nmap_timing_array">
@@ -385,7 +266,6 @@
     </string-array>
     <string name="nmap_ports">Порты</string>
     <string name="nmap_fastmode">Быстрый режим</string>
-    <string name="nmap_dontrandomize">Не рандомизировать сканирование портов</string>
     <string name="nmap_topports">Топ-20 портов</string>
     <string name="nmap_osdetectenable">Определение ОС</string>
     <string name="nmap_servicedetect">Определение служб и версий</string>
@@ -422,18 +302,10 @@
     <!-- Start GPSFragment -->
     <string name="switch_gps_provider">Провайдер GPS Android</string>
     <string name="switch_gpsd">GPSD в chroot</string>
-    <string name="switch_nexmon">Поддержка Nexmon</string>
-    <string name="gps_button_launch_app">Запустить %s в терминале NH</string>
     <string name="gps_description">Находите близкие устройства с Kismet или используйте экран как универсальный GPS-сервер для Kali. Выберите источники данных. Также поддерживаются драйверы Nexmon и QCACLD-3.0 (экспериментально). Включите режим монитора на встроенных беспроводных интерфейсах или на интерфейсе Bluetooth перед запуском Kismet. Импортируйте результаты в приложение с цветными метками, например Organic Maps.</string>
     <string name="gps_help">NetHunter требуется разрешение на местоположение. Предоставьте его в Настройки > Приложения > NetHunter > Разрешения.</string>
-    <string name="loading_wait">Загрузка, подождите…</string>
     <string name="loading_file">Загрузка файла: %s</string>
     <string name="scanButtonText">Сканировать</string>
-    <string name="advancedOptionsSwitchText">Расширенные параметры</string>
-    <string name="objects_to_inject">Объекты для внедрения</string>
-    <string name="inject_characteristics">Характеристики внедрения</string>
-    <string name="shellshock_command">Команда Shellshock</string>
-    <string name="inject_settings">Параметры внедрения</string>
     <string name="gps_notification_lat">"Широта: "</string>
     <string name="gps_notification_long">"Долгота: "</string>
     <string name="gps_notification_accuracy">"+/- "</string>
@@ -443,58 +315,32 @@
 
     <!--Notification Channel-->
     <string name="boot_notification_channel">Загрузка</string>
-    <string name="boot_notification_channel_description">Уведомления о службах, запущенных при загрузке</string>
 
     <!--Custom Spinner Array-->
-    <string-array name="array_move_position">
-        <item>Перед:</item>
-        <item>После:</item>
-    </string-array>
-
-    <string-array name="array_insert_position">
-        <item>Вставить в начало</item>
-        <item>Вставить в конец</item>
-        <item>Вставить перед:</item>
-        <item>Вставить после:</item>
-    </string-array>
 
     <!-- dummy_accessibility_service -->
     <string name="dummy_accessibility_service">Служба специальных возможностей NetHunter</string>
     <string name="bootanimation_path_not_found">Путь к загрузочной анимации не найден</string>
-    <string name="launch_kismet_nhterm">Запустить Kismet в терминале NH</string>
     <string name="list_of_available_folders">\nСписок доступных папок в\n\"%s/\":\n\n</string>
     <string name="not_yet_installed">Ещё не установлено</string>
     <string name="running">Работает</string>
     <string name="stopped">Остановлено</string>
     <string name="launch_kismet">Запустить Kismet</string>
-    <string name="full_path_to_where_you_want_to_save_the_database">Полный путь, по которому сохранить базу данных:</string>
-    <string name="full_path_of_the_db_file_from_where_you_want_to_restore2">Полный путь к файлу базы данных для восстановления:</string>
-    <string name="download_latest_kali_chroot_from_official_image">Скачать последний chroot Kali из официального образа</string>
-    <string name="download_latest_kali_chroot_from_official_image2">Скачать последний chroot Kali из официального образа</string>
-    <string name="type_the_full_path_of_your_kali_chroot_tarball_file">Введите полный путь к файлу tarball chroot Kali:</string>
     <string name="add">Добавить</string>
     <string name="delete">Удалить</string>
     <string name="move">Переместить</string>
     <string name="not_supported">Не поддерживается</string>
     <string name="supported">Поддерживается</string>
-    <string name="setup_done_key">wp3_setup_done</string>
-    <string name="good">Хорошо</string>
     <string name="nope">Нет</string>
-    <string name="wpe_description">hostapd-wpe (Wireless Pwn Edition) перехватывает учётные данные из попыток аутентификации 802.1x/EAP.</string>
-    <string name="change_path">Изменить путь</string>
     <string name="data_local_nhsystem">/data/local/nhsystem/</string>
-    <string name="kali_arm64">kali-arm64</string>
     <string name="loading_dot_dot_dot">Загрузка…</string>
     <string name="chroot_manager_install">Установить</string>
-    <string name="chroot_manager_add_metapackage">Добавить метапакет</string>
     <string name="chroot_manager_backup">Резервная копия</string>
     <string name="chroot_manager_start">Запустить</string>
     <string name="chroot_manager_stop">Остановить</string>
     <string name="chroot_manager_remove">Удалить</string>
 
     <!-- Nethunter Audio -->
-    <string name="module_name">NetHunter Audio</string>
-    <string name="audio_description">Передаёт звук из chroot Kali в Android через локальный сервер, поэтому аудио chroot воспроизводится через динамики устройства.</string>
     <string name="auto_start">Автозапуск</string>
     <string name="playback_service_status">Воспроизведение NH %1$s</string>
     <string name="playback_status_starting">Запуск</string>
@@ -505,17 +351,11 @@
     <string name="playback_service_label">Воспроизведение PulseDroid</string>
     <string name="service_notification_channel">pulsedroid_service</string>
     <string name="btn_play">Воспроизвести</string>
-    <string name="btn_starting">Запуск…</string>
-    <string name="btn_buffering">Буферизация…</string>
     <string name="btn_stop">Остановить</string>
     <string name="btn_stopping">Остановка…</string>
     <string name="btn_waiting">Ожидание…</string>
-    <string name="btn_exit">Выход</string>
     <string name="input_port">Порт</string>
     <string name="input_host">Хост</string>
-    <string name="play_error">Ошибка воспроизведения:\n%1$s</string>
-    <string name="buffer_infinite">без ограничений</string>
-    <string name="buffer_none">нет</string>
     <string name="input_buffer_headroom">Запас буфера</string>
     <string name="input_target_latency">Целевая задержка</string>
     <string name="builderinfo">IamCOD3X</string>
@@ -529,12 +369,8 @@
     <string name="audio_serverinput">127.0.0.1</string>
     <string name="audio_portinput">8000</string>
     <string name="audio_service_not_bound">Служба не привязана. Попробуйте ещё раз.</string>
-    <string name="error_title_empty">Заголовок не может быть пустым</string>
-    <string name="expand_collapse">Развернуть или свернуть</string>
 
     <!-- VNC -->
-    <string name="vnc_watch_status">Состояние:</string>
-    <string name="vnc_watch_sessions">Сеансы:</string>
     <string name="vnc_hide_advanced_settings">Скрыть расширенные параметры</string>
     <string name="vnc_disable_audio">Отключить звук</string>
     <string name="vnc_enable_audio">Включить звук</string>
@@ -550,18 +386,11 @@
     <string name="macchanger_generate">Сгенерировать</string>
     <string name="macchanger_clear">Очистить</string>
     <string name="macchanger_set_hostname">Задать имя хоста</string>
-    <string name="macchanger_current_hostname">Текущее имя хоста:</string>
 
     <!-- SERVICES -->
-    <string name="kaliservices_full_path_save_db">Полный путь, по которому сохранить базу данных:</string>
-    <string name="kaliservices_full_path_restore_db">Полный путь к файлу базы данных для восстановления:</string>
-    <string name="service_servicename_start"><![CDATA[service <servicename> start]]></string>
-    <string name="service_servicename_stop"><![CDATA[service <servicename> stop]]></string>
-    <string name="service_servicename"><![CDATA[<servicename>]]></string>
 
     <!-- BLUETOOTH (BT) -->
     <string name="bt_interface">Интерфейс</string>
-    <string name="bt_service">Служба BT</string>
     <string name="bt_smd">Bluetooth SMD</string>
     <string name="bt_stopped">Остановлено</string>
     <string name="bt_start">Запустить</string>
@@ -592,9 +421,6 @@
     <string name="wps_launch_attack">Запустить атаку</string>
 
     <!-- KERNEL -->
-    <string name="kernel_flash_warning">
-    ⚠️ Предупреждение: прошивка кастомного ядра может сделать устройство незагружаемым, а в худшем случае — окончательно вывести его из строя. Всегда сохраняйте полную резервную копию текущего ядра и системы, прежде чем продолжать. Продолжайте на свой риск.
-    </string>
     <string name="kernel_device_details">Сведения об устройстве</string>
     <string name="kernel_info_dialog">Информация</string>
     <string name="kernel_device">Устройство</string>
@@ -626,10 +452,7 @@
     </string-array>
 
     <!-- USB ARSENAL -->
-    <string name="usbarsenal_full_db_path_save">Полный путь, по которому сохранить базу данных:</string>
-    <string name="usbarsenal_full_db_path_restore">Полный путь к файлу базы данных для восстановления:</string>
     <string name="usbarsenal_no_usb_function_enabled">Сейчас не включена ни одна функция USB</string>
-    <string name="usbarsenal_no_image_mounted">Образ не смонтирован.</string>
     <string name="usbarsenal_linux_file_cd_store_gadget">Гаджет Linux File-CD/Stor (по умолчанию ядра)</string>
 
     <!-- SETTINGS -->
@@ -637,11 +460,8 @@
     <string name="settings_set_enforcing">Переключить в Enforcing</string>
     <string name="settings_selinux_disabled">SELinux отключён</string>
     <string name="settings_selinux_permissive">Переключить в Permissive</string>
-    <string name="settings_enforcing">Enforcing</string>
-    <string name="settings_permissive">Permissive</string>
 
     <!-- GPS -->
-    <string name="gps_permissions">Предоставьте NetHunter доступ к местоположению, чтобы использовать источники данных GPS.</string>
     <string name="gps_button_settings_description">Открыть настройки GPS</string>
     <string name="gps_current_satellites_hint">Текущие спутники</string>
     <string name="gps_bluetooth_device_text">hci0</string>
@@ -674,12 +494,9 @@
 
     <!-- NETHUNTER FRAGMENT / APPNAVHOME -->
     <string name="info">Информация</string>
-    <string name="nethunter_full_path_save_db">Полный путь, по которому сохранить базу данных:</string>
-    <string name="nethunter_full_path_db_restore">Полный путь к файлу базы данных для восстановления:</string>
 
     <!-- CARsenal -->
     <string name="about_carsenal">О CARsenal</string>
-    <string name="audio_audio_control">Управление звуком</string>
     <string name="audio_host_hint">Хост</string>
     <string name="audio_server_host_text">127.0.0.1</string>
     <string name="audio_text_port_hint">Порт</string>
@@ -688,28 +505,20 @@
     <string name="audio_about_module">О модуле</string>
     <string name="audio_settings">Настройки звука</string>
     <string name="audio_clear_logs">Очистить журналы</string>
-    <string name="can_description">Настройте интерфейсы CAN и декодируйте свой идентификационный номер VIN.</string>
-    <string name="can_tools_desc">Используйте набор can-utils, диагностируйте автомобиль с помощью Freediag и передавайте CAN-кадры между двумя машинами с помощью Cannelloni.</string>
     <string name="can_canusb_desc">Считывайте и отправляйте сигналы вашего USB-анализатора CAN с помощью usb-can.</string>
     <string name="can_caribou_desc">Дружелюбный инструмент исследования автомобильной безопасности.</string>
     <string name="can_sim_desc">Симулятор приборной панели для SocketCAN (ICSim) и симулятор Unified Diagnostic Services (UDSim)</string>
     <string name="can_msf_desc">Используйте модули Metasploit Automotive.</string>
-    <string name="can_app_name">MyApp</string>
     <string name="can_settings">Настройки</string>
     <string name="can_refresh_button">Обновить</string>
     <!-- Hardcoded String Trash Can -->
     <!-- MAIN MENU -->
-    <string name="space">" "</string>
-    <string name="MainMenu">Главное меню</string>
     <string name="Interface">Интерфейс</string>
     <string name="can0">can0</string>
     <string name="Start">Запустить</string>
     <string name="Stop">Остановить</string>
     <string name="Services">Службы</string>
-    <string name="MTU">MTU</string>
-    <string name="txqueuelen">txqueuelen</string>
     <string name="Output">Вывод</string>
-    <string name="LongPress">🟧 = долгое нажатие для редактирования команды</string>
     <string name="slcand">slcand</string>
     <string name="hlcand">hlcand</string>
     <string name="ldattach">ldattach</string>
@@ -722,14 +531,12 @@
     <string name="Check">Проверить</string>
     <string name="Show">Показать</string>
     <!-- Basic Tools -->
-    <string name="BasicTools">Базовые инструменты</string>
     <string name="RHOST">RHOST</string>
     <string name="RHOSTValue">192.168.1.42</string>
     <string name="LPORT">LPORT</string>
     <string name="RPORT">RPORT</string>
     <string name="PORTValue">1234</string>
     <string name="Sequence">Последовательность</string>
-    <string name="SequenceValue">01a#11223344AABBCCDD</string>
     <string name="CanLogPath">/root/candump/dump.log</string>
     <string name="CanGen">CanGen</string>
     <string name="CanDump">CanDump</string>
@@ -744,7 +551,6 @@
     <string name="Cannelloni">Cannelloni</string>
     <string name="Input">Ввод</string>
     <string name="Browse">Обзор</string>
-    <string name="AdvancedOptions">Расширенные параметры</string>
     <string name="Interactive">Интерактивный режим</string>
     <string name="Verbose">Подробный вывод</string>
     <string name="LocalLoopback">Локальная петля</string>
@@ -752,23 +558,18 @@
     <string name="CustomCommandValue">canbusload can0@100000 -r -t -b -c</string>
     <string name="Run">Запустить</string>
     <!-- CAN-USB -->
-    <string name="CanUSB">CAN-USB</string>
     <string name="run">Запустить</string>
     <string name="ID">ID</string>
-    <string name="Data">Данные</string>
     <string name="Counter">Счётчик</string>
     <string name="Sleep">Пауза</string>
     <string name="Mode">Режим</string>
     <string name="Debug">Отладка</string>
-    <string name="DataValue">Данные (напр., 0C1A2F3E0C1A2F3)</string>
     <string name="Baudrate">Скорость передачи</string>
     <string name="BaudrateValue">200000</string>
     <string name="Refresh">Обновить USB</string>
     <string name="CanSpeed">Скорость CAN</string>
     <string name="CanSpeedValue">500000</string>
-    <string name="SleepMS">Пауза (мс)</string>
     <!-- Caring Caribou -->
-    <string name="CaringCaribou">Caring Caribou</string>
     <string name="Message">Сообщение</string>
     <string name="MessageValue">0x7a0#c0.ff.ee.00.11.22.33.44</string>
     <string name="File">Файл</string>
@@ -788,26 +589,18 @@
     <string name="MinimumValue">2</string>
     <string name="Maximum">Максимум</string>
     <string name="MaximumValue">5</string>
-    <string name="Listener">Прослушиватель</string>
-    <string name="Dump">Дамп</string>
     <string name="Modules">Модули</string>
     <string name="Seed">Сид</string>
     <string name="SeedValue">0xabc123</string>
-    <string name="Min">Мин.</string>
-    <string name="Max">Макс.</string>
     <string name="StartAddress">Начальный адрес</string>
     <string name="StartAddressValue">0x1fffb000</string>
     <string name="Delay">Задержка</string>
     <string name="DelayValue">1</string>
     <string name="IDValue">0x003</string>
     <!-- ICSim -->
-    <string name="sim">Симулятор</string>
-    <string name="Configuration">Конфигурация</string>
     <string name="UDSimConfigFile">Файл конфигурации UDSim</string>
     <string name="UDSimConfigPath">/opt/car_hacking/udsim_vcan_config</string>
     <!-- MSF Automotive -->
-    <string name="msfautomotive">MSF Automotive</string>
-    <string name="elmrelay">Конфигурация реле ELM327</string>
     <string name="baudspeed">Скорость передачи</string>
     <string name="baudspeedValue">115200</string>
 
@@ -1335,9 +1128,7 @@
     <string name="settings_set_to_enforcing">Переключить в Enforcing</string>
     <string name="settings_selinux_is_disabled">SELinux отключён</string>
     <string name="settings_set_to_permissive">Переключить в Permissive</string>
-    <string name="settings_string_enforcing">Enforcing</string>
     <string name="settings_string_set_to_enforcing">Переключить в Enforcing</string>
-    <string name="settings_string_permissive">Permissive</string>
     <string name="settings_bootanimation_path_not_found">Путь к загрузочной анимации не найден</string>
     <string name="action_debug">Отладка</string>
     <string name="vnc_apply_button">Применить</string>
@@ -1350,23 +1141,15 @@
     <string name="vnc_immersive_mode">Полноэкранный режим</string>
     <string name="vnc_remove_selected_kali_user">Удалить выбранного пользователя Kali</string>
     <string name="vnc_add_new_kali_user">Добавить пользователя Kali</string>
-    <string name="vnc_manage_kali_users">Управление пользователями Kali</string>
     <string name="vnc_restore_resolutions_button">Восстановить</string>
     <string name="vnc_backup_resolutions_button">Резервная копия</string>
     <string name="vnc_new_resolution_button">Новое разрешение</string>
     <string name="vnc_remove_selected_resolution_button">Удалить выбранное разрешение</string>
-    <string name="vnc_kex_server_resolution_optional">Разрешение сервера KeX (необязательно)</string>
     <string name="vnc_show_advanced_settings_button">Показать расширенные параметры</string>
     <string name="vnc_open_kex_client">Открыть клиент KeX</string>
-    <string name="vnc_active_sessions">Активные сеансы:</string>
-    <string name="vnc_content_description_none">нет</string>
-    <string name="vnc_kex_server_status">Состояние сервера KeX:</string>
     <string name="vnc_stop_server_button">Остановить сервер</string>
     <string name="vnc_start_server_button">Запустить сервер</string>
     <string name="vnc_enable_audio_button">Включить звук</string>
-    <string name="vnc_display_text">Дисплей:</string>
-    <string name="vnc_user_text">Пользователь:</string>
-    <string name="vnc_delay_time">Время задержки</string>
     <string name="vnc_start_delay_checkbox">Задержка запуска</string>
     <string name="vnc_localhost_only">Только localhost</string>
     <string name="vnc_enable_at_boot">Включать при загрузке</string>
@@ -1374,23 +1157,12 @@
     <string name="vnc_delay_start_timer">20</string>
     <string name="vnc_close_button">Закрыть</string>
     <string name="vnc_information_menu_button">Информация</string>
-    <string name="nethunter_full_path_savedb">Полный путь, по которому сохранить базу данных:</string>
-    <string name="nethunter_full_path_restoredb">Полный путь к файлу базы данных для восстановления:</string>
-    <string name="can_hide_services">Скрыть службы</string>
     <string name="can_services">Службы</string>
-    <string name="can_hide_configuration">Скрыть конфигурацию</string>
-    <string name="can_configuration">Конфигурация</string>
-    <string name="can_hide_advanced_options">Скрыть расширенные параметры</string>
-    <string name="can_advanced_options">Расширенные параметры</string>
-    <string name="can_elm327_relay_configuration">Конфигурация реле ELM327</string>
     <string name="can_no_options_for_module">Для этого модуля нет доступных параметров.</string>
     <!-- customcommands_full_path_db_* removed with the backup/restore dialog
          clones; TechListDialogs.backupRestore carries the copy now. -->
     <string name="usb_no_usb_function_enabled">Сейчас не включена ни одна функция USB</string>
-    <string name="usb_no_image_mounted">Образ не смонтирован.</string>
     <string name="usb_linux_file_cd_storage_gadget">Гаджет Linux File-CD/Stor (по умолчанию ядра)</string>
-    <string name="usb_full_path_db_save">Полный путь, по которому сохранить базу данных:</string>
-    <string name="usb_full_path_db_restore">Полный путь к файлу базы данных для восстановления:</string>
     <string name="usb_exfil_description">Разворачивает HTTP-сервер и прослушиватель raw TCP для эксфильтрации файлов с подключённой по USB цели через RNDIS.</string>
     <string name="wp3_ap_mode_supported">Поддерживается</string>
     <string name="wp3_ap_mode_not_supported">Не поддерживается</string>
@@ -1406,43 +1178,15 @@
     <string name="copying_new_files">Копирование новых файлов…</string>
 
     <!-- TTS Voice Model-->
-    <string-array name="tts_voices">
-        <item>Модель голоса</item>
-        <item>en-us</item>
-        <item>en-uk</item>
-        <item>en+f3</item>
-        <item>en+m3</item>
-        <item>en-sc</item>
-    </string-array>
 
     <!-- TTS Speed -->
-    <string-array name="tts_speeds">
-        <item>Скорость речи</item>
-        <item>120</item>
-        <item>150</item>
-        <item>180</item>
-        <item>200</item>
-        <item>250</item>
-    </string-array>
 
     <!-- TTS Messages-->
-    <string-array name="tts_phrases">
-        <item>Выберите сообщение</item>
-        <item>Вы скомпрометированы. Наслаждайтесь хаосом.</item>
-        <item>Доступ по Bluetooth перехвачен. Это не учение.</item>
-        <item>Это демонстрация полного контроля.</item>
-        <item>Ваша система больше не ваша.</item>
-    </string-array>
 
     <!-- NFC -->
     <string name="nfc_main_desc">
         NFC Arsenal позволяет сканировать, читать, записывать, дампить и анализировать NFC-метки.
         Расширенные функции интегрированы с Kali NetHunter для тестирования на проникновение.
-    </string>
-
-    <string name="nfc_tools_desc">
-        Установка и управление NFC-инструментами внутри chroot Kali NetHunter,
-        такими как libnfc, mfoc, mfcuk и nfc-tools.
     </string>
 
     <!-- Terminal Setup Dialog -->
@@ -1472,8 +1216,6 @@
     <string name="terminal_button_clear">Очистить</string>
     <string name="terminal_button_arrow_down">▼</string>
     <string name="terminal_button_arrow_up">▲</string>
-    <string name="terminal_button_arrow_right">→</string>
-    <string name="terminal_button_arrow_left">←</string>
     <string name="terminal_button_goto_bottom">В конец</string>
     <string name="terminal_button_tab">Tab</string>
     <string name="terminal_label_theme">Тема</string>
@@ -2313,8 +2055,6 @@
     <string name="nh_canmain_err_output">Сначала задайте файл вывода.</string>
     <string name="nh_canmain_err_sequence">Сначала задайте последовательность CAN.</string>
     <string name="nh_canmain_err_input">Сначала задайте файл ввода.</string>
-    <string name="nh_canmain_err_io">Сначала задайте файлы ввода и вывода.</string>
-    <string name="nh_canmain_err_iface_io">Сначала задайте интерфейс и файлы ввода и вывода.</string>
     <string name="nh_canmain_err_custom">Сначала введите команду.</string>
     <string name="nh_canmain_err_rhost">RHOST должен быть IP-адресом, напр. 192.168.1.100.</string>
     <string name="nh_canmain_err_ports">Порты должны быть числами от 1 до 65535.</string>
@@ -2355,7 +2095,6 @@
     <string name="nh_hid_script_saved">Скрипт сохранён: %1$s</string>
     <string name="nh_hid_save_script_title">Сохранить скрипт</string>
     <string name="nh_hid_script_name_label">Имя</string>
-    <string name="nh_hid_script_name_hint">my-script</string>
     <string name="nh_hid_script_name_message">Введите имя скрипта.</string>
     <string name="nh_hid_bad_name">Используйте в имени буквы, цифры, точки, дефисы или подчёркивания.</string>
     <string name="nh_hid_mkdir_failed">Не удалось создать каталог: %1$s</string>
@@ -2397,7 +2136,6 @@
     <string name="nh_chroot_bar_checking">Проверка состояния chroot…</string>
     <string name="nh_chroot_bar_mounting">Монтирование chroot…</string>
     <string name="nh_chroot_bar_unmounting">Размонтирование chroot…</string>
-    <string name="nh_chroot_bar_installing">Установка chroot…</string>
     <string name="nh_chroot_bar_downloading">Загрузка образа…</string>
     <string name="nh_chroot_bar_restoring">Восстановление chroot…</string>
     <string name="nh_chroot_bar_backing_up">Резервное копирование chroot…</string>
@@ -2422,8 +2160,6 @@
     <string name="nh_chroot_restore_remove_continue">Удалить и продолжить</string>
     <string name="nh_chroot_restore_picker_hint">Выберите файл резервной копии для восстановления.</string>
     <string name="nh_chroot_restore_done">Chroot восстановлен.</string>
-    <string name="nh_chroot_restore_failed">Не удалось восстановить (код выхода %1$d). Вывод находится в консоли.</string>
-    <string name="nh_chroot_remove_failed">Не удалось удалить существующий chroot. Вывод находится в консоли.</string>
     <!-- Chroot path dialog -->
     <string name="nh_chroot_path_title">Путь к chroot</string>
     <string name="nh_chroot_path_prefix_message">Каталог chroot будет создан в %1$s</string>
@@ -2439,7 +2175,6 @@
     <string name="nh_chroot_overwrite_title">Перезаписать файл?</string>
     <string name="nh_chroot_overwrite_message">Файл уже существует. Перезаписать его?</string>
     <string name="nh_chroot_overwrite_confirm">Перезаписать</string>
-    <string name="nh_chroot_download_failed">Не удалось загрузить. Подробности в консоли.</string>
     <string name="nh_chroot_archive_invalid">Выберите архив .tar.xz или .tar.gz.</string>
     <string name="nh_chroot_storage_unavailable">Нет доступа к %1$s</string>
     <string name="nh_chroot_storage_error">Ошибка хранилища: %1$s</string>
@@ -2737,7 +2472,6 @@
     <!-- Sessions card -->
     <string name="nh_kex_sessions_title">Сеансы</string>
     <string name="nh_kex_sessions_empty_title">Нет активных сеансов</string>
-    <string name="nh_kex_sessions_empty_detail">Запустите сервер, чтобы создать сеанс KeX.</string>
     <string name="nh_kex_session_row">%1$s на дисплее %2$s</string>
     <string name="nh_kex_runbar_running">Работает · %1$s</string>
     <!-- Server form -->
@@ -2756,8 +2490,6 @@
     <string name="nh_kex_vncres_label">Разрешение сервера KeX</string>
     <string name="nh_kex_hdmires_label">Разрешение устройства для HDMI</string>
     <!-- Resolution dialogs -->
-    <string name="nh_kex_add_hdmi_res_title">Добавить разрешение устройства</string>
-    <string name="nh_kex_add_vnc_res_title">Добавить разрешение сервера VNC</string>
     <string name="nh_kex_field_width">Ширина</string>
     <string name="nh_kex_field_height">Высота</string>
     <string name="nh_kex_field_density">Плотность (ppi)</string>
@@ -2766,7 +2498,6 @@
     <string name="nh_kex_width_gt_height_msg">Альбомное разрешение обычно нужно только планшетам; неверное значение может сделать устройство неотзывающимся.</string>
     <string name="nh_kex_keep">Оставить</string>
     <string name="nh_kex_back">Назад</string>
-    <string name="nh_kex_backup_location">Расположение резервной копии: %1$s</string>
     <string name="nh_kex_backup_done">Резервная копия записана в %1$s</string>
     <string name="nh_kex_backup_missing">Файл резервной копии не найден.</string>
     <string name="nh_kex_restore_done">Разрешения восстановлены.</string>
@@ -2807,7 +2538,6 @@
     <string name="nh_kex_client_missing">Клиент NetHunter KeX не найден.</string>
     <!-- Console empty state -->
     <string name="nh_kex_console_empty_title">Вывода пока нет</string>
-    <string name="nh_kex_console_empty_detail">Здесь появляются вывод команд и результаты проб.</string>
     <!-- END AGENT:s-vnc -->
     <!-- AGENT:s-terminal -->
     <!-- In-app terminal (TerminalFragment keyboard card, search, save output) -->
@@ -3011,7 +2741,6 @@
     <string name="nh_usb_recheck">Перепроверить</string>
     <!-- Image mounter -->
     <string name="nh_usb_field_image">Файл образа</string>
-    <string name="nh_usb_hint_image">filename.img или filename.iso</string>
     <string name="nh_usb_toggle_readonly">Только чтение</string>
     <string name="nh_usb_toggle_readonly_desc">Монтировать без доступа на запись</string>
     <string name="nh_usb_btn_mount">Смонтировать образ</string>
