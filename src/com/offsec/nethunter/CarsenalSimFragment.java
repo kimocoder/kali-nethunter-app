@@ -3,6 +3,7 @@ package com.offsec.nethunter;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.Resources;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
 import android.net.Uri;
@@ -21,63 +22,86 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
-import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
+import androidx.core.content.ContextCompat;
 import androidx.core.view.ViewCompat;
 
 import com.google.android.material.card.MaterialCardView;
-import com.google.android.material.textfield.TextInputEditText;
+import com.offsec.nethunter.command.RootCommand;
+import com.offsec.nethunter.command.ServiceProbe;
+import com.offsec.nethunter.command.ServiceStatus;
+import com.offsec.nethunter.components.TechStatus;
+import com.offsec.nethunter.databinding.CarsenalSimBinding;
 import com.offsec.nethunter.utils.ShellExecuter;
 
 import java.lang.ref.WeakReference;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+/**
+ * CARsenal Simulator tab: ICSim + UDSim over noVNC. Run state comes from the
+ * pgrep ServiceProbe monitors (never button text); the noVNC panes load only
+ * after the probe confirms the service is up, with backoff instead of the old
+ * blind 3s delay. Start/stop commands keep their terminal routing.
+ */
 public class CarsenalSimFragment extends CarsenalShared {
-    private final ShellExecuter exe = new ShellExecuter();
-    private final ExecutorService executorService = Executors.newCachedThreadPool();
     private static final String ICSIM_SCRIPT_PATH = "/opt/car_hacking/icsim_service.sh";
     private static final String UDSIM_SCRIPT_PATH = "/opt/car_hacking/udsim_service.sh";
-    private static final long SHORT_DELAY = 1000;
-    private static final long LONG_DELAY = 2000;
+    private static final String ICSIM_URL = "http://localhost:6080/vnc.html?autoconnect=true&resize=scale&view_only=true";
+    private static final String CONTROLS_URL = "http://localhost:6081/vnc.html?autoconnect=true&resize=scale";
+    private static final String UDSIM_URL = "http://localhost:6082/vnc.html?autoconnect=true&resize=scale";
+
+    // how long a start/stop keeps polling before admitting failure
+    private static final long FIRST_WAIT_MS = 1500;
+    private static final long MAX_WAIT_MS = 10000;
+    private static final int WAIT_ATTEMPTS = 6;
+
+    private final ShellExecuter exe = new ShellExecuter();
+    private final ExecutorService executorService = Executors.newCachedThreadPool();
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+
+    private CarsenalSimBinding binding;
+    private ServiceProbe.Monitor icsimMonitor;
+    private ServiceProbe.Monitor udsimMonitor;
     private FrameLayout floatingContainer;
     private String selected_caniface = "";
-    private TextInputEditText udsimConfigEdit;
 
-    @RequiresApi(api = Build.VERSION_CODES.O)
+    private boolean busy;                 // a start/stop transition is in flight
+    private CharSequence busyText;        // "Starting..." / "Stopping..." while busy
+    private CharSequence statusNotice;    // honest result line shown when idle
+    private TechStatus statusTone = TechStatus.UNKNOWN;
+    private boolean icsimSessionLoaded;   // noVNC URLs live in the panes
+    private boolean udsimSessionLoaded;
+
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        View rootView = inflater.inflate(R.layout.carsenal_sim, container, false);
+        binding = CarsenalSimBinding.inflate(inflater, container, false);
+        RootCommand.init(requireContext());
 
-        Spinner spinner = rootView.findViewById(R.id.device_interface);
-        ImageButton refreshBtn = rootView.findViewById(R.id.refreshUSB);
-
-        // Setup device interface spinner
+        // Device interface spinner + refresh (shared util keeps the ids load-bearing)
         SpinnerUtils.setupDeviceInterfaceSpinner(
                 requireContext(),
                 executorService,
                 exe,
-                spinner,
-                refreshBtn,
+                binding.deviceInterface,
+                binding.refreshUSB,
                 sharedpreferences,
                 "selected_usb",
                 false,
                 iface -> selected_caniface = iface
         );
 
-        // Level Spinner
-        Spinner levelList = rootView.findViewById(R.id.level_spinner);
-        levelList.setAdapter(getStringArrayAdapter());
-        levelList.setSelection(0);
-        levelList.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+        // Level spinner: header entry is a prompt, not a choice
+        binding.levelSpinner.setAdapter(getLevelAdapter());
+        binding.levelSpinner.setSelection(0);
+        binding.levelSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int pos, long id) {
                 if (pos != 0) {
@@ -91,221 +115,448 @@ public class CarsenalSimFragment extends CarsenalShared {
             public void onNothingSelected(AdapterView<?> parent) {}
         });
 
-        // Todo : Move perm to PermissionCheck
-        if (!Settings.canDrawOverlays(requireContext())) {
-            Intent intent = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                    Uri.parse("package:" + requireContext().getPackageName()));
-            startActivity(intent);
-        }
-
-        udsimConfigEdit = rootView.findViewById(R.id.udsim_config_path);
-        ImageButton udsimBrowseBtn = rootView.findViewById(R.id.udsim_config_browse);
-
-        udsimBrowseBtn.setOnClickListener(v -> {
-            RootFileBrowserDialog browser = new RootFileBrowserDialog(requireContext(), udsimConfigEdit::setText);
+        // UDSim config file: manual path or root file browser
+        binding.udsimConfigBrowse.setOnClickListener(v -> {
+            RootFileBrowserDialog browser =
+                    new RootFileBrowserDialog(requireContext(), binding.udsimConfigPath::setText);
             browser.show();
         });
 
-        WebView icsimView = ICSIMWebViewHolder.getICSIMWebView(requireContext());
-        WebView controlsView = ICSIMWebViewHolder.getControlsWebView(requireContext());
-        WebView udsimView = ICSIMWebViewHolder.getUDSIMWebView(requireContext());
+        attachSessionViews();
 
-        Button floatICSIM = rootView.findViewById(R.id.floating_icsim);
-        floatICSIM.setOnClickListener(v -> toggleFloatingICSIM(icsimView, udsimView));
+        // Run state is real: pgrep probes, not button text
+        icsimMonitor = ServiceProbe.monitor(icsimCheck());
+        udsimMonitor = ServiceProbe.monitor(udsimCheck());
+        icsimMonitor.live().observe(getViewLifecycleOwner(), this::renderIcsim);
+        udsimMonitor.live().observe(getViewLifecycleOwner(), this::renderUdsim);
 
-        FrameLayout icsimContainer = rootView.findViewById(R.id.icsim_container);
-        FrameLayout controlsContainer = rootView.findViewById(R.id.controls_container);
-        controlsContainer.setVisibility(View.GONE);
-        FrameLayout udsimContainer = rootView.findViewById(R.id.udsim_container);
+        binding.runbar.setOnRunListener(this::onRunBarAction);
+        binding.runbar.setSecondaryListener(this::onFloatingAction);
+        // host menu (Play/Stop/Floating) forwards clicks to these stub ids
+        binding.runIcsim.setOnClickListener(v -> guardedStart());
+        binding.stopIcsim.setOnClickListener(v -> guardedStop());
+        binding.floatingIcsim.setOnClickListener(v -> onFloatingAction());
+        binding.icsimEmpty.setDetail(getString(R.string.nh_cansim_pane_empty_detail));
+        binding.udsimEmpty.setDetail(getString(R.string.nh_cansim_pane_empty_detail));
+        updateRunBar();
 
-        // Remove from previous parent if needed
-        if (icsimView.getParent() != null) ((ViewGroup) icsimView.getParent()).removeView(icsimView);
-        if (controlsView.getParent() != null) ((ViewGroup) controlsView.getParent()).removeView(controlsView);
-        if (udsimView.getParent() != null) ((ViewGroup) udsimView.getParent()).removeView(udsimView);
+        // replaces the old blind isICSIMRunning() restore check
+        icsimMonitor.refresh();
+        udsimMonitor.refresh();
 
-        // Attach WebViews once
-        icsimContainer.addView(icsimView, new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT
-        ));
-        controlsContainer.addView(controlsView, new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT
-        ));
-        udsimContainer.addView(udsimView, new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT
-        ));
-
-        // Buttons
-        rootView.findViewById(R.id.run_icsim).setOnClickListener(v -> runICSIM(icsimView, controlsView, levelList, udsimView));
-        rootView.findViewById(R.id.stop_icsim).setOnClickListener(v -> stopICSIM(icsimView, controlsView, udsimView));
-
-        // Auto-restore ICSim session if running
-        executorService.submit(() -> {
-            if (isICSIMRunning()) {
-                new Handler(Looper.getMainLooper()).post(() -> {
-                    // Remove from floating if present
-                    if (floatingContainer != null) removeFloatingWebViews(icsimView, udsimView);
-
-                    icsimContainer.removeAllViews();
-                    controlsContainer.removeAllViews();
-                    udsimContainer.removeAllViews();
-
-                    icsimContainer.addView(icsimView, new FrameLayout.LayoutParams(
-                            FrameLayout.LayoutParams.MATCH_PARENT,
-                            FrameLayout.LayoutParams.MATCH_PARENT
-                    ));
-                    controlsContainer.addView(controlsView, new FrameLayout.LayoutParams(
-                            FrameLayout.LayoutParams.MATCH_PARENT,
-                            FrameLayout.LayoutParams.MATCH_PARENT
-                    ));
-                    udsimContainer.addView(udsimView, new FrameLayout.LayoutParams(
-                            FrameLayout.LayoutParams.MATCH_PARENT,
-                            FrameLayout.LayoutParams.MATCH_PARENT
-                    ));
-
-                    icsimView.loadUrl("http://localhost:6080/vnc.html?autoconnect=true&resize=scale&view_only=true");
-                    controlsView.loadUrl("http://localhost:6081/vnc.html?autoconnect=true&resize=scale");
-                    udsimView.loadUrl("http://localhost:6082/vnc.html?autoconnect=true&resize=scale");
-
-                    Toast.makeText(requireContext(), "Restored ICSim and UDSim sessions...", Toast.LENGTH_SHORT).show();
-                });
-            }
-        });
-
-        return rootView;
+        return binding.getRoot();
     }
 
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        // Ensure floating overlay is removed and WebViews are cleaned up
+        icsimSessionLoaded = false;
+        udsimSessionLoaded = false;
         try {
             if (floatingContainer != null) {
                 WindowManager wm = (WindowManager) requireContext().getSystemService(Context.WINDOW_SERVICE);
-                wm.removeViewImmediate(floatingContainer);
+                if (wm != null) wm.removeViewImmediate(floatingContainer);
                 floatingContainer = null;
             }
         } catch (Exception ignored) {}
         ICSIMWebViewHolder.release();
+        binding = null;
     }
 
-    private void runICSIM(WebView icsimView, WebView controlsView, Spinner levelList, WebView udsimView) {
-        if (!selected_caniface.isEmpty() && !selected_caniface.equals("Interfaces")) {
+    @Override
+    public void onDestroy() {
+        executorService.shutdown();
+        super.onDestroy();
+    }
 
-            String udsimConfig = (udsimConfigEdit != null && udsimConfigEdit.getText() != null)
-                    ? udsimConfigEdit.getText().toString().trim()
-                    : "";
-            String combinedCmd = "su -c 'sh " + ICSIM_SCRIPT_PATH + " " + selected_caniface;
-            String levelValue = getVisibleParam(levelList);
+    ////
+    //// Probes + run bar state
+    ////
 
-            if (!levelValue.isEmpty()) {
-                combinedCmd += levelValue;
-            }
-            combinedCmd += " && sh " + UDSIM_SCRIPT_PATH + " " + selected_caniface;
-            if (!udsimConfig.isEmpty()) {
-                combinedCmd += " -c \"" + udsimConfig + "\"";
-            }
-            combinedCmd += "'";
-            run_cmd_inapp(combinedCmd);
-            showToast("Running ICSim and UDSim...");
+    /**
+     * Check command for the ServiceProbe 1/0 contract. pgrep reads /proc, which
+     * sees chroot processes too; plain ps covers hosts without pgrep. The [dot]
+     * trick keeps the wrapper shells from matching their own command line.
+     */
+    private static String serviceCheck(String scriptToken) {
+        String pattern = scriptToken + "[.]s";
+        return "pgrep -f " + pattern + " >/dev/null 2>&1 && echo 1"
+                + " || { ps 2>/dev/null | grep -v grep | grep -q " + pattern
+                + " && echo 1 || echo 0; }";
+    }
 
-            new Handler(Looper.getMainLooper()).postDelayed(() -> {
-                icsimView.loadUrl("http://localhost:6080/vnc.html?autoconnect=true&resize=scale&view_only=true");
-                controlsView.loadUrl("http://localhost:6081/vnc.html?autoconnect=true&resize=scale");
-                udsimView.loadUrl("http://localhost:6082/vnc.html?autoconnect=true&resize=scale");
-            }, SHORT_DELAY + LONG_DELAY);
+    private static String icsimCheck() { return serviceCheck("icsim_service"); }
 
-        } else {
-            showToast("Please set a CAN interface!");
+    private static String udsimCheck() { return serviceCheck("udsim_service"); }
+
+    private static TechStatus techStatus(ServiceStatus status) {
+        switch (status) {
+            case ON: return TechStatus.ON;
+            case OFF: return TechStatus.OFF;
+            case RUNNING: return TechStatus.RUNNING;
+            case ERROR: return TechStatus.ERROR;
+            default: return TechStatus.UNKNOWN;
         }
     }
 
-    private void stopICSIM(WebView icsimView, WebView controlsView, WebView udsimView) {
-        run_cmd_inapp("su -c 'sh " + ICSIM_SCRIPT_PATH + " stop;sh " + UDSIM_SCRIPT_PATH + " stop'");
-        showToast("Stopping ICSim and UDSim...");
-        icsimView.setBackgroundColor(Color.BLACK);
-        icsimView.loadUrl("about:blank");
-        controlsView.setBackgroundColor(Color.BLACK);
-        controlsView.loadUrl("about:blank");
-        udsimView.setBackgroundColor(Color.BLACK);
-        udsimView.loadUrl("about:blank");
+    private static boolean isOnOrRunning(ServiceStatus status) {
+        return status == ServiceStatus.ON || status == ServiceStatus.RUNNING;
     }
 
-    @RequiresApi(api = Build.VERSION_CODES.O)
-    private void toggleFloatingICSIM(WebView icsimView, WebView udsimView) {
+    private boolean isSimulatorRunning() {
+        return isOnOrRunning(icsimMonitor.live().getValue())
+                || isOnOrRunning(udsimMonitor.live().getValue());
+    }
+
+    private void renderIcsim(ServiceStatus status) {
+        CarsenalSimBinding b = binding;
+        if (b == null) return;
+        b.statusIcsim.setStatus(techStatus(status));
+        if (status.isOn()) {
+            if (!icsimSessionLoaded) {
+                boolean restored = !busy;
+                loadIcsimSession();
+                if (restored) setStatusNotice(getString(R.string.nh_cansim_restored), TechStatus.ON);
+            }
+            b.icsimEmpty.setVisibility(View.GONE);
+        } else if (status == ServiceStatus.OFF) {
+            icsimSessionLoaded = false;
+            b.icsimEmpty.setVisibility(View.VISIBLE);
+        }
+        updateRunBar();
+    }
+
+    private void renderUdsim(ServiceStatus status) {
+        CarsenalSimBinding b = binding;
+        if (b == null) return;
+        b.statusUdsim.setStatus(techStatus(status));
+        if (status.isOn()) {
+            if (!udsimSessionLoaded) {
+                loadUdsimSession();
+            }
+            b.udsimEmpty.setVisibility(View.GONE);
+        } else if (status == ServiceStatus.OFF) {
+            udsimSessionLoaded = false;
+            b.udsimEmpty.setVisibility(View.VISIBLE);
+        }
+        updateRunBar();
+    }
+
+    /** Single writer for the run bar: label from real state, busy spinner, honest notices. */
+    private void updateRunBar() {
+        CarsenalSimBinding b = binding;
+        if (b == null) return;
+        boolean running = isSimulatorRunning();
+        b.runbar.setRunLabel(running
+                ? getText(R.string.nh_cansim_stop) : getText(R.string.nh_cansim_start));
+        b.runbar.setBusy(busy);
+        b.runbar.setRunEnabled(!busy);
+        if (busy) {
+            b.runbar.setStatus(TechStatus.RUNNING, busyText);
+        } else if (statusNotice != null) {
+            b.runbar.setStatus(statusTone, statusNotice);
+        } else {
+            b.runbar.setStatus(running ? TechStatus.ON : TechStatus.OFF);
+        }
+    }
+
+    private void setStatusNotice(CharSequence notice, TechStatus tone) {
+        statusNotice = notice;
+        statusTone = tone;
+    }
+
+    ////
+    //// Start / stop
+    ////
+
+    private void onRunBarAction() {
+        if (busy) return;
+        if (isSimulatorRunning()) {
+            guardedStop();
+        } else {
+            guardedStart();
+        }
+    }
+
+    /** Menu Play: start, or say so honestly when it already runs. */
+    private void guardedStart() {
+        if (busy) return;
+        if (isSimulatorRunning()) {
+            setStatusNotice(getString(R.string.nh_cansim_already_running), TechStatus.ON);
+            updateRunBar();
+            return;
+        }
+        startSimulators();
+    }
+
+    /** Menu Stop: stop, or say so honestly when nothing runs. */
+    private void guardedStop() {
+        if (busy) return;
+        if (!isSimulatorRunning()) {
+            setStatusNotice(getString(R.string.nh_cansim_not_running), TechStatus.OFF);
+            updateRunBar();
+            return;
+        }
+        stopSimulators();
+    }
+
+    /** Spinner slot 0 is the shared util's header entry, not a device. */
+    private boolean hasInterfaceSelected() {
+        return selected_caniface != null && !selected_caniface.isEmpty()
+                && binding.deviceInterface.getSelectedItemPosition() != 0;
+    }
+
+    private void startSimulators() {
+        if (!hasInterfaceSelected()) {
+            setStatusNotice(getString(R.string.nh_cansim_select_iface), TechStatus.ERROR);
+            updateRunBar();
+            return;
+        }
+
+        String udsimConfig = binding.udsimConfigPath.getText() != null
+                ? binding.udsimConfigPath.getText().toString().trim() : "";
+        String combinedCmd = "su -c 'sh " + ICSIM_SCRIPT_PATH + " " + selected_caniface;
+        String levelValue = getLevelArg();
+        if (!levelValue.isEmpty()) {
+            combinedCmd += levelValue;
+        }
+        combinedCmd += " && sh " + UDSIM_SCRIPT_PATH + " " + selected_caniface;
+        if (!udsimConfig.isEmpty()) {
+            combinedCmd += " -c \"" + udsimConfig + "\"";
+        }
+        combinedCmd += "'";
+
+        busy = true;
+        busyText = getString(R.string.nh_cansim_starting);
+        statusNotice = null;
+        icsimMonitor.override(ServiceStatus.RUNNING);
+        udsimMonitor.override(ServiceStatus.RUNNING);
+        updateRunBar();
+
+        run_cmd_inapp(combinedCmd);
+        executorService.submit(this::waitForSimulatorStart);
+    }
+
+    private void stopSimulators() {
+        busy = true;
+        busyText = getString(R.string.nh_cansim_stopping);
+        statusNotice = null;
+        updateRunBar();
+
+        run_cmd_inapp("su -c 'sh " + ICSIM_SCRIPT_PATH + " stop;sh " + UDSIM_SCRIPT_PATH + " stop'");
+        executorService.submit(this::waitForSimulatorStop);
+    }
+
+    /** Polls the probes with backoff; loads the noVNC panes only once a service is really up. */
+    private void waitForSimulatorStart() {
+        boolean icsim = false;
+        boolean udsim = false;
+        long waitMs = FIRST_WAIT_MS;
+        for (int attempt = 0; attempt < WAIT_ATTEMPTS; attempt++) {
+            if (!icsim) icsim = ServiceProbe.probe(icsimCheck()).isOn();
+            if (!udsim) udsim = ServiceProbe.probe(udsimCheck()).isOn();
+            if (icsim && udsim) break;
+            if (attempt < WAIT_ATTEMPTS - 1) sleepQuietly(waitMs);
+            waitMs = Math.min(waitMs * 2, MAX_WAIT_MS);
+        }
+        final boolean icsimUp = icsim;
+        final boolean udsimUp = udsim;
+        // runs even when the view is away (terminal swap): the state transition
+        // must always finish; every UI write below is binding-guarded
+        mainHandler.post(() -> {
+            busy = false;
+            busyText = null;
+            if (icsimUp) loadIcsimSession();
+            if (udsimUp) loadUdsimSession();
+            if (!icsimUp && !udsimUp) {
+                setStatusNotice(getString(R.string.nh_cansim_start_failed), TechStatus.ERROR);
+            }
+            updateRunBar();
+            icsimMonitor.refresh();
+            udsimMonitor.refresh();
+        });
+    }
+
+    private void waitForSimulatorStop() {
+        boolean down = false;
+        long waitMs = FIRST_WAIT_MS;
+        for (int attempt = 0; attempt < WAIT_ATTEMPTS; attempt++) {
+            boolean anyUp = ServiceProbe.probe(icsimCheck()).isOn()
+                    || ServiceProbe.probe(udsimCheck()).isOn();
+            if (!anyUp) {
+                down = true;
+                break;
+            }
+            if (attempt < WAIT_ATTEMPTS - 1) sleepQuietly(waitMs);
+            waitMs = Math.min(waitMs * 2, MAX_WAIT_MS);
+        }
+        final boolean stopped = down;
+        mainHandler.post(() -> {
+            busy = false;
+            busyText = null;
+            if (stopped) {
+                statusNotice = null;
+                blankPanes();
+            } else {
+                setStatusNotice(getString(R.string.nh_cansim_stop_failed), TechStatus.ERROR);
+            }
+            updateRunBar();
+            icsimMonitor.refresh();
+            udsimMonitor.refresh();
+        });
+    }
+
+    private static void sleepQuietly(long millis) {
+        try {
+            Thread.sleep(millis);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    ////
+    //// noVNC session panes
+    ////
+
+    private void attachSessionViews() {
+        WebView icsimView = ICSIMWebViewHolder.getICSIMWebView(requireContext());
+        WebView controlsView = ICSIMWebViewHolder.getControlsWebView(requireContext());
+        WebView udsimView = ICSIMWebViewHolder.getUDSIMWebView(requireContext());
+
+        // WebViews outlive this view; detach from a previous parent first
+        if (icsimView.getParent() != null) ((ViewGroup) icsimView.getParent()).removeView(icsimView);
+        if (controlsView.getParent() != null) ((ViewGroup) controlsView.getParent()).removeView(controlsView);
+        if (udsimView.getParent() != null) ((ViewGroup) udsimView.getParent()).removeView(udsimView);
+
+        binding.icsimContainer.addView(icsimView, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        binding.controlsContainer.addView(controlsView, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        binding.udsimContainer.addView(udsimView, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+    }
+
+    /** Main thread only. Panes load from the holder so a recreated view gets fresh WebViews. */
+    private void loadIcsimSession() {
+        if (binding == null) return;
+        Context context = getContext();
+        if (context == null) return;
+        icsimSessionLoaded = true;
+        binding.icsimEmpty.setVisibility(View.GONE);
+        ICSIMWebViewHolder.getICSIMWebView(context).loadUrl(ICSIM_URL);
+        ICSIMWebViewHolder.getControlsWebView(context).loadUrl(CONTROLS_URL);
+    }
+
+    private void loadUdsimSession() {
+        if (binding == null) return;
+        Context context = getContext();
+        if (context == null) return;
+        udsimSessionLoaded = true;
+        binding.udsimEmpty.setVisibility(View.GONE);
+        ICSIMWebViewHolder.getUDSIMWebView(context).loadUrl(UDSIM_URL);
+    }
+
+    private void blankPanes() {
+        if (binding == null) return;
+        Context context = getContext();
+        if (context == null) return;
+        icsimSessionLoaded = false;
+        udsimSessionLoaded = false;
+        binding.icsimEmpty.setVisibility(View.VISIBLE);
+        binding.udsimEmpty.setVisibility(View.VISIBLE);
+        ICSIMWebViewHolder.getICSIMWebView(context).loadUrl("about:blank");
+        ICSIMWebViewHolder.getControlsWebView(context).loadUrl("about:blank");
+        ICSIMWebViewHolder.getUDSIMWebView(context).loadUrl("about:blank");
+    }
+
+    ////
+    //// Floating overlay
+    ////
+
+    private void onFloatingAction() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            setStatusNotice(getString(R.string.nh_cansim_floating_needs_o), TechStatus.ERROR);
+            updateRunBar();
+            return;
+        }
+        if (!Settings.canDrawOverlays(requireContext())) {
+            setStatusNotice(getString(R.string.nh_cansim_floating_needs_perm), TechStatus.ERROR);
+            updateRunBar();
+            // Ask only when the user wants the window, not on every tab visit
+            startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:" + requireContext().getPackageName())));
+            return;
+        }
+        WebView icsimView = ICSIMWebViewHolder.getICSIMWebView(requireContext());
+        WebView udsimView = ICSIMWebViewHolder.getUDSIMWebView(requireContext());
         if (floatingContainer == null) {
-            // Show both inside floating window
             showFloatingWebView(icsimView, udsimView);
         } else {
-            // Restore both back to their containers
             removeFloatingWebViews(icsimView, udsimView);
         }
     }
 
-    // Remove floating container and restore BOTH WebViews
+    /** Detach the overlay and restore both panes to their containers. */
     private void removeFloatingWebViews(WebView icsimView, WebView udsimView) {
-        if (floatingContainer != null) {
-            WindowManager wm = (WindowManager) requireContext().getSystemService(Context.WINDOW_SERVICE);
-            try {
-                wm.removeView(floatingContainer);
-            } catch (IllegalArgumentException ignored) {}
-            floatingContainer = null;
+        if (floatingContainer == null) return;
+        WindowManager wm = (WindowManager) requireContext().getSystemService(Context.WINDOW_SERVICE);
+        try {
+            if (wm != null) wm.removeView(floatingContainer);
+        } catch (IllegalArgumentException ignored) {}
+        floatingContainer = null;
 
-            // Restore ICSIM WebView
-            FrameLayout icsimContainer = requireView().findViewById(R.id.icsim_container);
-            if (icsimView.getParent() != null) ((ViewGroup) icsimView.getParent()).removeView(icsimView);
-            icsimContainer.addView(icsimView, new FrameLayout.LayoutParams(
-                    FrameLayout.LayoutParams.MATCH_PARENT,
-                    FrameLayout.LayoutParams.MATCH_PARENT
-            ));
+        CarsenalSimBinding b = binding;
+        if (b == null) return;   // screen gone; the next attach picks the panes up
 
-            // Restore UDSIM WebView
-            FrameLayout udsimContainer = requireView().findViewById(R.id.udsim_container);
-            if (udsimView.getParent() != null) ((ViewGroup) udsimView.getParent()).removeView(udsimView);
-            udsimContainer.addView(udsimView, new FrameLayout.LayoutParams(
-                    FrameLayout.LayoutParams.MATCH_PARENT,
-                    FrameLayout.LayoutParams.MATCH_PARENT
-            ));
-        }
+        if (icsimView.getParent() != null) ((ViewGroup) icsimView.getParent()).removeView(icsimView);
+        b.icsimContainer.addView(icsimView, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+
+        if (udsimView.getParent() != null) ((ViewGroup) udsimView.getParent()).removeView(udsimView);
+        b.udsimContainer.addView(udsimView, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
     }
 
-    // Show BOTH ICSIM + UDSIM WebViews in floating overlay
+    /** Both panes in a movable, pinch-resizable overlay window. */
     @RequiresApi(api = Build.VERSION_CODES.O)
     private void showFloatingWebView(WebView icsimView, WebView udsimView) {
         if (floatingContainer != null) return;
 
         final WindowManager wm = (WindowManager) requireContext().getSystemService(Context.WINDOW_SERVICE);
+        if (wm == null) return;
+        Resources res = getResources();
+        int floatingWidth = res.getDimensionPixelSize(R.dimen.nh_cansim_floating_width);
+        int floatingHeight = res.getDimensionPixelSize(R.dimen.nh_cansim_floating_height);
+        int touchTarget = res.getDimensionPixelSize(R.dimen.system_touch_target);
+        int spaceSm = res.getDimensionPixelSize(R.dimen.system_space_sm);
 
-        // Detach WebViews if they already have a parent
+        // Detach from the screen containers first
         if (icsimView.getParent() != null) ((ViewGroup) icsimView.getParent()).removeView(icsimView);
         if (udsimView.getParent() != null) ((ViewGroup) udsimView.getParent()).removeView(udsimView);
 
         floatingContainer = new FrameLayout(requireContext());
-        int floatingInitialWidth = 800;
-        int floatingInitialHeight = 600;
-        floatingContainer.setLayoutParams(new FrameLayout.LayoutParams(floatingInitialWidth, floatingInitialHeight));
+        floatingContainer.setLayoutParams(new FrameLayout.LayoutParams(floatingWidth, floatingHeight));
 
         MaterialCardView cardView = new MaterialCardView(requireContext());
         FrameLayout.LayoutParams cardParams = new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT
         );
-        cardParams.setMargins(20, 0, 20, 10);
+        cardParams.setMargins(spaceSm, 0, spaceSm, spaceSm);
         cardView.setLayoutParams(cardParams);
-        cardView.setRadius(16f);
-        cardView.setCardElevation(8f);
-        cardView.setStrokeWidth(4);
+        cardView.setRadius(res.getDimensionPixelSize(R.dimen.system_radius_card));
+        cardView.setCardElevation(0f);
+        cardView.setCardBackgroundColor(ContextCompat.getColor(requireContext(), R.color.hightech_card));
+        // the overlay is this screen's one emphasized surface: accent hairline
+        cardView.setStrokeColor(ContextCompat.getColor(requireContext(), R.color.system_accent));
+        cardView.setStrokeWidth(res.getDimensionPixelSize(R.dimen.system_stroke) * 2);
         cardView.setPreventCornerOverlap(false);
 
-        // 🔹 Vertical layout wrapper for ICSIM + UDSIM
         LinearLayout verticalWrapper = new LinearLayout(requireContext());
         verticalWrapper.setOrientation(LinearLayout.VERTICAL);
         verticalWrapper.setLayoutParams(new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT
         ));
 
-        // Inner wrapper for ICSIM
         FrameLayout icsimWrapper = new FrameLayout(requireContext());
         icsimWrapper.setLayoutParams(new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
@@ -314,7 +565,6 @@ public class CarsenalSimFragment extends CarsenalShared {
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT
         ));
 
-        // Inner wrapper for UDSIM
         FrameLayout udsimWrapper = new FrameLayout(requireContext());
         udsimWrapper.setLayoutParams(new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
@@ -323,35 +573,32 @@ public class CarsenalSimFragment extends CarsenalShared {
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT
         ));
 
-        // Add both wrappers to vertical layout
         verticalWrapper.addView(icsimWrapper);
         verticalWrapper.addView(udsimWrapper);
 
-        // Transparent overlay for touch handling
+        // Transparent layer that owns the drag / pinch gestures
         View overlay = new View(requireContext());
         overlay.setLayoutParams(new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT
         ));
-        overlay.setBackgroundColor(Color.TRANSPARENT);
 
-        // Add everything inside card
         cardView.addView(verticalWrapper);
         cardView.addView(overlay);
         floatingContainer.addView(cardView);
 
-        // Close button
         ImageButton closeBtn = new ImageButton(requireContext());
         closeBtn.setImageResource(R.drawable.ic_close_red);
-        FrameLayout.LayoutParams closeParams = new FrameLayout.LayoutParams(80, 80);
+        FrameLayout.LayoutParams closeParams = new FrameLayout.LayoutParams(touchTarget, touchTarget);
         closeParams.gravity = Gravity.TOP | Gravity.END;
         closeBtn.setLayoutParams(closeParams);
-        floatingContainer.addView(closeBtn);
-        ViewCompat.setElevation(closeBtn, 16f);
-
+        closeBtn.setContentDescription(getString(R.string.nh_cansim_close_floating));
+        // z-order above the panes inside this window only
+        ViewCompat.setElevation(closeBtn, spaceSm);
         closeBtn.setOnClickListener(v -> removeFloatingWebViews(icsimView, udsimView));
+        floatingContainer.addView(closeBtn);
 
         final WindowManager.LayoutParams layoutParams = new WindowManager.LayoutParams(
-                floatingInitialWidth, floatingInitialHeight,
+                floatingWidth, floatingHeight,
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE |
                         WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN |
@@ -359,12 +606,11 @@ public class CarsenalSimFragment extends CarsenalShared {
                 PixelFormat.TRANSLUCENT
         );
         layoutParams.gravity = Gravity.TOP | Gravity.START;
-        layoutParams.x = 100;
-        layoutParams.y = 100;
+        layoutParams.x = res.getDimensionPixelSize(R.dimen.system_space_xl);
+        layoutParams.y = res.getDimensionPixelSize(R.dimen.system_space_xl);
 
         wm.addView(floatingContainer, layoutParams);
 
-        // Touch for move/resize
         overlay.setOnTouchListener(new View.OnTouchListener() {
             private float offsetX, offsetY;
             private float startTouchX, startTouchY;
@@ -430,14 +676,13 @@ public class CarsenalSimFragment extends CarsenalShared {
         });
     }
 
-    private boolean isICSIMRunning() {
-        String output = exe.RunAsChrootOutput("pgrep -f icsim_service.sh");
-        return output != null && !output.trim().isEmpty();
-    }
+    ////
+    //// Level spinner
+    ////
 
     @NonNull
-    private ArrayAdapter<String> getStringArrayAdapter() {
-        final String[] levelOptions = {"Level", "0", "1", "2"};
+    private ArrayAdapter<String> getLevelAdapter() {
+        String[] levelOptions = getResources().getStringArray(R.array.nh_cansim_level_options);
 
         ArrayAdapter<String> adapter = new ArrayAdapter<String>(requireContext(),
                 android.R.layout.simple_spinner_item, levelOptions) {
@@ -448,7 +693,8 @@ public class CarsenalSimFragment extends CarsenalShared {
             public View getDropDownView(int position, View convertView, @NonNull ViewGroup parent) {
                 View view = super.getDropDownView(position, convertView, parent);
                 TextView tv = (TextView) view;
-                tv.setTextColor(position == 0 ? Color.GRAY : Color.WHITE);
+                tv.setTextColor(ContextCompat.getColor(getContext(),
+                        position == 0 ? R.color.system_tab_text : R.color.md_theme_dark_onSurface));
                 return view;
             }
         };
@@ -456,13 +702,18 @@ public class CarsenalSimFragment extends CarsenalShared {
         return adapter;
     }
 
-    private String getVisibleParam(View view) {
-        if (view.getVisibility() == View.VISIBLE && view instanceof Spinner) {
-            String selected = ((Spinner) view).getSelectedItem().toString().trim();
-            if (!selected.isEmpty() && !selected.equals("Level")) return " -l " + selected;
-        }
-        return "";
+    /** " -l N" when a level is picked, "" for the header entry. */
+    private String getLevelArg() {
+        Object selected = binding.levelSpinner.getSelectedItem();
+        if (selected == null) return "";
+        String level = selected.toString().trim();
+        if (level.isEmpty() || binding.levelSpinner.getSelectedItemPosition() == 0) return "";
+        return " -l " + level;
     }
+
+    ////
+    //// WebView holder: panes outlive the fragment view (rotation, tab swaps)
+    ////
 
     public static class ICSIMWebViewHolder {
         private static WeakReference<WebView> icsimWebViewRef;

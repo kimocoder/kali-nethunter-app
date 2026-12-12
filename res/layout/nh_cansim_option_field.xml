@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One generated MSF module option field (name|default|required lines of the
+     module_set_* strings). Inflated per field into the Module options
+     TechFormSection; same input styling as the gallery form section. -->
+<com.google.android.material.textfield.TextInputLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/option_input_layout"
+    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:boxBackgroundColor="@color/system_card_button_bg"
+    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+    app:hintTextAppearance="@style/Tech.Text.Label"
+    app:hintTextColor="@color/system_tab_text">
+
+    <com.google.android.material.textfield.TextInputEditText
+        android:id="@+id/option_input"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="text" />
+</com.google.android.material.textfield.TextInputLayout>
