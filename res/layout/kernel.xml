@@ -81,6 +81,7 @@
                     android:prompt="@string/nh_kernel_repo_prompt" />
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/kernel_device_codename"
@@ -91,13 +92,13 @@
                     app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
                     app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
                     app:hintTextAppearance="@style/Tech.Text.Label"
-                    app:hintTextColor="@color/system_tab_text">
+                    app:hintTextColor="@color/system_tab_text"
+                    app:placeholderText="@string/nh_kernel_codename_example">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/custom_codename"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="@string/nh_kernel_codename_example"
                         android:inputType="text" />
                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -119,6 +120,7 @@
                 app:techTitle="@string/kernel_select_kernel_to_flash">
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/nh_kernel_zip_label"
@@ -129,13 +131,13 @@
                     app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
                     app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
                     app:hintTextAppearance="@style/Tech.Text.Label"
-                    app:hintTextColor="@color/system_tab_text">
+                    app:hintTextColor="@color/system_tab_text"
+                    app:placeholderText="@string/kernel_kernel_nethunter_zip">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/kernelpath"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="@string/kernel_kernel_nethunter_zip"
                         android:inputType="text" />
                 </com.google.android.material.textfield.TextInputLayout>
 

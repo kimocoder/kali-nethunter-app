@@ -54,6 +54,7 @@
                 app:techTitle="@string/nh_nmap_section_setup">
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/nh_nmap_target"
@@ -64,18 +65,19 @@
                     app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
                     app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
                     app:hintTextAppearance="@style/Tech.Text.Label"
-                    app:hintTextColor="@color/system_tab_text">
+                    app:hintTextColor="@color/system_tab_text"
+                    app:placeholderText="@string/nmap_hint">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/nmap_searchbar"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="@string/nmap_hint"
                         android:imeOptions="actionNext"
                         android:inputType="textUri" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/nmap_ports"

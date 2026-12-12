@@ -39,9 +39,16 @@
                 android:focusableInTouchMode="true">
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="0.5"
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
                     app:hintEnabled="false">
 
                     <com.google.android.material.textfield.TextInputEditText
@@ -156,9 +163,17 @@
                 android:layout_gravity="center_horizontal">
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    app:hintEnabled="false">
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintEnabled="false"
+                    app:placeholderText="@string/TwoMACDigits">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/f_macchanger_mac1_et"
@@ -166,7 +181,6 @@
                         android:layout_height="wrap_content"
                         android:autofillHints="none"
                         android:digits="0123456789abcdef"
-                        android:hint="@string/TwoMACDigits"
                         android:inputType="textNoSuggestions"
                         android:maxLength="2" />
                 </com.google.android.material.textfield.TextInputLayout>
@@ -178,9 +192,17 @@
 
                 <!-- Repeat above block for mac2_et, mac3_et, mac4_et, mac5_et, mac6_et -->
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    app:hintEnabled="false">
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintEnabled="false"
+                    app:placeholderText="@string/TwoMACDigits">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/f_macchanger_mac2_et"
@@ -188,7 +210,6 @@
                         android:layout_height="wrap_content"
                         android:autofillHints="none"
                         android:digits="0123456789abcdef"
-                        android:hint="@string/TwoMACDigits"
                         android:inputType="textNoSuggestions"
                         android:maxLength="2" />
                 </com.google.android.material.textfield.TextInputLayout>
@@ -199,9 +220,17 @@
                     android:text="@string/macSeparator" />
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    app:hintEnabled="false">
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintEnabled="false"
+                    app:placeholderText="@string/TwoMACDigits">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/f_macchanger_mac3_et"
@@ -209,7 +238,6 @@
                         android:layout_height="wrap_content"
                         android:autofillHints="none"
                         android:digits="0123456789abcdef"
-                        android:hint="@string/TwoMACDigits"
                         android:inputType="textNoSuggestions"
                         android:maxLength="2" />
                 </com.google.android.material.textfield.TextInputLayout>
@@ -220,9 +248,17 @@
                     android:text="@string/macSeparator" />
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    app:hintEnabled="false">
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintEnabled="false"
+                    app:placeholderText="@string/TwoMACDigits">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/f_macchanger_mac4_et"
@@ -230,7 +266,6 @@
                         android:layout_height="wrap_content"
                         android:autofillHints="none"
                         android:digits="0123456789abcdef"
-                        android:hint="@string/TwoMACDigits"
                         android:inputType="textNoSuggestions"
                         android:maxLength="2" />
                 </com.google.android.material.textfield.TextInputLayout>
@@ -241,9 +276,17 @@
                     android:text="@string/macSeparator" />
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    app:hintEnabled="false">
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintEnabled="false"
+                    app:placeholderText="@string/TwoMACDigits">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/f_macchanger_mac5_et"
@@ -251,7 +294,6 @@
                         android:layout_height="wrap_content"
                         android:autofillHints="none"
                         android:digits="0123456789abcdef"
-                        android:hint="@string/TwoMACDigits"
                         android:inputType="textNoSuggestions"
                         android:maxLength="2" />
                 </com.google.android.material.textfield.TextInputLayout>
@@ -262,9 +304,17 @@
                     android:text="@string/macSeparator" />
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    app:hintEnabled="false">
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintEnabled="false"
+                    app:placeholderText="@string/TwoMACDigits">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/f_macchanger_mac6_et"
@@ -272,7 +322,6 @@
                         android:layout_height="wrap_content"
                         android:autofillHints="none"
                         android:digits="0123456789abcdef"
-                        android:hint="@string/TwoMACDigits"
                         android:inputType="textNoSuggestions"
                         android:maxLength="2" />
                 </com.google.android.material.textfield.TextInputLayout>

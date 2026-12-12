@@ -28,8 +28,10 @@
             android:layout_height="wrap_content">
 
             <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:hint="@string/source_hint"
                 app:boxBackgroundColor="@color/system_card_button_bg"
                 app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
                 app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
@@ -44,7 +46,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="top"
-                    android:hint="@string/source_hint"
                     android:importantForAutofill="no"
                     android:inputType="textMultiLine"
                     android:minLines="8"

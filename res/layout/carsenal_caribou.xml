@@ -180,6 +180,7 @@
 
                 <!-- Send/message -->
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/message_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -220,6 +221,7 @@
                     android:visibility="gone">
 
                     <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -341,6 +343,7 @@
                     </LinearLayout>
 
                     <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                         android:id="@+id/stype_input_container"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -398,6 +401,7 @@
                     </LinearLayout>
 
                     <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                         android:id="@+id/level_input_container"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -481,6 +485,7 @@
 
                 <!-- Value fields (visibility per submodule) -->
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/start_addr_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -504,6 +509,7 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/timeout_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -527,6 +533,7 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/length_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -550,6 +557,7 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/separate_line_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -573,6 +581,7 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/seed_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -596,6 +605,7 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/id_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -619,6 +629,7 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/duration_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -642,6 +653,7 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/delay_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -665,6 +677,7 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/src_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -688,6 +701,7 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/dst_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -711,6 +725,7 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/min_did_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -734,6 +749,7 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/max_did_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -757,6 +773,7 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/min_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -780,6 +797,7 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/max_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -803,6 +821,7 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/whitelist_arbID_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -826,6 +845,7 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/arbID_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -849,6 +869,7 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/data_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -872,6 +893,7 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/number_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -894,6 +916,7 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/index_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -916,6 +939,7 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/blacklist_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -938,6 +962,7 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/autoBlacklist_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -960,6 +985,7 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/dtype_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -982,6 +1008,7 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/stype_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -1004,6 +1031,7 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/memLength_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -1027,6 +1055,7 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/memSize_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -1050,6 +1079,7 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/addrByteSize_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -1073,6 +1103,7 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/memLengthByteSize_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -1096,6 +1127,7 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/sessionSeq_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -1119,6 +1151,7 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/seedTarget_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -1142,6 +1175,7 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/iterations_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -1165,6 +1199,7 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/interDelay_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

@@ -47,6 +47,7 @@
                 app:techTitle="@string/nh_badusb_section_config">
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/badusb_iface_layout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

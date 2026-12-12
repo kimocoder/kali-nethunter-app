@@ -79,6 +79,7 @@
                 app:techTitle="@string/nh_btcw_badbt_section_identity">
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/badbt_interface_layout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -101,6 +102,7 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/badbt_name_layout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -123,6 +125,7 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/badbt_address_layout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -169,6 +172,7 @@
                 </LinearLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/badbt_class_layout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -180,13 +184,13 @@
                     app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
                     app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
                     app:hintTextAppearance="@style/Tech.Text.Label"
-                    app:hintTextColor="@color/system_tab_text">
+                    app:hintTextColor="@color/system_tab_text"
+                    app:placeholderText="@string/nh_btcw_badbt_class_hint">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/badbt_class"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="@string/nh_btcw_badbt_class_hint"
                         android:inputType="text"
                         android:text="@string/nh_btcw_badbt_class_default" />
                 </com.google.android.material.textfield.TextInputLayout>
@@ -314,6 +318,7 @@
                         android:text="@string/nh_btcw_badbt_load_file" />
 
                     <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                         android:id="@+id/badbt_string_layout"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -325,13 +330,13 @@
                         app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
                         app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
                         app:hintTextAppearance="@style/Tech.Text.Label"
-                        app:hintTextColor="@color/system_tab_text">
+                        app:hintTextColor="@color/system_tab_text"
+                        app:placeholderText="@string/nh_btcw_badbt_string_hint">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/badbt_string"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:hint="@string/nh_btcw_badbt_string_hint"
                             android:inputType="textMultiLine" />
                     </com.google.android.material.textfield.TextInputLayout>
                 </LinearLayout>
