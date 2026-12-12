@@ -1,42 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shared raw config editor (issue #415) for the Mana dhcpd and dnsspoof
+     files: description line, monospace multiline editor, save action. The
+     read and save run through RootCommand in WifipumpkinFragment's
+     SourceEditorFragment — off the UI thread. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="fill_parent"
-    android:layout_height="wrap_content">
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_tech_gradient">
 
     <LinearLayout
-        android:layout_width="fill_parent"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingLeft="16dp"
-        android:paddingRight="16dp">
-        
-        <TextView
+        android:padding="@dimen/system_screen_pad">
+
+        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/description"
-            android:text="@string/descriptiontext"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal|center" 
-            android:gravity="center"
-            android:padding="4dp" />
+            android:paddingBottom="@dimen/system_space_sm"
+            android:text="@string/descriptiontext"
+            android:textAppearance="@style/Tech.Text.Body" />
 
-        <EditText
-            android:id="@+id/source"
-            android:layout_width="fill_parent"
-            android:layout_height="wrap_content"
-            android:lines="18"
-            android:includeFontPadding="false"
-            android:paddingTop="0px"
-            android:gravity="top"
-            android:layout_marginLeft="1dip"
-            android:layout_marginRight="1dip"
-            android:hint="@string/source_hint"
-            android:inputType="textMultiLine"
-            android:importantForAutofill="no"
-            android:autofillHints="@string/source" />
+        <com.offsec.nethunter.components.TechFormSection
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
 
-        <Button
-            android:id="@+id/update"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/update" />
+            <com.google.android.material.textfield.TextInputLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:boxBackgroundColor="@color/system_card_button_bg"
+                app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                app:hintTextAppearance="@style/Tech.Text.Label"
+                app:hintTextColor="@color/system_tab_text">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/source"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="top"
+                    android:hint="@string/source_hint"
+                    android:importantForAutofill="no"
+                    android:inputType="textMultiLine"
+                    android:minLines="8"
+                    android:textAppearance="@style/Tech.Text.Mono" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/update"
+                style="@style/Tech.Button.Primary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/system_touch_target"
+                android:text="@string/update" />
+        </com.offsec.nethunter.components.TechFormSection>
     </LinearLayout>
 </ScrollView>
