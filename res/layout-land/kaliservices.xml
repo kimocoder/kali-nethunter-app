@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kali Services, landscape twin of layout/kaliservices.xml (same
+     ids/types): the banner collapses to one line and the status card's top
+     margin tightens so the service rows keep landscape height. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_tech_gradient"
+    android:orientation="vertical">
+
+    <com.offsec.nethunter.components.TechCardView
+        android:id="@+id/f_kaliservices_status_card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/system_screen_pad"
+        android:layout_marginEnd="@dimen/system_screen_pad"
+        android:layout_marginTop="@dimen/system_space_sm">
+
+        <com.offsec.nethunter.components.TechStatusRow
+            android:id="@+id/f_kaliservices_status_services"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/nh_ksvc_status_services" />
+
+        <com.offsec.nethunter.components.TechStatusRow
+            android:id="@+id/f_kaliservices_status_action"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/nh_ksvc_status_action" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/f_kaliservices_banner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/system_space_xs"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/kali_services_description"
+            android:textAppearance="@style/Tech.Text.Caption" />
+    </com.offsec.nethunter.components.TechCardView>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/f_kaliservices_recyclerviewServiceTitle"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingStart="@dimen/system_screen_pad"
+            android:paddingEnd="@dimen/system_screen_pad"
+            android:paddingTop="@dimen/system_space_sm"
+            android:paddingBottom="@dimen/system_space_md"
+            android:scrollbars="vertical" />
+
+        <com.offsec.nethunter.components.TechEmptyView
+            android:id="@+id/f_kaliservices_empty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginStart="@dimen/system_screen_pad"
+            android:layout_marginEnd="@dimen/system_screen_pad"
+            android:text="@string/nh_ksvc_empty_title"
+            android:visibility="gone"
+            app:techTone="empty" />
+    </FrameLayout>
+
+    <com.offsec.nethunter.components.TechRunBar
+        android:id="@+id/f_kaliservices_runbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:techRunLabel="@string/nh_ksvc_recheck"
+        app:techSecondaryLabel="@string/add" />
+</LinearLayout>
