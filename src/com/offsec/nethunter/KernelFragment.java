@@ -407,10 +407,10 @@ public class KernelFragment extends Fragment implements MenuProvider {
                 } else {
                     model.clearDownloadTarget();
                 }
-            } else if (kind == KernelViewModel.RunKind.CHECK) {
-                onCheckFinished(result);
-            } else {
+            } else if (kind == KernelViewModel.RunKind.DOWNLOAD) {
                 onDownloadFinished(result);
+            } else {
+                onCheckFinished(result);
             }
         });
     }
@@ -422,8 +422,10 @@ public class KernelFragment extends Fragment implements MenuProvider {
             String searched = model.getCheckedCodename() == null ? Build.DEVICE : model.getCheckedCodename();
             binding.nhKernelSupport.setStatus(TechStatus.ERROR, getString(R.string.nh_kernel_support_not_found));
             setRunStatus(TechStatus.ERROR, getString(R.string.nh_kernel_support_not_found));
-            model.getConsole().append(getString(R.string.nh_kernel_not_found_detail,
-                    searched, androidVersionWord()));
+            if (model.markTerminal(currentTerminalState())) {
+                model.getConsole().append(getString(R.string.nh_kernel_not_found_detail,
+                        searched, androidVersionWord()));
+            }
             return;
         }
         binding.nhKernelSupport.setStatus(TechStatus.ON, getString(R.string.nh_kernel_support_supported));
