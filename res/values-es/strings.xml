@@ -3407,4 +3407,14 @@
     <string name="nh_host_bt_perm_media_denied">Permisos de medios denegados; la exploración de archivos o la reproducción pueden fallar.</string>
     <string name="nh_host_bt_perm_all_files">Concede \'Acceso a todos los archivos\' para habilitar la exploración de archivos desde esta pantalla.</string>
     <!-- END AGENT:x-hostpolish -->
+
+    <!-- AGENT:s-specclean -->
+    <!-- Locale mirror of the design-law sweep menu titles -->
+    <string name="nh_clean_menu_settings">Ajustes</string>
+    <string name="nh_clean_menu_tools_settings">Ajustes de herramientas</string>
+    <string name="nh_clean_menu_canusb_settings">Ajustes de CAN-USB</string>
+    <string name="nh_clean_menu_controller">Controlador</string>
+    <string name="nh_clean_menu_floating">Flotante</string>
+    <string name="nh_clean_menu_about">Acerca de</string>
+    <!-- END AGENT:s-specclean -->
 </resources>

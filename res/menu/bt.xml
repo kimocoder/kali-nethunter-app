@@ -2,8 +2,8 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 	<item
         android:id="@+id/setup"
-        android:title="Setup"/>
+        android:title="@string/action_setup"/>
     <item
         android:id="@+id/update"
-        android:title="Update"/>
+        android:title="@string/action_update"/>
 </menu>

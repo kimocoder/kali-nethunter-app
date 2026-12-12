@@ -3516,4 +3516,14 @@
     <string name="nh_host_bt_perm_media_denied">Medienberechtigungen verweigert; Dateibrowsing/Wiedergabe kann fehlschlagen.</string>
     <string name="nh_host_bt_perm_all_files">Erteilen Sie \'Zugriff auf alle Dateien\', um Dateibrowsing von diesem Bildschirm zu aktivieren.</string>
     <!-- END AGENT:x-hostpolish -->
+
+    <!-- AGENT:s-specclean -->
+    <!-- Locale mirror of the design-law sweep menu titles -->
+    <string name="nh_clean_menu_settings">Einstellungen</string>
+    <string name="nh_clean_menu_tools_settings">Werkzeugeinstellungen</string>
+    <string name="nh_clean_menu_canusb_settings">CAN-USB-Einstellungen</string>
+    <string name="nh_clean_menu_controller">Controller</string>
+    <string name="nh_clean_menu_floating">Schwebend</string>
+    <string name="nh_clean_menu_about">Über</string>
+    <!-- END AGENT:s-specclean -->
 </resources>

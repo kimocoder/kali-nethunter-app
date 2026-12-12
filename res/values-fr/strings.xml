@@ -3509,4 +3509,14 @@
     <string name="nh_host_bt_perm_media_denied">Autorisations média refusées ; la navigation et la lecture de fichiers peuvent échouer.</string>
     <string name="nh_host_bt_perm_all_files">Accordez l\'accès « Tous les fichiers » pour activer la navigation de fichiers depuis cet écran.</string>
     <!-- END AGENT:x-hostpolish -->
+
+    <!-- AGENT:s-specclean -->
+    <!-- Locale mirror of the design-law sweep menu titles -->
+    <string name="nh_clean_menu_settings">Paramètres</string>
+    <string name="nh_clean_menu_tools_settings">Paramètres des outils</string>
+    <string name="nh_clean_menu_canusb_settings">Paramètres CAN-USB</string>
+    <string name="nh_clean_menu_controller">Manette</string>
+    <string name="nh_clean_menu_floating">Flottant</string>
+    <string name="nh_clean_menu_about">À propos</string>
+    <!-- END AGENT:s-specclean -->
 </resources>
