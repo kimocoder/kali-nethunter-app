@@ -233,8 +233,8 @@
         <item>HTTPS</item>
         <item>Find port</item>
     </string-array>
-    <string name="mpc_generateSDCARD">Сгенерировать на SD-карту</string>
-    <string name="mpc_generateHTTP">Сгенерировать по HTTP</string>
+    <string name="mpc_generateSDCARD">На SD-карту</string>
+    <string name="mpc_generateHTTP">Через HTTP</string>
 
     <!-- SearchSploit -->
     <string name="searchsploit_searchbar">Поиск эксплойтов</string>
@@ -2841,6 +2841,8 @@
     <string name="nh_set_bootanimation_path_hint">Путь к загрузочной анимации</string>
     <string name="nh_set_make">Собрать загрузочную анимацию</string>
     <string name="nh_set_install">Установить загрузочную анимацию</string>
+    <string name="nh_set_run_make">Создать</string>
+    <string name="nh_set_run_install">Установить</string>
     <string name="nh_set_stop">Остановить</string>
     <string name="nh_set_probe_bootanimation">Поиск штатной загрузочной анимации…</string>
     <string name="nh_set_bootanimation_found">Штатная загрузочная анимация: %1$s</string>

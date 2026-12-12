@@ -233,8 +233,8 @@
         <item>HTTPS</item>
         <item>Find port</item>
     </string-array>
-    <string name="mpc_generateSDCARD">Générer vers la carte SD</string>
-    <string name="mpc_generateHTTP">Générer via HTTP</string>
+    <string name="mpc_generateSDCARD">Vers la SD</string>
+    <string name="mpc_generateHTTP">Via HTTP</string>
 
     <!-- SearchSploit -->
     <string name="searchsploit_searchbar">Rechercher des exploits</string>
@@ -2835,6 +2835,8 @@
     <string name="nh_set_bootanimation_path_hint">Chemin de l\'animation de démarrage</string>
     <string name="nh_set_make">Créer l\'animation de démarrage</string>
     <string name="nh_set_install">Installer l\'animation de démarrage</string>
+    <string name="nh_set_run_make">Créer</string>
+    <string name="nh_set_run_install">Installer</string>
     <string name="nh_set_stop">Arrêter</string>
     <string name="nh_set_probe_bootanimation">Recherche de l\'animation de démarrage d\'origine…</string>
     <string name="nh_set_bootanimation_found">Animation d\'origine : %1$s</string>
