@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dropdown row for the nh_btcw styled spinners: 48dp targets, body text. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:ellipsize="end"
+    android:gravity="center_vertical"
+    android:maxLines="1"
+    android:minHeight="@dimen/system_touch_target"
+    android:paddingEnd="@dimen/system_space_md"
+    android:paddingStart="@dimen/system_space_md"
+    android:textAppearance="@style/Tech.Text.Body"
+    android:textColor="@color/md_theme_dark_onSurface" />

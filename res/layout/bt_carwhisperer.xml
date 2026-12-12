@@ -1,273 +1,411 @@
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="fill_parent"
-    android:layout_height="wrap_content">
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Carwhisperer tab, issue #415 restyle: status card + form sections in a
+     scroller, pinned console + sticky run bar below. Launch/Inject still open
+     the NetHunter terminal; espeak output lands in the console. Watch builds
+     adapt through the Tech components themselves (no layout-watch twin). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/system_bg"
+    android:orientation="vertical">
 
-    <LinearLayout
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingLeft="16dp"
-        android:paddingRight="16dp"
-        android:orientation="vertical"
-        android:focusableInTouchMode="true">
-
-        <TextView
-            android:id="@+id/carwhisp_desc"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/bt_carwhisperer"
-            android:layout_gravity="center_horizontal|center"
-            android:gravity="center"
-            android:padding="4dp" />
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
-        android:orientation="horizontal">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Bluetooth interface"
-            android:padding="4dp"
-            android:textAppearance="?android:attr/textAppearanceMedium" />
-
-        <EditText
-            android:id="@+id/hci_interface"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:autofillHints="none"
-            android:inputType="text"
-            android:text="hci0" />
-    </LinearLayout>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/set_target"
-            android:layout_width="fill_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:text="Use selected target"
-            android:textColor="#ffffffff" />
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
-        android:orientation="horizontal">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Address"
-            android:padding="4dp"
-            android:textAppearance="?android:attr/textAppearanceMedium" />
-
-        <EditText
-            android:id="@+id/hci_address"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="00:11:22:33:44:55" />
-    </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:orientation="horizontal">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Channel"
-                android:padding="4dp"
-                android:textAppearance="?android:attr/textAppearanceMedium" />
-
-            <EditText
-                android:id="@+id/hci_channel"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="left"
-                android:layout_marginStart="10dp"
-                android:text="2"
-                android:inputType="number" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:orientation="horizontal">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Mode"
-            android:padding="4dp"
-            android:textAppearance="?android:attr/textAppearanceMedium" />
-
-        <Spinner
-            android:id="@+id/cwmode"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:prompt="@string/payload_select" />
-        </LinearLayout>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Save recorded sound to /sdcard/"
-            android:padding="4dp" />
-
-        <EditText
-            android:id="@+id/listenfilename"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:autofillHints="none"
-            android:ems="10"
-            android:inputType="text"
-            android:text="record.wav" />
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:scrollbars="vertical">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:layout_marginTop="10dp">
+            android:paddingBottom="@dimen/system_space_xl"
+            android:paddingEnd="@dimen/system_screen_pad"
+            android:paddingStart="@dimen/system_screen_pad"
+            android:paddingTop="@dimen/system_space_sm">
 
-            <!-- Divider line -->
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="#888888"
-                android:layout_marginBottom="8dp" />
-
-            <TextView
+            <com.google.android.material.textview.MaterialTextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Custom Text-To-Speech :"
-                android:padding="4dp" />
+                android:paddingBottom="@dimen/system_space_sm"
+                android:text="@string/bt_carwhisperer"
+                android:textAppearance="@style/Tech.Text.Body" />
 
-            <LinearLayout
-                android:id="@+id/tts_settings_layout"
+            <!-- Status card: playback and TTS rows read real state -->
+            <com.offsec.nethunter.components.TechCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:layout_marginTop="16dp"
-                android:gravity="center"
-                android:weightSum="2">
+                app:techTitle="@string/nh_btcw_cw_section_status">
 
-                <Spinner
-                    android:id="@+id/tts_voice_spinner"
-                    android:layout_width="0dp"
+                <com.offsec.nethunter.components.TechStatusRow
+                    android:id="@+id/cw_playback_status"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:entries="@array/tts_voices"
-                    android:layout_marginEnd="8dp" />
+                    android:text="@string/nh_btcw_cw_status_playback" />
 
-                <Spinner
-                    android:id="@+id/tts_speed_spinner"
-                    android:layout_width="0dp"
+                <com.offsec.nethunter.components.TechStatusRow
+                    android:id="@+id/cw_tts_status"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:entries="@array/tts_speeds"
-                    android:layout_marginStart="8dp" />
-            </LinearLayout>      
+                    android:text="@string/nh_btcw_cw_status_tts" />
+            </com.offsec.nethunter.components.TechCardView>
 
-            <!-- TTS Message Dropdown -->
-            <Spinner
-                android:layout_marginTop="10dp"
-                android:id="@+id/tts_message_dropdown"
+            <!-- Target -->
+            <com.offsec.nethunter.components.TechFormSection
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:entries="@array/tts_phrases" />
-        </LinearLayout>
+                android:layout_marginTop="@dimen/system_space_md"
+                app:techTitle="@string/nh_btcw_cw_section_target">
 
-        <!-- TTS Custom Message Input Field -->
-        <EditText
-            android:id="@+id/tts_input"
-            android:hint="Enter text to convert to speech"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/cw_interface_layout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/nh_btcw_iface_label"
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintTextAppearance="@style/Tech.Text.Label"
+                    app:hintTextColor="@color/system_tab_text">
 
-        <Button
-            android:id="@+id/generate_tts"
-            android:text="Generate TTS"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />       
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/cw_interface"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="text"
+                        android:text="@string/nh_btcw_iface_hint" />
+                </com.google.android.material.textfield.TextInputLayout>
 
-        <!-- Divider line -->
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="#888888"
-            android:layout_marginBottom="8dp" />
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/cw_address_layout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/nh_btcw_cw_address_label"
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintTextAppearance="@style/Tech.Text.Label"
+                    app:hintTextColor="@color/system_tab_text">
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Sound file to inject"
-            android:padding="4dp" />
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/cw_address"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/nh_btcw_cw_address_hint"
+                        android:inputType="text" />
+                </com.google.android.material.textfield.TextInputLayout>
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:orientation="horizontal">
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/cw_use_target"
+                    style="@style/Tech.Button.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/system_touch_target"
+                    android:text="@string/nh_btcw_cw_use_target" />
 
-            <EditText
-                android:id="@+id/injectfilename"
-                android:layout_width="fill_parent"
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/cw_channel_layout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/nh_btcw_cw_channel_label"
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintTextAppearance="@style/Tech.Text.Label"
+                    app:hintTextColor="@color/system_tab_text">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/cw_channel"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="number"
+                        android:text="@string/nh_btcw_cw_channel_default" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:labelFor="@+id/cw_mode"
+                        android:paddingBottom="@dimen/system_space_xs"
+                        android:text="@string/nh_btcw_cw_mode_label"
+                        android:textAppearance="@style/Tech.Text.Label" />
+
+                    <Spinner
+                        android:id="@+id/cw_mode"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/nh_btcw_bg_spinner"
+                        android:minHeight="@dimen/system_touch_target"
+                        android:paddingEnd="@dimen/system_space_sm"
+                        android:paddingStart="@dimen/system_space_md"
+                        android:prompt="@string/nh_btcw_cw_mode_label" />
+                </LinearLayout>
+            </com.offsec.nethunter.components.TechFormSection>
+
+            <!-- Listen (visible in Listen mode) -->
+            <com.offsec.nethunter.components.TechFormSection
+                android:id="@+id/cw_listen_section"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:autofillHints="none"
-                android:inputType="text"
-                android:text="/root/carwhisperer/message.wav" />
+                android:layout_marginTop="@dimen/system_space_md"
+                app:techTitle="@string/nh_btcw_cw_section_listen">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/injectfilebrowse"
-                android:layout_width="fill_parent"
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/cw_listen_layout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/nh_btcw_cw_listen_file_label"
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:helperText="@string/nh_btcw_cw_listen_file_helper"
+                    app:hintTextAppearance="@style/Tech.Text.Label"
+                    app:hintTextColor="@color/system_tab_text">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/cw_listen_file"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="text"
+                        android:text="@string/nh_btcw_cw_listen_file_default" />
+                </com.google.android.material.textfield.TextInputLayout>
+            </com.offsec.nethunter.components.TechFormSection>
+
+            <!-- Inject (visible in Inject mode) -->
+            <com.offsec.nethunter.components.TechFormSection
+                android:id="@+id/cw_inject_section"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="5"
-                android:text="..."
-                android:textColor="#ffffffff" />
-        </LinearLayout>
+                android:layout_marginTop="@dimen/system_space_md"
+                android:visibility="gone"
+                app:techTitle="@string/nh_btcw_cw_section_inject">
 
-    <LinearLayout
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/cw_inject_layout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/nh_btcw_cw_inject_file_label"
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintTextAppearance="@style/Tech.Text.Label"
+                    app:hintTextColor="@color/system_tab_text">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/cw_inject_file"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="text"
+                        android:text="@string/nh_btcw_cw_inject_file_default" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/cw_inject_browse"
+                    style="@style/Tech.Button.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/system_touch_target"
+                    android:text="@string/nh_btcw_cw_browse" />
+            </com.offsec.nethunter.components.TechFormSection>
+
+            <!-- Playback: raw AudioTrack streaming of the recorded/inject file -->
+            <com.offsec.nethunter.components.TechFormSection
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/system_space_md"
+                app:techTitle="@string/nh_btcw_cw_section_playback">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <ImageButton
+                        android:id="@+id/cw_play"
+                        android:layout_width="@dimen/system_touch_target"
+                        android:layout_height="@dimen/system_touch_target"
+                        android:background="@drawable/ripple_tech"
+                        android:contentDescription="@string/nh_btcw_cw_play_desc"
+                        android:scaleType="center"
+                        android:src="@drawable/ic_action_play"
+                        android:tint="@color/system_accent" />
+
+                    <ImageButton
+                        android:id="@+id/cw_stop"
+                        android:layout_width="@dimen/system_touch_target"
+                        android:layout_height="@dimen/system_touch_target"
+                        android:layout_marginStart="@dimen/system_space_lg"
+                        android:background="@drawable/ripple_tech"
+                        android:contentDescription="@string/nh_btcw_cw_stop_desc"
+                        android:enabled="false"
+                        android:scaleType="center"
+                        android:src="@drawable/ic_action_stop"
+                        android:tint="@color/system_accent" />
+                </LinearLayout>
+            </com.offsec.nethunter.components.TechFormSection>
+
+            <!-- Text-to-speech -->
+            <com.offsec.nethunter.components.TechFormSection
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/system_space_md"
+                app:techTitle="@string/nh_btcw_cw_section_tts">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:labelFor="@+id/cw_tts_voice"
+                        android:paddingBottom="@dimen/system_space_xs"
+                        android:text="@string/nh_btcw_cw_tts_voice_label"
+                        android:textAppearance="@style/Tech.Text.Label" />
+
+                    <Spinner
+                        android:id="@+id/cw_tts_voice"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/nh_btcw_bg_spinner"
+                        android:minHeight="@dimen/system_touch_target"
+                        android:paddingEnd="@dimen/system_space_sm"
+                        android:paddingStart="@dimen/system_space_md"
+                        android:prompt="@string/nh_btcw_cw_tts_voice_label" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:labelFor="@+id/cw_tts_speed"
+                        android:paddingBottom="@dimen/system_space_xs"
+                        android:text="@string/nh_btcw_cw_tts_speed_label"
+                        android:textAppearance="@style/Tech.Text.Label" />
+
+                    <Spinner
+                        android:id="@+id/cw_tts_speed"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/nh_btcw_bg_spinner"
+                        android:minHeight="@dimen/system_touch_target"
+                        android:paddingEnd="@dimen/system_space_sm"
+                        android:paddingStart="@dimen/system_space_md"
+                        android:prompt="@string/nh_btcw_cw_tts_speed_label" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:labelFor="@+id/cw_tts_message"
+                        android:paddingBottom="@dimen/system_space_xs"
+                        android:text="@string/nh_btcw_cw_tts_message_label"
+                        android:textAppearance="@style/Tech.Text.Label" />
+
+                    <Spinner
+                        android:id="@+id/cw_tts_message"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/nh_btcw_bg_spinner"
+                        android:minHeight="@dimen/system_touch_target"
+                        android:paddingEnd="@dimen/system_space_sm"
+                        android:paddingStart="@dimen/system_space_md"
+                        android:prompt="@string/nh_btcw_cw_tts_message_label" />
+                </LinearLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/cw_tts_input_layout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/nh_btcw_cw_tts_custom_hint"
+                    android:visibility="gone"
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintTextAppearance="@style/Tech.Text.Label"
+                    app:hintTextColor="@color/system_tab_text">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/cw_tts_input"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="text" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/cw_generate"
+                    style="@style/Tech.Button.Primary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/system_touch_target"
+                    android:text="@string/nh_btcw_cw_generate" />
+            </com.offsec.nethunter.components.TechFormSection>
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Pinned console + empty state, above the run bar -->
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
-        android:orientation="horizontal">
+        android:layout_marginEnd="@dimen/system_screen_pad"
+        android:layout_marginStart="@dimen/system_screen_pad"
+        android:layout_marginTop="@dimen/system_space_sm">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/start_cw"
-            android:layout_width="fill_parent"
+        <com.offsec.nethunter.components.TechConsoleView
+            android:id="@+id/cw_console"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="3"
-            android:text="Launch"
-            android:textColor="#ffffffff" />
+            android:maxHeight="@dimen/nh_btcw_console_max_height"
+            android:minHeight="@dimen/system_touch_target"
+            android:visibility="gone" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/stop_cw"
-            android:layout_width="fill_parent"
+        <com.offsec.nethunter.components.TechEmptyView
+            android:id="@+id/cw_console_empty"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="3"
-            android:text="Kill"
-            android:textColor="#ffffffff" />
+            android:text="@string/nh_btcw_console_empty_title"
+            app:techTone="empty" />
+    </FrameLayout>
 
-        <ImageButton
-            android:id="@+id/play_audio"
-            android:layout_width="fill_parent"
-            android:layout_height="fill_parent"
-            android:layout_weight="4"
-            android:contentDescription="none"
-            android:src="@drawable/ic_action_play" />
-
-        <ImageButton
-            android:id="@+id/stop_audio"
-            android:layout_width="fill_parent"
-            android:layout_height="fill_parent"
-            android:layout_weight="4"
-            android:contentDescription="none"
-            android:src="@drawable/ic_action_stop" />
-    </LinearLayout>
-    </LinearLayout>
-</ScrollView>
+    <com.offsec.nethunter.components.TechRunBar
+        android:id="@+id/cw_runbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:techRunLabel="@string/nh_btcw_cw_launch"
+        app:techSecondaryLabel="@string/nh_btcw_cw_kill" />
+</LinearLayout>

@@ -36,4 +36,10 @@
     <!-- Component gallery demo console height -->
     <dimen name="nh_ui_gallery_console_height">220dp</dimen>
     <!-- END AGENT:foundation-components -->
+
+    <!-- AGENT:s-bt-cw -->
+    <!-- BT Carwhisperer / BadBT tabs: pinned console grows to this on phones;
+         TechConsoleView caps itself on the round screen regardless. -->
+    <dimen name="nh_btcw_console_max_height">220dp</dimen>
+    <!-- END AGENT:s-bt-cw -->
 </resources>
