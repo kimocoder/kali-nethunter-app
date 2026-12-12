@@ -79,12 +79,10 @@ public class CarsenalSimFragment extends CarsenalShared {
     private TechStatus statusTone = TechStatus.UNKNOWN;
     private boolean icsimSessionLoaded;   // noVNC URLs live in the panes
     private boolean udsimSessionLoaded;
-    private volatile boolean webViewsReleased;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         binding = CarsenalSimBinding.inflate(inflater, container, false);
-        webViewsReleased = false;
         RootCommand.init(requireContext());
 
         // Device interface spinner + refresh (shared util keeps the ids load-bearing)
@@ -150,7 +148,6 @@ public class CarsenalSimFragment extends CarsenalShared {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        webViewsReleased = true;
         icsimSessionLoaded = false;
         udsimSessionLoaded = false;
         try {
@@ -348,7 +345,6 @@ public class CarsenalSimFragment extends CarsenalShared {
         boolean udsim = false;
         long waitMs = FIRST_WAIT_MS;
         for (int attempt = 0; attempt < WAIT_ATTEMPTS; attempt++) {
-            if (webViewsReleased) return;
             if (!icsim) icsim = ServiceProbe.probe(icsimCheck()).isOn();
             if (!udsim) udsim = ServiceProbe.probe(udsimCheck()).isOn();
             if (icsim && udsim) break;
@@ -357,8 +353,9 @@ public class CarsenalSimFragment extends CarsenalShared {
         }
         final boolean icsimUp = icsim;
         final boolean udsimUp = udsim;
+        // runs even when the view is away (terminal swap): the state transition
+        // must always finish; every UI write below is binding-guarded
         mainHandler.post(() -> {
-            if (webViewsReleased) return;
             busy = false;
             busyText = null;
             if (icsimUp) loadIcsimSession();
@@ -376,7 +373,6 @@ public class CarsenalSimFragment extends CarsenalShared {
         boolean down = false;
         long waitMs = FIRST_WAIT_MS;
         for (int attempt = 0; attempt < WAIT_ATTEMPTS; attempt++) {
-            if (webViewsReleased) return;
             boolean anyUp = ServiceProbe.probe(icsimCheck()).isOn()
                     || ServiceProbe.probe(udsimCheck()).isOn();
             if (!anyUp) {
@@ -388,7 +384,6 @@ public class CarsenalSimFragment extends CarsenalShared {
         }
         final boolean stopped = down;
         mainHandler.post(() -> {
-            if (webViewsReleased) return;
             busy = false;
             busyText = null;
             if (stopped) {

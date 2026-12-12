@@ -230,6 +230,12 @@ public class CarsenalMsfFragment extends CarsenalShared {
                 selected_module = null;
             }
         });
+
+        // the listener misses the programmatic restore above; adopt it now
+        int restoredPos = binding.msfModulesSpinner.getSelectedItemPosition();
+        if (restoredPos > 0 && restoredPos < entries.size()) {
+            selected_module = entries.get(restoredPos);
+        }
     }
 
     /** Prompt-only adapter used while loading and after a failed listing. */

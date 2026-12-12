@@ -152,32 +152,24 @@
                         android:spinnerMode="dropdown" />
                 </com.google.android.material.card.MaterialCardView>
 
-                <LinearLayout
+                <!-- stacked: horizontal button rows do not survive the round screen -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/info_module"
+                    style="@style/Tech.Button.Outlined"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/system_space_sm"
-                    android:baselineAligned="false"
-                    android:orientation="horizontal">
+                    android:minHeight="@dimen/system_touch_target"
+                    android:text="@string/nh_cansim_msf_info" />
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/info_module"
-                        style="@style/Tech.Button.Outlined"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:minHeight="@dimen/system_touch_target"
-                        android:text="@string/nh_cansim_msf_info" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/set_module"
-                        style="@style/Tech.Button.Outlined"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/system_space_sm"
-                        android:layout_weight="1"
-                        android:minHeight="@dimen/system_touch_target"
-                        android:text="@string/nh_cansim_msf_set" />
-                </LinearLayout>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/set_module"
+                    style="@style/Tech.Button.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/system_space_sm"
+                    android:minHeight="@dimen/system_touch_target"
+                    android:text="@string/nh_cansim_msf_set" />
             </com.offsec.nethunter.components.TechCardView>
 
             <!-- Generated per-module option fields land between the empty state
@@ -200,6 +192,7 @@
                     android:id="@+id/module_info_text"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:accessibilityLiveRegion="polite"
                     android:textAppearance="@style/Tech.Text.Mono"
                     android:textIsSelectable="true"
                     android:visibility="gone" />
