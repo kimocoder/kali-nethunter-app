@@ -55,17 +55,20 @@ public class NFCFragment extends Fragment {
         pager.setAdapter(new NFCPagerAdapter(this));
 
         TabLayout tabs = root.findViewById(R.id.nfcTabs);
-        new TabLayoutMediator(tabs, pager, (tab, pos) -> {
-            switch (pos) {
-                case 0: tab.setText("Main"); break;
-                case 1: tab.setText("Read / Write"); break;
-                case 2: tab.setText("Block Editor"); break;
-                case 3: tab.setText("Dump Viewer"); break;
-                case 4: tab.setText("Advanced"); break;
-            }
-        }).attach();
+        new TabLayoutMediator(tabs, pager, (tab, pos) ->
+                tab.setText(tabTitle(pos))).attach();
 
         return root;
+    }
+
+    private static int tabTitle(int pos) {
+        switch (pos) {
+            case 0: return R.string.nh_host_nfc_tab_main;
+            case 1: return R.string.nh_host_nfc_tab_read_write;
+            case 2: return R.string.nh_host_nfc_tab_block_editor;
+            case 3: return R.string.nh_host_nfc_tab_dump_viewer;
+            default: return R.string.nh_host_nfc_tab_advanced;
+        }
     }
 
     /* ========================================================= */
@@ -111,18 +114,9 @@ public class NFCFragment extends Fragment {
     /* ===================== */
     private void showInstallToolsDialog() {
         new MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Install NFC Tools")
-                .setMessage(
-                        "This will install the following tools inside Kali NetHunter:\n\n" +
-                                "• libnfc-bin\n" +
-                                "• mfoc\n" +
-                                "• mfcuk\n" +
-                                "• libfreefare\n" +
-                                "• pcscd / pcsc-tools\n" +
-                                "• proxmark3\n\n" +
-                                "Proceed?"
-                )
-                .setPositiveButton("Install", (d, w) ->
+                .setTitle(R.string.nh_nfc_install_title)
+                .setMessage(R.string.nh_host_nfc_install_confirm)
+                .setPositiveButton(R.string.nh_nfc_install_action, (d, w) ->
                         startActivity(
                                 Bridge.createExecuteIntent(
                                         "/data/data/com.offsec.nhterm/files/usr/bin/kali",
@@ -130,30 +124,15 @@ public class NFCFragment extends Fragment {
                                 )
                         )
                 )
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(R.string.cancel, null)
                 .show();
     }
 
     private void showNfcInfoDialog() {
         new MaterialAlertDialogBuilder(requireContext())
-                .setTitle("NFC Arsenal Info")
-                .setMessage(
-                        "NFC Arsenal — NetHunter\n\n" +
-                                "Onboard NFC:\n" +
-                                "• Android tag discovery\n" +
-                                "• NDEF read/write\n" +
-                                "• MIFARE Classic access when supported by the device\n\n" +
-                                "External NFC:\n" +
-                                "• libnfc scan/dump workflows\n" +
-                                "• Proxmark3 UID spoofing and RF replay\n" +
-                                "• Relay workflows with multiple readers\n\n" +
-                                "Supported adapters:\n" +
-                                "• Proxmark3\n" +
-                                "• PN532 / PN53x\n" +
-                                "• ACR122U / ACS CCID\n" +
-                                "• libnfc-compatible USB readers"
-                )
-                .setPositiveButton("OK", null)
+                .setTitle(R.string.nh_nfc_info_title)
+                .setMessage(R.string.nh_nfc_info_message)
+                .setPositiveButton(R.string.nh_nfc_ok, null)
                 .show();
     }
 

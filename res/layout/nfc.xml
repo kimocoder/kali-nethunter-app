@@ -10,9 +10,9 @@
         android:id="@+id/nfcTabs"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:tabIndicatorColor="@color/colorAccent"
-        app:tabSelectedTextColor="@color/colorAccent"
-        app:tabTextColor="@android:color/darker_gray"/>
+        app:tabTextColor="@color/system_tab_text"
+        app:tabSelectedTextColor="@color/system_accent"
+        app:tabIndicatorColor="@color/system_accent"/>
 
     <androidx.viewpager2.widget.ViewPager2
         android:id="@+id/nfcPager"

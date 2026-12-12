@@ -138,7 +138,7 @@ public class NFCReadWriteFragment extends Fragment {
             binding.rwRowOnboard.setStatus(TechStatus.OFF, getString(R.string.nh_nfc_word_absent));
         }
         if (cap.externalAvailable) {
-            binding.rwRowExternal.setStatus(TechStatus.ON, cap.adapterLabel());
+            binding.rwRowExternal.setStatus(TechStatus.ON, cap.adapterLabel(requireContext()));
         } else {
             binding.rwRowExternal.setStatus(TechStatus.OFF);
         }
@@ -156,7 +156,7 @@ public class NFCReadWriteFragment extends Fragment {
         if (!cap.externalAvailable) {
             binding.externalReaderStatus.setText(R.string.nh_nfc_rw_no_external);
         } else {
-            binding.externalReaderStatus.setText(cap.describeExternal());
+            binding.externalReaderStatus.setText(cap.describeExternal(requireContext()));
 
             boolean canScan = cap.adapter == NfcCapabilityEngine.ExternalAdapter.PROXMARK3
                     ? cap.proxmarkInstalled
