@@ -3423,5 +3423,15 @@
     <string name="nh_host_nfc_ext_label_kali_tools">"Kali Tools     : "</string>
     <string name="nh_host_nfc_ext_tools_not_installed">not installed</string>
     <string name="nh_host_nfc_install_confirm">This will install the following tools inside Kali NetHunter:\n\n• libnfc-bin\n• mfoc\n• mfcuk\n• libfreefare\n• pcscd / pcsc-tools\n• proxmark3\n\nProceed?</string>
+    <string name="nh_host_bt_tab_main">Main Page</string>
+    <string name="nh_host_bt_tab_tools">Tools</string>
+    <string name="nh_host_bt_tab_spoof">Spoof</string>
+    <string name="nh_host_bt_tab_carwhisperer">Carwhisperer</string>
+    <string name="nh_host_bt_tab_badbt">Bad Bluetooth</string>
+    <string name="nh_host_bt_perm_connect_granted">Bluetooth connect permission granted</string>
+    <string name="nh_host_bt_perm_connect_denied">Bluetooth connect permission denied</string>
+    <string name="nh_host_bt_perm_bt_denied">Bluetooth permissions denied; some features may be limited.</string>
+    <string name="nh_host_bt_perm_media_denied">Media permissions denied; file browsing/playback may fail.</string>
+    <string name="nh_host_bt_perm_all_files">Grant \'All files access\' to enable file browsing from this screen.</string>
     <!-- END AGENT:x-hostpolish -->
 </resources>

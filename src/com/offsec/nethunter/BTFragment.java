@@ -54,20 +54,22 @@ public class BTFragment extends BTShared {
             }
         });
         TabLayout tabLayout = rootView.findViewById(R.id.tabLayoutBt);
-        new TabLayoutMediator(tabLayout, mViewPager, (tab, position) -> {
-            switch (position) {
-                case 0: tab.setText("Main Page"); break;
-                case 1: tab.setText("Tools"); break;
-                case 2: tab.setText("Spoof"); break;
-                case 3: tab.setText("Carwhisperer"); break;
-                case 4: tab.setText("Bad Bluetooth"); break;
-                default: tab.setText("");
-            }
-        }).attach();
+        new TabLayoutMediator(tabLayout, mViewPager, (tab, position) ->
+                tab.setText(tabTitle(position))).attach();
         if (activity != null) {
             sharedpreferences = activity.getSharedPreferences("com.offsec.nethunter", Context.MODE_PRIVATE);
         }
         return rootView;
+    }
+
+    private static int tabTitle(int position) {
+        switch (position) {
+            case 0: return R.string.nh_host_bt_tab_main;
+            case 1: return R.string.nh_host_bt_tab_tools;
+            case 2: return R.string.nh_host_bt_tab_spoof;
+            case 3: return R.string.nh_host_bt_tab_carwhisperer;
+            default: return R.string.nh_host_bt_tab_badbt;
+        }
     }
 
     @Override

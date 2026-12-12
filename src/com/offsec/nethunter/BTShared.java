@@ -35,9 +35,9 @@ class BTShared extends Fragment {
     private final ActivityResultLauncher<String> btConnectPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
                 if (isGranted) {
-                    Toast.makeText(requireActivity().getApplicationContext(), "Bluetooth connect permission granted", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(requireActivity().getApplicationContext(), getString(R.string.nh_host_bt_perm_connect_granted), Toast.LENGTH_SHORT).show();
                 } else {
-                    Toast.makeText(requireActivity().getApplicationContext(), "Bluetooth connect permission denied", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(requireActivity().getApplicationContext(), getString(R.string.nh_host_bt_perm_connect_denied), Toast.LENGTH_SHORT).show();
                 }
             });
 
@@ -60,10 +60,10 @@ class BTShared extends Fragment {
                     mediaDenied = (read != null && !read);
                 }
                 if (btDenied) {
-                    Toast.makeText(requireContext(), "Bluetooth permissions denied; some features may be limited.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(requireContext(), getString(R.string.nh_host_bt_perm_bt_denied), Toast.LENGTH_SHORT).show();
                 }
                 if (mediaDenied) {
-                    Toast.makeText(requireContext(), "Media permissions denied; file browsing/playback may fail.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(requireContext(), getString(R.string.nh_host_bt_perm_media_denied), Toast.LENGTH_SHORT).show();
                 }
             });
 
@@ -97,7 +97,7 @@ class BTShared extends Fragment {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             try {
                 if (!Environment.isExternalStorageManager()) {
-                    Toast.makeText(requireContext(), "Grant 'All files access' to enable file browsing from this screen.", Toast.LENGTH_LONG).show();
+                    Toast.makeText(requireContext(), getString(R.string.nh_host_bt_perm_all_files), Toast.LENGTH_LONG).show();
                     Intent intent = new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION);
                     intent.setData(Uri.parse("package:" + requireContext().getPackageName()));
                     startActivity(intent);
