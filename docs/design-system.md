@@ -1,13 +1,12 @@
 # Design system (Hi-Tech)
 
-The contributor guide to the app's design system: tokens, text, components,
-and the command layer that feeds them. The full law is `SPEC/STYLE.md`
-(phone) and `SPEC/WATCH.md` (round screens); this file is the working digest.
-When the two disagree, the spec wins — file an issue, don't fork a third
-system. The component gallery (drawer → **Component gallery**) shows all of
-it live; hold your work against it.
+The contributor digest of the app's design law: tokens, text, components,
+and the command layer that feeds them. Full law: `SPEC/STYLE.md` (phone) and
+`SPEC/WATCH.md` (round screens). When this file and the spec disagree, the
+spec wins — file an issue, don't fork a third system. The component gallery
+(drawer → **Component gallery**) shows everything live.
 
-Three sentences of law before anything else:
+The law in three sentences:
 
 - **One accent.** `system_accent` (Kali cyan) for interactive, selection,
   emphasis. Status colors are not accents; accents are not status colors.
@@ -39,26 +38,23 @@ itself — you never hardcode a hex in a layout to "fix" a theme.
 | `system_accent_tint` | 20% cyan | 20% teal | checked-chip fill (`res/color/tech_chip_bg`) |
 | `system_status_on/off/running/error` | #53B96A / #6B7A85 / #FFB74D / #E57373 | same | status rows, nothing else |
 
-Dark is the default look. The canvas gradient is `bg_tech_gradient`
-(`system_bg` → `system_bg_gradient_center` → `md_theme_dark_surfaceVariant`);
-screens may use `system_bg` flat instead. Status colors are identical in
-both modes — status means the same thing day and night.
-
-Naming is law: `system_*`, `Tech.*`, `hightech_card`, `md_theme_dark_*`. No
-parallel `nh_color_` universe. The legacy `settings_accent_color` and the
-per-screen oranges/purples/greens are gone (`tools/deadres_prune.py`
-removed them); meet one in an old branch, migrate it to `system_accent`.
+Dark is the default look; the canvas gradient is `bg_tech_gradient`
+(`system_bg` → `system_bg_gradient_center` → `md_theme_dark_surfaceVariant`),
+or `system_bg` flat. Naming is law: `system_*`, `Tech.*`, `hightech_card`,
+`md_theme_dark_*` — no parallel `nh_color_` universe. The legacy
+`settings_accent_color` and the per-screen oranges/purples/greens are gone;
+meet one in an old branch, migrate it to `system_accent`.
 
 **Adding a token correctly:**
 
 1. Define it in `res/values/colors.xml` with the **light** value.
 2. Define the same name in `res/values-night/colors.xml` with the dark value
-   — unless it is genuinely mode-blind like the status colors, in which case
-   no night entry, and a comment saying so.
+   — unless it is genuinely mode-blind like the status colors (same meaning
+   day and night), in which case no night entry, and a comment saying so.
 3. Reference it as `@color/<name>`; never paste the hex.
-4. If it's a status color it starts with `system_status_` and will never be
-   an accent; if it's interactive it's `system_accent` — you probably don't
-   need a new token at all.
+4. Status colors start with `system_status_` and are never accents;
+   interactive things are `system_accent` — you probably don't need a new
+   token at all.
 
 Dimens follow the same discipline (`res/values/dimens.xml`):
 `system_space_xs/sm/md/lg/xl` (4/8/12/16/24dp), `system_radius_card` 12dp,
@@ -77,23 +73,20 @@ Dimens follow the same discipline (`res/values/dimens.xml`):
 | `Tech.Text.Title` | 17sp med | onSurface | titles |
 | `Tech.Text.Headline` / `.Display` | 22 / 28sp | onSurface | big text, rarely |
 
-Section headers are `view_tech_section_header`: 18sp bold `system_accent`,
-marked as an accessibility heading. `TechCardView`/`TechFormSection` add
-them via `app:techTitle`, so you rarely touch that layout directly.
+Section headers are `view_tech_section_header` (18sp bold `system_accent`,
+accessibility heading), added by `TechCardView`/`TechFormSection` via
+`app:techTitle` — you rarely touch that layout directly.
 
 **When monospace:** if the string would survive being pasted into a shell —
 output, paths, addresses, interface names, the word in a status chip — it's
-`Tech.Text.Mono`. Human sentences get `Body`. Picker values that map to
+`Tech.Text.Mono`. Human sentences get `Body`; picker values that map to
 command tokens (see Localization) are machine text even though humans read
-them.
-
-Buttons: `Tech.Button.Primary` (card-button fill, accent text/icons, sharp
-corners, 1dp hairline stroke), `Tech.Button.Outlined` (accent stroke + text),
-`Tech.Button.Danger` (error red text + stroke, same shape), each with a
-`.Compact` variant for dense rows. Pickers use `Tech.Chip.Filter` chips in
-single-selection groups; switch/checkbox chrome comes from the
-`res/color/tech_switch_*` and `tech_chip_*` selectors (accent when checked,
-hairline gray when not).
+them. Buttons: `Tech.Button.Primary` (card-button fill, accent text/icons,
+sharp corners, 1dp hairline stroke), `.Outlined` (accent stroke + text),
+`.Danger` (error red, same shape), each with a `.Compact` variant. Pickers
+use `Tech.Chip.Filter` chips in single-selection groups; switch/checkbox
+chrome comes from the `res/color/tech_switch_*` and `tech_chip_*` selectors
+(accent when checked, hairline gray when not).
 
 ## Components
 
@@ -111,32 +104,25 @@ works. Java only. Snippets omit the usual `match_parent`/`wrap_content`.
 </TechCardView>
 ```
 
-```java
-setTitle(CharSequence)   // null removes the header
-setAccent(boolean)       // 2dp accent-stroke variant
-getTitleView()           // null when built without techTitle
-```
+API: `setTitle(CharSequence)` (null removes) · `setAccent(boolean)` (2dp
+accent-stroke variant) · `getTitleView()` (null without `techTitle`).
 
-Use for grouped content on every screen. Padding defaults to 12dp (an
-explicit `android:padding` on the tag wins). `app:techAccent` marks the ONE
-emphasized section per screen; everywhere else stays plain hairline. Don't
-use it as a form — that's `TechFormSection`.
+Use for grouped content on every screen; padding defaults to 12dp (explicit
+`android:padding` on the tag wins). `app:techAccent` marks the ONE
+emphasized section per screen; everywhere else stays plain hairline. Not a
+form — that's `TechFormSection`.
 
 ### TechToggleRow
 
 ```xml
 <TechToggleRow
-    android:id="@+id/row_ssh"
     android:text="@string/ssh_service"
     app:techDescription="@string/ssh_detail" />   <!-- optional second line -->
 ```
 
-```java
-setOnCheckedChangeListener(TechToggleRow.OnCheckedChangeListener)
-setChecked(boolean)          // user-style: fires the listener
-setCheckedQuietly(boolean)   // probe-style: silent state sync
-isChecked()  setLabel(...)  setDescription(...)
-```
+API: `setOnCheckedChangeListener(...)` · `setChecked(boolean)` (user-style,
+fires the listener) · `setCheckedQuietly(boolean)` (probe-style, silent) ·
+`isChecked()` · `setLabel(...)` / `setDescription(...)`.
 
 Use for service and settings rows; the whole row is a 48dp target (label
 taps toggle too). When a probe reports real state call `setCheckedQuietly`,
@@ -146,23 +132,18 @@ Not a form checkbox — that's `TechListDialogs`' checkbox field.
 ### TechStatusRow
 
 ```xml
-<TechStatusRow
-    android:id="@+id/status_ssh"
-    android:text="@string/ssh" />
+<TechStatusRow android:text="@string/ssh" />
 ```
 
-```java
-setStatus(TechStatus)                  // ON/OFF/RUNNING/ERROR/UNKNOWN
-setStatus(TechStatus, String word)     // custom word, standard color
-setLabel(CharSequence)
-```
+API: `setStatus(TechStatus)` (ON/OFF/RUNNING/ERROR/UNKNOWN) ·
+`setStatus(TechStatus, customWord)` · `setLabel(...)`.
 
 Use to display measured state: dot + monospace word tinted by
 `system_status_*`, one TalkBack focus ("SSH: running"), polite live region
-so background probes announce themselves. Never feed it anything but a
-probe result or command outcome — and never use it as an action.
-`TechStatus.UNKNOWN` renders in `system_tab_text` (no unknown token, by
-design); map from the command layer's `ServiceStatus`.
+so background probes announce themselves. Never feed it anything but a probe
+result or command outcome, and never use it as an action. `UNKNOWN` renders
+in `system_tab_text` (no unknown token, by design); map from the command
+layer's `ServiceStatus`.
 
 ### TechFormSection
 
@@ -184,42 +165,34 @@ LinearLayout; this is that.
 
 ```xml
 <TechConsoleView
-    android:id="@+id/console"
     android:layout_height="0dp"
     android:layout_weight="1" />       <!-- or a fixed/embedded height -->
 ```
 
-```java
-appendLine(String)                  // ring cap: 500 lines / 16 KB
-setLines(List<String>)  getLines()  clear()
-attachTo(TechConsoleBuffer)         // live mirror of a command buffer
-copyToClipboard(Context)
-```
+API: `appendLine(String)` (ring cap 500 lines / 16 KB) · `setLines(...)` /
+`getLines()` / `clear()` · `attachTo(TechConsoleBuffer)` ·
+`copyToClipboard(Context)`.
 
 Monospace `Tech.Text.Mono.Large` on `bg_card_tech`, gravity bottom, internal
 scrolling, selectable text, polite live region. Follows output only while
-already scrolled to the bottom — reading backwards is never yanked. On
-round screens it restyles itself to the `watch_log_bg` pattern (10sp, capped
-height when `wrap_content`); embedded consoles live inside the screen's
-scroller, never as the outermost one (WATCH.md crown rules). Don't use a
-plain `TextView` for output; the follow/trim/a11y behavior is the point.
+already scrolled to the bottom — reading backwards is never yanked. On round
+screens it restyles itself to the `watch_log_bg` pattern (10sp, capped height
+when `wrap_content`); embedded consoles live inside the screen's scroller,
+never as the outermost one (WATCH.md crown rules). A plain `TextView` for
+output loses the follow/trim/a11y behavior — that behavior is the point.
 
 ### TechRunBar
 
 ```xml
 <TechRunBar
-    android:id="@+id/runbar"
     app:techRunLabel="@string/start"
     app:techSecondaryLabel="@string/clear" />   <!-- optional; hidden if unset -->
 ```
 
-```java
-setOnRunListener(Runnable)  setSecondaryListener(Runnable)
-setRunEnabled(boolean)  setRunLabel(CharSequence)   // Start⇄Stop from REAL state
-setBusy(boolean)         // spinner replaces the status dot
-setStatus(TechStatus)  setStatus(TechStatus, CharSequence)  setStatusText(...)
-setSecondaryLabel(CharSequence)   // null hides it
-```
+API: `setOnRunListener(...)` / `setSecondaryListener(...)` ·
+`setRunEnabled(boolean)` · `setRunLabel(...)` (Start⇄Stop from REAL state) ·
+`setBusy(boolean)` (spinner replaces the status dot) · `setStatus(...)` /
+`setStatusText(...)` · `setSecondaryLabel(...)` (null hides it).
 
 Sticky bottom bar: `system_card_bg`, 1dp top hairline, sharp buttons, own
 bottom inset for edge-to-edge phones; restacks vertically on round screens.
@@ -229,17 +202,12 @@ and relabel from it. Actions live here so they never scroll away.
 ### TechEmptyView
 
 ```xml
-<TechEmptyView
-    android:id="@+id/empty"
-    app:techTone="empty" />          <!-- or "error": title tints system_status_error -->
+<TechEmptyView app:techTone="empty" />   <!-- or "error": title tints system_status_error -->
 ```
 
-```java
-setIcon(int drawableRes)   // optional, hidden until set
-setTitle(...)  setDetail(...)
-setRetryListener(Runnable) // wiring one also shows the button
-showRetry(boolean)  setTone(TONE_EMPTY / TONE_ERROR)
-```
+API: `setIcon(int)` (optional, hidden until set) · `setTitle(...)` /
+`setDetail(...)` · `setRetryListener(Runnable)` (wiring one also shows the
+button) · `showRetry(boolean)` · `setTone(TONE_EMPTY / TONE_ERROR)`.
 
 Every list and console needs an empty **and** an error state (screen-pattern
 law). Default copy comes from `nh_ui_empty_*` / `nh_ui_error_*`; override
@@ -254,10 +222,10 @@ TechListDialogs.DialogField[] fields = {
     DialogField.spinner(label, options),
     DialogField.checkbox(label, checked) };
 
-TechListDialogs.add(context, fields, values -> ...);          // values in field order
+TechListDialogs.add(context, fields, values -> ...);       // values in field order
 TechListDialogs.edit(context, fields, currentValues, values -> ...);
 TechListDialogs.delete(context, items, selectedIndexes -> ...);
-TechListDialogs.move(context, items, (from, to) -> ...);      // list.add(to, list.remove(from))
+TechListDialogs.move(context, items, (from, to) -> ...);   // list.add(to, list.remove(from))
 TechListDialogs.backupRestore(context, currentPath, onBackup, onRestore);
 ```
 
@@ -291,10 +259,10 @@ filling what's left:
 A `ConstraintLayout` chain works equally well for the sticky bar. Consoles
 embedded in scrollable content get fixed/capped heights from a
 `nh_<screen>_console_*` dimen (phone value in `values/`, watch + sw600dp
-overrides in their qualifier dirs — see `dimens.xml`). `payload_maker.xml`
-is the reference implementation. Screens that run minute-long interactive
-tools use `OwnedProcess` under a foreground service instead (the Wi-Fi
-module is the reference consumer; `command/README.md` has the details).
+overrides in their qualifier dirs). `payload_maker.xml` is the reference
+implementation. Screens that run minute-long interactive tools use
+`OwnedProcess` under a foreground service instead (Wi-Fi module is the
+reference consumer; `command/README.md` has the details).
 
 ## The command layer
 
@@ -312,13 +280,13 @@ per app (idempotent) or everything throws `IllegalStateException`.
   destroy-only mode rather than refusing.
 - `runSync(...)` / `runChrootSync(...)` → `CommandResult`, **worker threads
   only** — they block. This is the probe/toggle path inside your own
-  executor. No root I/O on the main thread — not "rarely", not "just once".
+  executor. No root I/O on the main thread; not "rarely", not "just once".
 
 `CommandState` is sealed-style: `Running` (carries `cancel()`, main-thread
 safe), then exactly one of `Succeeded` / `Failed` / `Cancelled`, each with
 the `CommandResult`. `result.describeFailure()` is the only failure text you
 should need (one line + stderr tail, already redacted). Screens flip
-controls from state:
+controls from state, never from button text:
 
 ```java
 RootCommand.runChroot(buffer, "service sshd start")
@@ -334,8 +302,9 @@ RootCommand.runChroot(buffer, "service sshd start")
 (worker thread only): a bare process name (`"sshd"`) runs the
 `ps | grep -w` idiom; anything shell-shaped runs as a root command whose
 stdout `1`/`0` decides. Timeouts read `UNKNOWN`, failures `ERROR`.
-`monitor(cmd)` shares one debounced `LiveData<ServiceStatus>` per check.
-The toggle flow that cannot race:
+`monitor(cmd)` shares one debounced `LiveData<ServiceStatus>` per check;
+`portOpen(int)` optionally reads `/proc/net/tcp{,6}` without busybox. The
+toggle flow that cannot race:
 
 ```java
 monitor.override(ServiceStatus.RUNNING);          // during the toggle
@@ -343,8 +312,6 @@ RootCommand.runChroot(startCmd).observe(..., st -> {
     if (!(st instanceof CommandState.Running)) monitor.refresh();
 });
 ```
-
-`portOpen(int)` is optional and reads `/proc/net/tcp{,6}` without busybox.
 
 **`CommandConsoleBuffer`** — console memory. Ring buffer (500 lines / 16 KB,
 1024 chars per line), thread-safe appends from reader threads, LiveData
@@ -369,18 +336,17 @@ output drains on `nh-cmd-output`/`-error` readers.
    `TechFormSection` inputs, `TechConsoleView`, `TechRunBar` last.
 2. **Strings** in `res/values/strings.xml` inside your `AGENT:<screen>`
    section (see Localization). Reuse `nh_cmd_*` for command-failure text.
-3. **Fragment** — `RootCommand.init()` in `onCreateView`; create the
-   `CommandConsoleBuffer` and `attachTo` the console; observe the probe's
-   `live()` and render with `setStatus`/`setCheckedQuietly`; wire the run
-   bar's listener to `RootCommand.run/runChroot(buffer, ...)` and relabel
-   from `CommandState`.
+3. **Fragment** — `RootCommand.init()` in `onCreateView`; `attachTo` the
+   console; observe the probe's `live()` and render with
+   `setStatus`/`setCheckedQuietly`; wire the run bar to
+   `RootCommand.run/runChroot(buffer, ...)` and relabel from `CommandState`.
 4. **Watch twin** `res/layout-watch/<same-name>.xml` if the screen ships on
    watch — same ids, same view types (WATCH.md). Run
    `python3 tools/watch_twin_check.py`; it exits 1 on drift.
 5. **Empty/error states** for every list and console (`TechEmptyView`).
 6. Destructive action? Confirm dialog + hold-to-confirm (below).
-7. `./gradlew assembleDebug --console=plain`, then open the **Component
-   gallery** and hold your screen next to it.
+7. `./gradlew assembleDebug --console=plain`, then hold the screen against
+   the **Component gallery**.
 
 ## The component gallery
 
@@ -389,8 +355,8 @@ Drawer → **Component gallery** (`ComponentGalleryFragment`, wired in
 variants, wired to real state changes — the run bar relabels from a live
 demo runner, status rows cycle, dialogs open. It is the living reference:
 before writing XML, open the gallery and check what you're about to build
-against what exists. No `layout-watch` variant on purpose (debug screen;
-the components restyle themselves on watch).
+against what exists. No `layout-watch` variant on purpose (debug screen; the
+components restyle themselves on watch).
 
 ## Watch (round screen) rules
 
@@ -398,17 +364,15 @@ Full law in `SPEC/WATCH.md`; the parts that bite most often:
 
 - **Twin layouts**: `res/layout-watch/<name>.xml` must expose the **same
   android:id names on the same view types** as `res/layout/<name>.xml` —
-  fragments and ViewBinding bind both unchanged. Drift is a
+  fragments and ViewBinding bind both unchanged, so drift is a
   NullPointerException waiting for a real watch. `tools/watch_twin_check.py`
-  enforces it.
-- **Geometry**: usable circle ~233dp; bezel insets `watch_content_top` 42dp,
-  side 14dp, bottom 10dp. Centered content survives, edge-aligned content
-  doesn't, and bottom corners are where full-bleed bars get clipped — never
-  assume them.
+  enforces it. **Geometry**: usable circle ~233dp; bezel insets
+  `watch_content_top` 42dp / side 14dp / bottom 10dp; centered content
+  survives, edge-aligned content doesn't, bottom corners get clipped.
 - **No horizontal button rows** in watch variants — stack or center
   (`TechRunBar` restacks itself; `WatchUi.adaptForm` pills the buttons).
-- **Consoles** on watch follow the `watch_log_bg` pattern (10sp mono,
-  48–120dp) — `TechConsoleView` handles the swap itself.
+  **Consoles** follow the `watch_log_bg` pattern (10sp mono, 48–120dp) —
+  `TechConsoleView` handles the swap itself.
 - Interactive row titles carry `android:tag="watch_focus_title"` (built into
   the tech rows). Options menus stay real `Menu` items, not in-layout
   buttons. Snowfall is phone-only by design.
