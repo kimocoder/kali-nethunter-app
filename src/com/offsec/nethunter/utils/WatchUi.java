@@ -83,7 +83,8 @@ public final class WatchUi {
     }
 
     public static void tick(Context c) {
-        Vibrator v = (Vibrator) c.getSystemService(Context.VIBRATOR_SERVICE);
+        // ContextCompat lookup keeps the pre-API-23 string path without the deprecated constant
+        Vibrator v = androidx.core.content.ContextCompat.getSystemService(c, Vibrator.class);
         if (v == null || !v.hasVibrator()) return;
         if (Build.VERSION.SDK_INT >= 33
                 && v.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_TICK)) {
@@ -296,8 +297,10 @@ public final class WatchUi {
     /** Shrinks oversized text, hides square scrollbars and gives vertical lists a scroll tail. */
     public static void adapt(View root) {
         if (root == null) return;
-        float dp = root.getResources().getDisplayMetrics().density;
-        float sd = root.getResources().getDisplayMetrics().scaledDensity;
+        android.util.DisplayMetrics metrics = root.getResources().getDisplayMetrics();
+        float dp = metrics.density;
+        // scaledDensity is deprecated; one sp expressed in px is the same scale factor
+        float sd = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 1f, metrics);
         walk(root, dp, sd);
     }
 

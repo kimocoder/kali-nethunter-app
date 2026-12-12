@@ -10,6 +10,8 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.view.MenuProvider;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
@@ -37,17 +39,6 @@ public class NFCFragment extends Fragment {
     }
 
     @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setHasOptionsMenu(true);
-    }
-
-    @Override
-    public void onCreateOptionsMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
-        inflater.inflate(R.menu.nfc, menu);
-    }
-
-    @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle b) {
         View root = inflater.inflate(R.layout.nfc, container, false);
 
@@ -59,6 +50,34 @@ public class NFCFragment extends Fragment {
                 tab.setText(tabTitle(pos))).attach();
 
         return root;
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        requireActivity().addMenuProvider(new MenuProvider() {
+            @Override
+            public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
+                inflater.inflate(R.menu.nfc, menu);
+            }
+
+            @Override
+            public boolean onMenuItemSelected(@NonNull MenuItem item) {
+                int id = item.getItemId();
+
+                if (id == R.id.action_install_nfc_tools) {
+                    showInstallToolsDialog();
+                    return true;
+                }
+
+                if (id == R.id.action_nfc_info) {
+                    showNfcInfoDialog();
+                    return true;
+                }
+
+                return false;
+            }
+        }, getViewLifecycleOwner());
     }
 
     private static int tabTitle(int pos) {
@@ -90,23 +109,6 @@ public class NFCFragment extends Fragment {
                 default: return new NFCAdvancedFragment();
             }
         }
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-        int id = item.getItemId();
-
-        if (id == R.id.action_install_nfc_tools) {
-            showInstallToolsDialog();
-            return true;
-        }
-
-        if (id == R.id.action_nfc_info) {
-            showNfcInfoDialog();
-            return true;
-        }
-
-        return super.onOptionsItemSelected(item);
     }
 
     /* ===================== */

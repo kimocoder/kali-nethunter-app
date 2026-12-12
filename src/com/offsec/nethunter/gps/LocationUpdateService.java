@@ -17,6 +17,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.IBinder;
+import android.os.Looper;
 import android.os.Process;
 
 import androidx.annotation.RequiresApi;
@@ -308,8 +309,8 @@ public class LocationUpdateService extends Service {
     }
 
     private void initTimers() {
-        timerTaskHandler = new Handler();
-        resetListenersTimerTaskHandler = new Handler();
+        timerTaskHandler = new Handler(Looper.getMainLooper());
+        resetListenersTimerTaskHandler = new Handler(Looper.getMainLooper());
     }
 
     private void startTimers() {
@@ -442,7 +443,8 @@ public class LocationUpdateService extends Service {
     // locations are only used as a fallback, exactly like the fused listener does.
     private final android.location.LocationListener platformGpsListener = new android.location.LocationListener() {
         @Override public void onLocationChanged(Location location) { handleConstructedLocation(location); }
-        @Override public void onStatusChanged(String provider, int status, Bundle extras) { }
+        // onStatusChanged left to its (empty) default: deprecated, and not called
+        // any more once an app targets Android 10
         @Override public void onProviderEnabled(String provider) { }
         @Override public void onProviderDisabled(String provider) { }
     };
@@ -453,7 +455,7 @@ public class LocationUpdateService extends Service {
                 != PackageManager.PERMISSION_GRANTED) return;
         try {
             locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f,
-                    platformGpsListener, android.os.Looper.getMainLooper());
+                    platformGpsListener, Looper.getMainLooper());
             Log.d(TAG, "Platform GPS provider updates requested");
         } catch (Exception e) {
             Log.d(TAG, "Platform GPS request failed: " + e.getMessage());
@@ -592,7 +594,9 @@ public class LocationUpdateService extends Service {
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             try {
-                locationManager.addNmeaListener(nmeaMessageListener);
+                // the Handler overload is the non-deprecated form; the main looper
+                // matches where the service registers from
+                locationManager.addNmeaListener(nmeaMessageListener, new Handler(Looper.getMainLooper()));
                 Log.d(TAG, "addNmeaListener success (modern API)");
             } catch (Exception exception) {
                 Log.d(TAG, "Failed to add modern NMEA listener: " + exception.getMessage());

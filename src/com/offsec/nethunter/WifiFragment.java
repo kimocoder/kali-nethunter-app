@@ -27,6 +27,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.view.MenuProvider;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.DefaultLifecycleObserver;
@@ -77,7 +78,6 @@ public class WifiFragment extends Fragment {
     @Override public void onCreate(@Nullable Bundle state) {
         super.onCreate(state);
         model = new ViewModelProvider(this).get(WifiViewModel.class);
-        setHasOptionsMenu(true);
     }
 
     @Nullable @Override public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle state) {
@@ -119,6 +119,25 @@ public class WifiFragment extends Fragment {
             if (message != null) show(this, new MaterialAlertDialogBuilder(requireContext())
                     .setTitle(R.string.wifi_title).setMessage(message).setPositiveButton(R.string.wifi_close, null).create());
         });
+        requireActivity().addMenuProvider(new MenuProvider() {
+            @Override public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
+                inflater.inflate(R.menu.wifi, menu);
+            }
+
+            @Override public boolean onMenuItemSelected(@NonNull MenuItem item) {
+                if (item.getItemId() == R.id.wifi_menu_refresh) { model.refresh(); model.discover(); return true; }
+                if (item.getItemId() == R.id.wifi_menu_restore) { model.restoreRadio(); return true; }
+                if (item.getItemId() == R.id.wifi_menu_setup) {
+                    if (busy(requireContext())) return true;
+                    Fragment terminal = TerminalFragment.newInstanceWithCommand(R.id.terminal_item,
+                            "apt-get update && apt-get install -y iw aircrack-ng hcxtools procps util-linux coreutils");
+                    requireActivity().getSupportFragmentManager().beginTransaction()
+                            .replace(R.id.container, terminal).addToBackStack(null).commit();
+                    return true;
+                }
+                return false;
+            }
+        }, getViewLifecycleOwner());
     }
 
     @Override public void onResume() {
@@ -132,24 +151,6 @@ public class WifiFragment extends Fragment {
             pager.setCurrentItem(Math.max(0, Math.min(3, intent.getIntExtra("wifi_tab", 0))), false);
             intent.removeExtra("wifi_tab");
         }
-    }
-
-    @Override public void onCreateOptionsMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
-        inflater.inflate(R.menu.wifi, menu);
-    }
-
-    @Override public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-        if (item.getItemId() == R.id.wifi_menu_refresh) { model.refresh(); model.discover(); return true; }
-        if (item.getItemId() == R.id.wifi_menu_restore) { model.restoreRadio(); return true; }
-        if (item.getItemId() == R.id.wifi_menu_setup) {
-            if (busy(requireContext())) return true;
-            Fragment terminal = TerminalFragment.newInstanceWithCommand(R.id.terminal_item,
-                    "apt-get update && apt-get install -y iw aircrack-ng hcxtools procps util-linux coreutils");
-            requireActivity().getSupportFragmentManager().beginTransaction()
-                    .replace(R.id.container, terminal).addToBackStack(null).commit();
-            return true;
-        }
-        return super.onOptionsItemSelected(item);
     }
 
     @Override public void onDestroyView() {
