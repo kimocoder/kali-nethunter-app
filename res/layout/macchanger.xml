@@ -67,6 +67,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:padding="4dp"
+                android:labelFor="@+id/f_macchanger_interface_opts_spr"
                 android:text="@string/interface_select"
                 android:textSize="18sp" />
 
@@ -106,6 +107,7 @@
                     android:layout_marginTop="8dp"
                     android:hint="@string/currentmac"
                     android:maxLength="17"
+                    android:accessibilityLiveRegion="polite"
                     android:layout_marginLeft="16dp"
                     android:layout_marginRight="16dp"
                     android:textColor="@color/cardview_light_background"/>
@@ -114,6 +116,8 @@
                     android:id="@+id/f_macchanger_reloadMAC_imgbtn"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:minWidth="@dimen/system_touch_target"
+                    android:minHeight="@dimen/system_touch_target"
                     android:layout_marginStart="5dp"
                     android:contentDescription="@string/reloadMAC"
                     app:srcCompat="@drawable/ic_action_refresh" />
@@ -124,6 +128,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:padding="4dp"
+                android:labelFor="@+id/f_macchanger_mode_opts_spr"
                 android:text="@string/macchanger_select"
                 android:textSize="18sp" />
 

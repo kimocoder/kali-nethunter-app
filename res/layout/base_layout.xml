@@ -33,12 +33,13 @@
         android:contentDescription="@string/app_name"
         android:scaleType="centerCrop" />
 
+    <!-- Decorative watermark under the content (never announced) -->
     <androidx.appcompat.widget.AppCompatImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_alignParentTop="true"
         android:alpha="0.05"
-        android:contentDescription="@string/app_name"
+        android:importantForAccessibility="no"
         android:src="@drawable/kali_newnh"
         android:scaleType="center" />
 

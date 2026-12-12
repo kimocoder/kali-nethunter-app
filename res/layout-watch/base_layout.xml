@@ -6,13 +6,13 @@
 
     <!-- Faint background logo, scaled to fit inside the round screen: on watches the
          drawable is the logo alone (drawable-watch-mdpi), and the padding keeps its
-         corners within the circle -->
+         corners within the circle. Decorative, never announced. -->
     <androidx.appcompat.widget.AppCompatImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:padding="30dp"
         android:alpha="0.05"
-        android:contentDescription="@string/app_name"
+        android:importantForAccessibility="no"
         android:src="@drawable/kali_newnh"
         android:scaleType="fitCenter" />
 
@@ -72,29 +72,29 @@
 
         <ImageButton
             android:id="@+id/watch_nav_btn"
-            android:layout_width="28dp"
-            android:layout_height="28dp"
+            android:layout_width="@dimen/system_touch_target"
+            android:layout_height="@dimen/system_touch_target"
             android:layout_gravity="top|center_horizontal"
-            android:layout_marginTop="14dp"
-            android:padding="5dp"
+            android:layout_marginTop="@dimen/system_space_xs"
+            android:padding="15dp"
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_watch_menu"
-            android:contentDescription="@string/drawer_opened" />
+            android:contentDescription="@string/nh_a11y_watch_nav_drawer" />
 
         <ImageButton
             android:id="@+id/watch_menu_btn"
             android:visibility="gone"
-            android:layout_width="28dp"
-            android:layout_height="28dp"
+            android:layout_width="@dimen/system_touch_target"
+            android:layout_height="@dimen/system_touch_target"
             android:layout_gravity="top|end"
-            android:layout_marginEnd="62dp"
-            android:layout_marginTop="14dp"
-            android:padding="5dp"
+            android:layout_marginEnd="52dp"
+            android:layout_marginTop="@dimen/system_space_xs"
+            android:padding="15dp"
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_watch_overflow"
-            android:contentDescription="@string/app_name" />
+            android:contentDescription="@string/nh_a11y_watch_more_options" />
     </FrameLayout>
 
 

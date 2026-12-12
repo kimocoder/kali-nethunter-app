@@ -3772,4 +3772,12 @@
     <string name="nh_kernel_info_title">Kernel information</string>
     <string name="nh_kernel_ok">OK</string>
     <!-- END AGENT:s-kernel -->
+
+    <!-- AGENT:x-a11y -->
+    <!-- Cross-cutting a11y sweep (issue #415): labels for icon-only chrome the
+         component library does not own, plus decorative-marking fixes. -->
+    <string name="nh_a11y_carsenal_logo">CARsenal logo</string>
+    <string name="nh_a11y_watch_nav_drawer">Open or close the navigation drawer</string>
+    <string name="nh_a11y_watch_more_options">More options</string>
+    <!-- END AGENT:x-a11y -->
 </resources>
