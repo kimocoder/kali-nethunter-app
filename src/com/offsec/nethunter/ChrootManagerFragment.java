@@ -578,6 +578,13 @@ public class ChrootManagerFragment extends Fragment {
 
     private void barBusy(@StringRes int labelRes) {
         if (binding == null) return;
+        // The bar never reads as empty (vision pass defect: no buttons at all
+        // while "Checking chroot state…" ran). Deliberate: show the last known
+        // state's button set — the install default until the first probe lands
+        // — but disabled. Enabled again when the state re-probes; a button that
+        // acts on a stale state is worse than a visibly resting one.
+        setButtonVisibility(currentChrootState);
+        setAllButtonEnable(false);
         binding.fChrootmanagerBarSpinner.setVisibility(View.VISIBLE);
         binding.fChrootmanagerBarDot.setVisibility(View.GONE);
         binding.fChrootmanagerBarText.setText(labelRes);

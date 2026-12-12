@@ -83,7 +83,9 @@
     </FrameLayout>
 
     <!-- Sticky action bar: status (dot/spinner + mono text) left, contextual
-         chroot actions right. Buttons appear from the probed mount state. -->
+         chroot actions right. While a probe runs the bar shows the last known
+         state's buttons DISABLED (never an empty bar); the probe result picks
+         the live set and enables it (ChrootManagerFragment.barBusy/setChrootStateUi). -->
     <LinearLayout
         android:id="@+id/f_chrootmanager_actionbar"
         android:layout_width="match_parent"
