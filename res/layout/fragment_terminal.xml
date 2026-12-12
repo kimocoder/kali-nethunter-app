@@ -66,7 +66,7 @@
             android:layout_marginTop="@dimen/system_space_md"
             app:cardElevation="0dp"
             app:strokeColor="@color/md_theme_dark_outlineVariant"
-            app:strokeWidth="1dp"
+            app:strokeWidth="@dimen/system_stroke"
             app:cardBackgroundColor="@color/hightech_card"
             app:cardCornerRadius="@dimen/system_radius_card">
 
