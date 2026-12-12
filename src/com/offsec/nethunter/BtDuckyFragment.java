@@ -1,6 +1,5 @@
 package com.offsec.nethunter;
 
-import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -88,6 +87,7 @@ public class BtDuckyFragment extends BTFragment {
             return;
         }
 
+
         ArrayAdapter<String> duckyscriptAdapter = new ArrayAdapter<>(requireContext(),
                 R.layout.nh_duck_spinner_item, duckyscriptFiles);
         duckyscriptAdapter.setDropDownViewResource(R.layout.nh_duck_spinner_item);
@@ -111,6 +111,22 @@ public class BtDuckyFragment extends BTFragment {
             @Override
             public void onNothingSelected(AdapterView<?> parent) { }
         });
+    }
+
+    private String[] getDuckyScriptFiles() {
+        List<String> result = new ArrayList<>();
+        File script_folder = new File(NhPaths.APP_SD_FILES_PATH, PRESET_DIR);
+        File[] filesInFolder = script_folder.listFiles();
+        if (filesInFolder == null) {
+            return new String[0];
+        }
+        for (File file : filesInFolder) {
+            if (!file.isDirectory()) {
+                result.add(file.getName());
+            }
+        }
+        Collections.sort(result);
+        return result.toArray(new String[0]);
     }
 
     /** Reads the real BadBT connection state; never guesses from the button. */

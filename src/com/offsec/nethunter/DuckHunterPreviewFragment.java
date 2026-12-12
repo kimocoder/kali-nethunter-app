@@ -5,7 +5,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -31,7 +30,6 @@ import java.util.Objects;
 public class DuckHunterPreviewFragment extends Fragment {
     private static final String ARG_IN_PATH = "arg_in_path";
     private static final String ARG_OUT_PATH = "arg_out_path";
-    private static final String TAG = "DuckHunterPreview";
     private static final String HID_GADGET = "/dev/hidg0";
 
     @Nullable
@@ -171,7 +169,7 @@ public class DuckHunterPreviewFragment extends Fragment {
                 if (result != null) console.append(result.describeFailure());
                 binding.conversionStatus.setStatus(TechStatus.ERROR);
             }
-            if (host != null) host.onConversionFinished(ok);
+            if (host != null) host.onConversionFinished();
         });
     }
 }

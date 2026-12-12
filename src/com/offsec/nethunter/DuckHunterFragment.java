@@ -211,8 +211,8 @@ public class DuckHunterFragment extends Fragment {
         binding.duckRunBar.setStatus(TechStatus.RUNNING, getString(R.string.nh_duck_converting));
     }
 
-    /** Preview tab signals a conversion result; attack readiness is the file's existence. */
-    public void onConversionFinished(boolean ok) {
+    /** Preview tab signals a conversion result; attack readiness is the output file's existence. */
+    public void onConversionFinished() {
         renderIdleState();
     }
 
