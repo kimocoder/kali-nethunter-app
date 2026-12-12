@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<<<<<<< HEAD
+<!-- Round screen (WATCH.md): console overrides that keep each tool's output
+     inside the ~233dp usable circle; phone values live in values/dimens.xml. -->
 <resources>
-<<<<<<< HEAD
     <!-- AGENT:s-nfc-main -->
     <!-- Round screen: the Read/Write dump console shrinks to the watch
          console law height (WATCH.md), matching nh_ui_console_watch_max_height -->
@@ -26,19 +26,14 @@
     <dimen name="nh_nfcb_console_height">120dp</dimen>
     <dimen name="nh_nfcb_detail_height">180dp</dimen>
     <!-- END AGENT:s-nfc-blocks -->
-=======
+
     <!-- AGENT:s-bt-tools -->
     <!-- Round screen: the SDP console stays inside the usable circle -->
     <dimen name="nh_bttools_console_height">120dp</dimen>
     <!-- END AGENT:s-bt-tools -->
->>>>>>> wt/s-bt-tools
-=======
-<!-- Round screen (WATCH.md): keep the kernel console band inside the usable
-     circle; the phone value lives in values/dimens.xml. -->
-<resources>
+
     <!-- AGENT:s-kernel -->
     <!-- Kernel flasher: console band height between the scroller and run bar -->
     <dimen name="nh_kernel_console_height">96dp</dimen>
     <!-- END AGENT:s-kernel -->
->>>>>>> wt/s-kernel
 </resources>
