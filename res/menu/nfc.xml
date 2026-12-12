@@ -5,7 +5,8 @@
     <item
         android:id="@+id/action_install_nfc_tools"
         android:title="@string/nh_nfc_install_tools"
-        android:icon="@drawable/ic_download"
+        android:iconTint="@color/system_tab_text"
+            android:icon="@drawable/ic_download"
         app:showAsAction="never"/>
 
     <item

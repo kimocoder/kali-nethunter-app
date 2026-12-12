@@ -22,6 +22,12 @@
         <item name="colorPrimaryDark">@color/system_bg</item>
         <item name="colorAccent">@color/system_accent</item>
         <item name="android:windowBackground">@color/system_bg</item>
+        <!-- Material3 tonal surfaces: pin the toolbar/action-bar family to the app canvas
+             instead of the M3 default lilac tint (one-accent law, light and dark). -->
+        <item name="colorSurface">@color/md_theme_dark_background</item>
+        <item name="colorSurfaceContainer">@color/system_bg</item>
+        <item name="colorSurfaceContainerHigh">@color/md_theme_dark_surfaceVariant</item>
+        <item name="colorOnSurfaceVariant">@color/system_tab_text</item>
         <item name="materialAlertDialogTheme">@style/DialogStyle</item>
         <item name="spinnerStyle">@style/Widget.AppCompat.Spinner</item>
         <item name="checkboxStyle">@style/checkbox_theme</item>

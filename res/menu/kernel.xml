@@ -4,7 +4,8 @@
 
     <item
         android:id="@+id/kernel_info"
-        android:icon="@android:drawable/ic_menu_info_details"
+        android:iconTint="@color/system_tab_text"
+            android:icon="@android:drawable/ic_menu_info_details"
         android:title="@string/info"
         app:showAsAction="ifRoom" />
 </menu>

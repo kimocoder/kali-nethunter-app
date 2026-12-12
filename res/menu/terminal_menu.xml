@@ -3,26 +3,30 @@
 
     <item
         android:id="@+id/action_search"
-        android:icon="@drawable/ic_search_black_24dp"
+        android:iconTint="@color/system_tab_text"
+            android:icon="@drawable/ic_search_black_24dp"
         android:title="@string/nh_term_search"
         app:actionViewClass="androidx.appcompat.widget.SearchView"
         app:showAsAction="ifRoom" />
 
     <item
         android:id="@+id/action_theme"
-        android:icon="@drawable/ic_palette"
+        android:iconTint="@color/system_tab_text"
+            android:icon="@drawable/ic_palette"
         android:title="@string/terminal_label_theme"
         app:showAsAction="ifRoom" />
 
     <item
         android:id="@+id/action_open_setup"
-        android:icon="@drawable/ic_system_update_black_36dp"
+        android:iconTint="@color/system_tab_text"
+            android:icon="@drawable/ic_system_update_black_36dp"
         android:title="@string/terminal_setup_setup"
         app:showAsAction="ifRoom" />
 
     <item
         android:id="@+id/action_initial_command"
-        android:icon="@drawable/ic_action_keyboard"
+        android:iconTint="@color/system_tab_text"
+            android:icon="@drawable/ic_action_keyboard"
         android:title="@string/terminal_initial_command"
         app:showAsAction="never" />
 

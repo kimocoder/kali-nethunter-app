@@ -3,13 +3,15 @@
     <item
         android:id="@+id/action_search"
         android:title="@string/nh_mod_menu_search"
-        android:icon="@android:drawable/ic_menu_search"
+        android:iconTint="@color/system_tab_text"
+            android:icon="@android:drawable/ic_menu_search"
         app:showAsAction="ifRoom|collapseActionView"
         app:actionViewClass="androidx.appcompat.widget.SearchView" />
     <item
         android:id="@+id/action_sort"
         android:title="@string/nh_mod_menu_sort"
-        android:icon="@android:drawable/ic_menu_sort_by_size"
+        android:iconTint="@color/system_tab_text"
+            android:icon="@android:drawable/ic_menu_sort_by_size"
         app:showAsAction="ifRoom" />
     <item
         android:id="@+id/action_enable_faulty_check"

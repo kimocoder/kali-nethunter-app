@@ -3,13 +3,15 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
         android:id="@+id/action_wifi_status"
-        android:icon="@drawable/ic_wifi_enabled"
+        android:iconTint="@color/system_tab_text"
+            android:icon="@drawable/ic_wifi_enabled"
         android:title="@string/wifi_status"
         app:showAsAction="ifRoom"
         android:visible="false" />
     <item
         android:id="@+id/action_info"
-        android:icon="@android:drawable/ic_menu_info_details"
+        android:iconTint="@color/system_tab_text"
+            android:icon="@android:drawable/ic_menu_info_details"
         android:title="@string/info"
         app:showAsAction="ifRoom" />
     <item

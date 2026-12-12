@@ -95,9 +95,13 @@ public class TechEmptyView extends LinearLayout {
         }
     }
 
-    /** Decorative icon shown beside the copy; null hides it. */
+    /** Decorative icon shown beside the copy; null hides it. The icon is tinted with
+     *  a theme-flipping token so baked-in white/black glyph fills stay visible on the
+     *  light canvas too (the icon is decorative; a11y ignores it). */
     public void setIcon(int iconRes) {
         iconView.setImageResource(iconRes);
+        iconView.setImageTintList(android.content.res.ColorStateList.valueOf(
+                androidx.core.content.ContextCompat.getColor(getContext(), R.color.system_tab_text)));
         iconView.setVisibility(VISIBLE);
     }
 
