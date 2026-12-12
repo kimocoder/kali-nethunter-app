@@ -45,6 +45,7 @@ import androidx.appcompat.widget.SearchView;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.widget.TextViewCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Observer;
@@ -432,7 +433,7 @@ public class NetHunterFragment extends Fragment {
             cb.setChecked(false);
             cb.setTag(i); // store 0-based position index
             cb.setMinHeight(touchTarget);
-            cb.setTextAppearance(R.style.Tech_Text_Label);
+            TextViewCompat.setTextAppearance(cb, R.style.Tech_Text_Label);
             cb.setButtonTintList(ContextCompat.getColorStateList(requireContext(), R.color.tech_switch_track));
             container.addView(cb);
         }

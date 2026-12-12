@@ -67,7 +67,7 @@
                 android:background="@drawable/ripple_tech"
                 android:contentDescription="@string/nh_btmain_refresh_cd"
                 android:src="@drawable/ic_action_refresh"
-                android:tint="@color/system_tab_text" />
+                app:tint="@color/system_tab_text" />
 
             <ImageButton
                 android:id="@+id/airplaneModeButton"
@@ -77,7 +77,7 @@
                 android:background="@drawable/ripple_tech"
                 android:contentDescription="@string/nh_btmain_airplane_cd_off"
                 android:src="@drawable/ic_action_airplane_fly"
-                android:tint="@color/system_tab_text" />
+                app:tint="@color/system_tab_text" />
         </LinearLayout>
 
         <com.offsec.nethunter.components.TechToggleRow

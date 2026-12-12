@@ -2589,7 +2589,7 @@
     <string name="nh_btmain_targets_none_found">Устройства не найдены.</string>
     <string name="nh_btmain_status_scanning">Сканирование</string>
     <string name="nh_btmain_status_devices_found">Найдено устройств: %1$d</string>
-    <string name="nh_btmain_scan_started">Сканирование %1$s в течение %2$s секунд</string>
+    <string name="nh_btmain_scan_started">Сканирование %1$s в течение %2$d секунд</string>
     <string name="nh_btmain_scan_failed">Сканирование не удалось</string>
     <string name="nh_btmain_scan_cancelled">Сканирование отменено</string>
     <string name="nh_btmain_clear">Очистить</string>

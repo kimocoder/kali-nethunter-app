@@ -9,6 +9,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.widget.TextViewCompat;
 
 import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -125,7 +126,7 @@ public final class TechListDialogs {
             MaterialCheckBox box = new MaterialCheckBox(context);
             box.setText(item);
             box.setMinHeight(context.getResources().getDimensionPixelSize(R.dimen.system_touch_target));
-            box.setTextAppearance(R.style.Tech_Text_Label);
+            TextViewCompat.setTextAppearance(box, R.style.Tech_Text_Label);
             box.setButtonTintList(androidx.core.content.ContextCompat
                     .getColorStateList(context, R.color.tech_switch_track));
             list.addView(box);
@@ -190,11 +191,11 @@ public final class TechListDialogs {
     public static AlertDialog backupRestore(Context context, String currentPath, Runnable onBackup, Runnable onRestore) {
         LinearLayout body = dialogBody(context);
         MaterialTextView caption = new MaterialTextView(context);
-        caption.setTextAppearance(R.style.Tech_Text_Label);
+        TextViewCompat.setTextAppearance(caption, R.style.Tech_Text_Label);
         caption.setText(R.string.nh_ui_dlg_backup_current);
         body.addView(caption);
         MaterialTextView path = new MaterialTextView(context);
-        path.setTextAppearance(R.style.Tech_Text_Mono);
+        TextViewCompat.setTextAppearance(path, R.style.Tech_Text_Mono);
         path.setText(currentPath);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);

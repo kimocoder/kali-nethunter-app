@@ -70,6 +70,7 @@ import androidx.core.view.MenuHost;
 import androidx.core.view.MenuProvider;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.widget.TextViewCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.Lifecycle;
 
@@ -1091,7 +1092,7 @@ public class ChrootManagerFragment extends Fragment {
 
         LinearLayout body = dialogBody(input);
         MaterialTextView available = new MaterialTextView(activity);
-        available.setTextAppearance(R.style.Tech_Text_Mono);
+        TextViewCompat.setTextAppearance(available, R.style.Tech_Text_Mono);
         available.setText(String.format(getString(R.string.list_of_available_folders), NhPaths.NH_SYSTEM_PATH));
         File chrootDir = new File(NhPaths.NH_SYSTEM_PATH);
         File[] files = chrootDir.listFiles();
@@ -1188,7 +1189,7 @@ public class ChrootManagerFragment extends Fragment {
                 MaterialCheckBox cb = new MaterialCheckBox(activity);
                 cb.setText(packages[i]);
                 cb.setChecked(i == 0);
-                cb.setTextAppearance(R.style.Tech_Text_Mono);
+                TextViewCompat.setTextAppearance(cb, R.style.Tech_Text_Mono);
                 cb.setTypeface(Typeface.MONOSPACE);
                 cb.setMinHeight(getResources().getDimensionPixelSize(R.dimen.system_touch_target));
                 cb.setButtonTintList(ContextCompat.getColorStateList(activity, R.color.tech_switch_track));

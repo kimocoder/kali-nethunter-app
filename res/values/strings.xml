@@ -155,7 +155,7 @@
     <string name="wps_description">OneShot runs WPS PIN and Pixie Dust attacks without switching to monitor mode. If the scan comes up empty, reset the interface.</string>
 
     <!-- Settings -->
-    <string name="settings_description">Choose a boot animation. Some older phones run the animation more smoothly at 90% of the original screen resolution; in that case, tick convert and set the image resolution and final resolution together.</string>
+    <string name="settings_description" formatted="false">Choose a boot animation. Some older phones run the animation more smoothly at 90% of the original screen resolution; in that case, tick convert and set the image resolution and final resolution together.</string>
 
     <!-- Kernel -->
     <string name="kernel_description">Find a kernel for your device and flash it via Magisk. If your device does not support runtime flashing, flash the kernel through recovery. If your device codename is not found automatically in the kernels repo, browse available codenames in the list below.</string>
@@ -2586,7 +2586,7 @@
     <string name="nh_btmain_targets_none_found">No devices found.</string>
     <string name="nh_btmain_status_scanning">Scanning</string>
     <string name="nh_btmain_status_devices_found">Devices found: %1$d</string>
-    <string name="nh_btmain_scan_started">Scanning %1$s for %2$s seconds</string>
+    <string name="nh_btmain_scan_started">Scanning %1$s for %2$d seconds</string>
     <string name="nh_btmain_scan_failed">Scan failed</string>
     <string name="nh_btmain_scan_cancelled">Scan cancelled</string>
     <string name="nh_btmain_clear">Clear</string>
@@ -3543,9 +3543,9 @@
     <!-- AGENT:x-a11y -->
     <!-- Cross-cutting a11y sweep (issue #415): labels for icon-only chrome the
          component library does not own, plus decorative-marking fixes. -->
-    <string name="nh_a11y_carsenal_logo">CARsenal logo</string>
-    <string name="nh_a11y_watch_nav_drawer">Open or close the navigation drawer</string>
-    <string name="nh_a11y_watch_more_options">More options</string>
+    <string name="nh_a11y_carsenal_logo" translatable="false">CARsenal logo</string>
+    <string name="nh_a11y_watch_nav_drawer" translatable="false">Open or close the navigation drawer</string>
+    <string name="nh_a11y_watch_more_options" translatable="false">More options</string>
     <!-- END AGENT:x-a11y -->
 
     <!-- AGENT:s-specclean -->

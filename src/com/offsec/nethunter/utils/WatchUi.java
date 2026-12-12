@@ -25,6 +25,8 @@ import android.widget.ArrayAdapter;
 import android.widget.ListView;
 import android.widget.TextView;
 
+import androidx.core.view.ViewConfigurationCompat;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -46,7 +48,7 @@ public final class WatchUi {
     public static boolean scroll(View target, MotionEvent ev, Context c) {
         if (target == null || !isRotary(ev)) return false;
         int px = (int) (-ev.getAxisValue(MotionEvent.AXIS_SCROLL)
-                * ViewConfiguration.get(c).getScaledVerticalScrollFactor());
+                * ViewConfigurationCompat.getScaledVerticalScrollFactor(ViewConfiguration.get(c), c));
         if (px == 0) return true;
         int dir = px > 0 ? 1 : -1;
         if (target instanceof AbsListView) {
@@ -194,7 +196,12 @@ public final class WatchUi {
         scaleFromCentre(rv, false);
     }
 
-    /** @param highlightFocused also moves the menu's "checked" accent onto the row nearest the centre */
+    /**
+     * @param highlightFocused also moves the menu's "checked" accent onto the row nearest the centre.
+     *        Appcompat's MenuView.ItemView has no public counterpart; the restricted interface is
+     *        the only way to reach the menu row views Wear's focus pass needs.
+     */
+    @android.annotation.SuppressLint("RestrictedApi")
     public static void scaleFromCentre(androidx.recyclerview.widget.RecyclerView rv, boolean highlightFocused) {
         rv.setTag(TAG_FOCUS, Boolean.TRUE);
         Runnable apply = () -> {
@@ -270,6 +277,7 @@ public final class WatchUi {
         rv.getViewTreeObserver().addOnPreDrawListener(() -> { if (rv.isShown()) apply.run(); return true; });
     }
 
+    @android.annotation.SuppressLint("RestrictedApi") // MenuView.ItemView: no public counterpart (see scaleFromCentre)
     private static void centreMenuRow(View c) {
         if (!(c instanceof androidx.appcompat.view.menu.MenuView.ItemView)) return;
         if (c instanceof androidx.appcompat.widget.LinearLayoutCompat) {

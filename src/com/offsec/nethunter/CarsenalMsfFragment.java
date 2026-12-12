@@ -30,6 +30,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -273,7 +274,7 @@ public class CarsenalMsfFragment extends CarsenalShared {
             return;
         }
 
-        String moduleNameKey = selected_module.replace(".rb", "").toLowerCase();
+        String moduleNameKey = selected_module.replace(".rb", "").toLowerCase(Locale.ROOT);
         Integer resIdObj = MODULE_INFO_STRING_IDS.get(moduleNameKey);
         if (resIdObj == null || resIdObj == 0) {
             showModuleInfo(getString(R.string.nh_cansim_msf_no_info));
@@ -294,7 +295,7 @@ public class CarsenalMsfFragment extends CarsenalShared {
             return;
         }
 
-        String moduleKey = selected_module.replace(".rb", "").toLowerCase().trim();
+        String moduleKey = selected_module.replace(".rb", "").toLowerCase(Locale.ROOT).trim();
         Integer optionsStringIdObj = MODULE_SET_STRING_IDS.get(moduleKey);
         if (optionsStringIdObj == null || optionsStringIdObj == 0) {
             showModuleInfo(getString(R.string.can_no_options_for_module));
@@ -449,8 +450,8 @@ public class CarsenalMsfFragment extends CarsenalShared {
             if (!value.isEmpty()) {
                 // sanitize single quotes so the value can be safely single-quoted on the shell
                 String sanitized = value.replace("'", "'\"'\"'");
-                msfCmd.append("set ").append(key.toUpperCase()).append(" '").append(sanitized).append("'`echo -ne '\\015'`");
-                commands.add("set " + key.toUpperCase() + " '" + sanitized + "'");
+                msfCmd.append("set ").append(key.toUpperCase(Locale.ROOT)).append(" '").append(sanitized).append("'`echo -ne '\\015'`");
+                commands.add("set " + key.toUpperCase(Locale.ROOT) + " '" + sanitized + "'");
             }
         }
 

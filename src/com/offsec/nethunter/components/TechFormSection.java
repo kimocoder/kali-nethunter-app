@@ -82,7 +82,8 @@ public class TechFormSection extends LinearLayout {
         if (titleView == null) {
             titleView = (TextView) LayoutInflater.from(getContext())
                     .inflate(R.layout.view_tech_section_header, this, false);
-            if (Build.VERSION.SDK_INT >= 26) titleView.setAccessibilityHeading(true);
+            // setAccessibilityHeading is API 28, not 26
+            if (Build.VERSION.SDK_INT >= 28) titleView.setAccessibilityHeading(true);
             addView(titleView, 0);
         }
         titleView.setText(title);
