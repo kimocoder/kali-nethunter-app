@@ -82,6 +82,7 @@ public class WifipumpkinFragment extends Fragment {
     private boolean startHandedOff;    // start handed to the terminal, probe not confirmed yet
     private boolean wp3Installed;      // chroot binaries or the standalone app
     private boolean firstResume = true;
+    private ServiceStatus lastStatus = ServiceStatus.UNKNOWN;
     private String selectedTemplateName = NONE_TEMPLATE;
 
     private final ActivityResultLauncher<String> pickZipLauncher =
@@ -221,6 +222,7 @@ public class WifipumpkinFragment extends Fragment {
     /** The whole run bar and status card follow the probe, never button text. */
     private void renderRunState(ServiceStatus status) {
         if (binding == null) return;
+        lastStatus = status;
         wp3Running = status == ServiceStatus.ON;
         binding.wp3ServiceStatus.setStatus(toTechStatus(status));
         if (wp3Running) {
@@ -263,7 +265,15 @@ public class WifipumpkinFragment extends Fragment {
         ServiceProbe.Monitor monitor = wp3Monitor;
         if (handler == null || monitor == null) return;
         handler.postDelayed(() -> {
-            if (binding != null) monitor.refresh();
+            if (binding == null) return;
+            if (!wp3Running && startHandedOff) {
+                // the probe had its chance and the process never showed up
+                // (script died early, or setup is still apt-installing in the
+                // terminal): stop claiming Starting and let the user act again
+                startHandedOff = false;
+                renderRunState(lastStatus);
+            }
+            monitor.refresh();
         }, PROBE_RETRY_MS);
     }
 
