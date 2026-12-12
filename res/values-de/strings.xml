@@ -237,8 +237,8 @@
         <item>HTTPS</item>
         <item>Port finden</item>
     </string-array>
-    <string name="mpc_generateSDCARD">Auf SD-Karte erzeugen</string>
-    <string name="mpc_generateHTTP">Per HTTP erzeugen</string>
+    <string name="mpc_generateSDCARD">Auf SD-Karte</string>
+    <string name="mpc_generateHTTP">Per HTTP</string>
 
     <!-- SearchSploit -->
     <string name="searchsploit_searchbar">Exploits durchsuchen</string>
@@ -2839,6 +2839,8 @@
     <string name="nh_set_bootanimation_path_hint">Bootanimation-Pfad</string>
     <string name="nh_set_make">Bootanimation erstellen</string>
     <string name="nh_set_install">Bootanimation installieren</string>
+    <string name="nh_set_run_make">Erstellen</string>
+    <string name="nh_set_run_install">Installieren</string>
     <string name="nh_set_stop">Stoppen</string>
     <string name="nh_set_probe_bootanimation">Suche nach der Werk-Bootanimation…</string>
     <string name="nh_set_bootanimation_found">Werk-Bootanimation: %1$s</string>

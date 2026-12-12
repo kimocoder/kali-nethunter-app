@@ -790,7 +790,7 @@ public class SettingsFragment extends Fragment {
             binding.fSettingsRunbar.setRunLabel(R.string.nh_set_stop);
             binding.fSettingsRunbar.setRunEnabled(true);
         } else {
-            binding.fSettingsRunbar.setRunLabel(R.string.nh_set_make);
+            binding.fSettingsRunbar.setRunLabel(R.string.nh_set_run_make);
             binding.fSettingsRunbar.setRunEnabled(!busy);
         }
     }

@@ -171,8 +171,8 @@
     <string name="mpc_port_default">443</string>
     <string name="mpc_ip_address">Dirección IP</string>
     <string name="mpc_payload">Opciones de payload</string>
-    <string name="mpc_generateSDCARD">Generar en la tarjeta SD</string>
-    <string name="mpc_generateHTTP">Generar por HTTP</string>
+    <string name="mpc_generateSDCARD">En la SD</string>
+    <string name="mpc_generateHTTP">Por HTTP</string>
 
     <!-- SearchSploit -->
     <string name="searchsploit_searchbar">Buscar exploits</string>
@@ -2739,6 +2739,8 @@
     <string name="nh_set_bootanimation_path_hint">Ruta de bootanimation</string>
     <string name="nh_set_make">Crear animación de arranque</string>
     <string name="nh_set_install">Instalar animación de arranque</string>
+    <string name="nh_set_run_make">Crear</string>
+    <string name="nh_set_run_install">Instalar</string>
     <string name="nh_set_stop">Detener</string>
     <string name="nh_set_probe_bootanimation">Buscando la animación de arranque de fábrica…</string>
     <string name="nh_set_bootanimation_found">Animación de arranque de fábrica: %1$s</string>

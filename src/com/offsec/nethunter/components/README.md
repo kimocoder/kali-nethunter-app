@@ -133,10 +133,10 @@ round screen it swaps itself to the `watch_log_bg` pattern (10sp, capped
 height when `wrap_content`) — put it inside the screen's scroller (nested
 scrollers are crown-secondary by design, WATCH.md).
 
-`TechConsoleBuffer` is the minimal listener contract Foundation B's
-`command.CommandConsoleBuffer` is expected to implement (currentLines +
-listener); until that package lands, screens append lines themselves from
-their runner's output callbacks.
+`TechConsoleBuffer` is the minimal listener contract (currentLines +
+listener) and Foundation B's `command.CommandConsoleBuffer` implements it:
+screens hand the buffer to their runner and mirror it with
+`attachTo(buffer)` — MPCFragment is the reference wiring.
 
 ## TechRunBar
 
@@ -234,15 +234,15 @@ console or list has nothing to show.
 - 48dp minimum touch targets everywhere (`system_touch_target`).
 - `TechStatusRow` announces one focus: "label: state".
 - Consoles are `accessibilityLiveRegion` polite; icons are decorative.
-- Section headers are marked as accessibility headings (API 26+).
+- Section headers are marked as accessibility headings (API 28+ —
+  `setAccessibilityHeading` is API 28, and the components guard `>= 28`).
 - Switch rows read label + state; no icon-only controls without descriptions.
 
 ## Notes
 
-- `TechConsoleBuffer` is our own minimal interface (Foundation B's
-  `command/` package is not on this branch yet); when it lands,
-  `CommandConsoleBuffer` should implement or adapt to it and screens call
-  `console.attachTo(buffer)`.
+- `TechConsoleBuffer` is our own minimal interface; the `command/` package
+  is on this branch and `CommandConsoleBuffer` implements it, so screens
+  call `console.attachTo(buffer)` (MPCFragment does).
 - `TechStatus.UNKNOWN` maps to `system_tab_text` — there is no
   `system_status_unknown` token; closest existing token used.
 - The gallery has no `layout-watch` variant on purpose: it's a debug

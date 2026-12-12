@@ -418,6 +418,6 @@
         android:id="@+id/f_settings_runbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:techRunLabel="@string/nh_set_make"
-        app:techSecondaryLabel="@string/nh_set_install" />
+        app:techRunLabel="@string/nh_set_run_make"
+        app:techSecondaryLabel="@string/nh_set_run_install" />
 </LinearLayout>

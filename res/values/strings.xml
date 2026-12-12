@@ -237,8 +237,8 @@
         <item>HTTPS</item>
         <item>Find port</item>
     </string-array>
-    <string name="mpc_generateSDCARD">Generate to SD card</string>
-    <string name="mpc_generateHTTP">Generate via HTTP</string>
+    <string name="mpc_generateSDCARD">To SD card</string>
+    <string name="mpc_generateHTTP">Via HTTP</string>
 
     <!-- SearchSploit -->
     <string name="searchsploit_searchbar">Search Exploits</string>
@@ -2838,6 +2838,12 @@
     <string name="nh_set_bootanimation_path_hint">Bootanimation path</string>
     <string name="nh_set_make">Make bootanimation</string>
     <string name="nh_set_install">Install bootanimation</string>
+    <!-- Run-bar buttons sit at half the bar's free width: "Make/Install
+         bootanimation" truncates mid-word and, in German, both buttons show
+         the same "Bootanimation…" (vision pass defect). Verb-only labels on
+         the buttons; the long names stay for the status and console lines. -->
+    <string name="nh_set_run_make">Make</string>
+    <string name="nh_set_run_install">Install</string>
     <string name="nh_set_stop">Stop</string>
     <string name="nh_set_probe_bootanimation">Looking for the stock bootanimation…</string>
     <string name="nh_set_bootanimation_found">Stock bootanimation: %1$s</string>
