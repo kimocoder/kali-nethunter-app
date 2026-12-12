@@ -192,7 +192,7 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="end"
-        android:paddingTop="8dp"
+        android:paddingTop="@dimen/system_space_sm"
         android:paddingBottom="@dimen/system_space_sm">
 
         <com.google.android.material.button.MaterialButton
