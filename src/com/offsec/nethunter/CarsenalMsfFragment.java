@@ -1,8 +1,7 @@
 package com.offsec.nethunter;
 
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -81,7 +80,6 @@ public class CarsenalMsfFragment extends CarsenalShared {
 
     private final ShellExecuter exe = new ShellExecuter();
     private final ExecutorService executorService = Executors.newCachedThreadPool();
-    private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
     private CarsenalMsfBinding binding;
     private String selected_caniface;
@@ -456,24 +454,13 @@ public class CarsenalMsfFragment extends CarsenalShared {
         commands.add("run");
 
         if (inappterm) {
+            // One dispatch: the in-app terminal types the whole sequence in
+            // order. The legacy loop opened a fragment per line, and only the
+            // last one survived the replace churn.
             binding.runbar.setBusy(true);
             binding.runbar.setStatus(TechStatus.RUNNING, getString(R.string.nh_cansim_msf_sending));
-            executorService.submit(() -> {
-                for (String cmd : commands) {
-                    run_cmd_inapp(cmd);
-                    try {
-                        Thread.sleep(50);
-                    } catch (InterruptedException e) {
-                        Thread.currentThread().interrupt();
-                        return;
-                    }
-                }
-                mainHandler.post(() -> {
-                    if (binding == null) return;
-                    binding.runbar.setBusy(false);
-                    setRunBarNotice(getString(R.string.nh_cansim_msf_sent), TechStatus.RUNNING);
-                });
-            });
+            run_cmd_inapp(TextUtils.join("\n", commands));
+            setRunBarNotice(getString(R.string.nh_cansim_msf_sent), TechStatus.RUNNING);
         } else {
             run_cmd(msfCmd.toString());
             setRunBarNotice(getString(R.string.nh_cansim_msf_sent), TechStatus.RUNNING);
