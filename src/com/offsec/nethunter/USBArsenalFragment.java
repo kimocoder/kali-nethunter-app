@@ -135,7 +135,7 @@ public class USBArsenalFragment extends Fragment {
         super.onStart();
         // returning to the screen: re-read the live gadget state (the initial
         // pass in onViewCreated is still in flight right after rotation)
-        if (binding != null && !diagnosticsRunning) probeGadgetState(false);
+        if (binding != null && !diagnosticsRunning && configfsSupported) probeGadgetState(false);
     }
 
     @Override
@@ -495,6 +495,7 @@ public class USBArsenalFragment extends Fragment {
     }
 
     private void mountImage() {
+        binding.fUsbarsenalTilImgFiles.setError(null);
         String image = text(binding.fUsbarsenalSprImgFiles);
         if (image.isEmpty()) {
             binding.fUsbarsenalTilImgFiles.setError(getString(R.string.nh_usb_err_no_image));
@@ -547,6 +548,7 @@ public class USBArsenalFragment extends Fragment {
     }
 
     private void changeInquiryString() {
+        binding.fUsbarsenalTilInquiry.setError(null);
         String inquiry = text(binding.fUsbarsenalEtInquiryString);
         // inquiry strings are max 28 ASCII printable chars; single quotes would
         // break the echo, so reject them (shell injection guard, legacy rule)
