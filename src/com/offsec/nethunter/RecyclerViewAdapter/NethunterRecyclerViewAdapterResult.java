@@ -7,6 +7,7 @@ import android.view.LayoutInflater;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.offsec.nethunter.R;
@@ -43,7 +44,7 @@ public class NethunterRecyclerViewAdapterResult extends RecyclerView.Adapter<Net
         holder.binding.fNethunterItemResultTv.setText(resultStrings[position]);
         if (pending) {
             holder.binding.fNethunterItemResultTv.setTextColor(
-                    androidx.core.content.ContextCompat.getColor(context, R.color.system_tab_text));
+                    ContextCompat.getColor(context, R.color.system_tab_text));
             holder.binding.fNethunterItemResultTv.setOnLongClickListener(null);
             return;
         }
