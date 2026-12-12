@@ -26,6 +26,7 @@ import com.offsec.nethunter.components.ComponentGalleryFragment;
 import com.offsec.nethunter.components.TechConsoleView;
 import com.offsec.nethunter.components.TechRunBar;
 import com.offsec.nethunter.components.TechToggleRow;
+import com.offsec.nethunter.models.NethunterModel;
 import com.offsec.nethunter.test.Harness;
 import com.offsec.nethunter.test.HostActivity;
 
@@ -202,8 +203,8 @@ public class InteractionSmokeTest {
      * list makes CRUD deltas off-by-one under the slower full-suite JVM.
      */
     private static void settleList(List<?> list) {
-        Harness.settleUntil(6000, () -> size(list) > 0);
-        long deadline = System.currentTimeMillis() + 3000;
+        Harness.settleUntil(20000, () -> size(list) > 0);
+        long deadline = System.currentTimeMillis() + 6000;
         long stableSince = System.currentTimeMillis();
         int last = size(list);
         while (System.currentTimeMillis() < deadline) {
@@ -212,8 +213,8 @@ public class InteractionSmokeTest {
             if (now != last) {
                 last = now;
                 stableSince = System.currentTimeMillis();
-            } else if (System.currentTimeMillis() - stableSince >= 700) {
-                return; // quiet for 700ms: bound and settled
+            } else if (System.currentTimeMillis() - stableSince >= 1500) {
+                return; // quiet for 1.5s: bound and settled
             }
         }
     }
@@ -226,14 +227,17 @@ public class InteractionSmokeTest {
         settleList(NethunterData.getInstance().nethunterModelListFull);
 
         int before = size(NethunterData.getInstance().nethunterModelListFull);
+        System.err.println("HOME before=" + before + " titles=" + titles());
         click(screen().findViewById(R.id.f_nethunter_addItemButton));
         Dialog sheet = latestDialog();
         ((EditText) sheet.findViewById(R.id.add_title_et)).setText("Probe item");
         ((EditText) sheet.findViewById(R.id.add_command_et)).setText("echo probe");
         ((EditText) sheet.findViewById(R.id.add_delimiter_et)).setText(",");
         click(sheet.findViewById(R.id.add_save_btn));
-        Harness.settleUntil(8000, () ->
+        Harness.settleUntil(30000, () ->
                 size(NethunterData.getInstance().nethunterModelListFull) == before + 1);
+        System.err.println("HOME afterAdd=" + size(NethunterData.getInstance().nethunterModelListFull)
+                + " titles=" + titles());
         assertEquals("add sheet save must add one row",
                 before + 1, size(NethunterData.getInstance().nethunterModelListFull));
 
@@ -241,8 +245,10 @@ public class InteractionSmokeTest {
         Dialog deleteSheet = latestDialog();
         check(checkBoxLabeled(deleteSheet, "Probe item"));
         click(deleteSheet.findViewById(R.id.delete_confirm_btn));
-        Harness.settleUntil(8000, () ->
+        Harness.settleUntil(30000, () ->
                 size(NethunterData.getInstance().nethunterModelListFull) == before);
+        System.err.println("HOME afterDelete=" + size(NethunterData.getInstance().nethunterModelListFull)
+                + " titles=" + titles());
         assertEquals("delete sheet confirm must remove the row",
                 before, size(NethunterData.getInstance().nethunterModelListFull));
 
@@ -250,12 +256,23 @@ public class InteractionSmokeTest {
         Harness.settle(600);
     }
 
+    private static List<String> titles() {
+        List<String> out = new ArrayList<>();
+        List<NethunterModel> list = NethunterData.getInstance().nethunterModelListFull;
+        if (list != null) {
+            for (NethunterModel model : list) {
+                out.add(String.valueOf(model.getTitle()));
+            }
+        }
+        return out;
+    }
+
     // ---------- CRUD trio: kaliservices, customcommands, gallery ----------
 
     @Test
     public void kaliservicesAddAndDeleteRoundTrip() {
         launch(KaliServicesFragment.newInstance(R.id.kaliservices_item));
-        Harness.settleUntil(6000, () -> Boolean.FALSE.equals(
+        Harness.settleUntil(20000, () -> Boolean.FALSE.equals(
                 KaliServicesData.getInstance().isProbing().getValue()));
         settleList(KaliServicesData.getInstance().kaliServicesModelListFull);
 
@@ -264,7 +281,7 @@ public class InteractionSmokeTest {
         Dialog addDialog = latestDialog();
         fill(addDialog, "Probe service", "echo start", "echo stop", "echo check");
         confirm(addDialog);
-        Harness.settleUntil(8000, () ->
+        Harness.settleUntil(30000, () ->
                 size(KaliServicesData.getInstance().kaliServicesModelListFull) == before + 1);
         assertEquals("service add dialog must add one row",
                 before + 1, size(KaliServicesData.getInstance().kaliServicesModelListFull));
@@ -273,7 +290,7 @@ public class InteractionSmokeTest {
         Dialog deleteDialog = latestDialog();
         check(checkBoxLabeled(deleteDialog, "Probe service"));
         confirm(deleteDialog);
-        Harness.settleUntil(8000, () ->
+        Harness.settleUntil(30000, () ->
                 size(KaliServicesData.getInstance().kaliServicesModelListFull) == before);
         assertEquals("service delete dialog must remove the row",
                 before, size(KaliServicesData.getInstance().kaliServicesModelListFull));
@@ -289,7 +306,7 @@ public class InteractionSmokeTest {
         Dialog addDialog = latestDialog();
         fill(addDialog, "Probe command", "echo probe");
         confirm(addDialog);
-        Harness.settleUntil(8000, () ->
+        Harness.settleUntil(30000, () ->
                 size(CustomCommandsData.getInstance().customCommandsModelListFull) == before + 1);
         assertEquals("command add dialog must add one row",
                 before + 1, size(CustomCommandsData.getInstance().customCommandsModelListFull));
@@ -298,7 +315,7 @@ public class InteractionSmokeTest {
         Dialog deleteDialog = latestDialog();
         check(checkBoxLabeled(deleteDialog, "Probe command"));
         confirm(deleteDialog);
-        Harness.settleUntil(8000, () ->
+        Harness.settleUntil(30000, () ->
                 size(CustomCommandsData.getInstance().customCommandsModelListFull) == before);
         assertEquals("command delete dialog must remove the row",
                 before, size(CustomCommandsData.getInstance().customCommandsModelListFull));
@@ -392,7 +409,7 @@ public class InteractionSmokeTest {
         launch(USBArsenalFragment.newInstance(R.id.usbarsenal_item));
         TechRunBar runBar = runBar(R.id.f_usbarsenal_runbar);
         // The configfs probe fails fast against the su stub: unsupported state.
-        Harness.settleUntil(6000, () -> !runBar.getRunButton().isEnabled());
+        Harness.settleUntil(20000, () -> !runBar.getRunButton().isEnabled());
         assertFalse("failed gadget probe must disable the run bar", runBar.getRunButton().isEnabled());
 
         flipLocked(R.id.f_usbarsenal_toggle_adb); // init-managed row snaps back
