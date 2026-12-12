@@ -141,9 +141,11 @@
     <!-- END AGENT:s-usbarsenal -->
 
     <!-- AGENT:s-settings -->
-    <!-- Settings screen (settings.xml + nh_set_stepper_row.xml) -->
-    <dimen name="nh_set_console_height">160dp</dimen>
-    <dimen name="nh_set_preview_height">140dp</dimen>
+    <!-- Settings screen (settings.xml + nh_set_stepper_row.xml). The nh_settings_
+         names avoid the s-set collision on the nh_set_ prefix (merge kept both
+         sections; same values, so settings.xml renders identically). -->
+    <dimen name="nh_settings_console_height">160dp</dimen>
+    <dimen name="nh_settings_preview_height">140dp</dimen>
     <dimen name="nh_set_field_width">72dp</dimen>
     <!-- END AGENT:s-settings -->
 
