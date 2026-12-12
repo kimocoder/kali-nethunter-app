@@ -18,6 +18,7 @@ import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.HorizontalScrollView;
+import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
 
@@ -139,11 +140,19 @@ public class KaliServicesFragment extends Fragment {
 
             @Override
             public boolean onMenuItemSelected(@NonNull MenuItem item) {
-                LayoutInflater li = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
                 int id = item.getItemId();
-                View promptView = li.inflate(R.layout.kaliservices_custom_dialog_view, null);
-                TextView titleTextView = promptView.findViewById(R.id.f_kaliservices_adb_tv_title1);
-                EditText storedpathEditText = promptView.findViewById(R.id.f_kaliservices_adb_et_storedpath);
+                // kaliservices_custom_dialog_view.xml was deleted with the USB Arsenal
+                // rebuild (the last screen inflating it); this programmatic stand-in
+                // keeps the legacy menu working until this screen's own Tech rebuild
+                // lands. Reconciler: take the wt/s-kaliservices version of this file.
+                LinearLayout promptView = new LinearLayout(context);
+                promptView.setOrientation(LinearLayout.VERTICAL);
+                int dialogPad = context.getResources().getDimensionPixelSize(R.dimen.system_space_md);
+                promptView.setPadding(dialogPad, dialogPad, dialogPad, dialogPad);
+                TextView titleTextView = new TextView(context);
+                promptView.addView(titleTextView);
+                EditText storedpathEditText = new EditText(context);
+                promptView.addView(storedpathEditText);
 
                 if (id == R.id.f_kaliservices_menu_backupDB) {
                     titleTextView.setText(R.string.kaliservices_full_path_save_db);
