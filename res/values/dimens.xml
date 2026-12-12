@@ -146,6 +146,9 @@
     <dimen name="nh_settings_console_height">160dp</dimen>
     <dimen name="nh_settings_preview_height">140dp</dimen>
     <dimen name="nh_set_field_width">72dp</dimen>
+    <!-- Stepper +/− buttons are icon-only: 12sp body text reads as an empty
+         square in the 48dp target, so the glyphs carry the header size. -->
+    <dimen name="nh_set_step_glyph_size">18sp</dimen>
     <!-- END AGENT:s-settings -->
 
     <!-- AGENT:s-carsenal-caribou -->

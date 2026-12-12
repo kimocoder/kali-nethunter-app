@@ -233,6 +233,11 @@
     </style>
 
     <!-- Tech themed helpers for ChrootManager -->
+    <!-- Padding note: the M3 button parents set android:paddingLeft/Right
+         (m3_btn_padding_left, 24dp) — start/end overrides in a descendant
+         style do NOT retire them, so a fixed-width icon-only button ends up
+         with 24dp on each side and zero room for the glyph. Every Tech.Button
+         that declares padding also declares the left/right twins. -->
     <style name="Tech.Button.Primary" parent="Widget.Material3.Button">
         <item name="android:backgroundTint">@color/system_card_button_bg</item>
         <item name="android:textColor">@color/system_accent</item>
@@ -245,6 +250,8 @@
         <item name="android:textAllCaps">false</item>
         <item name="android:paddingStart">14dp</item>
         <item name="android:paddingEnd">14dp</item>
+        <item name="android:paddingLeft">14dp</item>
+        <item name="android:paddingRight">14dp</item>
         <item name="android:paddingTop">8dp</item>
         <item name="android:paddingBottom">8dp</item>
     </style>
@@ -270,6 +277,8 @@
         <item name="android:textAllCaps">false</item>
         <item name="android:paddingStart">14dp</item>
         <item name="android:paddingEnd">14dp</item>
+        <item name="android:paddingLeft">14dp</item>
+        <item name="android:paddingRight">14dp</item>
         <item name="android:paddingTop">8dp</item>
         <item name="android:paddingBottom">8dp</item>
     </style>
@@ -342,6 +351,8 @@
     <style name="Tech.Button.Primary.Compact" parent="Tech.Button.Primary">
         <item name="android:paddingStart">10dp</item>
         <item name="android:paddingEnd">10dp</item>
+        <item name="android:paddingLeft">10dp</item>
+        <item name="android:paddingRight">10dp</item>
         <item name="android:paddingTop">4dp</item>
         <item name="android:paddingBottom">4dp</item>
         <item name="android:minHeight">36dp</item>
@@ -353,6 +364,8 @@
     <style name="Tech.Button.Outlined.Compact" parent="Tech.Button.Outlined">
         <item name="android:paddingStart">10dp</item>
         <item name="android:paddingEnd">10dp</item>
+        <item name="android:paddingLeft">10dp</item>
+        <item name="android:paddingRight">10dp</item>
         <item name="android:paddingTop">4dp</item>
         <item name="android:paddingBottom">4dp</item>
         <item name="android:minHeight">36dp</item>

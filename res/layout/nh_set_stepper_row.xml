@@ -22,7 +22,8 @@
         android:layout_width="@dimen/system_touch_target"
         android:layout_height="@dimen/system_touch_target"
         android:contentDescription="@string/nh_set_step_down"
-        android:text="@string/nh_set_step_minus" />
+        android:text="@string/nh_set_step_minus"
+        android:textSize="@dimen/nh_set_step_glyph_size" />
 
     <com.google.android.material.textfield.TextInputLayout
         style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
@@ -79,5 +80,6 @@
         android:layout_height="@dimen/system_touch_target"
         android:layout_marginStart="@dimen/system_space_xs"
         android:contentDescription="@string/nh_set_step_up"
-        android:text="@string/nh_set_step_plus" />
+        android:text="@string/nh_set_step_plus"
+        android:textSize="@dimen/nh_set_step_glyph_size" />
 </LinearLayout>
