@@ -304,6 +304,16 @@ public class KaliGpsServiceFragment extends Fragment implements KaliGPSUpdates.R
         super.onDestroyView();
     }
 
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+        // The GPS service keeps this fragment registered as its receiver while
+        // it runs in the foreground; drop the host references so that link
+        // cannot root a destroyed activity's whole view tree.
+        context = null;
+        gpsProvider = null;
+    }
+
     private static String sourcePrefKey(int menuItemId) {
         if (menuItemId == R.id.action_rtlamr) return PREF_SOURCE_RTLAMR;
         if (menuItemId == R.id.action_rtladsb) return PREF_SOURCE_RTLADSB;
@@ -317,7 +327,11 @@ public class KaliGpsServiceFragment extends Fragment implements KaliGPSUpdates.R
     }
 
     private void consoleLine(int resId) {
-        consoleBuffer.append(getString(resId));
+        // The GPS service can deliver its first fix after this screen is gone
+        // (activity destroyed, foreground service still running); getString()
+        // would throw "Fragment not attached" and kill the process.
+        Context ctx = context != null ? context : getContext();
+        if (ctx != null) consoleBuffer.append(ctx.getString(resId));
     }
 
     // ---------- environment + install probes (off the main thread) ----------

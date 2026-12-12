@@ -558,6 +558,10 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
             rootCheckThread.interrupt();
         }
         unregisterReceiver(nethunterReceiver);
+        // static MenuItem references root this activity's whole menu; without
+        // this a rotation keeps the old activity alive until the next drawer tap
+        lastSelectedMenuItem = null;
+        customCMDitem = null;
         nhPaths.onDestroy();
     }
 

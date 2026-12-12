@@ -73,6 +73,11 @@ public class NhPaths implements SharedPreferences.OnSharedPreferenceChangeListen
     public synchronized static NhPaths getInstance(Context context) {
         if (instance == null) {
             instance = new NhPaths(context);
+        } else {
+            // a previous activity's onDestroy() unregistered the prefs listener;
+            // re-register so chroot-arch changes keep updating ARCH_FOLDER (the
+            // SharedPreferences listener set dedupes by instance, so this is safe)
+            instance.sharedPreferences.registerOnSharedPreferenceChangeListener(instance);
         }
         return instance;
     }

@@ -112,8 +112,9 @@ public class BootKali {
     public String run() {
         StringBuilder output = new StringBuilder();
         String line;
+        Process process = null;
         try {
-            Process process = Runtime.getRuntime().exec("su");
+            process = Runtime.getRuntime().exec("su");
             OutputStream stdin = process.getOutputStream();
             InputStream stderr = process.getErrorStream();
             InputStream stdout = process.getInputStream();
@@ -136,6 +137,8 @@ public class BootKali {
 
         } catch (IOException | InterruptedException e) {
             Log.e(TAG, "Error while executing Kali command.", e);
+        } finally {
+            if (process != null) process.destroy();
         }
         return output.toString();
     }
@@ -146,8 +149,9 @@ public class BootKali {
         new Thread(() -> {
             String output = "";
             String line;
+            Process process = null;
             try {
-                Process process = Runtime.getRuntime().exec("su");
+                process = Runtime.getRuntime().exec("su");
                 OutputStream stdin = process.getOutputStream();
                 InputStream stderr = process.getErrorStream();
                 //InputStream stdout = process.getInputStream();
@@ -164,6 +168,8 @@ public class BootKali {
                 process.destroy();
             } catch (IOException | InterruptedException e) {
                 Log.e(TAG, "Error while executing Kali command in run_bg().", e);
+            } finally {
+                if (process != null) process.destroy();
             }
         }).start();
     }
