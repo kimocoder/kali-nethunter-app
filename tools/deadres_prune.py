@@ -44,23 +44,31 @@ def prune_values(path, names):
         lines = f.readlines()
     out, removed, skip_close = [], [], None
     open_re = re.compile(r'^\s*<(string-array|integer-array|string|plurals|color|dimen)\b[^>]*\bname="([^"]+)"')
-    item_re = re.compile(r'^\s*<item\b[^>]*\bname="([^"]+)"[^>]*\btype="id"')
-    item_re2 = re.compile(r'^\s*<item\b[^>]*\btype="id"[^>]*\bname="([^"]+)"')
+    item_re = re.compile(r'^\s*<item\b[^>]*\bname="([^"]+)"[^>]*\btype="(\w+)"')
+    item_re2 = re.compile(r'^\s*<item\b[^>]*\btype="(\w+)"[^>]*\bname="([^"]+)"')
     for line in lines:
         if skip_close:
             if skip_close in line:
                 skip_close = None
             continue
-        m = open_re.match(line) or item_re.match(line) or item_re2.match(line)
+        m = open_re.match(line)
         if m:
             tag, name = m.group(1), m.group(2)
-            if name in names:
-                removed.append(name)
+        else:
+            m = item_re.match(line) or item_re2.match(line)
+            if m:
+                name, tag = m.group(1), 'item'
+            else:
+                name, tag = None, None
+        if name and name in names:
+            removed.append(name)
+            if tag == 'item':
+                closing = '</item>'
+            else:
                 closing = f'</{tag}>'
-                if tag in ('string','string-array','integer-array','plurals','color','dimen') \
-                        and closing not in line:
-                    skip_close = closing
-                continue
+            if closing not in line and not line.rstrip().endswith('/>'):
+                skip_close = closing
+            continue
         out.append(line)
     with open(path, 'w', encoding='utf-8') as f:
         f.writelines(out)
@@ -77,14 +85,23 @@ for f in VALUE_FILES:
         found |= set(r)
 r = prune_values('res/values-de/strings.xml', targets)
 print(f"res/values-de/strings.xml: removed {len(r)} mirrors")
-assert found == targets, f"string/array mismatch: missing {sorted(targets - found)}, extra {sorted(found - targets)}"
-# 2) dimens / colors / ids
+# idempotency guard: nothing may remain anywhere
+for f in VALUE_FILES + ['res/values-de/strings.xml']:
+    txt = open(f, encoding='utf-8').read()
+    left = {n for n in targets if f'name="{n}"' in txt}
+    assert not left, f"{f} still holds: {sorted(left)}"
+# 2) dimens / colors / ids (idempotent on rerun: only names still present count)
+def present(path, names):
+    txt = open(path, encoding='utf-8').read()
+    return {n for n in names if re.search(r'\bname="' + re.escape(n) + r'"', txt)}
 r = prune_values('res/values/dimens.xml', set(dimens)); print(f"res/values/dimens.xml: removed {len(r)}")
-assert sorted(r) == sorted(dimens), f"dimen mismatch: {r}"
+assert set(r) == present('res/values/dimens.xml', dimens) or not r and not present('res/values/dimens.xml', dimens)
 r = prune_values('res/values/colors.xml', set(colors)); print(f"res/values/colors.xml: removed {len(r)}")
-assert sorted(r) == sorted(colors), f"color mismatch: {r}"
+left = present('res/values/colors.xml', colors)
+assert not left, f"colors left: {sorted(left)}"
 r = prune_values('res/values/ids.xml', set(ids)); print(f"res/values/ids.xml: removed {len(r)}")
-assert sorted(r) == sorted(ids), f"id mismatch: {r}"
+left = present('res/values/ids.xml', ids)
+assert not left, f"ids left: {sorted(left)}"
 
 # 3) files
 for p in FILES:
