@@ -141,9 +141,9 @@
     <!-- END AGENT:s-usbarsenal -->
 
     <!-- AGENT:s-settings -->
-    <!-- Settings screen (settings.xml + nh_set_stepper_row.xml) -->
-    <dimen name="nh_set_console_height">160dp</dimen>
-    <dimen name="nh_set_preview_height">140dp</dimen>
+    <!-- Settings screen (settings.xml + nh_set_stepper_row.xml). Preview keeps
+         its own token: the SET screen owns the nh_set_ prefix (s-set section). -->
+    <dimen name="nh_settings_preview_height">140dp</dimen>
     <dimen name="nh_set_field_width">72dp</dimen>
     <!-- END AGENT:s-settings -->
 

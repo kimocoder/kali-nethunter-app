@@ -147,7 +147,7 @@
                     <VideoView
                         android:id="@+id/f_settings_video"
                         android:layout_width="match_parent"
-                        android:layout_height="@dimen/nh_set_preview_height"
+                        android:layout_height="@dimen/nh_settings_preview_height"
                         android:contentDescription="@string/nh_set_video_desc" />
                 </com.offsec.nethunter.components.TechCardView>
 
