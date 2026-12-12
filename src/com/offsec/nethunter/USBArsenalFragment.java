@@ -190,9 +190,15 @@ public class USBArsenalFragment extends Fragment {
             }
             refreshSwitchInfos();
         });
+
+        // first paint uses the app-side function lists (legacy XML entries);
+        // the init-file probe corrects them if the kernel script takes over
+        loadStaticFunctions();
     }
 
     private void setupActions() {
+        // the configfs probe re-enables this once the kernel checks out
+        binding.fUsbarsenalRunbar.setRunEnabled(false);
         binding.fUsbarsenalRunbar.setOnRunListener(this::setUsbInterface);
         binding.fUsbarsenalRunbar.setSecondaryListener(this::runDiagnostics);
 
@@ -920,7 +926,7 @@ public class USBArsenalFragment extends Fragment {
         if (binding == null) return;
         binding.fUsbarsenalStatusAction.setStatus(TechStatus.ON, getString(wordRes));
         binding.fUsbarsenalRunbar.setBusy(false);
-        binding.fUsbarsenalRunbar.setRunEnabled(true);
+        binding.fUsbarsenalRunbar.setRunEnabled(configfsSupported);
         binding.fUsbarsenalRunbar.setStatus(TechStatus.ON, getString(wordRes));
     }
 
@@ -928,7 +934,7 @@ public class USBArsenalFragment extends Fragment {
         if (binding == null) return;
         binding.fUsbarsenalStatusAction.setStatus(TechStatus.ERROR, getString(R.string.nh_usb_action_failed));
         binding.fUsbarsenalRunbar.setBusy(false);
-        binding.fUsbarsenalRunbar.setRunEnabled(true);
+        binding.fUsbarsenalRunbar.setRunEnabled(configfsSupported);
         binding.fUsbarsenalRunbar.setStatus(TechStatus.ERROR, getString(R.string.nh_usb_action_failed));
         if (result != null) console(result.describeFailure());
     }
