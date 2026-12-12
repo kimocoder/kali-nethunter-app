@@ -1,572 +1,420 @@
-<LinearLayout android:layout_width="fill_parent"
-    android:layout_height="wrap_content"
-    android:orientation="vertical"
-    xmlns:android="http://schemas.android.com/apk/res/android">
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings (issue #415 rebuild): status card + form sections above a shared
+     command console and the sticky run bar (make / install bootanimation).
+     Every root operation runs through the command package — run state comes
+     from its LiveData, never from button text. Pref keys are unchanged. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_tech_gradient"
+    android:orientation="vertical">
 
-    <ScrollView
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/f_settings_scroll"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="@dimen/system_space_md"
+        android:scrollbars="vertical">
 
         <LinearLayout
-            android:layout_width="fill_parent"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingLeft="@dimen/base_listItem_LR"
-            android:paddingRight="@dimen/base_listItem_LR"
-            android:paddingBottom="@dimen/base_listItem_TB">
+            android:paddingStart="@dimen/system_screen_pad"
+            android:paddingTop="@dimen/system_space_md"
+            android:paddingEnd="@dimen/system_screen_pad">
 
-            <TextView
+            <!-- Status: SELinux mode is probed with getenforce; screen size is
+                 read from the window (it feeds the resolution defaults). -->
+            <com.offsec.nethunter.components.TechCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal|center"
-                android:gravity="center"
-                android:paddingTop="10dp"
-                android:paddingBottom="10dp"
-                android:text="@string/settings_description" />
+                app:techTitle="@string/nh_set_status_title">
 
-            <View
-                android:id="@+id/divider4"
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="?android:attr/listDivider" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/textView1"
-                    android:layout_height="match_parent"
+                <com.offsec.nethunter.components.TechStatusRow
+                    android:id="@+id/f_settings_status_selinux"
                     android:layout_width="match_parent"
-                    android:layout_weight="1"
-                    android:layout_marginStart="20dp"
-                    android:layout_marginEnd="20dp"
-                    android:paddingTop="10dp"
-                    android:text="SCREEN SIZE:"
-                    android:textAppearance="?android:attr/textAppearanceSmall" />
+                    android:layout_height="wrap_content"
+                    android:text="@string/nh_set_selinux_row" />
 
-                <TextView
-                    android:id="@+id/screen_size"
-                    android:layout_height="match_parent"
+                <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_weight="1"
-                    android:layout_marginStart="20dp"
-                    android:layout_marginEnd="20dp"
-                    android:paddingTop="10dp"
-                    android:textAppearance="?android:attr/textAppearanceSmall" />
-            </LinearLayout>
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/system_space_xs"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-            <LinearLayout
+                    <com.google.android.material.textview.MaterialTextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/nh_set_screen_size_label"
+                        android:textAppearance="@style/Tech.Text.Label" />
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/f_settings_screen_size"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/Tech.Text.Mono" />
+                </LinearLayout>
+            </com.offsec.nethunter.components.TechCardView>
+
+            <!-- Boot animation builder; make / install live on the run bar -->
+            <com.offsec.nethunter.components.TechFormSection
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:orientation="horizontal">
+                android:layout_marginTop="@dimen/system_space_md"
+                app:techTitle="@string/nh_set_bootanim_title">
 
-                <TextView
-                    android:id="@+id/textView4"
-                    android:layout_height="match_parent"
+                <com.google.android.material.textview.MaterialTextView
                     android:layout_width="match_parent"
-                    android:layout_weight="1"
-                    android:layout_marginStart="20dp"
-                    android:layout_marginEnd="20dp"
-                    android:paddingTop="15dp"
-                    android:text="SELECT ANIMATION:"
-                    android:textAppearance="?android:attr/textAppearanceSmall" />
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_description"
+                    android:textAppearance="@style/Tech.Text.Caption" />
 
-                <Spinner
-                    android:id="@+id/animation_spinner"
-                    android:layout_width="fill_parent"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:layout_marginStart="5dp"
-                    android:layout_marginEnd="5dp"
-                    android:dropDownWidth="match_parent"
-                    android:saveEnabled="false" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:orientation="horizontal">
-
-                <CheckBox
-                    android:id="@+id/convert"
-                    android:layout_height="match_parent"
+                <com.google.android.material.textview.MaterialTextView
                     android:layout_width="match_parent"
-                    android:layout_weight="1"
-                    android:layout_marginStart="20dp"
-                    android:layout_marginEnd="20dp"
-                    android:text="Convert"
-                    android:textAppearance="?android:attr/textAppearanceSmall" />
+                    android:layout_height="wrap_content"
+                    android:text="@string/nh_set_animation_label"
+                    android:textAppearance="@style/Tech.Text.Label" />
 
-                <CheckBox
-                    android:id="@+id/preview_checkbox"
-                    android:layout_height="match_parent"
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/f_settings_animation_chips"
                     android:layout_width="match_parent"
-                    android:layout_weight="1"
-                    android:layout_marginStart="20dp"
-                    android:layout_marginEnd="20dp"
-                    android:text="Preview"
-                    android:textAppearance="?android:attr/textAppearanceSmall" />
-            </LinearLayout>
+                    android:layout_height="wrap_content"
+                    app:selectionRequired="true"
+                    app:singleSelection="true">
 
-            <LinearLayout
-                android:id="@+id/pre_view"
-                android:layout_width="756dp"
-                android:layout_height="1344dp"
-                android:paddingTop="10dp"
-                android:visibility="gone"
-                android:layout_gravity="center">
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/f_settings_chip_classic"
+                        style="@style/Widget.Material3.Chip.Filter.Elevated"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/nh_set_anim_classic" />
 
-                <VideoView
-                    android:id="@+id/videoView"
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/f_settings_chip_burning"
+                        style="@style/Widget.Material3.Chip.Filter.Elevated"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/nh_set_anim_burning" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/f_settings_chip_kali"
+                        style="@style/Widget.Material3.Chip.Filter.Elevated"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/nh_set_anim_kali" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/f_settings_chip_ctos"
+                        style="@style/Widget.Material3.Chip.Filter.Elevated"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/nh_set_anim_ctos" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/f_settings_chip_glitch"
+                        style="@style/Widget.Material3.Chip.Filter.Elevated"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/nh_set_anim_glitch" />
+                </com.google.android.material.chip.ChipGroup>
+
+                <com.offsec.nethunter.components.TechToggleRow
+                    android:id="@+id/f_settings_convert"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nh_set_convert"
+                    app:techDescription="@string/nh_set_convert_desc" />
+
+                <com.offsec.nethunter.components.TechToggleRow
+                    android:id="@+id/f_settings_preview"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nh_set_preview" />
+
+                <com.offsec.nethunter.components.TechCardView
+                    android:id="@+id/f_settings_pre_view"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="@dimen/system_space_xs"
+                    android:visibility="gone">
+
+                    <VideoView
+                        android:id="@+id/f_settings_video"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/nh_set_preview_height"
+                        android:contentDescription="@string/nh_set_video_desc" />
+                </com.offsec.nethunter.components.TechCardView>
+
+                <include
+                    android:id="@+id/f_settings_image_stepper"
+                    layout="@layout/nh_set_stepper_row"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />
-            </LinearLayout>
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/textView5"
-                    android:layout_height="match_parent"
+                <include
+                    android:id="@+id/f_settings_final_stepper"
+                    layout="@layout/nh_set_stepper_row"
                     android:layout_width="match_parent"
-                    android:layout_weight="2"
-                    android:layout_marginStart="20dp"
-                    android:layout_marginEnd="20dp"
-                    android:paddingTop="10dp"
-                    android:text="IMAGE RESOLUTION:"
-                    android:textAppearance="?android:attr/textAppearanceSmall" />
+                    android:layout_height="wrap_content" />
 
-                <EditText
-                    android:id="@+id/image_width"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:autofillHints="none"
-                    android:ems="10"
-                    android:inputType="number"
-                    android:text="1080"
-                    android:textColor="#40FFFFFF" />
-
-                <EditText
-                    android:id="@+id/image_height"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:autofillHints="none"
-                    android:ems="10"
-                    android:inputType="number"
-                    android:text="1920"
-                    android:textColor="#40FFFFFF" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:orientation="horizontal">
-
-                <View
-                    android:layout_height="match_parent"
-                    android:layout_width="60dp"
-                    android:layout_weight="1"
-                    android:layout_marginStart="20dp"
-                    android:layout_marginEnd="10dp"
-                    android:paddingTop="10dp"
-                    android:textAppearance="?android:attr/textAppearanceSmall" />
-
-                <Button
-                    android:id="@+id/imageresminus"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:layout_marginStart="20dp"
-                    android:layout_marginEnd="5dp"
-                    android:layout_weight="1"
-                    android:text="-"
-                    android:textColor="#40FFFFFF" />
-
-                <Button
-                    android:id="@+id/imageresplus"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:layout_weight="1"
-                    android:layout_marginEnd="5dp"
-                    android:text="+"
-                    android:textColor="#40FFFFFF" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/textView8"
-                    android:layout_height="match_parent"
-                    android:layout_width="match_parent"
-                    android:layout_weight="2"
-                    android:layout_marginStart="20dp"
-                    android:layout_marginEnd="20dp"
-                    android:paddingTop="10dp"
-                    android:text="FINAL RESOLUTION:"
-                    android:textAppearance="?android:attr/textAppearanceSmall" />
-
-                <EditText
-                    android:id="@+id/final_width"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:autofillHints="none"
-                    android:ems="10"
-                    android:inputType="number"
-                    android:text="1080" />
-
-                <EditText
-                    android:id="@+id/final_height"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:autofillHints="none"
-                    android:ems="10"
-                    android:inputType="number"
-                    android:text="1920" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:orientation="horizontal" >
-
-                <View
-                    android:layout_height="match_parent"
-                    android:layout_width="60dp"
-                    android:layout_weight="1"
-                    android:layout_marginStart="20dp"
-                    android:layout_marginEnd="10dp"
-                    android:paddingTop="10dp"
-                    android:textAppearance="?android:attr/textAppearanceSmall" />
-
-                <Button
-                    android:id="@+id/finalresminus"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:layout_marginStart="20dp"
-                    android:layout_marginEnd="5dp"
-                    android:layout_weight="1"
-                    android:text="-" />
-
-                <Button
-                    android:id="@+id/finalresplus"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:layout_weight="1"
-                    android:layout_marginEnd="5dp"
-                    android:text="+" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/textView2"
-                    android:layout_height="match_parent"
-                    android:layout_width="match_parent"
-                    android:layout_weight="3"
-                    android:layout_marginStart="20dp"
-                    android:layout_marginEnd="20dp"
-                    android:paddingTop="10dp"
-                    android:text="FRAME RATE:"
-                    android:textAppearance="?android:attr/textAppearanceSmall" />
-
-                <EditText
-                    android:id="@+id/fps"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="2"
-                    android:autofillHints="none"
-                    android:ems="10"
-                    android:inputType="number"
-                    android:text="30" />
-
-                <TextView
-                    android:id="@+id/textView3"
-                    android:layout_height="match_parent"
-                    android:layout_width="match_parent"
-                    android:layout_weight="4"
-                    android:paddingTop="10dp"
-                    android:text="FPS"
-                    android:textAppearance="?android:attr/textAppearanceSmall" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/textView9"
-                    android:layout_height="match_parent"
-                    android:layout_width="match_parent"
-                    android:layout_weight="3"
-                    android:layout_marginStart="20dp"
-                    android:layout_marginEnd="20dp"
-                    android:paddingTop="10dp"
-                    android:text="PATH:"
-                    android:textAppearance="?android:attr/textAppearanceSmall" />
-
-                <EditText
-                    android:id="@+id/bootanimation_path"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:autofillHints="none"
-                    android:ems="80"
-                    android:hint="Detecting..." />
-            </LinearLayout>
-
-            <Button
-                android:id="@+id/make_bootanimation"
-                android:layout_width="fill_parent"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Make bootanimation"
-                android:textColor="#ffffffff" />
-
-            <Button
-                android:id="@+id/set_bootanimation"
-                android:layout_width="fill_parent"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Install bootanimation"
-                android:textColor="#ffffffff" />
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="?android:attr/listDivider" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="CHROOT AUTO START"
-                android:paddingTop="10dp"
-                android:padding="4dp" />
-
-            <Button
-                android:id="@+id/chroot_toogle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Disable"
-                android:textColor="#ffffffff" />
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="?android:attr/listDivider" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="IN APP TERMINAL"
-                android:paddingTop="10dp"
-                android:padding="4dp" />
-
-            <Button
-                android:id="@+id/inapp_term_toogle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Enable"
-                android:textColor="#ffffffff" />
-
-            <View
-                android:id="@+id/divider5"
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="?android:attr/listDivider" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="BACKUP OR RESTORE NETHUNTER FILES"
-                android:paddingTop="10dp"
-                android:padding="4dp" />
-
-            <Button
-                android:id="@+id/backup"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Backup"
-                android:textColor="#ffffffff" />
-
-            <LinearLayout
-              android:layout_width="match_parent"
-              android:layout_height="wrap_content"
-              android:layout_gravity="center_horizontal"
-              android:orientation="horizontal">
-
-              <EditText
-                  android:id="@+id/restorefilename"
-                  android:layout_width="fill_parent"
-                  android:layout_height="wrap_content"
-                  android:layout_weight="1"
-                  android:autofillHints="none"
-                  android:hint="/sdcard/nh_files_20201010.tar"
-                  android:inputType="text" />
-
-              <Button
-                  android:id="@+id/restorefilebrowse"
-                  android:layout_width="fill_parent"
-                  android:layout_height="wrap_content"
-                  android:layout_weight="5"
-                  android:text="..."
-                  android:textColor="#ffffffff" />
-          </LinearLayout>
-
-            <Button
-              android:id="@+id/restore"
-              android:layout_width="match_parent"
-              android:layout_height="wrap_content"
-              android:text="Restore"
-              android:textColor="#ffffffff" />
-
-            <View
-                android:id="@+id/divider11"
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="?android:attr/listDivider" />
-
-            <CheckBox
-                android:id="@+id/selinuxonboot"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Set SELinux to permissive on boot" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:orientation="horizontal">
-
-                <TextView
+                <com.google.android.material.textfield.TextInputLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="SELINUX STATUS"
-                    android:paddingTop="10dp"
-                    android:padding="4dp"
-                    android:layout_weight="1"/>
+                    android:hint="@string/nh_set_fps_hint"
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintTextAppearance="@style/Tech.Text.Label"
+                    app:hintTextColor="@color/system_tab_text">
 
-                <TextView
-                    android:id="@+id/selinux"
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/f_settings_fps"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="number"
+                        android:text="@string/nh_set_fps_default" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Loading.."
-                    android:paddingTop="10dp"
-                    android:padding="4dp"
-                    android:layout_weight="3"/>
-            </LinearLayout>
+                    android:hint="@string/nh_set_bootanimation_path_hint"
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintTextAppearance="@style/Tech.Text.Label"
+                    app:hintTextColor="@color/system_tab_text">
 
-            <Button
-                android:id="@+id/selinux_toggle"
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/f_settings_bootanimation_path"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="text" />
+                </com.google.android.material.textfield.TextInputLayout>
+            </com.offsec.nethunter.components.TechFormSection>
+
+            <!-- Chroot behavior at boot; same prefs RunAtBootService reads -->
+            <com.offsec.nethunter.components.TechCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Loading.."
-                android:textColor="#ffffffff" />
+                android:layout_marginTop="@dimen/system_space_md"
+                app:techTitle="@string/nh_set_chroot_title">
 
-            <View
-                android:id="@+id/divider10"
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="?android:attr/listDivider" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:orientation="horizontal">
-
-                <TextView
+                <com.offsec.nethunter.components.TechToggleRow
+                    android:id="@+id/f_settings_chroot_autostart"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="CURRENT TERMINAL STYLE"
-                    android:padding="4dp"
-                    android:layout_weight="1"/>
+                    android:text="@string/nh_set_chroot_autostart"
+                    app:techDescription="@string/nh_set_chroot_autostart_desc" />
 
-                <TextView
-                    android:id="@+id/prompt_type"
+                <com.offsec.nethunter.components.TechToggleRow
+                    android:id="@+id/f_settings_inapp_terminal"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Loading.."
-                    android:paddingTop="10dp"
-                    android:padding="4dp"
-                    android:layout_weight="3"/>
-            </LinearLayout>
+                    android:text="@string/nh_set_inapp_terminal"
+                    app:techDescription="@string/nh_set_inapp_terminal_desc" />
+            </com.offsec.nethunter.components.TechCardView>
 
-            <LinearLayout
+            <!-- nh_files backup / restore -->
+            <com.offsec.nethunter.components.TechFormSection
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center_vertical"
-                android:orientation="horizontal">
+                android:layout_marginTop="@dimen/system_space_md"
+                app:techTitle="@string/nh_set_backup_title">
 
-                <TextView
-                    android:id="@+id/textView11"
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/f_settings_backup"
+                    style="@style/Tech.Button.Primary"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_width="wrap_content"
-                    android:padding="4dp"
-                    android:layout_weight="1"
-                    android:text="SELECT NEW STYLE:" />
+                    android:minHeight="@dimen/system_touch_target"
+                    android:text="@string/nh_ui_backup" />
 
-                <Spinner
-                    android:id="@+id/prompt_spinner"
-                    android:layout_width="wrap_content"
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:dropDownWidth="match_parent"
-                    android:saveEnabled="false"
-                    android:textAppearance="?android:attr/textAppearanceSmall"/>
-            </LinearLayout>
+                    android:hint="@string/nh_set_restore_file_hint"
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintTextAppearance="@style/Tech.Text.Label"
+                    app:hintTextColor="@color/system_tab_text">
 
-            <Button
-                android:id="@+id/apply_prompt"
-                android:layout_width="fill_parent"
-                android:layout_height="wrap_content"
-                android:paddingBottom="10dp"
-                android:text="Set zsh style"
-                android:textColor="#ffffffff" />
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/f_settings_restorefilename"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="text" />
+                </com.google.android.material.textfield.TextInputLayout>
 
-            <View
-                android:id="@+id/divider7"
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/f_settings_restorefilebrowse"
+                    style="@style/Tech.Button.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/system_touch_target"
+                    android:text="@string/nh_set_browse" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/f_settings_restore"
+                    style="@style/Tech.Button.Primary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/system_touch_target"
+                    android:text="@string/nh_ui_restore" />
+            </com.offsec.nethunter.components.TechFormSection>
+
+            <!-- SELinux: status row above, real-mode toggle here -->
+            <com.offsec.nethunter.components.TechFormSection
                 android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="?android:attr/listDivider" />
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/system_space_md"
+                app:techTitle="@string/nh_set_selinux_title">
 
-            <TextView
+                <com.offsec.nethunter.components.TechToggleRow
+                    android:id="@+id/f_settings_selinux_on_boot"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nh_set_selinux_on_boot" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/f_settings_selinux_toggle"
+                    style="@style/Tech.Button.Primary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/system_touch_target"
+                    android:text="@string/settings_set_to_permissive" />
+            </com.offsec.nethunter.components.TechFormSection>
+
+            <!-- zsh prompt style -->
+            <com.offsec.nethunter.components.TechFormSection
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="REMOVE NETHUNTER SYSTEM APP"
-                android:paddingTop="10dp"
-                android:padding="4dp" />
+                android:layout_marginTop="@dimen/system_space_md"
+                app:techTitle="@string/nh_set_terminal_title">
 
-            <Button
-                android:id="@+id/uninstall_nh"
-                android:layout_width="fill_parent"
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/nh_set_current_style"
+                        android:textAppearance="@style/Tech.Text.Label" />
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/f_settings_prompt_type"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/Tech.Text.Mono" />
+                </LinearLayout>
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/f_settings_prompt_chips"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:selectionRequired="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/f_settings_chip_oneline"
+                        style="@style/Widget.Material3.Chip.Filter.Elevated"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/nh_set_style_oneline" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/f_settings_chip_twoline"
+                        style="@style/Widget.Material3.Chip.Filter.Elevated"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/nh_set_style_twoline" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/f_settings_chip_backtrack"
+                        style="@style/Widget.Material3.Chip.Filter.Elevated"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/nh_set_style_backtrack" />
+                </com.google.android.material.chip.ChipGroup>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/f_settings_apply_prompt"
+                    style="@style/Tech.Button.Primary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/system_touch_target"
+                    android:text="@string/nh_set_apply_style" />
+            </com.offsec.nethunter.components.TechFormSection>
+
+            <!-- System-app removal: confirm dialog + hold to confirm -->
+            <com.offsec.nethunter.components.TechFormSection
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="5"
-                android:paddingBottom="10dp"
-                android:text="Uninstall NetHunter App"
-                android:textColor="#ffffffff" />
-      </LinearLayout>
-  </ScrollView>
+                android:layout_marginTop="@dimen/system_space_md"
+                app:techTitle="@string/nh_set_uninstall_title">
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nh_set_uninstall_desc"
+                    android:textAppearance="@style/Tech.Text.Caption" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/f_settings_uninstall_nh"
+                    style="@style/Tech.Button.Danger"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/system_touch_target"
+                    android:text="@string/nh_set_uninstall" />
+            </com.offsec.nethunter.components.TechFormSection>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- Shared command console + its empty state -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/nh_set_console_height"
+        android:layout_marginStart="@dimen/system_screen_pad"
+        android:layout_marginTop="@dimen/system_space_sm"
+        android:layout_marginEnd="@dimen/system_screen_pad">
+
+        <com.offsec.nethunter.components.TechConsoleView
+            android:id="@+id/f_settings_console"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <com.offsec.nethunter.components.TechEmptyView
+            android:id="@+id/f_settings_console_empty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            app:techTone="empty" />
+    </FrameLayout>
+
+    <com.offsec.nethunter.components.TechRunBar
+        android:id="@+id/f_settings_runbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:techRunLabel="@string/nh_set_make"
+        app:techSecondaryLabel="@string/nh_set_install" />
 </LinearLayout>

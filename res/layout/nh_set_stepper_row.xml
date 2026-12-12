@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One compact resolution stepper for the boot animation builder (issue #415):
+     label + step buttons + width/height fields. One step moves the pair the
+     legacy distance (width ±108, height ±192); the label is set per use site. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/nh_set_stepper_label"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:textAppearance="@style/Tech.Text.Label" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/nh_set_stepper_minus"
+        style="@style/Tech.Button.Outlined.Compact"
+        android:layout_width="@dimen/system_touch_target"
+        android:layout_height="@dimen/system_touch_target"
+        android:contentDescription="@string/nh_set_step_down"
+        android:text="@string/nh_set_step_minus" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="@dimen/nh_set_field_width"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/system_space_xs"
+        app:boxBackgroundColor="@color/system_card_button_bg"
+        app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+        app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+        app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+        app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+        app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+        app:hintTextAppearance="@style/Tech.Text.Label"
+        app:hintTextColor="@color/system_tab_text">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/nh_set_stepper_width"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/nh_set_field_width"
+            android:inputType="number"
+            android:text="@string/nh_set_res_default_width"
+            android:textAlignment="center" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="@dimen/nh_set_field_width"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/system_space_xs"
+        app:boxBackgroundColor="@color/system_card_button_bg"
+        app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+        app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+        app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+        app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+        app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+        app:hintTextAppearance="@style/Tech.Text.Label"
+        app:hintTextColor="@color/system_tab_text">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/nh_set_stepper_height"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/nh_set_field_height"
+            android:inputType="number"
+            android:text="@string/nh_set_res_default_height"
+            android:textAlignment="center" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/nh_set_stepper_plus"
+        style="@style/Tech.Button.Outlined.Compact"
+        android:layout_width="@dimen/system_touch_target"
+        android:layout_height="@dimen/system_touch_target"
+        android:layout_marginStart="@dimen/system_space_xs"
+        android:contentDescription="@string/nh_set_step_up"
+        android:text="@string/nh_set_step_plus" />
+</LinearLayout>

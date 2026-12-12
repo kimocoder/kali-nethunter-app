@@ -3069,4 +3069,100 @@
     <string name="nh_usb_hold_suffix">%1$s (hold %2$d s)</string>
     <string name="nh_usb_hold_hint">Hold the button for three seconds to confirm.</string>
     <!-- END AGENT:s-usbarsenal -->
+    <!-- AGENT:s-settings -->
+    <!-- Settings screen (SettingsFragment, settings.xml + nh_set_stepper_row.xml) -->
+    <!-- status card -->
+    <string name="nh_set_status_title">Status</string>
+    <string name="nh_set_selinux_row">SELinux mode</string>
+    <string name="nh_set_screen_size_label">Screen size</string>
+    <string name="nh_set_screen_size">%1$dx%2$d</string>
+    <!-- boot animation -->
+    <string name="nh_set_bootanim_title">Boot animation</string>
+    <string name="nh_set_animation_label">Select animation</string>
+    <string name="nh_set_anim_classic">Classic</string>
+    <string name="nh_set_anim_burning">Burning</string>
+    <string name="nh_set_anim_kali">New Kali</string>
+    <string name="nh_set_anim_ctos">ctOS</string>
+    <string name="nh_set_anim_glitch">Glitch</string>
+    <string name="nh_set_convert">Convert frames</string>
+    <string name="nh_set_convert_desc">Resize frames before the build, for phones that run the animation more smoothly at a lower resolution</string>
+    <string name="nh_set_preview">Preview animation</string>
+    <string name="nh_set_video_desc">Boot animation preview</string>
+    <string name="nh_set_image_resolution">Image resolution</string>
+    <string name="nh_set_final_resolution">Final resolution</string>
+    <string name="nh_set_field_width">Width</string>
+    <string name="nh_set_field_height">Height</string>
+    <string name="nh_set_res_default_width">1080</string>
+    <string name="nh_set_res_default_height">1920</string>
+    <string name="nh_set_step_minus">-</string>
+    <string name="nh_set_step_plus">+</string>
+    <string name="nh_set_step_down">Step resolution down</string>
+    <string name="nh_set_step_up">Step resolution up</string>
+    <string name="nh_set_fps_hint">Frame rate (FPS)</string>
+    <string name="nh_set_fps_default">30</string>
+    <string name="nh_set_bootanimation_path_hint">Bootanimation path</string>
+    <string name="nh_set_make">Make bootanimation</string>
+    <string name="nh_set_install">Install bootanimation</string>
+    <string name="nh_set_stop">Stop</string>
+    <string name="nh_set_probe_bootanimation">Looking for the stock bootanimation…</string>
+    <string name="nh_set_bootanimation_found">Stock bootanimation: %1$s</string>
+    <string name="nh_set_bootanimation_not_found">No stock bootanimation found on /system, /vendor or /product.</string>
+    <string name="nh_set_magisk_mount_detected">Magisk bootanimation mount detected.</string>
+    <string name="nh_set_zip_missing">The bootanimation zip does not exist yet. Make it first.</string>
+    <string name="nh_set_path_missing">No bootanimation path was detected, so there is nowhere to install to.</string>
+    <!-- chroot -->
+    <string name="nh_set_chroot_title">Chroot</string>
+    <string name="nh_set_chroot_autostart">Chroot autostart</string>
+    <string name="nh_set_chroot_autostart_desc">Run the init.d scripts when the device boots</string>
+    <string name="nh_set_chroot_autostart_on">Chroot autostart enabled.</string>
+    <string name="nh_set_chroot_autostart_off">Chroot autostart disabled.</string>
+    <string name="nh_set_inapp_terminal">In-app terminal</string>
+    <string name="nh_set_inapp_terminal_desc">Show command output inside the app instead of the NetHunter terminal</string>
+    <string name="nh_set_inapp_terminal_done">Done. Restart the app to take effect.</string>
+    <!-- backup and restore -->
+    <string name="nh_set_backup_title">Backup and restore</string>
+    <string name="nh_set_restore_file_hint">/sdcard/nh_files_20201010.tar</string>
+    <string name="nh_set_browse">Browse</string>
+    <string name="nh_set_pick_archive">Select archive file</string>
+    <string name="nh_set_restore_confirm_title">Restore NetHunter files</string>
+    <string name="nh_set_restore_confirm_message">The current nh_files content is wiped before the archive is extracted.</string>
+    <string name="nh_set_restore_missing">Select a backup file to restore.</string>
+    <string name="nh_set_restore_done">NetHunter files restored.</string>
+    <string name="nh_set_backup_done">Backup saved to %1$s</string>
+    <!-- SELinux -->
+    <string name="nh_set_selinux_title">SELinux</string>
+    <string name="nh_set_selinux_on_boot">Set SELinux to permissive on boot</string>
+    <string name="nh_set_selinux_confirm_title">Change SELinux mode</string>
+    <string name="nh_set_selinux_confirm_message">setenforce switches the device SELinux mode now; the status row re-reads the real mode afterwards.</string>
+    <!-- terminal style -->
+    <string name="nh_set_terminal_title">Terminal style</string>
+    <string name="nh_set_current_style">Current style</string>
+    <string name="nh_set_style_oneline">Oneline</string>
+    <string name="nh_set_style_twoline">Twoline</string>
+    <string name="nh_set_style_backtrack">Backtrack</string>
+    <string name="nh_set_apply_style">Apply style</string>
+    <string name="nh_set_style_done">Zsh prompt style applied.</string>
+    <!-- uninstall -->
+    <string name="nh_set_uninstall_title">Uninstall</string>
+    <string name="nh_set_uninstall_desc">Only for a NetHunter flashed as a system app; removes it from /system and clears app data.</string>
+    <string name="nh_set_uninstall">Uninstall NetHunter app</string>
+    <string name="nh_set_uninstall_message">NetHunter is removed from /system and its data cleared. Reboot the device to finish.</string>
+    <string name="nh_set_not_system_app">NetHunter was not flashed as a system app. Remove it from Android settings.</string>
+    <string name="nh_set_hold_suffix">%1$s (hold %2$d s)</string>
+    <string name="nh_set_hold_hint">Hold the button for three seconds to confirm.</string>
+    <!-- run bar / command states -->
+    <string name="nh_set_op_running">%1$s running…</string>
+    <string name="nh_set_op_done">%1$s done</string>
+    <string name="nh_set_op_failed">%1$s failed</string>
+    <string name="nh_set_op_failed_detail">%1$s: %2$s</string>
+    <!-- first-run setup dialog -->
+    <string name="nh_set_setup_title">Welcome to Settings</string>
+    <string name="nh_set_setup_message">To make sure everything works, an initial setup needs to run: ImageMagick and the boot animation repository are installed in the Kali chroot.</string>
+    <string name="nh_set_setup_button">Check and install</string>
+    <!-- console empty state -->
+    <string name="nh_set_console_empty_title">No output yet</string>
+    <string name="nh_set_console_empty_detail">Command output appears here.</string>
+    <!-- storage permission (Android 13+) -->
+    <string name="nh_set_storage_required">Storage permissions are required for this feature.</string>
+    <!-- END AGENT:s-settings -->
 </resources>
