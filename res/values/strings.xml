@@ -1688,8 +1688,11 @@
     <string name="nh_cansim_browse">Browse for a UDSim config file</string>
     <string name="nh_cansim_pane_icsim">ICSim display</string>
     <string name="nh_cansim_pane_udsim">UDSim display</string>
+    <string name="nh_cansim_pane_controls">ICSim controls</string>
     <string name="nh_cansim_pane_empty_title">Not running</string>
     <string name="nh_cansim_pane_empty_detail">Start the simulators to see the live display here.</string>
+    <string name="nh_cansim_already_running">Simulators are already running.</string>
+    <string name="nh_cansim_not_running">Simulators are not running.</string>
     <string name="nh_cansim_close_floating">Close floating window</string>
     <string name="nh_cansim_floating_needs_perm">Allow the display-over-other-apps permission to use the floating window.</string>
     <string name="nh_cansim_floating_needs_o">Floating windows need Android 8 or newer.</string>
@@ -1723,5 +1726,6 @@
     <string name="nh_cansim_msf_sent">Module commands were sent to the terminal.</string>
     <string name="nh_cansim_relay_launching">Launching ELM327 relay...</string>
     <string name="nh_cansim_relay_launched">ELM327 relay is running in the terminal.</string>
+    <string name="nh_cansim_relay_run">Run ELM327 relay</string>
     <!-- END AGENT:s-carsenal-simmsf -->
 </resources>
