@@ -63,21 +63,21 @@
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/set_chip_messenger"
-                            style="@style/Widget.Material3.Chip.Filter.Elevated"
+                            style="@style/Tech.Chip.Filter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/nh_set_template_messenger" />
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/set_chip_facebook"
-                            style="@style/Widget.Material3.Chip.Filter.Elevated"
+                            style="@style/Tech.Chip.Filter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/nh_set_template_facebook" />
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/set_chip_twitter"
-                            style="@style/Widget.Material3.Chip.Filter.Elevated"
+                            style="@style/Tech.Chip.Filter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/nh_set_template_twitter" />

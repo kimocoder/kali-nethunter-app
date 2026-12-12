@@ -63,7 +63,7 @@
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chip_target_linux"
-                        style="@style/Widget.Material3.Chip.Filter.Elevated"
+                        style="@style/Tech.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:checked="true"
@@ -71,7 +71,7 @@
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chip_target_windows"
-                        style="@style/Widget.Material3.Chip.Filter.Elevated"
+                        style="@style/Tech.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/nh_exfil_target_windows" />

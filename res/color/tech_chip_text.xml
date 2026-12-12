@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Filter chip label: system_tab_text unchecked, system_accent selected. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/system_accent" android:state_checked="true" />
+    <item android:color="@color/system_tab_text" />
+</selector>
