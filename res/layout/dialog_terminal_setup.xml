@@ -34,7 +34,7 @@
                 android:id="@+id/title"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
+                android:layout_marginStart="@dimen/system_space_md"
                 android:layout_weight="1"
                 android:text="@string/terminal_setup_title"
                 android:textAppearance="@style/TextAppearance.Material3.TitleLarge" />
@@ -44,7 +44,7 @@
             android:id="@+id/desc"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="@dimen/system_space_md"
             android:text="@string/terminal_setup_desc"
             android:textAppearance="@style/Tech.Text.Base" />
 
@@ -52,7 +52,7 @@
             android:id="@+id/chips"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="@dimen/system_space_md"
             app:singleLine="false">
 
             <com.google.android.material.chip.Chip
@@ -72,13 +72,13 @@
 
         <com.google.android.material.divider.MaterialDivider
             android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginTop="16dp"/>
+            android:layout_height="@dimen/system_stroke"
+            android:layout_marginTop="@dimen/system_space_lg"/>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="@dimen/system_space_md"
             android:gravity="end"
             android:orientation="horizontal">
 
@@ -94,7 +94,7 @@
                 style="@style/Tech.Button.Primary"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
+                android:layout_marginStart="@dimen/system_space_sm"
                 android:text="@string/terminal_setup_setup" />
         </LinearLayout>
     </LinearLayout>
