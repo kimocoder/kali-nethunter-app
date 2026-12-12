@@ -1,314 +1,371 @@
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bad Bluetooth tab, issue #415 restyle: server state from a real probe
+     (status row + toggle + gated attack bar), identity/attack forms, pinned
+     console. Start/stop run as RootCommands; send/interactive keep terminal
+     routing. Watch builds adapt through the Tech components themselves. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="fill_parent"
-    android:layout_height="wrap_content">
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/system_bg"
+    android:orientation="vertical">
 
-    <LinearLayout
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingLeft="16dp"
-        android:paddingRight="16dp"
-        android:orientation="vertical"
-        android:focusableInTouchMode="true">
-
-        <TextView
-            android:id="@+id/badbt_desc"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/bt_badbt"
-            android:layout_gravity="center_horizontal|center"
-            android:gravity="center"
-            android:padding="4dp" />
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
-        android:orientation="horizontal">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Bluetooth interface"
-            android:padding="4dp"
-            android:textAppearance="?android:attr/textAppearanceMedium" />
-
-        <EditText
-            android:id="@+id/badbt_interface"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:inputType="text"
-            android:text="hci0" />
-    </LinearLayout>
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:scrollbars="vertical">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:orientation="horizontal">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Bluetooth address"
-                android:padding="4dp"
-                android:textAppearance="?android:attr/textAppearanceMedium" />
-
-            <EditText
-                android:id="@+id/badbt_address"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="text"
-                android:text="22:22:EA:CF:3C:1E" />
-        </LinearLayout>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Bluetooth class"
-            android:padding="4dp"
-            android:textAppearance="?android:attr/textAppearanceMedium" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:orientation="horizontal">
-
-            <Spinner
-                android:id="@+id/badbt_class_spinner"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:prompt="@string/payload_select" />
-
-            <EditText
-                android:id="@+id/badbt_class"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:autofillHints="none"
-                android:inputType="text"
-                android:text="0x000540"
-                android:hint="0x000540" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:orientation="horizontal">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Name"
-                android:padding="4dp"
-                android:textAppearance="?android:attr/textAppearanceMedium" />
-
-            <EditText
-                android:id="@+id/badbt_name"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Evil Keyboard"
-                android:layout_weight="15" />
-
-            <ImageButton
-                android:id="@+id/refreshBadBTStatus"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                app:srcCompat="@drawable/ic_action_refresh"
-                android:layout_weight="1"/>
-        </LinearLayout>
-
-        <View
-            android:id="@+id/divider2"
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="?android:attr/listDivider" />
-
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:focusable="true"
-            android:layout_marginTop="10dp"
-            android:focusableInTouchMode="true"
-            android:gravity="center_horizontal">
-
-            <TextView
-                android:id="@+id/badbt_server"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_margin="10dp"
-                android:layout_weight="1"
-                android:text="Server:"
-                android:textAppearance="?android:attr/textAppearanceMedium"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toStartOf="@+id/guideline_1"/>
-
-            <TextView
-                android:id="@+id/BadBTServerStatus"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_margin="10dp"
-                android:layout_weight="1"
-                android:hint="Loading.."
-                android:maxLength="50"
-                android:textAppearance="?android:attr/textAppearanceMedium"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintStart_toEndOf="@+id/guideline_1" />
-
-            <androidx.constraintlayout.widget.Guideline
-                android:id="@+id/guideline_1"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:orientation="vertical"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintGuide_percent="0.50"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
-        </androidx.constraintlayout.widget.ConstraintLayout>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/badbtserver_button"
-            android:text="Start"
-            android:textColor="#ffffffff"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:layout_constraintEnd_toEndOf="parent" />
-
-        <View
-            android:id="@+id/divider3"
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="?android:attr/listDivider" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_gravity="center_horizontal"
-            android:orientation="vertical">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Mode"
-                android:padding="4dp"
-                android:textAppearance="?android:attr/textAppearanceMedium" />
-
-            <Spinner
-                android:id="@+id/badbtmode"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:prompt="@string/payload_select" />
-        </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/badbtsettings_layout"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical">
-
-        <LinearLayout
-            android:id="@+id/badbtprefix_layout"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_gravity="center_horizontal"
-            android:orientation="vertical">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Prefix"
-                android:padding="4dp"
-                android:textAppearance="?android:attr/textAppearanceMedium" />
-
-            <Spinner
-                android:id="@+id/badbtprefix"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:prompt="@string/payload_select" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/badbtpreset_layout"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_gravity="center_horizontal"
-            android:orientation="vertical">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Preset"
-                android:padding="4dp"
-                android:textAppearance="?android:attr/textAppearanceMedium" />
-
-            <Spinner
-                android:id="@+id/badbtpresets"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:prompt="@string/payload_select" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/badbtuac_layout"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_gravity="center_horizontal"
             android:orientation="vertical"
-            android:padding="4dp">
+            android:paddingBottom="@dimen/system_space_xl"
+            android:paddingEnd="@dimen/system_screen_pad"
+            android:paddingStart="@dimen/system_screen_pad"
+            android:paddingTop="@dimen/system_space_sm">
 
-            <CheckBox
-                android:id="@+id/uac_bypass"
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/badbt_desc"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:checked="false"
-                android:text="UAC Bypass" />
+                android:paddingBottom="@dimen/system_space_sm"
+                android:text="@string/bt_badbt"
+                android:textAppearance="@style/Tech.Text.Body" />
 
-            <Spinner
-                android:id="@+id/badbtpresets_uac"
+            <!-- Server state: probe-driven status row + start/stop toggle -->
+            <com.offsec.nethunter.components.TechCardView
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:visibility="gone"/>
+                android:layout_height="wrap_content"
+                app:techTitle="@string/nh_btcw_badbt_section_server">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <com.offsec.nethunter.components.TechStatusRow
+                        android:id="@+id/badbt_server_status"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/nh_btcw_badbt_status_server" />
+
+                    <ImageButton
+                        android:id="@+id/badbt_refresh"
+                        android:layout_width="@dimen/system_touch_target"
+                        android:layout_height="@dimen/system_touch_target"
+                        android:background="@drawable/ripple_tech"
+                        android:contentDescription="@string/nh_btcw_badbt_refresh_desc"
+                        android:scaleType="center"
+                        android:src="@drawable/ic_action_refresh"
+                        android:tint="@color/system_accent" />
+                </LinearLayout>
+
+                <com.offsec.nethunter.components.TechToggleRow
+                    android:id="@+id/badbt_server_toggle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nh_btcw_badbt_toggle"
+                    app:techDescription="@string/nh_btcw_badbt_toggle_detail" />
+            </com.offsec.nethunter.components.TechCardView>
+
+            <!-- Server identity -->
+            <com.offsec.nethunter.components.TechFormSection
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/system_space_md"
+                app:techTitle="@string/nh_btcw_badbt_section_identity">
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/badbt_interface_layout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/nh_btcw_iface_label"
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintTextAppearance="@style/Tech.Text.Label"
+                    app:hintTextColor="@color/system_tab_text">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/badbt_interface"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="text"
+                        android:text="@string/nh_btcw_iface_hint" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/badbt_name_layout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/nh_btcw_badbt_name_label"
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintTextAppearance="@style/Tech.Text.Label"
+                    app:hintTextColor="@color/system_tab_text">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/badbt_name"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="text"
+                        android:text="@string/nh_btcw_badbt_name_default" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/badbt_address_layout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/nh_btcw_badbt_bdaddr_label"
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintTextAppearance="@style/Tech.Text.Label"
+                    app:hintTextColor="@color/system_tab_text">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/badbt_address"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="text"
+                        android:text="@string/nh_btcw_badbt_bdaddr_default" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:labelFor="@+id/badbt_class_spinner"
+                        android:paddingBottom="@dimen/system_space_xs"
+                        android:text="@string/nh_btcw_badbt_class_label"
+                        android:textAppearance="@style/Tech.Text.Label" />
+
+                    <Spinner
+                        android:id="@+id/badbt_class_spinner"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/nh_btcw_bg_spinner"
+                        android:minHeight="@dimen/system_touch_target"
+                        android:paddingEnd="@dimen/system_space_sm"
+                        android:paddingStart="@dimen/system_space_md"
+                        android:prompt="@string/nh_btcw_badbt_class_label" />
+                </LinearLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/badbt_class_layout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/nh_btcw_badbt_class_code_label"
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintTextAppearance="@style/Tech.Text.Label"
+                    app:hintTextColor="@color/system_tab_text">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/badbt_class"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/nh_btcw_badbt_class_hint"
+                        android:inputType="text"
+                        android:text="@string/nh_btcw_badbt_class_default" />
+                </com.google.android.material.textfield.TextInputLayout>
+            </com.offsec.nethunter.components.TechFormSection>
+
+            <!-- Attack -->
+            <com.offsec.nethunter.components.TechFormSection
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/system_space_md"
+                app:techTitle="@string/nh_btcw_badbt_section_attack">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:labelFor="@+id/badbt_mode_spinner"
+                        android:paddingBottom="@dimen/system_space_xs"
+                        android:text="@string/nh_btcw_badbt_mode_label"
+                        android:textAppearance="@style/Tech.Text.Label" />
+
+                    <Spinner
+                        android:id="@+id/badbt_mode_spinner"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/nh_btcw_bg_spinner"
+                        android:minHeight="@dimen/system_touch_target"
+                        android:paddingEnd="@dimen/system_space_sm"
+                        android:paddingStart="@dimen/system_space_md"
+                        android:prompt="@string/nh_btcw_badbt_mode_label" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/badbt_settings_layout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <com.google.android.material.textview.MaterialTextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:labelFor="@+id/badbt_prefix_spinner"
+                            android:paddingBottom="@dimen/system_space_xs"
+                            android:text="@string/nh_btcw_badbt_prefix_label"
+                            android:textAppearance="@style/Tech.Text.Label" />
+
+                        <Spinner
+                            android:id="@+id/badbt_prefix_spinner"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/nh_btcw_bg_spinner"
+                            android:minHeight="@dimen/system_touch_target"
+                            android:paddingEnd="@dimen/system_space_sm"
+                            android:paddingStart="@dimen/system_space_md"
+                            android:prompt="@string/nh_btcw_badbt_prefix_label" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <com.google.android.material.textview.MaterialTextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:labelFor="@+id/badbt_preset_spinner"
+                            android:paddingBottom="@dimen/system_space_xs"
+                            android:text="@string/nh_btcw_badbt_preset_label"
+                            android:textAppearance="@style/Tech.Text.Label" />
+
+                        <Spinner
+                            android:id="@+id/badbt_preset_spinner"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/nh_btcw_bg_spinner"
+                            android:minHeight="@dimen/system_touch_target"
+                            android:paddingEnd="@dimen/system_space_sm"
+                            android:paddingStart="@dimen/system_space_md"
+                            android:prompt="@string/nh_btcw_badbt_preset_label" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/badbt_uac_layout"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <CheckBox
+                            android:id="@+id/badbt_uac"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:minHeight="@dimen/system_touch_target"
+                            android:checked="false"
+                            android:text="@string/nh_btcw_badbt_uac" />
+
+                        <Spinner
+                            android:id="@+id/badbt_uac_spinner"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/nh_btcw_bg_spinner"
+                            android:contentDescription="@string/nh_btcw_badbt_uac_spinner_desc"
+                            android:minHeight="@dimen/system_touch_target"
+                            android:paddingEnd="@dimen/system_space_sm"
+                            android:paddingStart="@dimen/system_space_md"
+                            android:prompt="@string/nh_btcw_badbt_uac_spinner_desc"
+                            android:visibility="gone" />
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/badbt_load_file"
+                        style="@style/Tech.Button.Outlined"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="@dimen/system_touch_target"
+                        android:text="@string/nh_btcw_badbt_load_file" />
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/badbt_string_layout"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/nh_btcw_badbt_string_label"
+                        app:boxBackgroundColor="@color/system_card_button_bg"
+                        app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                        app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                        app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                        app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                        app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                        app:hintTextAppearance="@style/Tech.Text.Label"
+                        app:hintTextColor="@color/system_tab_text">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/badbt_string"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:hint="@string/nh_btcw_badbt_string_hint"
+                            android:inputType="textMultiLine" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+            </com.offsec.nethunter.components.TechFormSection>
         </LinearLayout>
+    </ScrollView>
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/injectstringbrowse"
-            android:layout_width="fill_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:text="Load from file"
-            android:textColor="#ffffffff" />
+    <!-- Pinned console + empty state, above the run bar -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="@dimen/system_screen_pad"
+        android:layout_marginStart="@dimen/system_screen_pad"
+        android:layout_marginTop="@dimen/system_space_sm">
 
-        <View
-            android:id="@+id/divider4"
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="?android:attr/listDivider" />
-
-        <TextView
+        <com.offsec.nethunter.components.TechConsoleView
+            android:id="@+id/badbt_console"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="String to inject"
-            android:padding="4dp" />
+            android:maxHeight="@dimen/nh_btcw_console_max_height"
+            android:minHeight="@dimen/system_touch_target"
+            android:visibility="gone" />
 
-        <EditText
-            android:id="@+id/editBadBT"
+        <com.offsec.nethunter.components.TechEmptyView
+            android:id="@+id/badbt_console_empty"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:autofillHints="none"
-            android:includeFontPadding="false"
-            android:inputType="textMultiLine"
-            android:hint="Hello friend"/>
-    </LinearLayout>
+            android:text="@string/nh_btcw_console_empty_title"
+            app:techTone="empty" />
+    </FrameLayout>
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/start_badbt"
-            android:layout_width="fill_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:text="Send"
-            android:textColor="#ffffffff" />
-
-    </LinearLayout>
-</ScrollView>
+    <com.offsec.nethunter.components.TechRunBar
+        android:id="@+id/badbt_runbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:techRunLabel="@string/nh_btcw_badbt_send" />
+</LinearLayout>
