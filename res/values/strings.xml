@@ -3547,4 +3547,16 @@
     <string name="nh_a11y_watch_nav_drawer">Open or close the navigation drawer</string>
     <string name="nh_a11y_watch_more_options">More options</string>
     <!-- END AGENT:x-a11y -->
+
+    <!-- AGENT:s-specclean -->
+    <!-- Design-law sweep residue: carsenal/bt options-menu titles that were
+         still literal in res/menu/*.xml (Setup/Update/Documentation/Play/Stop
+         reuse the existing strings with the same meaning). -->
+    <string name="nh_clean_menu_settings">Settings</string>
+    <string name="nh_clean_menu_tools_settings">Tools Settings</string>
+    <string name="nh_clean_menu_canusb_settings">CAN-USB Settings</string>
+    <string name="nh_clean_menu_controller">Controller</string>
+    <string name="nh_clean_menu_floating">Floating</string>
+    <string name="nh_clean_menu_about">About</string>
+    <!-- END AGENT:s-specclean -->
 </resources>

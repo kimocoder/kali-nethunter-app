@@ -4,8 +4,8 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal"
-    android:paddingStart="24dp"
-    android:paddingEnd="24dp"
+    android:paddingStart="@dimen/system_space_xl"
+    android:paddingEnd="@dimen/system_space_xl"
     android:paddingTop="20dp"
     android:paddingBottom="20dp"
     android:gravity="center_vertical">
@@ -23,21 +23,21 @@
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:orientation="vertical"
-        android:layout_marginStart="16dp">
+        android:layout_marginStart="@dimen/system_space_lg">
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/progress_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="New app build detected:"
+            android:text="@string/new_app_build_detected"
             android:textAppearance="@style/TextAppearance.MaterialComponents.Headline6" />
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/progress_message"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="Copying new files..."
+            android:layout_marginTop="@dimen/system_space_xs"
+            android:text="@string/copying_new_files"
             android:textAppearance="@style/TextAppearance.MaterialComponents.Body2" />
 
     </LinearLayout>

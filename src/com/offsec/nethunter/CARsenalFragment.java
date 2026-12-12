@@ -85,7 +85,7 @@ public class CARsenalFragment extends CarsenalShared {
                 // Settings button dynamically for Main tab
                 MenuItem settingsItem = menu.findItem(R.id.action_settings);
                 if (settingsItem == null) {
-                    settingsItem = menu.add(Menu.NONE, R.id.action_settings, Menu.NONE, "Settings");
+                    settingsItem = menu.add(Menu.NONE, R.id.action_settings, Menu.NONE, R.string.nh_clean_menu_settings);
                     settingsItem.setIcon(R.drawable.ic_settings);
                     settingsItem.setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM);
                 }
@@ -93,24 +93,24 @@ public class CARsenalFragment extends CarsenalShared {
                 // ICSIM buttons dynamically for ICSIM tab
                 MenuItem controllerItem = menu.findItem(R.id.action_controller);
                 if (controllerItem == null) {
-                    controllerItem = menu.add(Menu.NONE, R.id.action_controller, Menu.NONE, "Controller");
+                    controllerItem = menu.add(Menu.NONE, R.id.action_controller, Menu.NONE, R.string.nh_clean_menu_controller);
                     controllerItem.setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM);
                 }
                 MenuItem playItem = menu.findItem(R.id.action_play);
                 if (playItem == null) {
-                    playItem = menu.add(Menu.NONE, R.id.action_play, Menu.NONE, "Play");
+                    playItem = menu.add(Menu.NONE, R.id.action_play, Menu.NONE, R.string.btn_play);
                     playItem.setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM);
                 }
 
                 MenuItem stopItem = menu.findItem(R.id.action_stop);
                 if (stopItem == null) {
-                    stopItem = menu.add(Menu.NONE, R.id.action_stop, Menu.NONE, "Stop");
+                    stopItem = menu.add(Menu.NONE, R.id.action_stop, Menu.NONE, R.string.btn_stop);
                     stopItem.setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM);
                 }
 
                 MenuItem floatingItem = menu.findItem(R.id.action_floating);
                 if (floatingItem == null) {
-                    floatingItem = menu.add(Menu.NONE, R.id.action_floating, Menu.NONE, "Floating");
+                    floatingItem = menu.add(Menu.NONE, R.id.action_floating, Menu.NONE, R.string.nh_clean_menu_floating);
                     floatingItem.setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM);
                 }
             }

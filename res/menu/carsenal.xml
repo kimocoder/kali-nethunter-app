@@ -4,48 +4,48 @@
     <item
         android:id="@+id/action_settings"
         android:icon="@drawable/ic_settings"
-        android:title="Settings"
+        android:title="@string/nh_clean_menu_settings"
         app:showAsAction="always" />
     <item
         android:id="@+id/action_tools_settings"
         android:icon="@drawable/ic_settings"
-        android:title="Tools Settings"
+        android:title="@string/nh_clean_menu_tools_settings"
         app:showAsAction="ifRoom"/>
     <item
         android:id="@+id/action_canusb_settings"
         android:icon="@drawable/ic_settings"
-        android:title="CAN-USB Settings"
+        android:title="@string/nh_clean_menu_canusb_settings"
         app:showAsAction="ifRoom"/>
     <item
         android:id="@+id/action_play"
         android:icon="@drawable/ic_action_play"
-        android:title="Play"
+        android:title="@string/btn_play"
         app:showAsAction="always" />
     <item
         android:id="@+id/action_stop"
         android:icon="@drawable/ic_action_stop"
-        android:title="Stop"
+        android:title="@string/btn_stop"
         app:showAsAction="always" />
     <item
         android:id="@+id/action_controller"
         android:icon="@drawable/ic_action_controller"
-        android:title="Controller"
+        android:title="@string/nh_clean_menu_controller"
         app:showAsAction="always" />
     <item
         android:id="@+id/action_floating"
         android:icon="@drawable/ic_action_floating"
-        android:title="Floating"
+        android:title="@string/nh_clean_menu_floating"
         app:showAsAction="always" />
     <item
         android:id="@+id/documentation"
-        android:title="Documentation"/>
+        android:title="@string/action_documentation"/>
 	<item
         android:id="@+id/setup"
-        android:title="Setup"/>
+        android:title="@string/action_setup"/>
     <item
         android:id="@+id/update"
-        android:title="Update"/>
+        android:title="@string/action_update"/>
     <item
         android:id="@+id/about"
-        android:title="About"/>
+        android:title="@string/nh_clean_menu_about"/>
 </menu>

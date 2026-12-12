@@ -9,18 +9,18 @@
         app:tabTextColor="@color/system_tab_text" app:tabSelectedTextColor="@color/system_accent"
         app:tabIndicatorColor="@color/system_accent" />
     <com.google.android.material.card.MaterialCardView android:id="@+id/wifi_open_session"
-        android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="12dp"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="@dimen/system_space_md"
         android:minHeight="64dp" android:clickable="true" android:focusable="true" android:visibility="gone"
-        app:cardBackgroundColor="@color/hightech_card" app:cardCornerRadius="12dp" app:cardElevation="2dp"
+        app:cardBackgroundColor="@color/hightech_card" app:cardCornerRadius="@dimen/system_radius_card" app:cardElevation="0dp"
         app:strokeWidth="1dp" app:strokeColor="@color/md_theme_dark_outlineVariant">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:orientation="vertical" android:padding="12dp">
+            android:orientation="vertical" android:padding="@dimen/system_space_md">
         <androidx.appcompat.widget.AppCompatTextView android:layout_width="match_parent" android:layout_height="wrap_content"
             android:text="@string/wifi_view_session" android:textColor="@color/system_accent"
-            android:textAppearance="@style/TextAppearance.Material3.LabelLarge" android:drawablePadding="8dp"
+            android:textAppearance="@style/TextAppearance.Material3.LabelLarge" android:drawablePadding="@dimen/system_space_sm"
             app:drawableStartCompat="@drawable/ic_action_network_wifi" app:drawableTint="@color/system_accent" />
         <TextView android:id="@+id/wifi_active_session_status" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="4dp" android:textAppearance="@style/WifiCaption" android:maxLines="2" android:ellipsize="end" />
+            android:layout_marginTop="@dimen/system_space_xs" android:textAppearance="@style/WifiCaption" android:maxLines="2" android:ellipsize="end" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
     <androidx.viewpager2.widget.ViewPager2 android:id="@+id/wifi_pager"

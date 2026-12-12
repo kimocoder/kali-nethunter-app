@@ -49,8 +49,8 @@
                 android:ellipsize="end"
                 android:textSize="13sp"
                 android:textStyle="bold"
-                android:textColor="#FFFFFF"
-                android:paddingBottom="4dp" />
+                android:textColor="@color/md_theme_dark_onSurface"
+                android:paddingBottom="@dimen/system_space_xs" />
 
             <FrameLayout
                 android:id="@+id/container"

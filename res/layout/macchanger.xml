@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:padding="@dimen/system_space_lg">
 
     <androidx.core.widget.NestedScrollView
         android:scrollbars="vertical"
@@ -27,9 +27,9 @@
             <com.google.android.material.divider.MaterialDivider
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="8dp"
-                android:layout_marginTop="8dp"
-                app:dividerColor="@color/cardview_light_background" />
+                android:layout_marginBottom="@dimen/system_space_sm"
+                android:layout_marginTop="@dimen/system_space_sm"
+                app:dividerColor="@color/md_theme_dark_outlineVariant" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -65,25 +65,25 @@
             <com.google.android.material.textview.MaterialTextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:padding="4dp"
+                android:layout_marginTop="@dimen/system_space_sm"
+                android:padding="@dimen/system_space_xs"
                 android:labelFor="@+id/f_macchanger_interface_opts_spr"
                 android:text="@string/interface_select"
-                android:textSize="18sp" />
+                android:textSize="@dimen/nh_ui_section_header_size" />
 
             <Spinner
                 android:id="@+id/f_macchanger_interface_opts_spr"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:prompt="@string/interface_select"
-                android:textSize="18sp" />
+                android:textSize="@dimen/nh_ui_section_header_size" />
 
             <com.google.android.material.divider.MaterialDivider
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="8dp"
-                android:layout_marginTop="8dp"
-                app:dividerColor="@color/cardview_light_background" />
+                android:layout_marginBottom="@dimen/system_space_sm"
+                android:layout_marginTop="@dimen/system_space_sm"
+                app:dividerColor="@color/md_theme_dark_outlineVariant" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -95,8 +95,8 @@
                 <com.google.android.material.textview.MaterialTextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:padding="4dp"
+                    android:layout_marginTop="@dimen/system_space_sm"
+                    android:padding="@dimen/system_space_xs"
                     android:text="@string/currentmac"
                     android:textAppearance="?android:attr/textAppearanceMedium" />
 
@@ -104,13 +104,13 @@
                     android:id="@+id/f_macchanger_currMac_tv"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="@dimen/system_space_sm"
                     android:hint="@string/currentmac"
                     android:maxLength="17"
                     android:accessibilityLiveRegion="polite"
-                    android:layout_marginLeft="16dp"
-                    android:layout_marginRight="16dp"
-                    android:textColor="@color/cardview_light_background"/>
+                    android:layout_marginLeft="@dimen/system_space_lg"
+                    android:layout_marginRight="@dimen/system_space_lg"
+                    android:textColor="@color/md_theme_dark_onSurface"/>
 
                 <androidx.appcompat.widget.AppCompatImageButton
                     android:id="@+id/f_macchanger_reloadMAC_imgbtn"
@@ -126,11 +126,11 @@
             <com.google.android.material.textview.MaterialTextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:padding="4dp"
+                android:layout_marginTop="@dimen/system_space_sm"
+                android:padding="@dimen/system_space_xs"
                 android:labelFor="@+id/f_macchanger_mode_opts_spr"
                 android:text="@string/macchanger_select"
-                android:textSize="18sp" />
+                android:textSize="@dimen/nh_ui_section_header_size" />
 
             <Spinner
                 android:id="@+id/f_macchanger_mode_opts_spr"
@@ -138,14 +138,14 @@
                 android:layout_height="wrap_content"
                 android:entries="@array/macchanger_opts"
                 android:prompt="@string/macchanger_select"
-                android:textSize="18sp" />
+                android:textSize="@dimen/nh_ui_section_header_size" />
 
             <com.google.android.material.divider.MaterialDivider
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="8dp"
-                android:layout_marginTop="8dp"
-                app:dividerColor="@color/cardview_light_background" />
+                android:layout_marginBottom="@dimen/system_space_sm"
+                android:layout_marginTop="@dimen/system_space_sm"
+                app:dividerColor="@color/md_theme_dark_outlineVariant" />
 
             <LinearLayout
                 android:layout_width="match_parent"

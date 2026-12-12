@@ -3,7 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:padding="@dimen/system_space_lg">
 
     <!-- Easter Egg Button -->
     <ImageView
@@ -20,10 +20,12 @@
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:layout_marginBottom="12dp"
-        app:cardCornerRadius="12dp"
-        app:cardElevation="4dp">
+        android:layout_marginTop="@dimen/system_space_md"
+        android:layout_marginBottom="@dimen/system_space_md"
+        app:cardCornerRadius="@dimen/system_radius_card"
+        app:cardElevation="0dp"
+        app:strokeColor="@color/md_theme_dark_outlineVariant"
+        app:strokeWidth="@dimen/system_stroke">
 
         <ScrollView
             android:layout_width="match_parent"
@@ -36,11 +38,11 @@
                 android:id="@+id/about_text"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:padding="16dp"
+                android:padding="@dimen/system_space_lg"
                 android:textSize="14sp"
                 android:lineSpacingExtra="2dp"
                 android:linksClickable="true"
-                android:textColorLink="@color/blue" />
+                android:textColorLink="@color/system_accent" />
         </ScrollView>
 
     </com.google.android.material.card.MaterialCardView>
@@ -50,8 +52,10 @@
         android:layout_width="match_parent"
         android:layout_height="200dp"
         android:layout_marginBottom="0dp"
-        app:cardCornerRadius="12dp"
-        app:cardElevation="4dp">
+        app:cardCornerRadius="@dimen/system_radius_card"
+        app:cardElevation="0dp"
+        app:strokeColor="@color/md_theme_dark_outlineVariant"
+        app:strokeWidth="@dimen/system_stroke">
 
         <ScrollView
             android:layout_width="match_parent"
@@ -64,11 +68,11 @@
                 android:id="@+id/credits_text"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:padding="16dp"
+                android:padding="@dimen/system_space_lg"
                 android:textSize="14sp"
                 android:lineSpacingExtra="2dp"
                 android:linksClickable="true"
-                android:textColorLink="@color/blue" />
+                android:textColorLink="@color/system_accent" />
         </ScrollView>
     </com.google.android.material.card.MaterialCardView>
 

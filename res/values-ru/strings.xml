@@ -3518,4 +3518,14 @@
     <string name="nh_host_bt_perm_media_denied">Разрешения на медиафайлы отклонены; просмотр файлов и воспроизведение могут не работать.</string>
     <string name="nh_host_bt_perm_all_files">Предоставьте \'Доступ ко всем файлам\', чтобы включить просмотр файлов с этого экрана.</string>
     <!-- END AGENT:x-hostpolish -->
+
+    <!-- AGENT:s-specclean -->
+    <!-- Locale mirror of the design-law sweep menu titles -->
+    <string name="nh_clean_menu_settings">Настройки</string>
+    <string name="nh_clean_menu_tools_settings">Настройки инструментов</string>
+    <string name="nh_clean_menu_canusb_settings">Настройки CAN-USB</string>
+    <string name="nh_clean_menu_controller">Контроллер</string>
+    <string name="nh_clean_menu_floating">Плавающее</string>
+    <string name="nh_clean_menu_about">О программе</string>
+    <!-- END AGENT:s-specclean -->
 </resources>
