@@ -1,185 +1,178 @@
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CARsenal CAN-USB tab (issue #415): status card over the USB device probe,
+     adapter form (device picker, baudrate, CAN speed), console + sticky run
+     bar. ScrollView is the outermost scroller so WatchUi.adapt() gives it the
+     round-screen treatment; the console below it is a nested scroller by
+     design (SPEC/WATCH.md). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:layout_margin="16dp"
-    app:cardElevation="4dp"
-    app:cardCornerRadius="12dp">
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_tech_gradient"
+    android:orientation="vertical">
+
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="@dimen/system_space_md"
+        android:scrollbars="vertical">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:padding="@dimen/system_screen_pad">
 
-            <TextView
-                android:id="@+id/textView1"
-                android:gravity="center"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_marginTop="10dp"
-                android:text="@string/CanUSB"
-                android:textAppearance="?android:attr/textAppearanceMedium"
-                android:textStyle="bold"/>
-
-            <TextView
-                android:id="@+id/can_desc"
+            <!-- Status: probed USB device + last action -->
+            <com.offsec.nethunter.components.TechCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="20dp"
-                android:layout_marginEnd="20dp"
-                android:layout_gravity="center_horizontal|center"
-                android:gravity="center"
-                android:text="@string/can_canusb_desc" />
+                app:techTitle="@string/nh_cancar_section_status">
 
-            <View
-                android:id="@+id/divider1"
+                <com.offsec.nethunter.components.TechStatusRow
+                    android:id="@+id/status_iface"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nh_cancar_usb_label" />
+
+                <com.offsec.nethunter.components.TechStatusRow
+                    android:id="@+id/status_action"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nh_cancar_action_label" />
+            </com.offsec.nethunter.components.TechCardView>
+
+            <com.google.android.material.textview.MaterialTextView
                 android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginTop="10dp"
-                android:layout_marginBottom="10dp"
-                android:background="?android:attr/listDivider" />
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/system_space_xs"
+                android:text="@string/can_canusb_desc"
+                android:textAppearance="@style/Tech.Text.Caption" />
 
-            <LinearLayout
-                android:id="@+id/linearLayout2"
+            <!-- USB device picker + adapter settings -->
+            <com.offsec.nethunter.components.TechFormSection
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginStart="20dp"
-                android:layout_marginEnd="20dp"
-                android:layout_marginBottom="5dp"
-                android:orientation="horizontal"
-                android:gravity="center_vertical">
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/system_space_md"
+                app:techTitle="@string/Interface">
 
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/spinner_iface_card"
-                    android:layout_width="0dp"
-                    android:layout_height="48dp"
-                    android:layout_weight="1"
-                    app:strokeColor="@color/nh_box_stroke_iface"
-                    app:strokeWidth="2dp"
-                    app:boxStrokeWidthFocused="3dp"
-                    android:padding="4dp"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    app:layout_constraintBottom_toBottomOf="parent">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/iface_spinner_label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/system_space_sm"
+                        android:labelFor="@+id/device_interface"
+                        android:text="@string/nh_cancar_usb_label"
+                        android:textAppearance="@style/Tech.Text.Label" />
 
                     <Spinner
                         android:id="@+id/device_interface"
-                        android:layout_width="match_parent"
-                        android:layout_height="48dp"
-                        android:spinnerMode="dropdown"/>
-
-                </com.google.android.material.card.MaterialCardView>
-
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:layout_marginStart="8dp"
-                    app:strokeColor="@color/nh_box_stroke_iface"
-                    app:strokeWidth="2dp"
-                    app:boxStrokeWidthFocused="3dp"
-                    android:padding="4dp"
-                    android:clickable="true"
-                    android:focusable="true">
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:contentDescription="@string/nh_cancar_usb_label"
+                        android:minHeight="@dimen/system_touch_target"
+                        android:prompt="@string/nh_cancar_usb_label"
+                        android:spinnerMode="dropdown" />
 
                     <ImageButton
                         android:id="@+id/refreshUSB"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:src="@drawable/ic_action_refresh"
+                        android:layout_width="@dimen/system_touch_target"
+                        android:layout_height="@dimen/system_touch_target"
+                        android:layout_marginStart="@dimen/system_space_sm"
+                        android:background="?attr/selectableItemBackgroundBorderless"
                         android:contentDescription="@string/Refresh"
-                        android:background="?attr/selectableItemBackgroundBorderless" />
-                </com.google.android.material.card.MaterialCardView>
-            </LinearLayout>
-
-            <LinearLayout
-                android:baselineAligned="false"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:layout_marginStart="20dp"
-                android:layout_marginEnd="20dp"
-                android:orientation="horizontal">
+                        android:src="@drawable/ic_action_refresh" />
+                </LinearLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
-                    android:layout_width="0dp"
+                    android:id="@+id/baudrate_layout"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    app:strokeWidth="2dp"
-                    app:boxStrokeWidthFocused="3dp"
-                    app:boxStrokeColor="@color/ifc_box_stroke"
-                    app:boxBackgroundColor="@color/transparent"
-                    app:hintTextColor="@color/ifc_hint_text"
-                    android:hint="@string/Baudrate">
+                    android:hint="@string/Baudrate"
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintTextAppearance="@style/Tech.Text.Label"
+                    app:hintTextColor="@color/system_tab_text">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/baudrate_usb"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="number"
-                        android:text="@string/BaudrateValue"
-                        android:textColor="@color/white"/>
-
+                        android:text="@string/BaudrateValue" />
                 </com.google.android.material.textfield.TextInputLayout>
 
-            </LinearLayout>
-
-            <LinearLayout
-                android:baselineAligned="false"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:layout_marginStart="20dp"
-                android:layout_marginEnd="20dp"
-                android:orientation="horizontal">
-
                 <com.google.android.material.textfield.TextInputLayout
-                    android:layout_width="0dp"
+                    android:id="@+id/canspeed_layout"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    app:strokeWidth="2dp"
-                    app:boxStrokeWidthFocused="3dp"
-                    app:boxStrokeColor="@color/ifc_box_stroke"
-                    app:boxBackgroundColor="@color/transparent"
-                    app:hintTextColor="@color/ifc_hint_text"
-                    android:hint="@string/CanSpeed">
+                    android:hint="@string/CanSpeed"
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintTextAppearance="@style/Tech.Text.Label"
+                    app:hintTextColor="@color/system_tab_text">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/canspeed_usb"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="number"
-                        android:text="@string/CanSpeedValue"
-                        android:textColor="@color/white"/>
-
+                        android:text="@string/CanSpeedValue" />
                 </com.google.android.material.textfield.TextInputLayout>
 
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="20dp"
-                android:layout_marginEnd="20dp"
-                android:layout_marginTop="5dp"
-                android:layout_marginBottom="10dp"
-                android:layout_gravity="center"
-                android:gravity="center"
-                android:orientation="horizontal">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/start_canusb_send"
+                <!-- inline validation line (was a toast) -->
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/inline_error"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/run" />
-
-            </LinearLayout>
-
+                    android:textAppearance="@style/Tech.Text.Body"
+                    android:textColor="@color/system_status_error"
+                    android:visibility="gone" />
+            </com.offsec.nethunter.components.TechFormSection>
         </LinearLayout>
-
     </ScrollView>
 
-</com.google.android.material.card.MaterialCardView>
+    <!-- Console: launch notes, commands, validation detail -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="@dimen/system_screen_pad"
+        android:paddingEnd="@dimen/system_screen_pad"
+        android:paddingBottom="@dimen/system_space_sm">
+
+        <com.offsec.nethunter.components.TechConsoleView
+            android:id="@+id/console"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/nh_cancar_console_height" />
+
+        <com.offsec.nethunter.components.TechEmptyView
+            android:id="@+id/console_empty"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:text="@string/nh_cancar_console_empty_title"
+            app:techTone="empty" />
+    </FrameLayout>
+
+    <com.offsec.nethunter.components.TechRunBar
+        android:id="@+id/runbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:techRunLabel="@string/Run" />
+</LinearLayout>
