@@ -59,6 +59,7 @@
                 app:techTitle="@string/nh_btcw_cw_section_target">
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/cw_interface_layout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -81,6 +82,7 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/cw_address_layout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -92,13 +94,13 @@
                     app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
                     app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
                     app:hintTextAppearance="@style/Tech.Text.Label"
-                    app:hintTextColor="@color/system_tab_text">
+                    app:hintTextColor="@color/system_tab_text"
+                    app:placeholderText="@string/nh_btcw_cw_address_hint">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/cw_address"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="@string/nh_btcw_cw_address_hint"
                         android:inputType="text" />
                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -111,6 +113,7 @@
                     android:text="@string/nh_btcw_cw_use_target" />
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/cw_channel_layout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -166,6 +169,7 @@
                 app:techTitle="@string/nh_btcw_cw_section_listen">
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/cw_listen_layout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -199,6 +203,7 @@
                 app:techTitle="@string/nh_btcw_cw_section_inject">
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/cw_inject_layout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -346,6 +351,7 @@
                 </LinearLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:id="@+id/cw_tts_input_layout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

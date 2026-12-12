@@ -13,7 +13,12 @@ import android.widget.TextView;
 
 import androidx.test.core.app.ApplicationProvider;
 
+import com.google.android.material.textfield.TextInputLayout;
 import com.offsec.nethunter.components.TechEmptyView;
+import com.offsec.nethunter.databinding.BtCarwhispererBinding;
+import com.offsec.nethunter.databinding.BtSpoofBinding;
+import com.offsec.nethunter.databinding.BtToolsBinding;
+import com.offsec.nethunter.databinding.WifipumpkinHostapdBinding;
 import com.offsec.nethunter.test.Harness;
 
 import org.junit.Test;
@@ -100,5 +105,78 @@ public class VisualDefectsTest {
         measureAtPhone(host);
         assertTrue("empty state must span the host width",
                 empty.getWidth() >= host.getWidth() - empty.getPaddingLeft() - empty.getPaddingRight());
+    }
+
+    /**
+     * The form fields the vision review caught printing their label on top of
+     * the field's own hint text. Two stacked mistakes: a bare TextInputLayout
+     * (BOX_BACKGROUND_NONE keeps the resting label at the EditText's text
+     * position), and android:hint on the inner edit while the layout also had
+     * one — Material only takes the edit's hint over when the layout has none,
+     * so both drew at the same spot. The fields now use the OutlinedBox style
+     * the kaliservices dialogs and vnc use, and the example values moved to
+     * app:placeholderText, which only draws once the label has floated.
+     */
+    @Test
+    public void exampleHintsArePlaceholdersNotOverlappingTexts() throws Exception {
+        Context context = ctx();
+        BtSpoofBinding spoof = BtSpoofBinding.inflate(android.view.LayoutInflater.from(context));
+        BtToolsBinding tools = BtToolsBinding.inflate(android.view.LayoutInflater.from(context));
+        BtCarwhispererBinding carwhisperer =
+                BtCarwhispererBinding.inflate(android.view.LayoutInflater.from(context));
+        WifipumpkinHostapdBinding hostapd =
+                WifipumpkinHostapdBinding.inflate(android.view.LayoutInflater.from(context));
+
+        // label floats above a filled value (probe: expansionFraction must be
+        // the collapsed one once the edit carries text)
+        spoof.spoofInterfaceEdit.setText("hci0");
+        View phone = wrap(spoof.getRoot());
+        measureAtPhone(phone);
+        float fraction = fractionOf(spoof.spoofInterface);
+        assertEquals("filled field must float its label", 1.0f, fraction, 0.01f);
+
+        // every example-hint field: placeholder set, edit's own hint gone
+        assertPlaceholder(spoof.targetAddress, R.string.nh_bttools_hint_address_example);
+        assertPlaceholder(spoof.targetClass, R.string.nh_bttools_hint_class_example);
+        assertPlaceholder(spoof.targetName, R.string.nh_bttools_hint_name_example);
+        assertPlaceholder(tools.sdpAddress, R.string.nh_bttools_hint_address_example);
+        assertPlaceholder(tools.redfangRange, R.string.nh_bttools_hint_range_example);
+        assertPlaceholder(carwhisperer.cwAddressLayout, R.string.nh_btcw_cw_address_hint);
+        // the hostapd layouts are id-less; reach them from their edits
+        assertPlaceholder(parentOf(hostapd.apInterface), R.string.nh_wp3_hint_ap_iface);
+        assertPlaceholder(parentOf(hostapd.netInterface), R.string.nh_wp3_hint_upstream);
+        assertPlaceholder(parentOf(hostapd.ssid), R.string.nh_wp3_hint_ssid);
+        assertPlaceholder(parentOf(hostapd.bssid), R.string.nh_wp3_hint_bssid);
+        assertPlaceholder(parentOf(hostapd.channel), R.string.nh_wp3_hint_channel);
+    }
+
+    private static TextInputLayout parentOf(View edit) {
+        return (TextInputLayout) edit.getParent().getParent();
+    }
+
+    private View wrap(View root) {
+        FrameLayout host = new FrameLayout(ctx());
+        host.addView(root);
+        return host;
+    }
+
+    private float fractionOf(TextInputLayout layout) throws Exception {
+        java.lang.reflect.Field helperField = TextInputLayout.class
+                .getDeclaredField("collapsingTextHelper");
+        helperField.setAccessible(true);
+        Object helper = helperField.get(layout);
+        java.lang.reflect.Method frac = helper.getClass().getMethod("getExpansionFraction");
+        return (Float) frac.invoke(helper);
+    }
+
+    private void assertPlaceholder(TextInputLayout layout, int exampleRes) throws Exception {
+        Context context = layout.getContext();
+        assertEquals(context.getString(exampleRes), layout.getPlaceholderText());
+        TextView edit = layout.getEditText();
+        java.lang.reflect.Field hintField = TextView.class.getDeclaredField("mHint");
+        hintField.setAccessible(true);
+        assertTrue("edit must not carry its own hint next to the layout label: "
+                        + context.getString(exampleRes),
+                hintField.get(edit) == null);
     }
 }
