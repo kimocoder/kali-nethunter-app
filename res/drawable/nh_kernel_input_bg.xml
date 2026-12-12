@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sharp input surface for the kernel repo Spinner: same law as the Tech
+     form fields (system_card_button_bg fill, 1dp outlineVariant hairline,
+     0dp corners — STYLE.md). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/system_card_button_bg" />
+    <corners android:radius="@dimen/nh_ui_corner_sharp" />
+    <stroke
+        android:width="@dimen/system_stroke"
+        android:color="@color/md_theme_dark_outlineVariant" />
+</shape>

@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<<<<<<< HEAD
 <resources>
 <<<<<<< HEAD
     <!-- AGENT:s-nfc-main -->
@@ -31,4 +32,13 @@
     <dimen name="nh_bttools_console_height">120dp</dimen>
     <!-- END AGENT:s-bt-tools -->
 >>>>>>> wt/s-bt-tools
+=======
+<!-- Round screen (WATCH.md): keep the kernel console band inside the usable
+     circle; the phone value lives in values/dimens.xml. -->
+<resources>
+    <!-- AGENT:s-kernel -->
+    <!-- Kernel flasher: console band height between the scroller and run bar -->
+    <dimen name="nh_kernel_console_height">96dp</dimen>
+    <!-- END AGENT:s-kernel -->
+>>>>>>> wt/s-kernel
 </resources>
