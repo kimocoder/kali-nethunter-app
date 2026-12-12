@@ -21,6 +21,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
+import androidx.core.view.MenuProvider;
 import androidx.core.widget.TextViewCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -179,7 +180,6 @@ public class UsbExfiltrationFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        setHasOptionsMenu(true);
         RootCommand.init(requireContext());   // idempotent; foundation owns the canonical call
 
         // Launch keys dropdown (payload trigger)
@@ -265,6 +265,22 @@ public class UsbExfiltrationFragment extends Fragment {
             String ip = extractGatewayIpFromLogs();
             if (ip != null) detectedServerIp = ip;
         });
+
+        requireActivity().addMenuProvider(new MenuProvider() {
+            @Override
+            public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
+                inflater.inflate(R.menu.kex_menu, menu);
+            }
+
+            @Override
+            public boolean onMenuItemSelected(@NonNull MenuItem item) {
+                if (item.getItemId() == R.id.action_info) {
+                    showInfoDialog();
+                    return true;
+                }
+                return false;
+            }
+        }, getViewLifecycleOwner());
     }
 
     @Override
@@ -286,21 +302,6 @@ public class UsbExfiltrationFragment extends Fragment {
         mainHandler.removeCallbacksAndMessages(null);
         binding = null;
         super.onDestroyView();
-    }
-
-    @Override
-    public void onCreateOptionsMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
-        inflater.inflate(R.menu.kex_menu, menu);
-        super.onCreateOptionsMenu(menu, inflater);
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-        if (item.getItemId() == R.id.action_info) {
-            showInfoDialog();
-            return true;
-        }
-        return super.onOptionsItemSelected(item);
     }
 
     // ---------- Real state ----------
