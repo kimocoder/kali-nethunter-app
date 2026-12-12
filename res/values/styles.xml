@@ -10,37 +10,14 @@
     <!-- Compact toolbar title for the watch -->
     <style name="WatchToolbarTitle" parent="@style/TextAppearance.Material3.TitleMedium">
         <item name="android:textSize">15sp</item>
-        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:textColor">@color/md_theme_dark_onSurface</item>
     </style>
 
-    <style name="Theme.Nethunter" parent="@style/Theme.Material3.Dark">
-        <item name="colorPrimary">@color/system_accent</item>
-        <item name="colorPrimaryDark">@color/system_bg</item>
-        <item name="colorAccent">@color/system_accent</item>
-        <item name="android:windowBackground">@color/system_bg</item>
-        <item name="materialAlertDialogTheme">@style/DialogStyle</item>
-        <item name="spinnerStyle">@style/Widget.AppCompat.Spinner</item>
-        <item name="checkboxStyle">@style/checkbox_theme</item>
-        <item name="drawerArrowStyle">@style/DrawerArrowStyle</item>
-        <item name="materialButtonStyle">@style/button_style</item>
-        <item name="android:textColor">#FFFFFF</item>
-        <item name="android:textColorPrimary">#FFFFFF</item>
-        <item name="popupMenuStyle">@style/WhitePopupMenu</item>
-    </style>
-
-    <!-- System splash screen: AndroidManifest points AppNavHomeActivity at this; the
-         splashscreen library draws it and swaps in the postSplashScreenTheme. The watch
-         path then setTheme()s Theme.Nethunter.Watch on top, as before. -->
-    <style name="Theme.Nethunter.Splash" parent="@style/Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@color/system_bg</item>
-        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
-        <item name="postSplashScreenTheme">@style/Theme.Nethunter</item>
-    </style>
-
-    <!-- Light counterpart: same token wiring, Material3 light structure. The
-         md_theme_dark_* / system_* color names resolve to their light values
-         in day mode (values/ vs values-night/ split). -->
-    <style name="Theme.Nethunter.Light" parent="@style/Theme.Material3.Light">
+    <!-- DayNight parent: night keeps the dark Material3 look (the
+         md_theme_dark_* / system_* tokens resolve to their dark values under
+         values-night/), day resolves the same names to light values — no
+         hardcoded whites to fight the mode anymore. -->
+    <style name="Theme.Nethunter" parent="@style/Theme.Material3.DayNight">
         <item name="colorPrimary">@color/system_accent</item>
         <item name="colorPrimaryDark">@color/system_bg</item>
         <item name="colorAccent">@color/system_accent</item>
@@ -55,39 +32,57 @@
         <item name="popupMenuStyle">@style/WhitePopupMenu</item>
     </style>
 
+    <!-- System splash screen: AndroidManifest points AppNavHomeActivity at this; the
+         splashscreen library draws it and swaps in the postSplashScreenTheme. The watch
+         path then setTheme()s Theme.Nethunter.Watch on top, as before. -->
+    <style name="Theme.Nethunter.Splash" parent="@style/Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/system_bg</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.Nethunter</item>
+    </style>
+
+    <!-- Light counterpart: explicit alias now — Theme.Nethunter itself is
+         DayNight-based and the md_theme_dark_* / system_* names resolve to
+         their light values in day mode (values/ vs values-night/ split).
+         Kept so any Theme.Nethunter.Light reference stays valid. -->
+    <style name="Theme.Nethunter.Light" parent="@style/Theme.Nethunter" />
+
     <style name="PopupMenuDark" parent="Widget.AppCompat.PopupMenu.Overflow">
         <item name="android:popupBackground">@color/system_card_bg</item>
         <item name="android:textColor">@color/system_tab_text</item>
     </style>
 
+    <!-- Overflow menu on the token surfaces (name is legacy). -->
     <style name="WhitePopupMenu" parent="Widget.AppCompat.PopupMenu">
-        <item name="android:popupBackground">@color/colorPrimaryDark</item>
-        <item name="android:textColor">@android:color/white</item>
+        <item name="android:popupBackground">@color/md_theme_dark_surfaceVariant</item>
+        <item name="android:textColor">@color/md_theme_dark_onSurface</item>
     </style>
 
-    <style name="AppTheme.PopupOverlay" parent="@style/Theme.Material3.Dark"/>
+    <style name="AppTheme.PopupOverlay" parent="@style/Theme.Material3.DayNight"/>
 
     <style name="checkbox_theme" parent="@style/Widget.Material3.CompoundButton.CheckBox">
-        <item name="buttonTint">#2449A8</item>
+        <item name="buttonTint">@color/system_accent</item>
     </style>
 
+    <!-- Global default button: the tech surface + onSurface text tokens, so
+         day gets a light button with dark text instead of slate + white. -->
     <style name="button_style" parent="@style/Widget.AppCompat.Button">
-        <item name="backgroundTint">@color/colorPrimary</item>
-        <item name="colorPrimary">#111111</item>
-        <item name="colorPrimaryDark">#0B1E4E</item>
-        <item name="colorAccent">#183C9A</item>
-        <item name="android:textColor">@color/textColor</item>
-        <item name="android:textColorSecondary">@color/textColor</item>
-        <item name="android:textColorLink">#2255D3</item>
+        <item name="backgroundTint">@color/system_card_button_bg</item>
+        <item name="colorPrimary">@color/system_accent</item>
+        <item name="colorPrimaryDark">@color/system_bg</item>
+        <item name="colorAccent">@color/system_accent</item>
+        <item name="android:textColor">@color/md_theme_dark_onSurface</item>
+        <item name="android:textColorSecondary">@color/system_tab_text</item>
+        <item name="android:textColorLink">@color/system_accent</item>
         <item name="android:textSize">14sp</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:layout_marginStart">10dp</item>
-        <item name="android:textColorPrimary">@color/textColor</item>
+        <item name="android:textColorPrimary">@color/md_theme_dark_onSurface</item>
     </style>
 
     <style name="DrawerArrowStyle" parent="@style/Widget.AppCompat.DrawerArrowToggle">
         <item name="spinBars">true</item>
-        <item name="color">@android:color/white</item>
+        <item name="color">@color/md_theme_dark_onSurface</item>
     </style>
 
     <style name="DesignTextInput" parent="@style/Theme.Nethunter">
@@ -99,10 +94,10 @@
         <item name="alertDialogStyle">@style/NhAlertDialog</item>
         <item name="android:windowEnterAnimation">@android:anim/fade_in</item>
         <item name="android:windowExitAnimation">@android:anim/fade_out</item>
-        <item name="colorPrimary">#547383</item>
-        <item name="android:textColor">@android:color/white</item>
-        <item name="android:textColorSecondary">@color/textColor</item>
-        <item name="android:textColorLink">#2D55A3</item>
+        <item name="colorPrimary">@color/system_accent</item>
+        <item name="android:textColor">@color/md_theme_dark_onSurface</item>
+        <item name="android:textColorSecondary">@color/system_tab_text</item>
+        <item name="android:textColorLink">@color/system_accent</item>
         <item name="buttonBarPositiveButtonStyle">@style/Alert.Button.Positive</item>
         <item name="buttonBarNegativeButtonStyle">@style/Alert.Button.Neutral</item>
         <item name="buttonBarNeutralButtonStyle">@style/Alert.Button.Neutral</item>
@@ -112,55 +107,57 @@
         <item name="alertDialogStyle">@style/NhAlertDialog</item>
         <item name="android:windowEnterAnimation">@android:anim/fade_in</item>
         <item name="android:windowExitAnimation">@android:anim/fade_out</item>
-        <item name="colorPrimary">#547383</item>
-        <item name="android:textColor">@color/textColor</item>
-        <item name="android:textColorSecondary">@color/textColor</item>
-        <item name="android:textColorLink">#2D55A3</item>
+        <item name="colorPrimary">@color/system_accent</item>
+        <item name="android:textColor">@color/md_theme_dark_onSurface</item>
+        <item name="android:textColorSecondary">@color/system_tab_text</item>
+        <item name="android:textColorLink">@color/system_accent</item>
         <item name="buttonBarPositiveButtonStyle">@style/Alert.Button.Positive</item>
         <item name="buttonBarNegativeButtonStyle">@style/Alert.Button.Neutral</item>
         <item name="buttonBarNeutralButtonStyle">@style/Alert.Button.Neutral</item>
     </style>
 
+    <!-- Alert buttons: tech button surface + onSurface text, accent tint for
+         ripple/icons — flips with the mode like every other chrome. -->
     <style name="Alert.Button.Positive" parent="@style/Widget.Material3.Button.TextButton">
-        <item name="backgroundTint">@color/colorPrimary</item>
-        <item name="colorPrimary">#61A3D7</item>
-        <item name="colorPrimaryDark">#8DB2D3</item>
-        <item name="colorAccent">#61A3D7</item>
-        <item name="android:textColor">@color/textColor</item>
-        <item name="android:textColorSecondary">@color/textColor</item>
-        <item name="android:textColorLink">#2255D3</item>
+        <item name="backgroundTint">@color/system_card_button_bg</item>
+        <item name="colorPrimary">@color/system_accent</item>
+        <item name="colorPrimaryDark">@color/system_card_button_bg</item>
+        <item name="colorAccent">@color/system_accent</item>
+        <item name="android:textColor">@color/md_theme_dark_onSurface</item>
+        <item name="android:textColorSecondary">@color/system_tab_text</item>
+        <item name="android:textColorLink">@color/system_accent</item>
         <item name="android:textSize">14sp</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:layout_marginStart">10dp</item>
-        <item name="android:textColorPrimary">@color/textColor</item>
+        <item name="android:textColorPrimary">@color/md_theme_dark_onSurface</item>
     </style>
 
     <style name="Alert.Button.Negative" parent="@style/Widget.Material3.Button.TextButton">
-        <item name="backgroundTint">@color/colorPrimary</item>
-        <item name="colorPrimary">#61A3D7</item>
-        <item name="colorPrimaryDark">#8DB2D3</item>
-        <item name="colorAccent">#61A3D7</item>
-        <item name="android:textColor">@color/textColor</item>
-        <item name="android:textColorSecondary">@color/textColor</item>
-        <item name="android:textColorLink">#2255D3</item>
+        <item name="backgroundTint">@color/system_card_button_bg</item>
+        <item name="colorPrimary">@color/system_accent</item>
+        <item name="colorPrimaryDark">@color/system_card_button_bg</item>
+        <item name="colorAccent">@color/system_accent</item>
+        <item name="android:textColor">@color/md_theme_dark_onSurface</item>
+        <item name="android:textColorSecondary">@color/system_tab_text</item>
+        <item name="android:textColorLink">@color/system_accent</item>
         <item name="android:textSize">14sp</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:layout_marginStart">10dp</item>
-        <item name="android:textColorPrimary">@color/textColor</item>
+        <item name="android:textColorPrimary">@color/md_theme_dark_onSurface</item>
     </style>
 
     <style name="Alert.Button.Neutral" parent="@style/Widget.Material3.Button.TextButton">
-        <item name="backgroundTint">@color/colorPrimary</item>
-        <item name="colorPrimary">#61A3D7</item>
-        <item name="colorPrimaryDark">#8DB2D3</item>
-        <item name="colorAccent">#61A3D7</item>
-        <item name="android:textColor">@color/textColor</item>
-        <item name="android:textColorSecondary">@color/textColor</item>
-        <item name="android:textColorLink">#2255D3</item>
+        <item name="backgroundTint">@color/system_card_button_bg</item>
+        <item name="colorPrimary">@color/system_accent</item>
+        <item name="colorPrimaryDark">@color/system_card_button_bg</item>
+        <item name="colorAccent">@color/system_accent</item>
+        <item name="android:textColor">@color/md_theme_dark_onSurface</item>
+        <item name="android:textColorSecondary">@color/system_tab_text</item>
+        <item name="android:textColorLink">@color/system_accent</item>
         <item name="android:textSize">14sp</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:layout_marginStart">10dp</item>
-        <item name="android:textColorPrimary">@color/textColor</item>
+        <item name="android:textColorPrimary">@color/md_theme_dark_onSurface</item>
     </style>
 
     <style name="TextAppearance.VersionInfo" parent="TextAppearance.AppCompat.Medium">
@@ -198,7 +195,7 @@
     </style>
 
     <style name="PopupMenuTextStyle" parent="TextAppearance.AppCompat.Body1">
-        <item name="android:textColor">#FF000000</item>
+        <item name="android:textColor">@color/md_theme_dark_onSurface</item>
     </style>
 
     <style name="CustomPopupMenu" parent="Widget.AppCompat.PopupMenu">
@@ -222,7 +219,7 @@
     </style>
 
     <style name="PopupMenuStyle" parent="Widget.AppCompat.PopupMenu.Overflow">
-        <item name="android:popupBackground">@android:color/darker_gray</item>
+        <item name="android:popupBackground">@color/md_theme_dark_surfaceVariant</item>
     </style>
 
     <!-- Tech themed helpers for ChrootManager -->
