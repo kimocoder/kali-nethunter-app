@@ -4,7 +4,7 @@
         android:type="linear"
         android:angle="90"
         android:startColor="@color/system_bg"
-        android:centerColor="#141821"
+        android:centerColor="@color/system_bg_gradient_center"
         android:endColor="@color/md_theme_dark_surfaceVariant"/>
 </shape>
 
