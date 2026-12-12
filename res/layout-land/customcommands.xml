@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Custom Commands, landscape twin of layout/customcommands.xml (same
+     ids/types, WATCH.md law): the banner collapses to one line and the
+     status card's top margin tightens so the command rows keep height. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_tech_gradient"
+    android:orientation="vertical">
+
+    <com.offsec.nethunter.components.TechCardView
+        android:id="@+id/f_customcommands_status_card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/system_screen_pad"
+        android:layout_marginEnd="@dimen/system_screen_pad"
+        android:layout_marginTop="@dimen/system_space_sm">
+
+        <com.offsec.nethunter.components.TechStatusRow
+            android:id="@+id/f_customcommands_status_lastrun"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/nh_ccmd_status_lastrun" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/f_customcommands_banner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/system_space_xs"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/custom_commands_description"
+            android:textAppearance="@style/Tech.Text.Caption" />
+    </com.offsec.nethunter.components.TechCardView>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/f_customcommands_recyclerview"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingStart="@dimen/system_screen_pad"
+            android:paddingEnd="@dimen/system_screen_pad"
+            android:paddingTop="@dimen/system_space_sm"
+            android:paddingBottom="@dimen/system_space_md"
+            android:scrollbars="vertical" />
+
+        <com.offsec.nethunter.components.TechEmptyView
+            android:id="@+id/f_customcommands_empty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginStart="@dimen/system_screen_pad"
+            android:layout_marginEnd="@dimen/system_screen_pad"
+            android:text="@string/nh_ccmd_empty_title"
+            android:visibility="gone"
+            app:techTone="empty" />
+    </FrameLayout>
+
+    <com.offsec.nethunter.components.TechRunBar
+        android:id="@+id/f_customcommands_runbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:techRunLabel="@string/add" />
+</LinearLayout>

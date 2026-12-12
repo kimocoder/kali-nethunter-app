@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- EvilTwin tool screen, landscape twin of layout/eviltwin.xml (same
+     ids/types): status card + the scrolling attack forms take the left
+     column, the attack log console fills a right column (portrait pins it
+     to a fixed 220dp band that starves the forms), run bar stays
+     full-width at the bottom. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/system_bg"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="3"
+            android:orientation="vertical">
+
+            <!-- Status: target summary + attack state from the pid liveness probe -->
+            <com.offsec.nethunter.components.TechCardView
+                android:id="@+id/eviltwin_status_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/system_screen_pad"
+                android:layout_marginTop="@dimen/system_space_sm"
+                android:layout_marginEnd="@dimen/system_space_md"
+                app:techTitle="@string/nh_et_status_title">
+
+                <com.offsec.nethunter.components.TechStatusRow
+                    android:id="@+id/eviltwin_status_attack"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nh_et_attack_label" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/eviltwin_target_summary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/system_space_xs"
+                    android:text="@string/nh_et_target_none"
+                    android:textAppearance="@style/Tech.Text.Mono" />
+            </com.offsec.nethunter.components.TechCardView>
+
+            <!-- Configuration -->
+            <ScrollView
+                android:id="@+id/eviltwin_scroll"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/system_screen_pad">
+
+                    <com.offsec.nethunter.components.TechFormSection
+                        android:id="@+id/eviltwin_section_interface"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:techTitle="@string/nh_et_section_interface">
+
+                        <com.google.android.material.textview.MaterialTextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:labelFor="@id/eviltwin_interface"
+                            android:paddingBottom="@dimen/system_space_xs"
+                            android:text="@string/nh_et_interface_label"
+                            android:textAppearance="@style/Tech.Text.Label" />
+
+                        <Spinner
+                            android:id="@+id/eviltwin_interface"
+                            android:layout_width="match_parent"
+                            android:layout_height="@dimen/system_touch_target"
+                            android:background="@drawable/nh_et_spinner_bg"
+                            android:spinnerMode="dropdown" />
+                    </com.offsec.nethunter.components.TechFormSection>
+
+                    <com.offsec.nethunter.components.TechFormSection
+                        android:id="@+id/eviltwin_section_target"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/system_space_md"
+                        app:techTitle="@string/nh_et_section_target">
+
+                        <com.google.android.material.textview.MaterialTextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:labelFor="@id/eviltwin_target"
+                            android:paddingBottom="@dimen/system_space_xs"
+                            android:text="@string/nh_et_target_label"
+                            android:textAppearance="@style/Tech.Text.Label" />
+
+                        <Spinner
+                            android:id="@+id/eviltwin_target"
+                            android:layout_width="match_parent"
+                            android:layout_height="@dimen/system_touch_target"
+                            android:background="@drawable/nh_et_spinner_bg"
+                            android:spinnerMode="dropdown" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/eviltwin_scan"
+                            style="@style/Tech.Button.Primary"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:minHeight="@dimen/system_touch_target"
+                            android:text="@string/nh_et_scan" />
+                    </com.offsec.nethunter.components.TechFormSection>
+
+                    <com.offsec.nethunter.components.TechFormSection
+                        android:id="@+id/eviltwin_section_ap"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/system_space_md"
+                        app:techTitle="@string/nh_et_section_ap">
+
+                        <RadioGroup
+                            android:id="@+id/eviltwin_ap_source"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content">
+
+                            <com.google.android.material.radiobutton.MaterialRadioButton
+                                android:id="@+id/eviltwin_ap_virtual"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:checked="true"
+                                android:minHeight="@dimen/system_touch_target"
+                                android:text="@string/nh_et_ap_virtual" />
+
+                            <com.google.android.material.radiobutton.MaterialRadioButton
+                                android:id="@+id/eviltwin_ap_existing"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:minHeight="@dimen/system_touch_target"
+                                android:text="@string/nh_et_ap_existing" />
+                        </RadioGroup>
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:hint="@string/nh_et_ap_name_label"
+                            app:boxBackgroundColor="@color/system_card_button_bg"
+                            app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                            app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                            app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                            app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                            app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                            app:hintTextAppearance="@style/Tech.Text.Label"
+                            app:hintTextColor="@color/system_tab_text">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/eviltwin_ap_name"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="text"
+                                android:text="@string/nh_et_ap_name_default" />
+                        </com.google.android.material.textfield.TextInputLayout>
+                    </com.offsec.nethunter.components.TechFormSection>
+
+                    <com.offsec.nethunter.components.TechFormSection
+                        android:id="@+id/eviltwin_section_internet"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/system_space_md"
+                        app:techTitle="@string/nh_et_section_internet">
+
+                        <RadioGroup
+                            android:id="@+id/eviltwin_internet_source"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content">
+
+                            <com.google.android.material.radiobutton.MaterialRadioButton
+                                android:id="@+id/eviltwin_internet_auto"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:checked="true"
+                                android:minHeight="@dimen/system_touch_target"
+                                android:text="@string/nh_et_internet_auto" />
+
+                            <com.google.android.material.radiobutton.MaterialRadioButton
+                                android:id="@+id/eviltwin_internet_wifi"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:minHeight="@dimen/system_touch_target"
+                                android:text="@string/nh_et_internet_wifi" />
+                        </RadioGroup>
+                    </com.offsec.nethunter.components.TechFormSection>
+                </LinearLayout>
+            </ScrollView>
+        </LinearLayout>
+
+        <!-- Output: attack log tailed by the fragment's watch thread -->
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="@dimen/system_space_md"
+            android:layout_marginTop="@dimen/system_space_sm"
+            android:layout_marginEnd="@dimen/system_screen_pad"
+            android:layout_weight="2">
+
+            <com.offsec.nethunter.components.TechConsoleView
+                android:id="@+id/eviltwin_console"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+            <com.offsec.nethunter.components.TechEmptyView
+                android:id="@+id/eviltwin_empty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:text="@string/nh_et_empty_title"
+                app:techTone="empty" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <!-- Start/Stop relabels from the pid liveness monitor; Clear empties the log -->
+    <com.offsec.nethunter.components.TechRunBar
+        android:id="@+id/eviltwin_runbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/system_space_sm"
+        app:techRunLabel="@string/nh_et_start"
+        app:techSecondaryLabel="@string/nh_et_clear" />
+</LinearLayout>
