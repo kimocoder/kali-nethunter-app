@@ -586,9 +586,12 @@ public class KaliGpsServiceFragment extends Fragment implements KaliGPSUpdates.R
 
         consoleBuffer.append(nmeaSentences);
 
-        // Extract and display satellite count
+        // Extract and display satellite count. Only a GGA sentence carries the count;
+        // a bare GSV line must not zero out the readout between fixes.
         int satelliteCount = extractSatelliteCount(nmeaSentences);
-        updateSatelliteReadout(satelliteCount);
+        if (nmeaSentences.contains("GGA,")) {
+            updateSatelliteReadout(satelliteCount);
+        }
     }
 
     private void updateSatelliteReadout(int satelliteCount) {

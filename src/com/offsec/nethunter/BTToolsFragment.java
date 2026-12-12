@@ -87,7 +87,7 @@ public class BTToolsFragment extends BTShared {
         if (iface == null || target == null || size == null || count == null) return;
         String flood = binding.l2pingFlood.isChecked() ? " -f " : "";
         String reverse = binding.l2pingReverse.isChecked() ? " -r " : "";
-        run_cmd("echo -ne \"\\033]0;Pinging BT device\\007\" && clear;l2ping -i " + iface
+        run_cmd_inapp("echo -ne \"\\033]0;Pinging BT device\\007\" && clear;l2ping -i " + iface
                 + " -s " + size + " -c " + count + flood + reverse + " " + target
                 + " && echo \"\nPinging done.\"");
     }
@@ -95,7 +95,7 @@ public class BTToolsFragment extends BTShared {
     private void runRfcommScan() {
         String target = readAddress();
         if (target == null) return;
-        run_cmd("echo -ne \"\\033]0;RFComm Scan\\007\" && clear;rfcomm_scan " + target);
+        run_cmd_inapp("echo -ne \"\\033]0;RFComm Scan\\007\" && clear;rfcomm_scan " + target);
     }
 
     private void runRedfang() {
@@ -104,14 +104,14 @@ public class BTToolsFragment extends BTShared {
         String logfile = readValidated(binding.redfangLog, PATH,
                 R.string.nh_bttools_err_logfile, R.string.nh_bttools_err_path_chars);
         if (range == null || logfile == null) return;
-        run_cmd("echo -ne \"\\033]0;Redfang\\007\" && clear;fang -r " + range + " -o " + logfile);
+        run_cmd_inapp("echo -ne \"\\033]0;Redfang\\007\" && clear;fang -r " + range + " -o " + logfile);
     }
 
     private void runBlueranger() {
         String iface = readIface();
         String target = readAddress();
         if (iface == null || target == null) return;
-        run_cmd("echo -ne \"\\033]0;Blueranger\\007\" && clear;blueranger " + iface + " " + target);
+        run_cmd_inapp("echo -ne \"\\033]0;Blueranger\\007\" && clear;blueranger " + iface + " " + target);
     }
 
     //////

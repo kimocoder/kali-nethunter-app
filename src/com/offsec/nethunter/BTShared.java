@@ -153,7 +153,7 @@ class BTShared extends Fragment {
     }
 
     // Helper: open TerminalFragment with an initial command; if not possible, fallback to legacy bridge
-    private void run_cmd_inapp(@NonNull String cmd) {
+    public void run_cmd_inapp(@NonNull String cmd) {
         Activity act = getActivity();
         try {
             if (act instanceof androidx.appcompat.app.AppCompatActivity) {

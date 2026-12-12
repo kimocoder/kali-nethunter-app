@@ -410,14 +410,31 @@ public class LocationUpdateService extends Service {
         Log.d(TAG, "Notification Sent: " + updatedText);
     }
 
+    // API 24+: the message-based NMEA listener. Initialized lazily inside the
+    // SDK_INT >= N guard — android.location.OnNmeaMessageListener does not exist
+    // below API 24, and a field initializer would crash the service constructor
+    // on Android 5.x/6.x (NoClassDefFoundError).
+    private OnNmeaMessageListener nmeaMessageListener;
+
     @RequiresApi(api = Build.VERSION_CODES.N)
-    private final OnNmeaMessageListener nmeaMessageListener = (message, timestamp) -> onNmeaMessage(message);
+    private OnNmeaMessageListener nmeaMessageListener() {
+        if (nmeaMessageListener == null) {
+            nmeaMessageListener = (message, timestamp) -> onNmeaMessage(message);
+        }
+        return nmeaMessageListener;
+    }
 
     private void onNmeaMessage(String s) {
         // Multi-constellation receivers report $GNGGA (or $GLGGA, $GAGGA, ...) instead of $GPGGA
         boolean isGga = s.length() > 6 && s.startsWith("$G") && s.startsWith("GGA,", 3);
         if (!isGga) {
-            // if we're using the real GPS as our source, go ahead and send these extra information strings to gpsd
+            // Not a position sentence (typically $GxGSV satellite status): forward it to
+            // the app-side receiver too, so the wardriving screen can parse per-satellite
+            // SNR from the GSV stream it was designed to read — the GPS log shows the full
+            // NMEA stream either way. gpsd still gets it when the real GPS is the source.
+            if (updateReceiver != null) {
+                updateReceiver.onPositionUpdate(s);
+            }
             if ("GPS".equals(lastLocationSourcePublished))
                 queueUdpPacket(s);
             return;
@@ -596,7 +613,7 @@ public class LocationUpdateService extends Service {
             try {
                 // the Handler overload is the non-deprecated form; the main looper
                 // matches where the service registers from
-                locationManager.addNmeaListener(nmeaMessageListener, new Handler(Looper.getMainLooper()));
+                locationManager.addNmeaListener(nmeaMessageListener(), new Handler(Looper.getMainLooper()));
                 Log.d(TAG, "addNmeaListener success (modern API)");
             } catch (Exception exception) {
                 Log.d(TAG, "Failed to add modern NMEA listener: " + exception.getMessage());
@@ -608,7 +625,9 @@ public class LocationUpdateService extends Service {
 
     private void unregisterNmeaListener(LocationManager locationManager) {
         if (locationManager == null) return;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+        // Check the field, not the lazy factory: on API < 24 the listener type does
+        // not exist and was never created, so there is nothing to remove.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && nmeaMessageListener != null) {
             try {
                 locationManager.removeNmeaListener(nmeaMessageListener);
                 Log.d(TAG, "removeNmeaListener success (modern API)");

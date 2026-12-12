@@ -209,7 +209,7 @@ public class BTCarwhispererFragment extends BTShared {
             String listenFile = textOf(binding.cwListenFile);
             valid &= requireField(binding.cwListenLayout, listenFile, R.string.nh_btcw_cw_err_listen_file);
             if (!valid) return;
-            run_cmd("echo -ne \"\\033]0;Listening BT audio\\007\" && clear;echo 'Carwhisperer starting..\nReturn to NetHunter to kill, or to listen live!'$'\n';carwhisperer " + iface
+            run_cmd_inapp("echo -ne \"\\033]0;Listening BT audio\\007\" && clear;echo 'Carwhisperer starting..\nReturn to NetHunter to kill, or to listen live!'$'\n';carwhisperer " + iface
                     + " /root/carwhisperer/in.raw /sdcard/rec.raw " + target + " " + channel
                     + " && echo 'Converting to wav to target directory..';sox -t raw -r 8000 -e signed -b 16 /sdcard/rec.raw -r 8000 -b 16 /sdcard/"
                     + OwnedProcess.quote(listenFile)
@@ -218,7 +218,7 @@ public class BTCarwhispererFragment extends BTShared {
             String injectFile = textOf(binding.cwInjectFile);
             valid &= requireField(binding.cwInjectLayout, injectFile, R.string.nh_btcw_cw_err_inject_file);
             if (!valid) return;
-            run_cmd("echo -ne \"\\033]0;Injecting BT audio\\007\" && clear;echo 'Carwhisperer starting..';length=$(($(soxi -D "
+            run_cmd_inapp("echo -ne \"\\033]0;Injecting BT audio\\007\" && clear;echo 'Carwhisperer starting..';length=$(($(soxi -D "
                     + OwnedProcess.quote(injectFile) + " | cut -d. -f1)+8));sox " + OwnedProcess.quote(injectFile)
                     + " -r 8000 -b 16 -c 1 tempi.raw && timeout $length carwhisperer " + iface
                     + " tempi.raw tempo.raw " + target + " " + channel

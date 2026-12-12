@@ -80,7 +80,6 @@ public class CustomCommandsExecutor {
 				if (listener != null) {
 					listener.onTaskFinished(result);
 				}
-				ChrootManagerFragment.isExecutorRunning = false;
 			});
 		});
 	}

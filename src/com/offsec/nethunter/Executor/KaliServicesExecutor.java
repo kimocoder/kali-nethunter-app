@@ -79,7 +79,6 @@ public class KaliServicesExecutor {
 				if (listener != null) {
 					listener.onTaskFinished(result);
 				}
-				ChrootManagerFragment.isExecutorRunning = false;
 			});
 		});
 	}

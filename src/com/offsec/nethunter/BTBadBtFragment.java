@@ -298,7 +298,7 @@ public class BTBadBtFragment extends BTShared {
             // never on a successful stop.
             if (lastRunWasStart && !runReported) {
                 runReported = true;
-                run_cmd("echo -ne \"\\033]0;BadBT Agent\\007\" && clear;bluetoothctl --agent NoInputNoOutput");
+                run_cmd_inapp("echo -ne \"\\033]0;BadBT Agent\\007\" && clear;bluetoothctl --agent NoInputNoOutput");
             }
         } else if (result != null) {
             b.badbtRunbar.setStatus(TechStatus.ERROR, result.describeFailure());
@@ -325,7 +325,7 @@ public class BTBadBtFragment extends BTShared {
             return;
         }
         String payload = b.badbtString.getText().toString();
-        run_cmd("echo -ne \"\\033]0;BadBT Send Strings\\007\" && clear;python3 " + SEND_STRING_SCRIPT
+        run_cmd_inapp("echo -ne \"\\033]0;BadBT Send Strings\\007\" && clear;python3 " + SEND_STRING_SCRIPT
                 + " " + OwnedProcess.quote(payload) + " " + prefixCmd + " " + uacCmd
                 + ";sleep 2 && echo 'Exiting..' && exit");
     }
@@ -335,7 +335,7 @@ public class BTBadBtFragment extends BTShared {
                 .setTitle(R.string.nh_btcw_badbt_dialog_title)
                 .setMessage(R.string.nh_btcw_badbt_dialog_message)
                 .setPositiveButton(R.string.nh_btcw_badbt_dialog_start, (dialog, which) ->
-                        run_cmd("echo -ne \"\\033]0;BadBT Client\\007\" && clear;python3 " + CLIENT_SCRIPT))
+                        run_cmd_inapp("echo -ne \"\\033]0;BadBT Client\\007\" && clear;python3 " + CLIENT_SCRIPT))
                 .setNegativeButton(R.string.cancel, null)
                 .show();
     }

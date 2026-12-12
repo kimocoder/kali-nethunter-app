@@ -90,11 +90,11 @@ public abstract class CarsenalShared extends Fragment {
             } catch (Throwable t) {
                 Log.d(TAG, "openTerminalWithCommand fallback due to: " + t.getMessage());
             }
-        } else {
-            // Fallback to previous behavior using NhTerm bridge
-            run_cmd(cmd);
         }
-
+        // In-app preferred but the transaction was not possible (no AppCompatActivity
+        // host, or the replace threw), or the pref is off: never leave the command
+        // silently unrun — fall back to the NhTerm bridge.
+        run_cmd(cmd);
     }
 
     public boolean isInAppTerminalAvailable() {
