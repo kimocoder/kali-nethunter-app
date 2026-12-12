@@ -43,6 +43,8 @@ public class KernelViewModel extends ViewModel {
     private boolean deviceChecked;
     @Nullable
     private String downloadTarget;
+    @Nullable
+    private String checkedCodename;
 
     public CommandConsoleBuffer getConsole() {
         return console;
@@ -129,5 +131,20 @@ public class KernelViewModel extends ViewModel {
 
     public void setDownloadTarget(@Nullable String path) {
         downloadTarget = path;
+    }
+
+    /** A failed or cancelled download leaves nothing worth flashing. */
+    public void clearDownloadTarget() {
+        downloadTarget = null;
+    }
+
+    /** Codename of the check in flight; failure copy names what was searched. */
+    @Nullable
+    public String getCheckedCodename() {
+        return checkedCodename;
+    }
+
+    public void setCheckedCodename(@Nullable String codename) {
+        checkedCodename = codename;
     }
 }

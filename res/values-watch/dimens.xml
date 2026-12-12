@@ -2,5 +2,8 @@
 <!-- Round screen (WATCH.md): keep the kernel console band inside the usable
      circle; the phone value lives in values/dimens.xml. -->
 <resources>
+    <!-- AGENT:s-kernel -->
+    <!-- Kernel flasher: console band height between the scroller and run bar -->
     <dimen name="nh_kernel_console_height">96dp</dimen>
+    <!-- END AGENT:s-kernel -->
 </resources>

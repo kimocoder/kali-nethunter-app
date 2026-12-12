@@ -20,7 +20,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="@dimen/system_screen_pad"
+            android:paddingStart="@dimen/system_screen_pad"
+            android:paddingEnd="@dimen/system_screen_pad"
+            android:paddingTop="@dimen/system_screen_pad"
             android:paddingBottom="@dimen/system_space_lg">
 
             <!-- Device details: real Build.* values on status rows -->
@@ -95,7 +97,7 @@
                         android:id="@+id/custom_codename"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="@string/kernel_device_codename"
+                        android:hint="@string/nh_kernel_codename_example"
                         android:inputType="text" />
                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -173,5 +175,6 @@
         android:id="@+id/nh_kernel_runbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:techRunLabel="@string/kernel_flash_kernel" />
+        app:techRunLabel="@string/kernel_flash_kernel"
+        app:techSecondaryLabel="@string/nh_kernel_clear" />
 </LinearLayout>

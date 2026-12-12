@@ -1684,27 +1684,33 @@
     <string name="nh_kernel_zip_label">Kernel zip path</string>
     <string name="nh_kernel_browse">Browse</string>
     <string name="nh_kernel_pick_title">Select kernel zip</string>
-    <string name="nh_kernel_no_file">No file selected</string>
     <string name="nh_kernel_pick_unresolvable">The picked file did not resolve to a storage path. Pick the zip from local storage.</string>
     <!-- Console -->
+    <string name="nh_kernel_console_empty_title">No output yet</string>
     <string name="nh_kernel_console_empty_detail">Kernel checks and downloads report here.</string>
     <string name="nh_kernel_clear">Clear</string>
     <!-- Download and flash -->
+    <string name="nh_kernel_codename_example">e.g. hammerhead</string>
+    <string name="nh_kernel_flash_path_required">Enter or browse to a kernel zip first.</string>
     <string name="nh_kernel_downloading_detail">Downloading %1$s…</string>
     <string name="nh_kernel_downloaded">Downloaded %1$s</string>
     <string name="nh_kernel_flash_manual_hint">Tap Flash kernel to install it.</string>
     <string name="nh_kernel_status_flash_terminal">Flashing in terminal</string>
     <string name="nh_kernel_flash_sent">Kernel flash handed to the terminal. Reboot once it completes.</string>
     <string name="nh_kernel_status_failed">Failed</string>
+    <string name="nh_kernel_status_cancelled">Cancelled</string>
+    <string name="nh_kernel_stop">Stop</string>
+    <string name="nh_kernel_check_failed">Check failed</string>
     <!-- Destructive gate (STYLE.md: confirmation dialog + 3 s hold-to-confirm) -->
     <string name="nh_kernel_confirm_title">Flash kernel?</string>
-    <string name="nh_kernel_hold_label">Hold to flash</string>
-    <string name="nh_kernel_hold_countdown">Hold to flash: %1$d s</string>
-    <string name="nh_kernel_hold_help">Press and hold for three seconds to confirm.</string>
+    <string name="nh_kernel_confirm_message">Installing %1$s as a Magisk module can leave the device unbootable if the zip is bad. Keep a backup before you proceed.</string>
+    <string name="nh_kernel_hold_suffix">%1$s (hold %2$d s)</string>
+    <string name="nh_kernel_hold_help">Hold the button for three seconds to confirm.</string>
     <!-- Supported-kernel auto flow -->
     <string name="nh_kernel_supported_title">Your device is supported</string>
     <string name="nh_kernel_supported_message">Do you want to flash the latest kernel?</string>
     <string name="nh_kernel_yes">Yes</string>
+    <string name="nh_kernel_no">No</string>
     <string name="nh_kernel_multi_title">Multiple kernels available</string>
     <string name="nh_kernel_multi_message">Select the kernel to download and flash:</string>
     <!-- Terminal-side copy embedded in the flash command -->
