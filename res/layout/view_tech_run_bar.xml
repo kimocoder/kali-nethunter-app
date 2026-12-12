@@ -35,9 +35,10 @@
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/tech_runbar_text"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/system_space_xs"
+            android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="1"
             android:accessibilityLiveRegion="polite"
@@ -48,16 +49,23 @@
     <com.google.android.material.button.MaterialButton
         android:id="@+id/tech_runbar_secondary"
         style="@style/Tech.Button.Outlined"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/system_space_sm"
+        android:layout_marginStart="@dimen/system_space_xs"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="1"
         android:minHeight="@dimen/system_touch_target"
         android:visibility="gone" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/tech_runbar_run"
         style="@style/Tech.Button.Primary"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/system_space_xs"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="1"
         android:minHeight="@dimen/system_touch_target" />
 </merge>

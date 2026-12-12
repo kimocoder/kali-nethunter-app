@@ -104,11 +104,18 @@ public class TechRunBar extends LinearLayout {
             setGravity(Gravity.CENTER_HORIZONTAL);
             LinearLayout statusArea = findViewById(R.id.tech_runbar_status_area);
             statusArea.setGravity(Gravity.CENTER_HORIZONTAL);
+            // the merge sizes it 0dp/weight for the horizontal phone bar; a
+            // vertical parent would read that as zero width
+            LayoutParams statusLp = (LayoutParams) statusArea.getLayoutParams();
+            statusLp.width = ViewGroup.LayoutParams.MATCH_PARENT;
+            statusLp.weight = 0;
+            statusArea.setLayoutParams(statusLp);
             for (int i = 0; i < getChildCount(); i++) {
                 View c = getChildAt(i);
                 if (c instanceof MaterialButton) {
                     LayoutParams lp = (LayoutParams) c.getLayoutParams();
                     lp.width = ViewGroup.LayoutParams.WRAP_CONTENT;
+                    lp.weight = 0;
                     lp.gravity = Gravity.CENTER_HORIZONTAL;
                     c.setLayoutParams(lp);
                 }

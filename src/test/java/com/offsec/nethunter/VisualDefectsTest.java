@@ -179,4 +179,32 @@ public class VisualDefectsTest {
                         + context.getString(exampleRes),
                 hintField.get(edit) == null);
     }
+
+    /**
+     * Settings in German clipped its bottom action button off-screen: the run
+     * bar sized both buttons wrap_content, so two long labels ("Bootanimation
+     * erstellen" + "Bootanimation installieren") overflowed the bar and the
+     * run button's text ran past the screen edge. The bar now splits its width
+     * between the status area and equal-weight single-line buttons, so the
+     * widest locale ellipsizes instead of clipping.
+     */
+    @Test
+    public void runBarFitsTheWidestLocale() {
+        Context context = ctx();
+        com.offsec.nethunter.components.TechRunBar bar =
+                new com.offsec.nethunter.components.TechRunBar(context);
+        bar.setRunLabel(context.getString(R.string.nh_set_make));
+        bar.setSecondaryLabel(context.getString(R.string.nh_set_install));
+        FrameLayout host = new FrameLayout(context);
+        host.addView(bar, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        measureAtPhone(host);
+
+        for (int i = 0; i < bar.getChildCount(); i++) {
+            View child = bar.getChildAt(i);
+            assertTrue("run bar child must stay inside the bar: "
+                            + context.getResources().getResourceEntryName(child.getId()),
+                    child.getRight() <= bar.getWidth() - bar.getPaddingRight());
+        }
+    }
 }
