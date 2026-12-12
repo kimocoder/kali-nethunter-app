@@ -12,32 +12,28 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
-import android.widget.Button;
-import android.widget.CheckBox;
-import android.widget.EditText;
-import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.Spinner;
-import android.widget.TextView;
-import android.text.SpannableString;
-import android.text.style.ForegroundColorSpan;
 import android.Manifest;
 import android.content.pm.PackageManager;
 
-import androidx.core.content.ContextCompat;
-import androidx.core.content.res.ResourcesCompat;
-import androidx.annotation.NonNull;
-import androidx.fragment.app.Fragment;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
+import androidx.fragment.app.Fragment;
 
 import com.offsec.nethunter.audio.AudioPlayState;
 import com.offsec.nethunter.audio.AudioPlaybackService;
+import com.offsec.nethunter.components.TechEmptyView;
+import com.offsec.nethunter.components.TechStatus;
+import com.offsec.nethunter.databinding.AudioBinding;
+import com.offsec.nethunter.utils.NhPaths;
 
 import java.util.ArrayList;
-import java.util.Locale;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 
 public class AudioFragment extends Fragment {
     public final static String TAG = "AudioFragment";
@@ -45,49 +41,63 @@ public class AudioFragment extends Fragment {
     public static final int DEFAULT_INDEX_TARGET_LATENCY = 6;
     private static final List<Long> VALUES_BUFFER_HEADROOM = Arrays.asList(0L, 15625L, 31250L, 62500L, 125000L, 250000L, 500000L, 1000000L, 2000000L);
     private static final List<Long> VALUES_TARGET_LATENCY = Arrays.asList(0L, 15625L, 31250L, 62500L, 125000L, 250000L, 500000L, 1000000L, 2000000L, 5000000L, 10000000L, -1L);
+
     private ActivityResultLauncher<String> audioPermissionLauncher;
     private ActivityResultLauncher<String> notificationPermissionLauncher;
-    private Button playButton;
-    private Spinner bufferHeadroomSpinner;
-    private Spinner targetLatencySpinner;
-    private EditText serverInput;
-    private EditText portInput;
-    private CheckBox autoStartCheckBox;
-    private TextView errorText;
-    private ScrollView fullScrollView;
-    private Throwable error;
-    private boolean isServiceBound = false;
+    @Nullable
+    private AudioBinding binding;
+    @Nullable
     private AudioPlaybackService boundService;
+    private boolean isServiceBound = false;
+    private boolean bindRequested = false;
+    @Nullable
+    private Throwable lastLoggedError;
 
     private final ServiceConnection mConnection = new ServiceConnection() {
         public void onServiceConnected(ComponentName className, IBinder service) {
             boundService = ((AudioPlaybackService.LocalBinder) service).getService();
-            if (boundService != null) {
-                boundService.playState().observe(getViewLifecycleOwner(), AudioFragment.this::updatePlayStateInternal);
-                boundService.showNotification();
-                updatePrefs(boundService);
+            isServiceBound = boundService != null;
+            if (boundService == null) return;
+            if (binding == null) return; // view already gone; nothing to drive
+            updateServiceState();
+            boundService.playState().observe(getViewLifecycleOwner(), AudioFragment.this::updatePlayState);
+            boundService.showNotification();
+            updatePrefs(boundService);
 
-                if (boundService.getAutostartPref() && boundService.isStartable()) {
-                    play();
-                }
+            if (boundService.getAutostartPref() && boundService.isStartable()) {
+                play();
             }
-            playButton.setEnabled(true); // Enable play button when service is bound
-            isServiceBound = true;
         }
 
         public void onServiceDisconnected(ComponentName className) {
             boundService = null;
             isServiceBound = false;
+            updateServiceState();
         }
     };
 
-    public AudioFragment() {
-        this.error = new Throwable("No error provided");
-    }
+    // Echo guard for the buffer spinners: programmatic syncs from the service's
+    // prefs already match its state, so only real user picks reach
+    // setBufferUsec. Same idea as TechToggleRow.setCheckedQuietly.
+    private final AdapterView.OnItemSelectedListener spinnerListener = new AdapterView.OnItemSelectedListener() {
+        @Override
+        public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+            AudioPlaybackService service = boundService;
+            if (binding == null || service == null) return;
+            int headroomIndex = binding.bufferHeadroomSpinner.getSelectedItemPosition();
+            int latencyIndex = binding.targetLatencySpinner.getSelectedItemPosition();
+            if (headroomIndex < 0 || latencyIndex < 0) return;
+            long headroomUsec = VALUES_BUFFER_HEADROOM.get(headroomIndex);
+            long latencyUsec = VALUES_TARGET_LATENCY.get(latencyIndex);
+            if (headroomUsec == service.getBufferHeadroom() && latencyUsec == service.getTargetLatency()) {
+                return; // probe echo, not a user pick
+            }
+            service.setBufferUsec(headroomUsec, latencyUsec);
+        }
 
-    public Throwable getError() {
-        return error;
-    }
+        @Override
+        public void onNothingSelected(AdapterView<?> parent) {}
+    };
 
     // Add the newInstance method
     public static AudioFragment newInstance(int itemId) {
@@ -104,31 +114,20 @@ public class AudioFragment extends Fragment {
         audioPermissionLauncher = registerForActivityResult(
                 new ActivityResultContracts.RequestPermission(),
                 isGranted -> {
-                    String permission = Manifest.permission.RECORD_AUDIO;
                     if (isGranted) {
-                        Log.d(TAG, "Permission granted: " + permission);
                         play();
                     } else {
-                        Log.d(TAG, "Permission denied: " + permission);
-                        if (errorText != null) {
-                            errorText.setText(R.string.audio_permission_denied_cannot_start_playback);
-                        }
+                        // denial lands in the status area + console, not a toast
+                        showStatusError(getString(R.string.audio_permission_denied_cannot_start_playback));
                     }
                 }
         );
         notificationPermissionLauncher = registerForActivityResult(
                 new ActivityResultContracts.RequestPermission(),
                 isGranted -> {
-                    String permission = Manifest.permission.POST_NOTIFICATIONS;
-                    if (isGranted) {
-                        Log.d(TAG, "Permission granted: " + permission);
-                        // no immediate action; play() will continue when user taps again
-                    } else {
-                        Log.d(TAG, "Permission denied: " + permission);
+                    if (!isGranted) {
                         // We still try to play, but Android 13+ may block FGS without notifications allowed
-                        if (errorText != null) {
-                            errorText.setText(R.string.notification_permission_denied);
-                        }
+                        showStatusError(getString(R.string.notification_permission_denied));
                     }
                 }
         );
@@ -136,83 +135,39 @@ public class AudioFragment extends Fragment {
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        //Log.d(TAG, "onCreateAudioFragment");
+        binding = AudioBinding.inflate(inflater, container, false);
 
-        // Retrieve the itemId passed in newInstance
-        if (getArguments() != null) {
-            int itemId = getArguments().getInt("ITEM_ID", -1);
-        }
+        // Play/Stop rides the run bar; label, status and enabled state all
+        // follow the bound service's real play state, never the button text.
+        binding.audioRunbar.setOnRunListener(this::onRunTapped);
+        binding.audioRunbar.setRunEnabled(false);
+        binding.audioRunbar.setBusy(false);
+        binding.audioRunbar.setStatus(TechStatus.OFF, getString(R.string.nh_audio_service_waiting));
+        binding.audioRunbar.setSecondaryListener(this::onClearLogs);
 
-        // Log or use the itemId as needed
-        //Log.d(TAG, "Received itemId: " + itemId);
+        binding.bufferHeadroomSpinner.setAdapter(new ArrayAdapter<>(requireContext(),
+                R.layout.nh_audio_spinner_item, formatValuesAsSeconds(VALUES_BUFFER_HEADROOM)));
+        binding.bufferHeadroomSpinner.setSelection(DEFAULT_INDEX_BUFFER_HEADROOM);
+        binding.bufferHeadroomSpinner.setOnItemSelectedListener(spinnerListener);
+        binding.targetLatencySpinner.setAdapter(new ArrayAdapter<>(requireContext(),
+                R.layout.nh_audio_spinner_item, formatValuesAsSeconds(VALUES_TARGET_LATENCY)));
+        binding.targetLatencySpinner.setSelection(DEFAULT_INDEX_TARGET_LATENCY);
+        binding.targetLatencySpinner.setOnItemSelectedListener(spinnerListener);
 
-        // Inflate the layout for this fragment
-        View view = inflater.inflate(R.layout.audio, container, false);
+        binding.audioEmpty.setIcon(R.drawable.ic_action_play);
+        binding.audioEmpty.setRetryListener(this::onRetryServiceBinding);
+        updateServiceState();
 
-        // Initialize UI elements
-        TextView audioSettingsHeader = view.findViewById(R.id.audioSettingsHeader);
-        LinearLayout audioSettingsContent = view.findViewById(R.id.audioSettingsContent);
-
-        audioSettingsHeader.setOnClickListener(v -> {
-            if (audioSettingsContent.getVisibility() == View.VISIBLE) {
-                audioSettingsContent.setVisibility(View.GONE);
-                audioSettingsHeader.setCompoundDrawablesRelativeWithIntrinsicBounds(
-                        null, null, ResourcesCompat.getDrawable(getResources(), R.drawable.ic_expand_more, null), null);
-            } else {
-                audioSettingsContent.setVisibility(View.VISIBLE);
-                audioSettingsHeader.setCompoundDrawablesRelativeWithIntrinsicBounds(
-                        null, null, ResourcesCompat.getDrawable(getResources(), R.drawable.ic_expand_less, null), null);
-            }
-        });
-
-        playButton = view.findViewById(R.id.ButtonPlay);
-        playButton.setEnabled(false);
-        playButton.setOnClickListener(v -> {
-            if (checkAndRequestNotificationPermission()) return;
-            if (checkAndRequestAudioPermission()) return;
-            if (boundService != null) {
-                if (boundService.isPlaying()) {
-                    stop();
-                } else {
-                    play();
-                }
-            } else {
-                // Optionally, show a message or handle the case where the service is not connected yet
-                errorText.setText(R.string.audio_service_not_connected);
-            }
-        });
-
-        serverInput = view.findViewById(R.id.EditTextServer);
-        portInput = view.findViewById(R.id.EditTextPort);
-        autoStartCheckBox = view.findViewById(R.id.auto_start);
-        errorText = view.findViewById(R.id.errorText);
-        bufferHeadroomSpinner = view.findViewById(R.id.bufferHeadroomSpinner);
-
-        List<String> formattedBufferHeadroom = formatValuesAsSeconds(VALUES_BUFFER_HEADROOM);
-        ArrayAdapter<String> bufferAdapter = new ArrayAdapter<>(requireActivity(), android.R.layout.simple_spinner_dropdown_item, formattedBufferHeadroom);
-        bufferHeadroomSpinner.setAdapter(bufferAdapter);
-        targetLatencySpinner = view.findViewById(R.id.targetLatencySpinner);
-
-        List<String> formattedTargetLatency = formatValuesAsSeconds(VALUES_TARGET_LATENCY);
-        ArrayAdapter<String> latencyAdapter = new ArrayAdapter<>(requireActivity(), android.R.layout.simple_spinner_dropdown_item, formattedTargetLatency);
-        targetLatencySpinner.setAdapter(latencyAdapter);
-        fullScrollView = view.findViewById(R.id.fullScrollView);
-
-        Button clearLogsButton = view.findViewById(R.id.clearLogsButton);
-        clearLogsButton.setOnClickListener(v -> errorText.setText(""));
-
-        return view;
+        return binding.getRoot();
     }
 
     private boolean checkAndRequestAudioPermission() {
         String permission = Manifest.permission.RECORD_AUDIO;
         if (ContextCompat.checkSelfPermission(requireContext(), permission)
                 != PackageManager.PERMISSION_GRANTED) {
-            Log.d(TAG, "Permission check: " + permission + " NOT GRANTED, requesting...");
             audioPermissionLauncher.launch(permission);
             return true;
         }
-        Log.d(TAG, "Permission check: " + permission + " GRANTED");
         return false;
     }
 
@@ -221,11 +176,9 @@ public class AudioFragment extends Fragment {
             String permission = Manifest.permission.POST_NOTIFICATIONS;
             if (ContextCompat.checkSelfPermission(requireContext(), permission)
                     != PackageManager.PERMISSION_GRANTED) {
-                Log.d(TAG, "Permission check: " + permission + " NOT GRANTED, requesting...");
                 notificationPermissionLauncher.launch(permission);
                 return true;
             }
-            Log.d(TAG, "Permission check: " + permission + " GRANTED");
         }
         return false;
     }
@@ -233,38 +186,44 @@ public class AudioFragment extends Fragment {
     @Override
     public void onStart() {
         super.onStart();
-        // Bind to AudioPlaybackService
-        Intent intent = new Intent(getActivity(), AudioPlaybackService.class);
-        requireActivity().bindService(intent, mConnection, Context.BIND_AUTO_CREATE);
+        bindToService();
+    }
+
+    private void bindToService() {
+        if (bindRequested) return;
+        bindRequested = requireActivity().bindService(
+                new Intent(requireActivity(), AudioPlaybackService.class),
+                mConnection, Context.BIND_AUTO_CREATE);
+    }
+
+    private void onRetryServiceBinding() {
+        if (!isServiceBound) bindToService();
     }
 
     @Override
     public void onStop() {
-        if (isServiceBound) {
-            requireActivity().unbindService(mConnection);
-            isServiceBound = false;
-        }
+        unbindFromService();
         super.onStop();
     }
 
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        // Clear view references
-        autoStartCheckBox = null;
-        fullScrollView = null;
-        playButton = null;
-        portInput = null;
-        bufferHeadroomSpinner = null;
-        serverInput = null;
-        targetLatencySpinner = null;
-        errorText = null;
-
-        if (isServiceBound) {
-            requireActivity().unbindService(mConnection);
-            isServiceBound = false;
-        }
+        unbindFromService();
         boundService = null;
+        binding = null;
+    }
+
+    private void unbindFromService() {
+        if (isServiceBound || bindRequested) {
+            try {
+                requireActivity().unbindService(mConnection);
+            } catch (IllegalArgumentException ignored) {
+                // bindService never registered the connection; nothing to release
+            }
+            isServiceBound = false;
+            bindRequested = false;
+        }
     }
 
     // Helper method to format values as seconds
@@ -274,180 +233,233 @@ public class AudioFragment extends Fragment {
             if (value >= 0) {
                 formattedValues.add(String.format(Locale.getDefault(), "%.3fs", value / 1000000.0));
             } else {
-                formattedValues.add("Default");
+                formattedValues.add(getString(R.string.nh_audio_buffer_default));
             }
         }
         return formattedValues;
     }
 
     private void updatePrefs(AudioPlaybackService service) {
-        if (service == null) {
-            //Log.e(TAG, "AudioPlaybackService is null in updatePrefs");
+        if (binding == null || service == null) {
             return;
         }
 
-        if (serverInput != null) {
-            String serverPref = service.getServerPref();
-            if (serverPref != null && !serverPref.isEmpty()) {
-                serverInput.setText(serverPref);
-            }
+        String serverPref = service.getServerPref();
+        if (serverPref != null && !serverPref.isEmpty()) {
+            binding.serverInput.setText(serverPref);
         }
 
-        if (portInput != null) {
-            int portPref = service.getPortPref();
-            if (portPref > 0) {
-                portInput.setText(String.valueOf(portPref));
-            }
+        int portPref = service.getPortPref();
+        if (portPref > 0) {
+            binding.portInput.setText(String.valueOf(portPref));
         }
 
-        if (autoStartCheckBox != null) {
-            autoStartCheckBox.setChecked(service.getAutostartPref());
-        }
-
-        if (bufferHeadroomSpinner != null) {
-            setUpSpinner(bufferHeadroomSpinner, VALUES_BUFFER_HEADROOM, service.getBufferHeadroom(), DEFAULT_INDEX_BUFFER_HEADROOM);
-        }
-
-        if (targetLatencySpinner != null) {
-            setUpSpinner(targetLatencySpinner, VALUES_TARGET_LATENCY, service.getTargetLatency(), DEFAULT_INDEX_TARGET_LATENCY);
-        }
+        // probe-style sync: no listener fires, no spinner echo writes back
+        binding.autoStart.setCheckedQuietly(service.getAutostartPref());
+        setSpinnerSelection(binding.bufferHeadroomSpinner, VALUES_BUFFER_HEADROOM,
+                service.getBufferHeadroom(), DEFAULT_INDEX_BUFFER_HEADROOM);
+        setSpinnerSelection(binding.targetLatencySpinner, VALUES_TARGET_LATENCY,
+                service.getTargetLatency(), DEFAULT_INDEX_TARGET_LATENCY);
     }
 
-    private void setUpSpinner(Spinner spinner, List<Long> values, long value, int defaultIndex) {
+    private void setSpinnerSelection(Spinner spinner, List<Long> values, long value, int defaultIndex) {
         int pos = values.indexOf(value);
         spinner.setSelection(pos >= 0 ? pos : defaultIndex);
-
-        spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                int headroomIndex = bufferHeadroomSpinner.getSelectedItemPosition();
-                int latencyIndex = targetLatencySpinner.getSelectedItemPosition();
-                if (headroomIndex >= 0 && latencyIndex >= 0 && boundService != null) {
-                    long headroomUsec = VALUES_BUFFER_HEADROOM.get(headroomIndex);
-                    long latencyUsec = VALUES_TARGET_LATENCY.get(latencyIndex);
-                    boundService.setBufferUsec(headroomUsec, latencyUsec);
-                }
-            }
-
-            @Override
-            public void onNothingSelected(AdapterView<?> parent) {}
-        });
     }
 
-    private void updatePlayStateInternal(@NonNull AudioPlayState playState) {
-        playButton.setText(getPlayButtonText(playState));
-        playButton.setEnabled(true);
-
-        switch (playState) {
-            case STOPPED:
-                appendErrorText("Disconnected State", android.R.color.holo_orange_light);
-                appendDashes();
-                playButton.setEnabled(true);
-                break;
-            case STARTING:
-                appendErrorText("Connection Starting", android.R.color.holo_green_dark);
-                playButton.setEnabled(true);
-                break;
-            case BUFFERING:
-                appendErrorText("Establishing Connection", android.R.color.holo_orange_light);
-                playButton.setEnabled(true);
-                break;
-            case STARTED:
-                appendErrorText("Everything is working fine! Enjoy!", android.R.color.holo_green_dark);
-                appendDashes();
-                playButton.setEnabled(true);
-                break;
-            case STOPPING:
-                appendErrorText("Connection Disconnecting", android.R.color.holo_red_light);
-                playButton.setEnabled(false);
-                break;
+    // Service connection state drives the status row, run bar and empty view;
+    // playback visuals come from updatePlayState.
+    private void updateServiceState() {
+        if (binding == null) return;
+        binding.statusService.setStatus(isServiceBound ? TechStatus.ON : TechStatus.OFF,
+                getString(isServiceBound
+                        ? R.string.nh_audio_service_connected
+                        : R.string.nh_audio_service_waiting));
+        if (!isServiceBound) {
+            binding.audioRunbar.setRunEnabled(false);
+            binding.audioRunbar.setBusy(false);
+            binding.audioRunbar.setRunLabel(R.string.btn_waiting);
+            binding.audioRunbar.setStatus(TechStatus.OFF, getString(R.string.nh_audio_service_waiting));
         }
-
-        if (boundService != null && boundService.getError() != null) {
-            appendErrorText("An error occurred: " + boundService.getError().getMessage(), android.R.color.holo_red_dark);
-            appendDashes();
-        }
+        updateEmptyState();
     }
 
-    private String getPlayButtonText(@NonNull AudioPlayState playState) {
+    // Single source of truth for the run bar: the bound service's play state.
+    // Labels and status follow it; the button text is never read back.
+    private void updatePlayState(@NonNull AudioPlayState playState) {
+        if (binding == null) return;
+
+        boolean active = playState.isActive();
+        boolean inFlight = playState == AudioPlayState.STARTING
+                || playState == AudioPlayState.BUFFERING
+                || playState == AudioPlayState.STOPPING;
+        binding.audioRunbar.setRunLabel(playState == AudioPlayState.STOPPING
+                ? R.string.btn_stopping
+                : (active ? R.string.btn_stop : R.string.btn_play));
+        binding.audioRunbar.setRunEnabled(playState != AudioPlayState.STOPPING);
+        binding.audioRunbar.setBusy(inFlight);
+
+        TechStatus status = playState == AudioPlayState.STARTED ? TechStatus.ON
+                : (playState == AudioPlayState.STOPPED ? TechStatus.OFF : TechStatus.RUNNING);
+        String word = getString(stateWordRes(playState));
+        binding.audioRunbar.setStatus(status, word);
+        binding.statusPlayback.setStatus(status, word);
+
+        logState(playState);
+
+        AudioPlaybackService service = boundService;
+        if (service != null && service.getError() != null && service.getError() != lastLoggedError) {
+            // a new error object means a new failure; don't replay stale ones
+            lastLoggedError = service.getError();
+            String message = service.getError().getMessage();
+            binding.audioConsole.appendLine(getString(R.string.nh_audio_log_error,
+                    message == null ? service.getError().getClass().getSimpleName() : message));
+            binding.statusPlayback.setStatus(TechStatus.ERROR);
+            binding.audioRunbar.setStatus(TechStatus.ERROR);
+        }
+        updateEmptyState();
+    }
+
+    private int stateWordRes(@NonNull AudioPlayState playState) {
         switch (playState) {
-            case STOPPED:
-                return getString(R.string.btn_play);
             case STARTING:
-                return getString(R.string.btn_starting);
+                return R.string.playback_status_starting;
             case BUFFERING:
-                return getString(R.string.btn_buffering);
+                return R.string.playback_status_buffering;
             case STARTED:
-                return getString(R.string.btn_stop);
+                return R.string.playback_status_playing;
             case STOPPING:
-                return getString(R.string.btn_stopping);
+                return R.string.playback_status_stopping;
+            case STOPPED:
             default:
-                return getString(R.string.btn_waiting);
+                return R.string.playback_status_stopped;
         }
     }
 
-    private void appendErrorText(String message, int colorId) {
-        SpannableString spannable = new SpannableString(message + "\n");
-        int color = ContextCompat.getColor(requireContext(), colorId);
-        spannable.setSpan(new ForegroundColorSpan(color), 0, spannable.length(), 0);
-        if (errorText != null) errorText.append(spannable);
+    private void logState(@NonNull AudioPlayState playState) {
+        if (binding == null) return;
+        String line;
+        AudioPlaybackService service = boundService;
+        switch (playState) {
+            case STARTING:
+                String server = service != null ? service.getServerPref() : null;
+                int port = service != null ? service.getPortPref() : -1;
+                if (server != null && !server.isEmpty() && port > 0) {
+                    line = getString(R.string.nh_audio_log_connecting, server, port);
+                } else {
+                    line = getString(R.string.playback_status_starting);
+                }
+                break;
+            case BUFFERING:
+                line = getString(R.string.playback_status_buffering);
+                break;
+            case STARTED:
+                line = getString(R.string.playback_status_playing);
+                break;
+            case STOPPING:
+                line = getString(R.string.nh_audio_log_stopping);
+                break;
+            case STOPPED:
+            default:
+                line = getString(R.string.nh_audio_log_disconnected);
+                break;
+        }
+        binding.audioConsole.appendLine(line);
     }
 
-    private void appendDashes() {
-        SpannableString dashes = new SpannableString("------------------\n");
-        int purple = ContextCompat.getColor(requireContext(), android.R.color.holo_purple);
-        dashes.setSpan(new ForegroundColorSpan(purple), 0, dashes.length(), 0);
-        if (errorText != null) errorText.append(dashes);
+    // Denials and pre-flight failures land in the status area (run bar +
+    // status row) and the console instead of a toast.
+    private void showStatusError(String message) {
+        if (binding == null) return;
+        binding.audioConsole.appendLine(message);
+        binding.statusPlayback.setStatus(TechStatus.ERROR);
+        binding.audioRunbar.setStatus(TechStatus.ERROR, message);
+        updateEmptyState();
+    }
+
+    private void updateEmptyState() {
+        if (binding == null) return;
+        boolean showEmpty = !isServiceBound || binding.audioConsole.getLines().isEmpty();
+        binding.audioEmpty.setVisibility(showEmpty ? View.VISIBLE : View.GONE);
+        binding.audioConsole.setVisibility(showEmpty ? View.GONE : View.VISIBLE);
+        if (!isServiceBound) {
+            binding.audioEmpty.setTone(TechEmptyView.TONE_EMPTY);
+            binding.audioEmpty.setTitle(getString(R.string.nh_audio_empty_service_title));
+            binding.audioEmpty.setDetail(getString(R.string.audio_service_not_connected));
+            binding.audioEmpty.setRetryListener(this::onRetryServiceBinding);
+        } else {
+            // cleared console: plain empty state until the next line lands
+            binding.audioEmpty.setTitle(getString(R.string.nh_ui_empty_title));
+            binding.audioEmpty.setDetail(getString(R.string.nh_ui_empty_detail));
+            binding.audioEmpty.setRetryListener(null);
+        }
+    }
+
+    private void onRunTapped() {
+        AudioPlaybackService service = boundService;
+        if (service == null) {
+            showStatusError(getString(R.string.audio_service_not_connected));
+            return;
+        }
+        AudioPlayState state = service.getPlayState();
+        if (state == AudioPlayState.STOPPING) return; // button is disabled; belt
+        if (state.isActive()) {
+            stop();
+        } else {
+            play();
+        }
+    }
+
+    private void onClearLogs() {
+        if (binding == null) return;
+        binding.audioConsole.clear();
+        updateEmptyState();
+        NhPaths.showMessage(requireContext(), getString(R.string.nh_ui_console_cleared));
     }
 
     public void play() {
-        if (serverInput == null || portInput == null) {
-            //Log.e(TAG, "UI elements are not initialized");
+        if (binding == null) {
             return;
         }
         if (checkAndRequestNotificationPermission()) return;
         if (checkAndRequestAudioPermission()) return;
-        String server = serverInput.getText().toString().trim();
+        String server = binding.serverInput.getText() == null
+                ? "" : binding.serverInput.getText().toString().trim();
         int port;
         try {
-            port = Integer.parseInt(portInput.getText().toString());
+            port = Integer.parseInt(binding.portInput.getText().toString());
         } catch (NumberFormatException e) {
-            portInput.setError("Invalid port number");
+            binding.portField.setError(getString(R.string.nh_audio_port_invalid));
             return;
         }
         // Clear any previous error messages
-        portInput.setError(null);
+        binding.portField.setError(null);
 
         if (server.isEmpty()) {
-            serverInput.setError("Server cannot be empty");
+            binding.serverField.setError(getString(R.string.nh_audio_server_empty));
             return;
         }
+        binding.serverField.setError(null);
 
-        if (boundService != null) {
-            // Log the server and port being used
-            Log.d(TAG, "Attempting to play on server: " + server + " port: " + port);
-
-            // Set preferences and start playback
-            boundService.setPrefs(server, port, autoStartCheckBox.isChecked());
-            boundService.play(server, port);
-        } else {
-            // Handle case where service is not bound
-            errorText.setText(R.string.audio_service_not_bound);
-            //Log.e(TAG, "Service not bound when attempting to play.");
+        AudioPlaybackService service = boundService;
+        if (service == null) {
+            showStatusError(getString(R.string.audio_service_not_bound));
+            return;
         }
+        if (!service.isStartable()) {
+            return; // state moved on; the observer already relabeled the button
+        }
+        Log.d(TAG, "Attempting to play on server: " + server + " port: " + port);
+
+        // Set preferences and start playback
+        service.setPrefs(server, port, binding.autoStart.isChecked());
+        service.play(server, port);
     }
 
     public void stop() {
-        if (boundService != null) {
-            boundService.stop();
+        AudioPlaybackService service = boundService;
+        if (service != null) {
+            service.stop();
         }
-    }
-
-    public void setError(Throwable error) {
-        this.error = error;
-        if (errorText != null) {
-            errorText.setText(error.getMessage());
-        }
-        Log.e(TAG, "Error set: " + error.getMessage(), error);
     }
 }
