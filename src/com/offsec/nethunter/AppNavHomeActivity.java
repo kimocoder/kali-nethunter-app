@@ -670,11 +670,26 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
             return;
         }
 
-        // Watch: use an in-layout Toolbar so the top controls sit inside the round screen
+        // Watch: use an in-layout Toolbar so the top controls sit inside the round screen.
+        // Phone: the same id/toolbar from base_layout becomes the support action bar —
+        // the window action bar overlaid content under edge-to-edge, so the app now owns
+        // the bar: it is part of the page (content starts below it, scrolls under it).
+        mToolbar = findViewById(R.id.toolbar);
+        if (mToolbar != null) setSupportActionBar(mToolbar);
         if (watchUi) {
-            Toolbar toolbar = findViewById(R.id.toolbar);
-            if (toolbar != null) setSupportActionBar(toolbar);
-            setupWatchChrome(toolbar);
+            setupWatchChrome(mToolbar);
+        }
+
+        // Edge-to-edge: the toolbar pads below the status bar (phone only; the watch
+        // layout insets itself via watch_content_* dims).
+        if (!watchUi && mToolbar != null) {
+            androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(mToolbar, (v, insets) -> {
+                v.setPadding(v.getPaddingLeft(),
+                        insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars()).top,
+                        v.getPaddingRight(),
+                        v.getPaddingBottom());
+                return insets;
+            });
         }
 
         // Action bar
@@ -809,7 +824,11 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
             if (lastSelectedMenuItem != null) lastSelectedMenuItem.setChecked(true);
         }
 
-        mDrawerToggle = new ActionBarDrawerToggle(this, mDrawerLayout, R.string.drawer_opened, R.string.drawer_closed);
+        mDrawerToggle = (mToolbar != null)
+                ? new ActionBarDrawerToggle(this, mDrawerLayout, mToolbar,
+                        R.string.drawer_opened, R.string.drawer_closed)
+                : new ActionBarDrawerToggle(this, mDrawerLayout,
+                        R.string.drawer_opened, R.string.drawer_closed);
         mDrawerLayout.addDrawerListener(mDrawerToggle);
         mDrawerToggle.syncState();
 
@@ -1109,6 +1128,8 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
     // ---- Watch (round screen) chrome -------------------------------------------
     private boolean watchUi;
     private Toolbar watchToolbar;
+    // Phone + watch: the in-layout toolbar that is the support action bar.
+    private Toolbar mToolbar;
     private android.content.BroadcastReceiver screenOffReceiver;
     private long steppedAsideAt = 0;
     private boolean resumedNow = false;

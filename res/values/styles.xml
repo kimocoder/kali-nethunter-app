@@ -18,6 +18,10 @@
          values-night/), day resolves the same names to light values — no
          hardcoded whites to fight the mode anymore. -->
     <style name="Theme.Nethunter" parent="@style/Theme.Material3.DayNight">
+        <!-- The app supplies its own in-layout Toolbar (base_layout, id/toolbar) like the
+             watch build: the window action bar overlaid content under edge-to-edge. -->
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
         <item name="colorPrimary">@color/system_accent</item>
         <item name="colorPrimaryDark">@color/system_bg</item>
         <item name="colorAccent">@color/system_accent</item>
