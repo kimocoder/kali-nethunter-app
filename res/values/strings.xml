@@ -3353,4 +3353,52 @@
     <string name="nh_duck_load_failed">Could not read the script: %1$s</string>
     <string name="nh_duck_write_failed">Could not write the script: %1$s</string>
     <!-- END AGENT:s-duckhunter -->
+
+    <!-- AGENT:s-wifipumpkin -->
+    <!-- Wifipumpkin3 screen (WifipumpkinFragment, wifipumpkin_hostapd.xml) -->
+    <string name="nh_wp3_status_title">Status</string>
+    <string name="nh_wp3_ap_mode_label">wlan0 AP mode</string>
+    <string name="nh_wp3_service_label">wifipumpkin3</string>
+    <string name="nh_wp3_section_ap">Access point</string>
+    <string name="nh_wp3_ap_iface_label">AP interface</string>
+    <string name="nh_wp3_hint_ap_iface">wlan1</string>
+    <string name="nh_wp3_upstream_label">Upstream</string>
+    <string name="nh_wp3_hint_upstream">wlan0</string>
+    <string name="nh_wp3_hint_ssid">Free Wifi</string>
+    <string name="nh_wp3_hint_bssid">00:11:22:33:44:55</string>
+    <string name="nh_wp3_hint_channel">1</string>
+    <string name="nh_wp3_virtual_iface_toggle">Virtual wlan1 interface</string>
+    <string name="nh_wp3_virtual_iface_desc">Creates the AP interface on wlan0 when the radio supports it</string>
+    <string name="nh_wp3_section_portal">Captive portal</string>
+    <string name="nh_wp3_template_label">Template</string>
+    <string name="nh_wp3_refresh_templates">Refresh templates</string>
+    <string name="nh_wp3_preview_toggle">Preview</string>
+    <string name="nh_wp3_preview_image_desc">Captive portal template preview</string>
+    <string name="nh_wp3_preview_unavailable">Preview not available</string>
+    <string name="nh_wp3_install_zip">Install from zip</string>
+    <string name="nh_wp3_console_empty_detail">Output from starting, stopping and checks appears here.</string>
+    <string name="nh_wp3_applying_settings">Applying settings...</string>
+    <string name="nh_wp3_starting_status">Starting...</string>
+    <string name="nh_wp3_stopping_status">Stopping...</string>
+    <string name="nh_wp3_starting_note">Starting wifipumpkin3. You may need to restart Wi-Fi afterwards for the AndroidAP.</string>
+    <string name="nh_wp3_terminal_note">The access point runs in the Kali terminal; follow its output there.</string>
+    <string name="nh_wp3_settings_applied">Settings written to start-wp3.sh</string>
+    <string name="nh_wp3_stop_signaling">Sending interrupt to process group</string>
+    <string name="nh_wp3_stop_not_running">start-wp3.sh is not running</string>
+    <string name="nh_wp3_stopped_note">Stop sent; the script restores iptables and removes the AP interface as it exits.</string>
+    <string name="nh_wp3_setup_title">Welcome to Wifipumpkin</string>
+    <string name="nh_wp3_setup_message">Packages needed to run wifipumpkin3 are missing. Install them now?</string>
+    <string name="nh_wp3_setup_install">Install</string>
+    <string name="nh_wp3_run_setup_first">Run setup first.</string>
+    <string name="nh_wp3_iptables_title">You need to upgrade iptables</string>
+    <string name="nh_wp3_iptables_message">Thanks for the patience with the old iptables. It can finally be upgraded.</string>
+    <string name="nh_wp3_iptables_upgrade">Upgrade</string>
+    <string name="nh_wp3_zip_no_python">No Python file found in the archive.</string>
+    <string name="nh_wp3_terminal_missing">Could not open the Kali terminal.</string>
+    <!-- Mana config editors (HostapdFragmentWPE, DhcpdFragment, DnsspoofFragment) -->
+    <string name="nh_wp3_read_failed">Failed to read the configuration file.</string>
+    <string name="nh_wp3_source_updated">Source updated</string>
+    <string name="nh_wp3_source_not_updated">Source not updated</string>
+    <string name="nh_wp3_templates_failed">Could not list templates: %1$s</string>
+    <!-- END AGENT:s-wifipumpkin -->
 </resources>
