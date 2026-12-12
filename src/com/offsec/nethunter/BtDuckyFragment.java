@@ -41,10 +41,6 @@ public class BtDuckyFragment extends BTFragment {
     private BtDuckyBinding binding;
     private boolean btConnected;
 
-    public void onCreate(@Nullable Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-    }
-
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         binding = BtDuckyBinding.inflate(inflater, container, false);
 
