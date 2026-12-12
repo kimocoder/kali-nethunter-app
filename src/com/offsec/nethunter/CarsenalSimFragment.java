@@ -136,6 +136,8 @@ public class CarsenalSimFragment extends CarsenalShared {
         binding.runIcsim.setOnClickListener(v -> guardedStart());
         binding.stopIcsim.setOnClickListener(v -> guardedStop());
         binding.floatingIcsim.setOnClickListener(v -> onFloatingAction());
+        binding.icsimEmpty.setDetail(getString(R.string.nh_cansim_pane_empty_detail));
+        binding.udsimEmpty.setDetail(getString(R.string.nh_cansim_pane_empty_detail));
         updateRunBar();
 
         // replaces the old blind isICSIMRunning() restore check

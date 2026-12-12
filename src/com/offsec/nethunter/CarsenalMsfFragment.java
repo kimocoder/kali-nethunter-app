@@ -21,6 +21,7 @@ import com.google.android.material.textview.MaterialTextView;
 import com.offsec.nethunter.command.CommandResult;
 import com.offsec.nethunter.command.CommandState;
 import com.offsec.nethunter.command.RootCommand;
+import com.offsec.nethunter.components.TechEmptyView;
 import com.offsec.nethunter.components.TechStatus;
 import com.offsec.nethunter.databinding.CarsenalMsfBinding;
 import com.offsec.nethunter.databinding.NhCansimOptionFieldBinding;
@@ -93,8 +94,6 @@ public class CarsenalMsfFragment extends CarsenalShared {
         binding = CarsenalMsfBinding.inflate(inflater, container, false);
         RootCommand.init(requireContext());
 
-        binding.moduleOptionsEmpty.setDetail(getString(R.string.nh_cansim_msf_options_empty_detail));
-
         // Device interface spinner + refresh (shared util keeps the ids load-bearing)
         SpinnerUtils.setupDeviceInterfaceSpinner(
                 requireContext(),
@@ -144,6 +143,7 @@ public class CarsenalMsfFragment extends CarsenalShared {
         binding.msfModulesSpinner.setAdapter(
                 headerAdapter(getString(R.string.nh_cansim_msf_loading_item)));
         binding.msfModulesSpinner.setSelection(0);
+        resetOptionsEmptyState();
 
         RootCommand.runChroot(MODULES_CMD).observe(getViewLifecycleOwner(), state -> {
             if (binding == null || state.isRunning()) return;
@@ -166,8 +166,21 @@ public class CarsenalMsfFragment extends CarsenalShared {
                         getString(R.string.nh_cansim_msf_modules_failed));
                 showModuleInfo(result != null
                         ? result.describeFailure() : getString(R.string.nh_cansim_msf_modules_failed));
+                // the options empty state doubles as the error state with a retry
+                binding.moduleOptionsEmpty.setTone(TechEmptyView.TONE_ERROR);
+                binding.moduleOptionsEmpty.setTitle(getString(R.string.nh_cansim_msf_modules_failed));
+                binding.moduleOptionsEmpty.setDetail(result != null
+                        ? result.describeFailure() : getString(R.string.nh_cansim_msf_modules_failed));
+                binding.moduleOptionsEmpty.setRetryListener(this::loadModules);
             }
         });
+    }
+
+    private void resetOptionsEmptyState() {
+        binding.moduleOptionsEmpty.setTone(TechEmptyView.TONE_EMPTY);
+        binding.moduleOptionsEmpty.setTitle(getString(R.string.nh_cansim_msf_options_empty_title));
+        binding.moduleOptionsEmpty.setDetail(getString(R.string.nh_cansim_msf_options_empty_detail));
+        binding.moduleOptionsEmpty.setRetryListener(null);
     }
 
     private static List<String> parseModules(String stdout) {
