@@ -19,4 +19,5 @@
     <item name="system_tab_ripple" type="color">#33B0BEC5</item>
     <item name="system_card_button_bg" type="color">#1A2233</item>
     <item name="system_bg_gradient_center" type="color">#141821</item>
+    <item name="system_accent_tint" type="color">#3300FFF6</item>
 </resources>

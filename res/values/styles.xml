@@ -264,6 +264,20 @@
         <item name="android:paddingBottom">8dp</item>
     </style>
 
+    <!-- Selection chips for pickers (theme/animation/OS/template): the M3
+         Filter.Elevated shape, but on the tech tokens instead of Material's
+         secondaryContainer purple — unchecked reads as a hairline input
+         (card button surface + tab text), checked tints system_accent.
+         dialog_terminal_theme keeps the raw M3 chips by maintainer choice. -->
+    <style name="Tech.Chip.Filter" parent="@style/Widget.Material3.Chip.Filter.Elevated">
+        <item name="chipBackgroundColor">@color/tech_chip_bg</item>
+        <item name="chipStrokeColor">@color/tech_chip_stroke</item>
+        <item name="chipStrokeWidth">@dimen/system_stroke</item>
+        <item name="android:textColor">@color/tech_chip_text</item>
+        <item name="checkedIconTint">@color/system_accent</item>
+        <item name="rippleColor">@color/system_tab_ripple</item>
+    </style>
+
     <style name="Tech.Text.Caption" parent="TextAppearance.Material3.BodyMedium">
         <item name="android:textSize">12sp</item>
         <item name="android:textColor">@color/system_tab_text</item>

@@ -90,35 +90,35 @@
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/f_settings_chip_classic"
-                        style="@style/Widget.Material3.Chip.Filter.Elevated"
+                        style="@style/Tech.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/nh_set_anim_classic" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/f_settings_chip_burning"
-                        style="@style/Widget.Material3.Chip.Filter.Elevated"
+                        style="@style/Tech.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/nh_set_anim_burning" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/f_settings_chip_kali"
-                        style="@style/Widget.Material3.Chip.Filter.Elevated"
+                        style="@style/Tech.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/nh_set_anim_kali" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/f_settings_chip_ctos"
-                        style="@style/Widget.Material3.Chip.Filter.Elevated"
+                        style="@style/Tech.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/nh_set_anim_ctos" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/f_settings_chip_glitch"
-                        style="@style/Widget.Material3.Chip.Filter.Elevated"
+                        style="@style/Tech.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/nh_set_anim_glitch" />
@@ -337,21 +337,21 @@
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/f_settings_chip_oneline"
-                        style="@style/Widget.Material3.Chip.Filter.Elevated"
+                        style="@style/Tech.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/nh_set_style_oneline" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/f_settings_chip_twoline"
-                        style="@style/Widget.Material3.Chip.Filter.Elevated"
+                        style="@style/Tech.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/nh_set_style_twoline" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/f_settings_chip_backtrack"
-                        style="@style/Widget.Material3.Chip.Filter.Elevated"
+                        style="@style/Tech.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/nh_set_style_backtrack" />
