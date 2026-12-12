@@ -631,8 +631,15 @@ public class NetHunterFragment extends Fragment {
 
     // ---- snowfall (X5) --------------------------------------------------------
 
+    /** Snowfall lives on the drawer host's window; outside it there is nothing to drive. */
+    private AppNavHomeActivity snowfallHost() {
+        return requireActivity() instanceof AppNavHomeActivity
+                ? (AppNavHomeActivity) requireActivity() : null;
+    }
+
     private void trigger_snowfall() {
-        AppNavHomeActivity activity = (AppNavHomeActivity) requireActivity();
+        AppNavHomeActivity activity = snowfallHost();
+        if (activity == null) return;
         if (activity.isReducedMotionActive()) {
             // animator scale 0: the snow stays parked, pref untouched (HO HO HO
             // resumes on its own once animations are allowed again)
@@ -649,7 +656,8 @@ public class NetHunterFragment extends Fragment {
     /** Keep the menu item saying what the window actually shows, not just the pref. */
     private void syncSnowfallMenuItem() {
         if (snowfallButton == null) return;
-        AppNavHomeActivity activity = (AppNavHomeActivity) requireActivity();
+        AppNavHomeActivity activity = snowfallHost();
+        if (activity == null) return;
         boolean on = activity.isSnowfallWanted();
         snowfallButton.setChecked(on);
         snowfallButton.setIcon(on ? R.drawable.snowflake_trigger : R.drawable.snowflake_trigger_bw);
