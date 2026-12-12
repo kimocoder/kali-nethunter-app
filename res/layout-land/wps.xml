@@ -150,13 +150,13 @@
                         app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
                         app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
                         app:hintTextAppearance="@style/Tech.Text.Label"
-                        app:hintTextColor="@color/system_tab_text">
+                        app:hintTextColor="@color/system_tab_text"
+                        app:placeholderText="@string/wps_wpspin_hint">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/wps_pin_input"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:hint="@string/wps_wpspin_hint"
                             android:inputType="number" />
                     </com.google.android.material.textfield.TextInputLayout>
 
@@ -182,13 +182,13 @@
                         app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
                         app:hintTextAppearance="@style/Tech.Text.Label"
                         app:hintTextColor="@color/system_tab_text"
+                        app:placeholderText="@string/wps_delaytime_hint"
                         app:suffixText="@string/wps_seconds">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/wps_delay_input"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:hint="@string/wps_delaytime_hint"
                             android:inputType="numberDecimal" />
                     </com.google.android.material.textfield.TextInputLayout>
                 </com.offsec.nethunter.components.TechFormSection>

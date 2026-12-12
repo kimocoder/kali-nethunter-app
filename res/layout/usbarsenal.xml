@@ -145,14 +145,14 @@
                         app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
                         app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
                         app:hintTextAppearance="@style/Tech.Text.Label"
-                        app:hintTextColor="@color/system_tab_text">
+                        app:hintTextColor="@color/system_tab_text"
+                        app:placeholderText="@string/nh_usb_hint_vendor">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/f_usbarsenal_et_idvendor"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:autofillHints="none"
-                            android:hint="@string/nh_usb_hint_vendor"
                             android:inputType="text" />
                     </com.google.android.material.textfield.TextInputLayout>
 
@@ -169,14 +169,14 @@
                         app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
                         app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
                         app:hintTextAppearance="@style/Tech.Text.Label"
-                        app:hintTextColor="@color/system_tab_text">
+                        app:hintTextColor="@color/system_tab_text"
+                        app:placeholderText="@string/nh_usb_hint_product_id">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/f_usbarsenal_et_idproduct"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:autofillHints="none"
-                            android:hint="@string/nh_usb_hint_product_id"
                             android:inputType="text" />
                     </com.google.android.material.textfield.TextInputLayout>
 
@@ -193,14 +193,14 @@
                         app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
                         app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
                         app:hintTextAppearance="@style/Tech.Text.Label"
-                        app:hintTextColor="@color/system_tab_text">
+                        app:hintTextColor="@color/system_tab_text"
+                        app:placeholderText="@string/nh_usb_hint_optional">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/f_usbarsenal_et_manufacturer"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:autofillHints="none"
-                            android:hint="@string/nh_usb_hint_optional"
                             android:inputType="text" />
                     </com.google.android.material.textfield.TextInputLayout>
 
@@ -217,14 +217,14 @@
                         app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
                         app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
                         app:hintTextAppearance="@style/Tech.Text.Label"
-                        app:hintTextColor="@color/system_tab_text">
+                        app:hintTextColor="@color/system_tab_text"
+                        app:placeholderText="@string/nh_usb_hint_optional">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/f_usbarsenal_et_product"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:autofillHints="none"
-                            android:hint="@string/nh_usb_hint_optional"
                             android:inputType="text" />
                     </com.google.android.material.textfield.TextInputLayout>
 
@@ -241,14 +241,14 @@
                         app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
                         app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
                         app:hintTextAppearance="@style/Tech.Text.Label"
-                        app:hintTextColor="@color/system_tab_text">
+                        app:hintTextColor="@color/system_tab_text"
+                        app:placeholderText="@string/nh_usb_hint_serial">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/f_usbarsenal_et_serialnumber"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:autofillHints="none"
-                            android:hint="@string/nh_usb_hint_serial"
                             android:inputType="text" />
                     </com.google.android.material.textfield.TextInputLayout>
 
@@ -359,14 +359,14 @@
                             app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
                             app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
                             app:hintTextAppearance="@style/Tech.Text.Label"
-                            app:hintTextColor="@color/system_tab_text">
+                            app:hintTextColor="@color/system_tab_text"
+                            app:placeholderText="@string/nh_usb_hint_inquiry">
 
                             <com.google.android.material.textfield.TextInputEditText
                                 android:id="@+id/f_usbarsenal_et_inquiryString"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:autofillHints="none"
-                                android:hint="@string/nh_usb_hint_inquiry"
                                 android:inputType="text" />
                         </com.google.android.material.textfield.TextInputLayout>
 
@@ -455,14 +455,14 @@
                             app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
                             app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
                             app:hintTextAppearance="@style/Tech.Text.Label"
-                            app:hintTextColor="@color/system_tab_text">
+                            app:hintTextColor="@color/system_tab_text"
+                            app:placeholderText="@string/nh_usb_hint_upstream">
 
                             <com.google.android.material.textfield.TextInputEditText
                                 android:id="@+id/f_usbarsenal_et_usbnetwork_upstreamiface"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:autofillHints="none"
-                                android:hint="@string/nh_usb_hint_upstream"
                                 android:inputType="text" />
                         </com.google.android.material.textfield.TextInputLayout>
 
@@ -480,14 +480,14 @@
                             app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
                             app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
                             app:hintTextAppearance="@style/Tech.Text.Label"
-                            app:hintTextColor="@color/system_tab_text">
+                            app:hintTextColor="@color/system_tab_text"
+                            app:placeholderText="@string/nh_usb_hint_usb_iface">
 
                             <com.google.android.material.textfield.TextInputEditText
                                 android:id="@+id/f_usbarsenal_et_usbnetwork_usbfunc"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:autofillHints="none"
-                                android:hint="@string/nh_usb_hint_usb_iface"
                                 android:inputType="text" />
                         </com.google.android.material.textfield.TextInputLayout>
 
@@ -505,14 +505,14 @@
                             app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
                             app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
                             app:hintTextAppearance="@style/Tech.Text.Label"
-                            app:hintTextColor="@color/system_tab_text">
+                            app:hintTextColor="@color/system_tab_text"
+                            app:placeholderText="@string/nh_usb_hint_target_ip">
 
                             <com.google.android.material.textfield.TextInputEditText
                                 android:id="@+id/f_usbarsenal_et_usbnetwork_targetip"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:autofillHints="none"
-                                android:hint="@string/nh_usb_hint_target_ip"
                                 android:inputType="text" />
                         </com.google.android.material.textfield.TextInputLayout>
 
@@ -530,14 +530,14 @@
                             app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
                             app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
                             app:hintTextAppearance="@style/Tech.Text.Label"
-                            app:hintTextColor="@color/system_tab_text">
+                            app:hintTextColor="@color/system_tab_text"
+                            app:placeholderText="@string/nh_usb_hint_gateway_ip">
 
                             <com.google.android.material.textfield.TextInputEditText
                                 android:id="@+id/f_usbarsenal_et_usbnetwork_gatewayip"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:autofillHints="none"
-                                android:hint="@string/nh_usb_hint_gateway_ip"
                                 android:inputType="text" />
                         </com.google.android.material.textfield.TextInputLayout>
 
@@ -555,14 +555,14 @@
                             app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
                             app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
                             app:hintTextAppearance="@style/Tech.Text.Label"
-                            app:hintTextColor="@color/system_tab_text">
+                            app:hintTextColor="@color/system_tab_text"
+                            app:placeholderText="@string/nh_usb_hint_subnet">
 
                             <com.google.android.material.textfield.TextInputEditText
                                 android:id="@+id/f_usbarsenal_et_usbnetwork_ipsubnetmask"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:autofillHints="none"
-                                android:hint="@string/nh_usb_hint_subnet"
                                 android:inputType="text" />
                         </com.google.android.material.textfield.TextInputLayout>
 

@@ -172,7 +172,8 @@
                     app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
                     app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
                     app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
-                    app:hintEnabled="false">
+                    app:hintEnabled="false"
+                    app:placeholderText="@string/TwoMACDigits">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/f_macchanger_mac1_et"
@@ -180,7 +181,6 @@
                         android:layout_height="wrap_content"
                         android:autofillHints="none"
                         android:digits="0123456789abcdef"
-                        android:hint="@string/TwoMACDigits"
                         android:inputType="textNoSuggestions"
                         android:maxLength="2" />
                 </com.google.android.material.textfield.TextInputLayout>
@@ -201,7 +201,8 @@
                     app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
                     app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
                     app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
-                    app:hintEnabled="false">
+                    app:hintEnabled="false"
+                    app:placeholderText="@string/TwoMACDigits">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/f_macchanger_mac2_et"
@@ -209,7 +210,6 @@
                         android:layout_height="wrap_content"
                         android:autofillHints="none"
                         android:digits="0123456789abcdef"
-                        android:hint="@string/TwoMACDigits"
                         android:inputType="textNoSuggestions"
                         android:maxLength="2" />
                 </com.google.android.material.textfield.TextInputLayout>
@@ -229,7 +229,8 @@
                     app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
                     app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
                     app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
-                    app:hintEnabled="false">
+                    app:hintEnabled="false"
+                    app:placeholderText="@string/TwoMACDigits">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/f_macchanger_mac3_et"
@@ -237,7 +238,6 @@
                         android:layout_height="wrap_content"
                         android:autofillHints="none"
                         android:digits="0123456789abcdef"
-                        android:hint="@string/TwoMACDigits"
                         android:inputType="textNoSuggestions"
                         android:maxLength="2" />
                 </com.google.android.material.textfield.TextInputLayout>
@@ -257,7 +257,8 @@
                     app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
                     app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
                     app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
-                    app:hintEnabled="false">
+                    app:hintEnabled="false"
+                    app:placeholderText="@string/TwoMACDigits">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/f_macchanger_mac4_et"
@@ -265,7 +266,6 @@
                         android:layout_height="wrap_content"
                         android:autofillHints="none"
                         android:digits="0123456789abcdef"
-                        android:hint="@string/TwoMACDigits"
                         android:inputType="textNoSuggestions"
                         android:maxLength="2" />
                 </com.google.android.material.textfield.TextInputLayout>
@@ -285,7 +285,8 @@
                     app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
                     app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
                     app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
-                    app:hintEnabled="false">
+                    app:hintEnabled="false"
+                    app:placeholderText="@string/TwoMACDigits">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/f_macchanger_mac5_et"
@@ -293,7 +294,6 @@
                         android:layout_height="wrap_content"
                         android:autofillHints="none"
                         android:digits="0123456789abcdef"
-                        android:hint="@string/TwoMACDigits"
                         android:inputType="textNoSuggestions"
                         android:maxLength="2" />
                 </com.google.android.material.textfield.TextInputLayout>
@@ -313,7 +313,8 @@
                     app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
                     app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
                     app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
-                    app:hintEnabled="false">
+                    app:hintEnabled="false"
+                    app:placeholderText="@string/TwoMACDigits">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/f_macchanger_mac6_et"
@@ -321,7 +322,6 @@
                         android:layout_height="wrap_content"
                         android:autofillHints="none"
                         android:digits="0123456789abcdef"
-                        android:hint="@string/TwoMACDigits"
                         android:inputType="textNoSuggestions"
                         android:maxLength="2" />
                 </com.google.android.material.textfield.TextInputLayout>
