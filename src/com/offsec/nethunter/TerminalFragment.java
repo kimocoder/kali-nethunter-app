@@ -109,6 +109,8 @@ public class TerminalFragment extends Fragment implements MenuProvider {
     private static final List<CharSequence> persistentLines = new ArrayList<>();
     private FragmentTerminalBinding binding;
     private TerminalAdapter terminalAdapter;
+    @Nullable
+    private RecyclerView.AdapterDataObserver promptObserver;
     private Process process;
     private volatile OutputStream outputStream;
     private static volatile BufferedWriter writer;
@@ -209,11 +211,12 @@ public class TerminalFragment extends Fragment implements MenuProvider {
         // the corner reads as a terminal that is waiting, not broken. Hides
         // the moment the first line lands, and clear() brings it back.
         binding.terminalPrompt.setVisibility(persistentLines.isEmpty() ? View.VISIBLE : View.GONE);
-        terminalAdapter.registerAdapterDataObserver(new RecyclerView.AdapterDataObserver() {
+        promptObserver = new RecyclerView.AdapterDataObserver() {
             @Override public void onChanged() { syncPrompt(); }
             @Override public void onItemRangeInserted(int positionStart, int itemCount) { syncPrompt(); }
             @Override public void onItemRangeRemoved(int positionStart, int itemCount) { syncPrompt(); }
-        });
+        };
+        terminalAdapter.registerAdapterDataObserver(promptObserver);
 
         // Batch-populate any persisted lines to leverage AsyncListDiffer diffs
         if (!persistentLines.isEmpty()) {
@@ -825,6 +828,10 @@ public class TerminalFragment extends Fragment implements MenuProvider {
         }
         // Keep fallback: stop only legacy local terminal resources
         new Thread(this::stopTerminal).start();
+        if (terminalAdapter != null && promptObserver != null) {
+            terminalAdapter.unregisterAdapterDataObserver(promptObserver);
+            promptObserver = null;
+        }
         binding = null;
     }
 
