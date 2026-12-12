@@ -174,54 +174,54 @@ public class USBArsenalSQL extends SQLiteOpenHelper {
     public USBArsenalUSBSwitchModel getUSBSwitchColumnData(String targetOSName, String functionName){
         USBArsenalUSBSwitchModel usbArsenalUSBSwitchModel = new USBArsenalUSBSwitchModel();
         SQLiteDatabase db = this.getWritableDatabase();
-        Cursor cursor = db.rawQuery("SELECT * FROM " + USBSWITCH_TABLE_NAME + " WHERE " + COLUMNS_USBSWITCH.get(0) + "='" + targetOSName + "'" + " AND " + COLUMNS_USBSWITCH.get(1) + "='" + functionName + "';", null);
-        if (cursor.moveToFirst()) {
-            int columnIndex2 = cursor.getColumnIndex(COLUMNS_USBSWITCH.get(2));
-            int columnIndex3 = cursor.getColumnIndex(COLUMNS_USBSWITCH.get(3));
-            int columnIndex4 = cursor.getColumnIndex(COLUMNS_USBSWITCH.get(4));
-            int columnIndex5 = cursor.getColumnIndex(COLUMNS_USBSWITCH.get(5));
-            int columnIndex6 = cursor.getColumnIndex(COLUMNS_USBSWITCH.get(6));
+        try (Cursor cursor = db.rawQuery("SELECT * FROM " + USBSWITCH_TABLE_NAME + " WHERE " + COLUMNS_USBSWITCH.get(0) + "='" + targetOSName + "'" + " AND " + COLUMNS_USBSWITCH.get(1) + "='" + functionName + "';", null)) {
+            if (cursor.moveToFirst()) {
+                int columnIndex2 = cursor.getColumnIndex(COLUMNS_USBSWITCH.get(2));
+                int columnIndex3 = cursor.getColumnIndex(COLUMNS_USBSWITCH.get(3));
+                int columnIndex4 = cursor.getColumnIndex(COLUMNS_USBSWITCH.get(4));
+                int columnIndex5 = cursor.getColumnIndex(COLUMNS_USBSWITCH.get(5));
+                int columnIndex6 = cursor.getColumnIndex(COLUMNS_USBSWITCH.get(6));
 
-            String columnValue2 = columnIndex2 != -1 ? cursor.getString(columnIndex2) : null;
-            String columnValue3 = columnIndex3 != -1 ? cursor.getString(columnIndex3) : null;
-            String columnValue4 = columnIndex4 != -1 ? cursor.getString(columnIndex4) : null;
-            String columnValue5 = columnIndex5 != -1 ? cursor.getString(columnIndex5) : null;
-            String columnValue6 = columnIndex6 != -1 ? cursor.getString(columnIndex6) : null;
+                String columnValue2 = columnIndex2 != -1 ? cursor.getString(columnIndex2) : null;
+                String columnValue3 = columnIndex3 != -1 ? cursor.getString(columnIndex3) : null;
+                String columnValue4 = columnIndex4 != -1 ? cursor.getString(columnIndex4) : null;
+                String columnValue5 = columnIndex5 != -1 ? cursor.getString(columnIndex5) : null;
+                String columnValue6 = columnIndex6 != -1 ? cursor.getString(columnIndex6) : null;
 
-            usbArsenalUSBSwitchModel.setidVendor(columnValue2);
-            usbArsenalUSBSwitchModel.setidProduct(columnValue3);
-            usbArsenalUSBSwitchModel.setmanufacturer(columnValue4);
-            usbArsenalUSBSwitchModel.setproduct(columnValue5);
-            usbArsenalUSBSwitchModel.setserialnumber(columnValue6);
+                usbArsenalUSBSwitchModel.setidVendor(columnValue2);
+                usbArsenalUSBSwitchModel.setidProduct(columnValue3);
+                usbArsenalUSBSwitchModel.setmanufacturer(columnValue4);
+                usbArsenalUSBSwitchModel.setproduct(columnValue5);
+                usbArsenalUSBSwitchModel.setserialnumber(columnValue6);
+            }
         }
-        cursor.close();
         return usbArsenalUSBSwitchModel;
     }
 
     public USBArsenalUSBNetworkModel getUSBNetworkColumnData(int attackModePosition){
         USBArsenalUSBNetworkModel usbArsenalUSBNetworkModel = new USBArsenalUSBNetworkModel();
         SQLiteDatabase db = this.getWritableDatabase();
-        Cursor cursor = db.rawQuery("SELECT * FROM " + USBNETWORK_TABLE_NAME + " WHERE " + COLUMNS_USBNETWORK.get(0) + "='" + attackModePosition + "';", null);
-        if (cursor.moveToFirst()) {
-            int columnIndex1 = cursor.getColumnIndex(COLUMNS_USBNETWORK.get(1));
-            int columnIndex2 = cursor.getColumnIndex(COLUMNS_USBNETWORK.get(2));
-            int columnIndex3 = cursor.getColumnIndex(COLUMNS_USBNETWORK.get(3));
-            int columnIndex4 = cursor.getColumnIndex(COLUMNS_USBNETWORK.get(4));
-            int columnIndex5 = cursor.getColumnIndex(COLUMNS_USBNETWORK.get(5));
+        try (Cursor cursor = db.rawQuery("SELECT * FROM " + USBNETWORK_TABLE_NAME + " WHERE " + COLUMNS_USBNETWORK.get(0) + "='" + attackModePosition + "';", null)) {
+            if (cursor.moveToFirst()) {
+                int columnIndex1 = cursor.getColumnIndex(COLUMNS_USBNETWORK.get(1));
+                int columnIndex2 = cursor.getColumnIndex(COLUMNS_USBNETWORK.get(2));
+                int columnIndex3 = cursor.getColumnIndex(COLUMNS_USBNETWORK.get(3));
+                int columnIndex4 = cursor.getColumnIndex(COLUMNS_USBNETWORK.get(4));
+                int columnIndex5 = cursor.getColumnIndex(COLUMNS_USBNETWORK.get(5));
 
-            String columnValue1 = columnIndex1 != -1 ? cursor.getString(columnIndex1) : null;
-            String columnValue2 = columnIndex2 != -1 ? cursor.getString(columnIndex2) : null;
-            String columnValue3 = columnIndex3 != -1 ? cursor.getString(columnIndex3) : null;
-            String columnValue4 = columnIndex4 != -1 ? cursor.getString(columnIndex4) : null;
-            String columnValue5 = columnIndex5 != -1 ? cursor.getString(columnIndex5) : null;
+                String columnValue1 = columnIndex1 != -1 ? cursor.getString(columnIndex1) : null;
+                String columnValue2 = columnIndex2 != -1 ? cursor.getString(columnIndex2) : null;
+                String columnValue3 = columnIndex3 != -1 ? cursor.getString(columnIndex3) : null;
+                String columnValue4 = columnIndex4 != -1 ? cursor.getString(columnIndex4) : null;
+                String columnValue5 = columnIndex5 != -1 ? cursor.getString(columnIndex5) : null;
 
-            usbArsenalUSBNetworkModel.setupstream_iface(columnValue1);
-            usbArsenalUSBNetworkModel.setusb_iface(columnValue2);
-            usbArsenalUSBNetworkModel.setip_address_for_target(columnValue3);
-            usbArsenalUSBNetworkModel.setip_gateway(columnValue4);
-            usbArsenalUSBNetworkModel.setip_subnetmask(columnValue5);
+                usbArsenalUSBNetworkModel.setupstream_iface(columnValue1);
+                usbArsenalUSBNetworkModel.setusb_iface(columnValue2);
+                usbArsenalUSBNetworkModel.setip_address_for_target(columnValue3);
+                usbArsenalUSBNetworkModel.setip_gateway(columnValue4);
+                usbArsenalUSBNetworkModel.setip_subnetmask(columnValue5);
+            }
         }
-        cursor.close();
         return usbArsenalUSBNetworkModel;
     }
 
@@ -331,56 +331,54 @@ public class USBArsenalSQL extends SQLiteOpenHelper {
     }
 
     private boolean verifyDB(String storedDBpath) {
-        SQLiteDatabase tempDB = SQLiteDatabase.openDatabase(storedDBpath, null, SQLiteDatabase.OPEN_READWRITE);
-        boolean isDBValid = true;
-        if (ifTableExists(tempDB, USBSWITCH_TABLE_NAME)) {
-            Cursor c = tempDB.rawQuery("SELECT name FROM sqlite_master WHERE type='table' AND name='" + USBSWITCH_TABLE_NAME + "'", null);
-            if (c.getCount()==1){
-                c.close();
-                c = tempDB.query(USBSWITCH_TABLE_NAME, null, null, null, null, null, null);
-                String[] tempColumnNames = c.getColumnNames();
-                c.close();
-                if (tempColumnNames.length == COLUMNS_USBSWITCH.size()) {
-                    for (int i = 0; i < tempColumnNames.length; i++){
-                        if (!tempColumnNames[i].equals(COLUMNS_USBSWITCH.get(i))) {
-                            isDBValid = false;
-                            break;
-                        }
-                    }
-                } else isDBValid = false;
-            } else isDBValid = false;
-        } else isDBValid = false;
-        if (isDBValid) {
-            if (ifTableExists(tempDB, USBNETWORK_TABLE_NAME)) {
-                Cursor c = tempDB.rawQuery("SELECT name FROM sqlite_master WHERE type='table' AND name='" + USBNETWORK_TABLE_NAME + "'", null);
-                if (c.getCount()==1){
-                    c.close();
-                    c = tempDB.query(USBNETWORK_TABLE_NAME, null, null, null, null, null, null);
-                    String[] tempColumnNames = c.getColumnNames();
-                    c.close();
-                    if (tempColumnNames.length == COLUMNS_USBNETWORK.size()) {
-                        for (int i = 0; i < tempColumnNames.length; i++){
-                            if (!tempColumnNames[i].equals(COLUMNS_USBNETWORK.get(i))) {
-                                isDBValid = false;
-                                break;
-                            }
+        try (SQLiteDatabase tempDB = SQLiteDatabase.openDatabase(storedDBpath, null, SQLiteDatabase.OPEN_READWRITE)) {
+            boolean isDBValid = true;
+            if (ifTableExists(tempDB, USBSWITCH_TABLE_NAME)) {
+                try (Cursor c = tempDB.rawQuery("SELECT name FROM sqlite_master WHERE type='table' AND name='" + USBSWITCH_TABLE_NAME + "'", null)) {
+                    if (c.getCount() == 1) {
+                        try (Cursor columns = tempDB.query(USBSWITCH_TABLE_NAME, null, null, null, null, null, null)) {
+                            String[] tempColumnNames = columns.getColumnNames();
+                            if (tempColumnNames.length == COLUMNS_USBSWITCH.size()) {
+                                for (int i = 0; i < tempColumnNames.length; i++){
+                                    if (!tempColumnNames[i].equals(COLUMNS_USBSWITCH.get(i))) {
+                                        isDBValid = false;
+                                        break;
+                                    }
+                                }
+                            } else isDBValid = false;
                         }
                     } else isDBValid = false;
-                } else isDBValid = false;
+                }
             } else isDBValid = false;
+            if (isDBValid) {
+                if (ifTableExists(tempDB, USBNETWORK_TABLE_NAME)) {
+                    try (Cursor c = tempDB.rawQuery("SELECT name FROM sqlite_master WHERE type='table' AND name='" + USBNETWORK_TABLE_NAME + "'", null)) {
+                        if (c.getCount() == 1) {
+                            try (Cursor columns = tempDB.query(USBNETWORK_TABLE_NAME, null, null, null, null, null, null)) {
+                                String[] tempColumnNames = columns.getColumnNames();
+                                if (tempColumnNames.length == COLUMNS_USBNETWORK.size()) {
+                                    for (int i = 0; i < tempColumnNames.length; i++){
+                                        if (!tempColumnNames[i].equals(COLUMNS_USBNETWORK.get(i))) {
+                                            isDBValid = false;
+                                            break;
+                                        }
+                                    }
+                                } else isDBValid = false;
+                            }
+                        } else isDBValid = false;
+                    }
+                } else isDBValid = false;
+            }
+            return isDBValid;
         }
-        tempDB.close();
-        return isDBValid;
     }
 
     private boolean ifTableExists (SQLiteDatabase tempDB, String tableName) {
         boolean tableExists = false;
-        try {
-            Cursor c = tempDB.rawQuery("SELECT name FROM sqlite_master WHERE type='table' AND name='" + tableName + "'", null);
+        try (Cursor c = tempDB.rawQuery("SELECT name FROM sqlite_master WHERE type='table' AND name='" + tableName + "'", null)) {
             if (c.getCount()==1) {
                 tableExists = true;
             }
-            c.close();
         } catch (Exception e) {
             Log.e(TAG, e.toString());
         }

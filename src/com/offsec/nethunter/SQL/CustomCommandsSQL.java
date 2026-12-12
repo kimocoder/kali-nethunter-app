@@ -319,10 +319,8 @@ public class CustomCommandsSQL extends SQLiteOpenHelper {
 
     private boolean ifTableExists (SQLiteDatabase tempDB, String tableName) {
         boolean exists = false;
-        try {
-            Cursor c = tempDB.rawQuery("SELECT name FROM sqlite_master WHERE type='table' AND name='" + tableName + "'", null);
+        try (Cursor c = tempDB.rawQuery("SELECT name FROM sqlite_master WHERE type='table' AND name='" + tableName + "'", null)) {
             exists = c.getCount() == 1;
-            c.close();
         } catch (Exception e) {
             Log.e(TAG, e.toString());
         }
