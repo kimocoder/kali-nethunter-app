@@ -3,8 +3,8 @@ apply plugin: 'com.android.application'
 tasks.withType(JavaCompile).configureEach {
     options.compilerArgs += ['-Xlint:deprecation', '-Xlint:unchecked']
     options.deprecation = true
-    // Optional: fail the build on warnings
-    // options.compilerArgs += ['-Werror']
+    // Fail the build on warnings: the app compiles warning-free; keep it that way.
+    options.compilerArgs += ['-Werror']
 }
 
 buildscript {
