@@ -44,21 +44,21 @@
                 app:snowflakesAlreadyFalling="false"
                 app:snowflakeImage="@drawable/snowflake" />
 
+            <!-- Decorative watermark under the content (never announced). Must
+                 precede @id/container: FrameLayout draws in child order. -->
+            <androidx.appcompat.widget.AppCompatImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:alpha="0.05"
+                android:importantForAccessibility="no"
+                android:src="@drawable/kali_newnh"
+                android:scaleType="center" />
+
             <FrameLayout
                 android:id="@+id/container"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:contentDescription="@string/app_name" />
-
-            <!-- Decorative watermark under the content (never announced) -->
-            <androidx.appcompat.widget.AppCompatImageView
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_alignParentTop="true"
-                android:alpha="0.05"
-                android:importantForAccessibility="no"
-                android:src="@drawable/kali_newnh"
-                android:scaleType="center" />
         </FrameLayout>
     </LinearLayout>
 
