@@ -18,7 +18,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.FrameLayout;
-import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -30,11 +29,14 @@ import androidx.viewpager2.adapter.FragmentStateAdapter;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
+import com.offsec.nethunter.databinding.CarsenalAboutDialogBinding;
+import com.offsec.nethunter.databinding.CarsenalBinding;
 
 public class CARsenalFragment extends CarsenalShared {
     private static final String ARG_SECTION_NUMBER = "section_number";
+
+    private CarsenalBinding binding;
 
     public static CARsenalFragment newInstance(int sectionNumber) {
         CARsenalFragment fragment = new CARsenalFragment();
@@ -46,16 +48,15 @@ public class CARsenalFragment extends CarsenalShared {
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        View rootView = inflater.inflate(R.layout.carsenal, container, false);
+        binding = CarsenalBinding.inflate(inflater, container, false);
+        View rootView = binding.getRoot();
         sharedpreferences = activity.getSharedPreferences("com.offsec.nethunter", Context.MODE_PRIVATE);
         TabsPagerAdapter tabsPagerAdapter = new TabsPagerAdapter(this);
 
-        ViewPager2 mViewPager = rootView.findViewById(R.id.pagerCAN);
-        mViewPager.setAdapter(tabsPagerAdapter);
-        mViewPager.setOffscreenPageLimit(7);
+        binding.pagerCAN.setAdapter(tabsPagerAdapter);
+        binding.pagerCAN.setOffscreenPageLimit(7);
 
-        TabLayout tabLayout = rootView.findViewById(R.id.tabLayoutCAN);
-        new TabLayoutMediator(tabLayout, mViewPager,
+        new TabLayoutMediator(binding.tabLayoutCAN, binding.pagerCAN,
                 (tab, position) -> {
                     switch (position) {
                         case 0: tab.setText("Main"); break;
@@ -69,7 +70,7 @@ public class CARsenalFragment extends CarsenalShared {
                 }
         ).attach();
 
-        mViewPager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
+        binding.pagerCAN.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
             @Override
             public void onPageSelected(int position) {
                 activity.invalidateOptionsMenu();
@@ -117,8 +118,9 @@ public class CARsenalFragment extends CarsenalShared {
 
             @Override
             public void onPrepareMenu(@NonNull Menu menu) {
-                ViewPager2 mViewPager = requireView().findViewById(R.id.pagerCAN);
-                int currentTab = mViewPager.getCurrentItem();
+                CarsenalBinding b = binding;
+                if (b == null) return;
+                int currentTab = b.pagerCAN.getCurrentItem();
 
                 // Settings visible only on Main tab
                 MenuItem settingsItem = menu.findItem(R.id.action_settings);
@@ -158,8 +160,8 @@ public class CARsenalFragment extends CarsenalShared {
                     RunUpdate();
                     return true;
                 } else if (id == R.id.action_canusb_settings) {
-                        ViewPager2 mViewPager = rootView.findViewById(R.id.pagerCAN);
-                        if (mViewPager.getCurrentItem() == 2) { // CAN-USB tab
+                        CarsenalBinding b = binding;
+                        if (b != null && b.pagerCAN.getCurrentItem() == 2) { // CAN-USB tab
                             Fragment current = getChildFragmentManager().getFragments().get(2);
                             if (current instanceof CarsenalCanusbFragment) {
                                 ((CarsenalCanusbFragment) current).showCanUsbConfig();
@@ -170,8 +172,8 @@ public class CARsenalFragment extends CarsenalShared {
                     RunAbout();
                     return true;
                 } else if (id == R.id.action_settings) {
-                    ViewPager2 mViewPager = rootView.findViewById(R.id.pagerCAN);
-                    if (mViewPager.getCurrentItem() == 0) {
+                    CarsenalBinding b = binding;
+                    if (b != null && b.pagerCAN.getCurrentItem() == 0) {
                         Fragment current = getChildFragmentManager().getFragments().get(0);
                         if (current instanceof CarsenalMainFragment) {
                             ((CarsenalMainFragment) current).showMainConfig();
@@ -179,8 +181,8 @@ public class CARsenalFragment extends CarsenalShared {
                     }
                     return true;
                 } else if (id == R.id.action_tools_settings) {
-                    ViewPager2 mViewPager = rootView.findViewById(R.id.pagerCAN);
-                    if (mViewPager.getCurrentItem() == 1) {
+                    CarsenalBinding b = binding;
+                    if (b != null && b.pagerCAN.getCurrentItem() == 1) {
                         Fragment current = getChildFragmentManager().getFragments().get(1);
                         if (current instanceof CarsenalToolsFragment) {
                             ((CarsenalToolsFragment) current).showToolsConfig();
@@ -188,6 +190,10 @@ public class CARsenalFragment extends CarsenalShared {
                     }
                     return true;
                 } else if (id == R.id.action_play) {
+                    // Pass-through lookups into the Simulator tab's inflated page: the
+                    // views live in carsenal_sim.xml (held by CarsenalSimFragment's own
+                    // binding), so the host reaches them through the pager's children and
+                    // null-guards them while the page has no view yet.
                     Button runICSIM = rootView.findViewById(R.id.run_icsim);
                     if (runICSIM != null) runICSIM.performClick(); // reuse existing listener
                     return true;
@@ -271,25 +277,22 @@ public class CARsenalFragment extends CarsenalShared {
 
     public void RunAbout() {
         LayoutInflater inflater = LayoutInflater.from(activity);
-        View dialogView = inflater.inflate(R.layout.carsenal_about_dialog, null);
+        CarsenalAboutDialogBinding dialogBinding = CarsenalAboutDialogBinding.inflate(inflater);
+        View dialogView = dialogBinding.getRoot();
 
-        TextView aboutText = dialogView.findViewById(R.id.about_text);
-        TextView creditsText = dialogView.findViewById(R.id.credits_text);
-
-        aboutText.setText(HtmlCompat.fromHtml(
+        dialogBinding.aboutText.setText(HtmlCompat.fromHtml(
                 getString(R.string.about_text), HtmlCompat.FROM_HTML_MODE_LEGACY));
-        aboutText.setMovementMethod(LinkMovementMethod.getInstance());
+        dialogBinding.aboutText.setMovementMethod(LinkMovementMethod.getInstance());
 
-        creditsText.setText(HtmlCompat.fromHtml(
+        dialogBinding.creditsText.setText(HtmlCompat.fromHtml(
                 getString(R.string.credits_text), HtmlCompat.FROM_HTML_MODE_LEGACY));
-        creditsText.setMovementMethod(LinkMovementMethod.getInstance());
+        dialogBinding.creditsText.setMovementMethod(LinkMovementMethod.getInstance());
 
         // Easter egg button setup
-        ImageView easterEggButton = dialogView.findViewById(R.id.easter_egg_button);
         MediaPlayer mediaPlayer = MediaPlayer.create(activity, R.raw.secret_vroom);
         final int[] clickCount = {0};
 
-        easterEggButton.setOnClickListener(v -> {
+        dialogBinding.easterEggButton.setOnClickListener(v -> {
             clickCount[0]++;
             if (clickCount[0] == 3) {
                 showToast("Hum??? What's up?");
@@ -353,5 +356,11 @@ public class CARsenalFragment extends CarsenalShared {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+    }
+
+    @Override
+    public void onDestroyView() {
+        binding = null;
+        super.onDestroyView();
     }
 }
