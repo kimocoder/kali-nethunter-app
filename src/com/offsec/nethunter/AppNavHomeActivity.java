@@ -36,7 +36,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.navigation.NavigationView;
 import com.offsec.nethunter.Executor.CopyBootFilesExecutor;
 import com.offsec.nethunter.SQL.CustomCommandsSQL;
@@ -751,15 +750,10 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
         LinearLayout navigationHeadView = (LinearLayout) inflater.inflate(R.layout.sidenav_header, navigationView, false);
         navigationView.addHeaderView(navigationHeadView);
         if (iswatch && navigationHeadView.getChildCount() > 0) {
-            navigationHeadView.getChildAt(0).setVisibility(View.GONE);   // big image + info FAB
+            navigationHeadView.getChildAt(0).setVisibility(View.GONE);   // logo row
             float hdp = getResources().getDisplayMetrics().density;
             navigationHeadView.setPadding((int) (40 * hdp), (int) (34 * hdp), (int) (40 * hdp), 0);
             navigationHeadView.setBackgroundColor(0x00000000);
-        }
-
-        FloatingActionButton readmeButton = navigationHeadView.findViewById(R.id.info_fab);
-        if (readmeButton != null) {
-            readmeButton.setOnClickListener(v -> showLicense());
         }
 
         // Build info
@@ -768,6 +762,19 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
         TextView buildInfo2 = navigationHeadView.findViewById(R.id.buildinfo2);
         if (buildInfo1 != null) buildInfo1.setText(getString(R.string.nh_nav_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE));
         if (buildInfo2 != null) buildInfo2.setText(getString(R.string.nh_nav_build_date, buildTime));
+
+        // License/about used to open from a FloatingActionButton floating in this header;
+        // the screenshot review flagged the teal circle as drawer chrome, so the trigger
+        // moved onto the version stamp (the settings-tap-the-build-number idiom). On watch
+        // the old FAB was hidden with the logo row, so the dialog was unreachable there —
+        // the version lines survive the watch hiding, so it is reachable now.
+        View.OnClickListener aboutListener = v -> showLicense();
+        String aboutHint = getString(R.string.nh_nav_info_fab_cd);
+        for (TextView stamp : new TextView[] {buildInfo1, buildInfo2}) {
+            if (stamp == null) continue;
+            stamp.setOnClickListener(aboutListener);
+            stamp.setTooltipText(aboutHint);
+        }
 
         setupDrawerContent(navigationView);
 

@@ -23,6 +23,15 @@
     <item name="system_card_button_bg" type="color">#FFFFFF</item>
     <item name="system_bg_gradient_center" type="color">#E8EDF2</item>
     <item name="system_accent_tint" type="color">#1F00838F</item>
+    <!-- Drawer header brand block (res/layout*/sidenav_header.xml). Mode-blind like the
+         system_status_* tokens (no values-night entry, on purpose): the
+         offsec_logo_transparent asset is a pure white wordmark on transparency, so the
+         header stays the dark canvas with light text in both modes — on the light
+         system_bg the whole header fused into one white block with the logo invisible
+         (screenshot-review defect). The hairline under the logo row keeps the normal
+         DayNight outlineVariant token; a 1dp line reads fine over both. -->
+    <item name="system_drawer_header_bg" type="color">#10131A</item>
+    <item name="system_drawer_header_fg" type="color">#E0E0E0</item>
     <item name="system_status_on" type="color">#53B96A</item>
     <item name="system_status_off" type="color">#6B7A85</item>
     <item name="system_status_running" type="color">#FFB74D</item>

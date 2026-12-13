@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="960"
+    android:viewportHeight="960"
+    android:tint="?attr/colorControlNormal">
+  <!-- Server rack for "Kali services": the drawer showed the settings gear twice
+       (settings_item and kaliservices_item both on ic_action_settings_applications);
+       the gear belongs to Settings, services get their own glyph. -->
+  <path
+      android:fillColor="@android:color/white"
+      android:fillType="evenOdd"
+      android:pathData="M160,120h640q33,0 56.5,23.5T880,200v120q0,33 -23.5,56.5T800,400H160q-33,0 -56.5,-23.5T80,320V200q0,-33 23.5,-56.5T160,120ZM140,180v160h680V180ZM160,560h640q33,0 56.5,23.5T880,640v120q0,33 -23.5,56.5T800,820H160q-33,0 -56.5,-23.5T80,760V640q0,-33 23.5,-56.5T160,560ZM140,620v160h680V620Z"/>
+  <path
+      android:fillColor="@android:color/white"
+      android:pathData="M200,220m-36,0a36,36 0,1 1,72 0a36,36 0,1 1,-72 0M340,220m-36,0a36,36 0,1 1,72 0a36,36 0,1 1,-72 0M200,700m-36,0a36,36 0,1 1,72 0a36,36 0,1 1,-72 0M340,700m-36,0a36,36 0,1 1,72 0a36,36 0,1 1,-72 0"/>
+</vector>

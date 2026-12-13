@@ -1,14 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 
 <!-- Watch twin of res/layout/sidenav_header.xml: view ids and types must stay identical
-     (WATCH.md). AppNavHomeActivity hides the first child (logo + info button) on watch
-     and re-pads the root for the round screen; the version text clamps to the watch
-     console text size. -->
+     (WATCH.md). AppNavHomeActivity hides the first child (logo) on watch and re-pads
+     the root for the round screen; the version text clamps to the watch console text
+     size. The tap-to-open license trigger on the version stamp (AppNavHomeActivity)
+     is what watch keeps — the old header info FAB was hidden here anyway, so the
+     license was unreachable on watch before. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@color/system_bg"
+    android:background="@color/system_drawer_header_bg"
     android:orientation="vertical">
 
     <RelativeLayout
@@ -25,20 +27,6 @@
             android:layout_centerVertical="true"
             android:importantForAccessibility="no"
             android:src="@drawable/offsec_logo_transparent" />
-
-        <com.google.android.material.floatingactionbutton.FloatingActionButton
-            android:id="@+id/info_fab"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_alignParentEnd="true"
-            android:layout_centerVertical="true"
-            android:backgroundTint="@color/system_card_button_bg"
-            android:contentDescription="@string/nh_nav_info_fab_cd"
-            android:src="@drawable/ic_action_information"
-            app:elevation="0dp"
-            app:fabSize="normal"
-            app:pressedTranslationZ="0dp"
-            app:tint="@color/system_accent" />
     </RelativeLayout>
 
     <View
@@ -62,6 +50,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"
+            android:textColor="@color/system_drawer_header_fg"
             android:textSize="@dimen/nh_ui_console_text_watch" />
 
         <com.google.android.material.textview.MaterialTextView
@@ -70,6 +59,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"
+            android:textColor="@color/system_drawer_header_fg"
             android:textSize="@dimen/nh_ui_console_text_watch" />
     </LinearLayout>
 </LinearLayout>
