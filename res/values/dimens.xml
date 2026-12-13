@@ -18,7 +18,7 @@
     <!-- AGENT:foundation-components -->
     <!-- Shared Tech components (src/com/offsec/nethunter/components) -->
     <!-- Section headers: 18sp bold system_accent (STYLE.md law) -->
-    <dimen name="nh_ui_section_header_size">18sp</dimen>
+    <dimen name="nh_ui_section_header_size">15sp</dimen>
     <!-- Sharp corner value shared by dialog inputs (buttons carry 0dp in styles) -->
     <dimen name="nh_ui_corner_sharp">0dp</dimen>
     <!-- Status dot shared by TechStatusRow and TechRunBar -->
