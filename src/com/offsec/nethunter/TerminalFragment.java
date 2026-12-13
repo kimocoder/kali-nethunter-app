@@ -66,6 +66,7 @@ import com.offsec.nethunter.databinding.DialogTerminalThemeBinding;
 import com.offsec.nethunter.databinding.FragmentTerminalBinding;
 import com.offsec.nethunter.pty.PtyNative;
 import com.offsec.nethunter.service.TerminalService;
+import com.offsec.nethunter.terminal.AnsiStreamParser;
 import com.offsec.nethunter.terminal.TerminalAdapter;
 import com.offsec.nethunter.utils.NhPaths;
 
@@ -126,7 +127,21 @@ public class TerminalFragment extends Fragment implements MenuProvider {
     private int currentBgColor = 0x00000000;
     private boolean currentBold = false;
     private boolean currentUnderline = false;
-    private String ansiCarry = "";
+    private boolean lastWasCarriageReturn = false;
+    private boolean currentIsErr = false;
+    // Streaming escape scanner: CSI drives the SGR state, OSC window-title
+    // sequences (the \033]0;root@kali\007 our own launcher commands and the
+    // chroot bash prompt emit) are consumed instead of rendered as text.
+    private final AnsiStreamParser ansiParser = new AnsiStreamParser(new AnsiStreamParser.Sink() {
+        @Override public void text(String run) { appendText(run); }
+        @Override public void csi(String params, char finalByte) {
+            applyCurrentStyle(currentLine, currentLineSegmentStart);
+            if (finalByte == 'm') parseAndApplySgrSequence(params);
+            currentLineSegmentStart = currentLine.length();
+            lastWasCarriageReturn = false;
+        }
+        @Override public void osc(String payload) { lastWasCarriageReturn = false; }
+    });
     private volatile int ptyFd = -1;
     private volatile int ptyPid = -1;
     private volatile ParcelFileDescriptor ptyPfd;
@@ -874,7 +889,8 @@ public class TerminalFragment extends Fragment implements MenuProvider {
         // Track if last char was \r without \n
         boolean lastWasCarriageReturn = false;
         resetAllSgr();
-        ansiCarry = "";
+        ansiParser.reset();
+        lastWasCarriageReturn = false;
         // Clear in-memory persistent ring used for quick repopulation
         try { persistentLines.clear(); } catch (Throwable ignored) {}
         // Also clear the bound service's session buffer so history isn't replayed
@@ -981,37 +997,42 @@ public class TerminalFragment extends Fragment implements MenuProvider {
     }
 
     private void appendAnsi(String raw, boolean isErr) {
-        if (raw.isEmpty()) return; String text = ansiCarry + raw; ansiCarry = ""; int i = 0; int len = text.length();
-        while (i < len) {
-            char c = text.charAt(i);
-            if (c == '\u001B') {
-                applyCurrentStyle(currentLine, currentLineSegmentStart);
-                if (i + 1 >= len) { ansiCarry = text.substring(i); break; }
-                if (text.charAt(i+1) != '[') { currentLine.append(c); i++; continue; }
-                int seqEnd = -1; for (int j = i + 2; j < len; j++) { char ch = text.charAt(j); if ((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z')) { seqEnd = j; break; } }
-                if (seqEnd == -1) { ansiCarry = text.substring(i); break; }
-                char finalByte = text.charAt(seqEnd); String inside = text.substring(i + 2, seqEnd); i = seqEnd + 1;
-                if (finalByte == 'm') { parseAndApplySgrSequence(inside); }
-                currentLineSegmentStart = currentLine.length();
-            } else if (c == '\n' || c == '\r') {
-                char next = (i + 1 < len) ? text.charAt(i + 1) : 0; applyCurrentStyle(currentLine, currentLineSegmentStart);
-                if (isErr) {
-                    SpannableStringBuilder errPrefix = new SpannableStringBuilder("[err] ");
-                    errPrefix.setSpan(new ForegroundColorSpan(0xFFFF5555), 0, errPrefix.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
-                    errPrefix.append(currentLine);
-                    terminalAdapter.addLine(errPrefix, binding != null ? binding.terminalRecycler : null);
-                    persistentLines.add(errPrefix);
-                }
-                else {
-                    CharSequence line = new SpannableStringBuilder(currentLine);
-                    terminalAdapter.addLine(line, binding != null ? binding.terminalRecycler : null);
-                    persistentLines.add(line);
-                }
-                if (persistentLines.size() > PERSISTENT_BUFFER_SIZE) persistentLines.remove(0);
-                currentLine = new SpannableStringBuilder(); currentLineSegmentStart = 0;
-                if (c == '\r' && next == '\n') { i += 2; } else { i++; }
-            } else { currentLine.append(c); i++; }
+        if (raw == null || raw.isEmpty()) return;
+        currentIsErr = isErr;
+        ansiParser.feed(raw);
+    }
+
+    /** Plain text (no escapes survive the parser into here); \r and \n end lines. */
+    private void appendText(String run) {
+        for (int i = 0; i < run.length(); i++) {
+            char c = run.charAt(i);
+            if (c == '\n' && lastWasCarriageReturn) { lastWasCarriageReturn = false; continue; } // \r\n pair, even split across runs
+            applyCurrentStyle(currentLine, currentLineSegmentStart);
+            if (c == '\n' || c == '\r') {
+                emitCurrentLine();
+                currentLine = new SpannableStringBuilder();
+                currentLineSegmentStart = 0;
+                lastWasCarriageReturn = (c == '\r');
+            } else {
+                currentLine.append(c);
+                lastWasCarriageReturn = false;
+            }
         }
+    }
+
+    private void emitCurrentLine() {
+        if (currentIsErr) {
+            SpannableStringBuilder errPrefix = new SpannableStringBuilder("[err] ");
+            errPrefix.setSpan(new ForegroundColorSpan(0xFFFF5555), 0, errPrefix.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+            errPrefix.append(currentLine);
+            terminalAdapter.addLine(errPrefix, binding != null ? binding.terminalRecycler : null);
+            persistentLines.add(errPrefix);
+        } else {
+            CharSequence line = new SpannableStringBuilder(currentLine);
+            terminalAdapter.addLine(line, binding != null ? binding.terminalRecycler : null);
+            persistentLines.add(line);
+        }
+        if (persistentLines.size() > PERSISTENT_BUFFER_SIZE) persistentLines.remove(0);
     }
 
     private void applyCurrentStyle(SpannableStringBuilder sb, int start) {
