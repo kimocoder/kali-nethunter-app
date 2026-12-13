@@ -380,10 +380,13 @@
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <!-- Shared command console + its empty state -->
+    <!-- Shared command console + its empty state. Compact box law (macchanger
+         precedent): the console grows with its transcript up to a cap instead
+         of claiming a fixed 160dp and anchoring a few lines at the bottom of
+         the dead space above them. -->
     <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="@dimen/nh_settings_console_height"
+        android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/system_screen_pad"
         android:layout_marginTop="@dimen/system_space_sm"
         android:layout_marginEnd="@dimen/system_screen_pad">
@@ -391,7 +394,9 @@
         <com.offsec.nethunter.components.TechConsoleView
             android:id="@+id/f_settings_console"
             android:layout_width="match_parent"
-            android:layout_height="match_parent" />
+            android:layout_height="wrap_content"
+            android:maxHeight="@dimen/nh_settings_console_height"
+            android:minHeight="@dimen/system_touch_target" />
 
         <com.offsec.nethunter.components.TechEmptyView
             android:id="@+id/f_settings_console_empty"
