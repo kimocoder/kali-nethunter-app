@@ -60,10 +60,14 @@ public class OwnedProcess implements AutoCloseable {
         String unconfirmedStopMessage(String cause);
     }
 
-    /** Receives finished, ANSI-stripped lines from a stream. */
+    /** Receives finished, ANSI/OSC-stripped lines from a stream. */
     interface LineSink { void line(String text); }
 
-    static final Pattern ANSI = Pattern.compile("\\u001B\\[[0-?]*[ -/]*[@-~]");
+    // CSI sequences (colors, cursor moves) plus OSC strings such as the
+    // window-title set \u001B]0;title BEL/ST; an OSC left unterminated is taken
+    // to the end of the line, which the reader assembled from at least one read.
+    static final Pattern ANSI = Pattern.compile("\\u001B\\[[0-?]*[ -/]*[@-~]"
+            + "|\\u001B\\][^\\u0007\\u001B]*(?:\\u0007|\\u001B\\\\|\\u001B|$)");
 
     private final Environment env;
     private final LineListener listener;
@@ -186,7 +190,7 @@ public class OwnedProcess implements AutoCloseable {
         if (listener != null) listener.error(text);
     }
 
-    /** Reads a process stream into finished lines, dropping ANSI colors and absurd line lengths. */
+    /** Reads a process stream into finished lines, dropping ANSI/OSC sequences and absurd line lengths. */
     static Thread readLines(InputStream stream, LineSink sink, String name, Runnable atEnd) {
         Thread reader = new Thread(() -> {
             try (BufferedReader in = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
