@@ -16,7 +16,7 @@
         android:layout_marginStart="@dimen/system_space_md"
         android:layout_marginEnd="@dimen/system_space_md"
         android:layout_marginTop="@dimen/system_space_sm"
-        app:techTitle="@string/nethunter_system_information">
+        app:techTitle="@string/drawertitlecustomcommands">
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/f_nethunter_banner2"

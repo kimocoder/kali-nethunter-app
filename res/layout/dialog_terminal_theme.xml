@@ -94,6 +94,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="@dimen/system_space_lg"
+        app:cardElevation="0dp"
         app:cardCornerRadius="@dimen/system_radius_card"
         app:cardUseCompatPadding="true">
 

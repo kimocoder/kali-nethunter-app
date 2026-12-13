@@ -192,7 +192,6 @@
     <style name="Tech.Button.BottomSheet" parent="Widget.Material3.Button">
         <item name="android:backgroundTint">?attr/colorPrimary</item>
         <item name="android:textColor">?android:attr/textColorPrimaryInverse</item>
-        <item name="android:elevation">2dp</item>
         <item name="cornerRadius">16dp</item>
     </style>
 

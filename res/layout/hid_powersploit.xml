@@ -14,13 +14,18 @@
         android:orientation="vertical"
         android:padding="@dimen/system_screen_pad">
 
-        <com.google.android.material.textview.MaterialTextView
+        <com.offsec.nethunter.components.TechCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/system_space_md">
+
+            <com.google.android.material.textview.MaterialTextView
             android:id="@+id/hid_powersploit_desc"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingBottom="@dimen/system_space_md"
             android:text="@string/hid_powersploit_description"
             android:textAppearance="@style/Tech.Text.Body" />
+        </com.offsec.nethunter.components.TechCardView>
 
         <com.offsec.nethunter.components.TechFormSection
             android:layout_width="match_parent"

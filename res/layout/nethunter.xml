@@ -15,7 +15,7 @@
         android:layout_marginStart="@dimen/system_screen_pad"
         android:layout_marginEnd="@dimen/system_screen_pad"
         android:layout_marginTop="@dimen/system_space_sm"
-        app:techTitle="@string/nethunter_system_information">
+        app:techTitle="@string/drawertitlecustomcommands">
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/f_nethunter_banner2"
@@ -65,6 +65,9 @@
             android:minHeight="@dimen/system_touch_target"
             android:ellipsize="end"
             android:maxLines="1"
+            app:autoSizeMaxTextSize="14sp"
+            app:autoSizeMinTextSize="10sp"
+            app:autoSizeTextType="uniform"
             android:text="@string/nethunter_refresh" />
 
         <com.google.android.material.button.MaterialButton
@@ -77,6 +80,9 @@
             android:minHeight="@dimen/system_touch_target"
             android:ellipsize="end"
             android:maxLines="1"
+            app:autoSizeMaxTextSize="14sp"
+            app:autoSizeMinTextSize="10sp"
+            app:autoSizeTextType="uniform"
             android:text="@string/nethunter_add" />
 
         <com.google.android.material.button.MaterialButton
@@ -89,6 +95,9 @@
             android:minHeight="@dimen/system_touch_target"
             android:ellipsize="end"
             android:maxLines="1"
+            app:autoSizeMaxTextSize="14sp"
+            app:autoSizeMinTextSize="10sp"
+            app:autoSizeTextType="uniform"
             android:text="@string/nethunter_delete" />
 
         <com.google.android.material.button.MaterialButton
@@ -101,6 +110,9 @@
             android:minHeight="@dimen/system_touch_target"
             android:ellipsize="end"
             android:maxLines="1"
+            app:autoSizeMaxTextSize="14sp"
+            app:autoSizeMinTextSize="10sp"
+            app:autoSizeTextType="uniform"
             android:text="@string/nethunter_move" />
     </LinearLayout>
 </LinearLayout>

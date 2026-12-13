@@ -1,19 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Dark values of the theme-driven tokens; light counterparts in values/colors.xml.
-         Names stay md_theme_dark_* / system_* / hightech_card per SPEC/STYLE.md. -->
+         Names stay md_theme_dark_* / system_* / hightech_card per docs/design-system.md. -->
     <item name="md_theme_dark_surfaceVariant" type="color">#23272F</item>
     <item name="md_theme_dark_onSurfaceVariant" type="color">#C6C6D0</item>
     <item name="md_theme_dark_onSurface" type="color">#E0E0E0</item>
-    <item name="md_theme_dark_primary" type="color">#00B8D4</item>
     <item name="md_theme_dark_outlineVariant" type="color">#3A3F4B</item>
     <item name="md_theme_dark_onPrimary" type="color">#FFFFFF</item>
     <item name="md_theme_dark_background" type="color">#121212</item>
-    <item name="md_theme_dark_secondary" type="color">#03DAC6</item>
     <item name="hightech_card" type="color">#1E1E1E</item>
     <item name="system_bg" type="color">#10131A</item>
     <item name="system_tab_text" type="color">#B0BEC5</item>
-    <item name="system_tab_selected" type="color">#00FFF6</item>
     <item name="system_accent" type="color">#00FFF6</item>
     <item name="system_card_bg" type="color">#181C24</item>
     <item name="system_tab_ripple" type="color">#33B0BEC5</item>

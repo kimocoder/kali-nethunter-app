@@ -372,7 +372,7 @@ public class KernelFragment extends Fragment implements MenuProvider {
                 + " | grep " + versionText + " || echo NA";
         model.getConsole().append(getString(R.string.nh_kernel_status_checking, codename, versionText));
         binding.nhKernelSupport.setStatus(TechStatus.RUNNING, getString(R.string.nh_kernel_check_running));
-        setRunStatus(TechStatus.RUNNING, getString(R.string.nh_kernel_status_checking, codename, versionText));
+        setRunStatus(TechStatus.RUNNING, getString(R.string.nh_kernel_check_running));
         observeKernelRun(model.startCommand(KernelViewModel.RunKind.CHECK, cmd));
     }
 

@@ -56,7 +56,10 @@
         android:ellipsize="end"
         android:maxLines="1"
         android:minHeight="@dimen/system_touch_target"
-        android:visibility="gone" />
+        android:visibility="gone"
+        app:autoSizeMaxTextSize="14sp"
+        app:autoSizeMinTextSize="10sp"
+        app:autoSizeTextType="uniform" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/tech_runbar_run"
@@ -67,5 +70,8 @@
         android:layout_weight="1"
         android:ellipsize="end"
         android:maxLines="1"
-        android:minHeight="@dimen/system_touch_target" />
+        android:minHeight="@dimen/system_touch_target"
+        app:autoSizeMaxTextSize="14sp"
+        app:autoSizeMinTextSize="10sp"
+        app:autoSizeTextType="uniform" />
 </merge>
