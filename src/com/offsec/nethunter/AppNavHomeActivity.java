@@ -29,13 +29,14 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.navigation.NavigationView;
+import com.offsec.nethunter.databinding.BaseLayoutBinding;
+import com.offsec.nethunter.databinding.SidenavHeaderBinding;
 import com.offsec.nethunter.Executor.CopyBootFilesExecutor;
 import com.offsec.nethunter.SQL.CustomCommandsSQL;
 import com.offsec.nethunter.SQL.KaliServicesSQL;
@@ -96,6 +97,10 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
     private ActionBarDrawerToggle mDrawerToggle;
     private com.google.android.material.navigation.NavigationView navigationView;
     private com.google.android.material.navigation.NavigationView navigationViewWear;
+    // base_layout chrome, bound once by setRootView(); the phone/watch twins share the
+    // binding (config-specific views — snowfall, the watch controls — arrive @Nullable
+    // and keep their runtime guards, watch_twin_check.py pins the contract).
+    private BaseLayoutBinding binding;
     private CharSequence mTitle;
     private final Stack<String> titles = new Stack<>();
     private SharedPreferences prefs;
@@ -548,6 +553,7 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
     @Override
     protected void onDestroy() {
         if (screenOffReceiver != null) { try { unregisterReceiver(screenOffReceiver); } catch (IllegalArgumentException ignored) { } }
+        binding = null;
         super.onDestroy();
         if (permissionWaitThread != null) {
             permissionWaitThread.interrupt();
@@ -656,23 +662,21 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
     }
 
     private void setRootView() {
-        setContentView(R.layout.base_layout);
+        binding = BaseLayoutBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
 
-        // Bind required views immediately
-        mDrawerLayout = findViewById(R.id.drawer_layout);
-        navigationView = findViewById(R.id.navigation_view);
-
-        if (mDrawerLayout == null || navigationView == null) {
-            Log.e(TAG, "Missing DrawerLayout or NavigationView in 'base_layout'.");
-            showWarningDialog(getString(R.string.nh_nav_ui_error_title), getString(R.string.nh_nav_ui_error_message), true);
-            return;
-        }
+        // Bind required views immediately. The binding now carries the layout contract:
+        // drawer_layout / navigation_view / toolbar exist in both twins (watch_twin_check.py),
+        // so the old "missing views in base_layout" guard can no longer fire — a broken
+        // layout would fail at inflate time instead.
+        mDrawerLayout = (DrawerLayout) binding.drawerLayout;
+        navigationView = binding.navigationView;
 
         // Watch: use an in-layout Toolbar so the top controls sit inside the round screen.
         // Phone: the same id/toolbar from base_layout becomes the support action bar —
         // the window action bar overlaid content under edge-to-edge, so the app now owns
         // the bar: it is part of the page (content starts below it, scrolls under it).
-        mToolbar = findViewById(R.id.toolbar);
+        mToolbar = (Toolbar) binding.toolbar;
         if (mToolbar != null) setSupportActionBar(mToolbar);
         if (watchUi) {
             setupWatchChrome(mToolbar);
@@ -744,23 +748,25 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
         // clear of the gesture bar. Phone only; the watch layout insets by dimens.
         if (!watchUi) applyEdgeToEdgeInsets();
 
-        // Header
+        // Header. The drawer header is inflated into the NavigationView (addHeaderView),
+        // so it is bound with its own generated binding class; the sidenav_header twins
+        // pin identical ids/types (watch_twin_check.py), so one binding serves both.
         LayoutInflater inflater = (LayoutInflater) getSystemService(Context.LAYOUT_INFLATER_SERVICE);
-        LinearLayout navigationHeadView = (LinearLayout) inflater.inflate(R.layout.sidenav_header, navigationView, false);
-        navigationView.addHeaderView(navigationHeadView);
-        if (iswatch && navigationHeadView.getChildCount() > 0) {
-            navigationHeadView.getChildAt(0).setVisibility(View.GONE);   // logo row
+        SidenavHeaderBinding headerBinding = SidenavHeaderBinding.inflate(inflater, navigationView, false);
+        navigationView.addHeaderView(headerBinding.getRoot());
+        if (iswatch && headerBinding.getRoot().getChildCount() > 0) {
+            headerBinding.getRoot().getChildAt(0).setVisibility(View.GONE);   // logo row
             float hdp = getResources().getDisplayMetrics().density;
-            navigationHeadView.setPadding((int) (40 * hdp), (int) (34 * hdp), (int) (40 * hdp), 0);
-            navigationHeadView.setBackgroundColor(0x00000000);
+            headerBinding.getRoot().setPadding((int) (40 * hdp), (int) (34 * hdp), (int) (40 * hdp), 0);
+            headerBinding.getRoot().setBackgroundColor(0x00000000);
         }
 
         // Build info
         final String buildTime = SDF.format(BuildConfig.BUILD_TIME);
-        TextView buildInfo1 = navigationHeadView.findViewById(R.id.buildinfo1);
-        TextView buildInfo2 = navigationHeadView.findViewById(R.id.buildinfo2);
-        if (buildInfo1 != null) buildInfo1.setText(getString(R.string.nh_nav_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE));
-        if (buildInfo2 != null) buildInfo2.setText(getString(R.string.nh_nav_build_date, buildTime));
+        TextView buildInfo1 = headerBinding.buildinfo1;
+        TextView buildInfo2 = headerBinding.buildinfo2;
+        buildInfo1.setText(getString(R.string.nh_nav_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE));
+        buildInfo2.setText(getString(R.string.nh_nav_build_date, buildTime));
 
         // License/about used to open from a FloatingActionButton floating in this header;
         // the screenshot review flagged the teal circle as drawer chrome, so the trigger
@@ -770,7 +776,6 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
         View.OnClickListener aboutListener = v -> showLicense();
         String aboutHint = getString(R.string.nh_nav_info_fab_cd);
         for (TextView stamp : new TextView[] {buildInfo1, buildInfo2}) {
-            if (stamp == null) continue;
             stamp.setOnClickListener(aboutListener);
             stamp.setTooltipText(aboutHint);
         }
@@ -880,7 +885,10 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
     /** Shows or hides the SnowfallView right now; returns what it decided. */
     public boolean applySnowfall() {
         boolean wanted = isSnowfallWanted();
-        View snowfallView = findViewById(R.id.snowfall);
+        BaseLayoutBinding b = binding;
+        // snowfall is phone-only chrome (watch_twin_check.py), so the binding field
+        // is @Nullable: on watch this stays null, like the old guarded lookup.
+        View snowfallView = b != null ? b.snowfall : null;
         if (snowfallView != null) {
             // the snowfall view resets its flakes on GONE, so toggling is instant
             snowfallView.setVisibility(wanted ? View.VISIBLE : View.GONE);
@@ -1023,28 +1031,28 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
         // Phone shell only — the watch base_layout insets itself through dimens. Keep the
         // section content and the drawer list clear of the gesture/nav bar. The container
         // consumes the bottom inset so self-insetting children (TechRunBar) don't pad twice.
-        View content = findViewById(R.id.container);
-        if (content != null) {
-            final int basePad = content.getPaddingBottom();
-            ViewCompat.setOnApplyWindowInsetsListener(content, (v, insets) -> {
-                Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()
-                        | WindowInsetsCompat.Type.displayCutout());
-                v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(),
-                        basePad + bars.bottom);
-                return insets.inset(0, 0, 0, bars.bottom);
-            });
-        }
-        View drawerList = findViewById(R.id.navigation_view);
-        if (drawerList != null) {
-            final int basePad = drawerList.getPaddingBottom();
-            ViewCompat.setOnApplyWindowInsetsListener(drawerList, (v, insets) -> {
-                Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()
-                        | WindowInsetsCompat.Type.displayCutout());
-                v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(),
-                        basePad + bars.bottom);
-                return insets;
-            });
-        }
+        // Both views are non-null through the binding (they exist in every twin), so the
+        // old guarded lookups collapse into direct binding access.
+        BaseLayoutBinding b = binding;
+        if (b == null) return;
+        View content = b.container;
+        final int contentBasePad = content.getPaddingBottom();
+        ViewCompat.setOnApplyWindowInsetsListener(content, (v, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()
+                    | WindowInsetsCompat.Type.displayCutout());
+            v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(),
+                    contentBasePad + bars.bottom);
+            return insets.inset(0, 0, 0, bars.bottom);
+        });
+        View drawerList = b.navigationView;
+        final int drawerBasePad = drawerList.getPaddingBottom();
+        ViewCompat.setOnApplyWindowInsetsListener(drawerList, (v, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()
+                    | WindowInsetsCompat.Type.displayCutout());
+            v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(),
+                    drawerBasePad + bars.bottom);
+            return insets;
+        });
     }
 
     private void setChrootMenuEnabled(boolean enabled) {
@@ -1160,12 +1168,14 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
     }
 
     private void setupWatchChrome(Toolbar toolbar) {
+        BaseLayoutBinding b = binding;
+        if (b == null) return;
         watchToolbar = toolbar;
-        TextView title = findViewById(R.id.watch_title);
+        TextView title = b.watchTitle;
         if (toolbar instanceof WatchToolbar && title != null) {
             ((WatchToolbar) toolbar).setTitleListener(t -> title.setText(t));
         }
-        View nav = findViewById(R.id.watch_nav_btn);
+        View nav = b.watchNavBtn;
         // the menu is a sheet that drops down from this button; the button turns into ⌃ to close it
         if (mDrawerLayout instanceof WatchTopSheetLayout && navigationView != null) {
             WatchTopSheetLayout sheet = (WatchTopSheetLayout) mDrawerLayout;
@@ -1185,7 +1195,7 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
                 mDrawerLayout.openDrawer(GravityCompat.START);
             }
         });
-        View menuBtn = findViewById(R.id.watch_menu_btn);
+        View menuBtn = b.watchMenuBtn;
         if (menuBtn != null) menuBtn.setOnClickListener(v ->
                 com.offsec.nethunter.utils.WatchUi.showMenu(this, toolbar != null ? toolbar.getMenu() : null));
         // drawer: full screen, items kept inside the circle, compact header
@@ -1210,8 +1220,11 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
     @Override
     public boolean dispatchGenericMotionEvent(android.view.MotionEvent ev) {
         if (watchUi && com.offsec.nethunter.utils.WatchUi.isRotary(ev)) {
+            BaseLayoutBinding b = binding;
+            // no root view yet (root/permission gate still up): the content lookup
+            // stays null, exactly like the guarded lookup before setContentView ran.
             View root = (mDrawerLayout != null && mDrawerLayout.isDrawerOpen(GravityCompat.START))
-                    ? navigationView : findViewById(R.id.container);
+                    ? navigationView : (b != null ? b.container : null);
             View target = com.offsec.nethunter.utils.WatchUi.findScrollable(root);
             if (target != null && com.offsec.nethunter.utils.WatchUi.scroll(target, ev, this)) return true;
         }
