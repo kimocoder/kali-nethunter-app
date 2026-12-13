@@ -11,6 +11,7 @@ import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.offsec.nethunter.R;
 import com.offsec.nethunter.RecyclerViewData.KaliServicesData;
 import com.offsec.nethunter.command.ServiceStatus;
 import com.offsec.nethunter.components.TechStatus;
@@ -143,6 +144,23 @@ public class KaliServicesRecyclerViewAdapter extends RecyclerView.Adapter<KaliSe
 		private ItemViewHolder(KaliservicesRecyclerviewServicetitleBinding binding) {
 			super(binding.getRoot());
 			this.binding = binding;
+			// bg_card_tech carries 8dp of drawable padding, which stacks on
+			// the layout's zeroed vertical padding; pin the card to 8dp sides
+			// and no top/bottom so the compact lines own the box height.
+			int side = binding.getRoot().getResources()
+					.getDimensionPixelSize(R.dimen.system_space_sm);
+			binding.getRoot().setPadding(side, 0, side, 0);
+			// Compact row block (~84dp card): the switch and checkbox boxes are
+			// pinned to system_touch_target in the layout, and the status line
+			// overlaps the toggle line by system_space_md so the two centred
+			// text lines sit at one tight rhythm (the dense Material two-line
+			// row idiom) with both 48dp touch targets intact. AAPT rejects
+			// negative dimen references, so the pull rides here.
+			ViewGroup.MarginLayoutParams row2 =
+					(ViewGroup.MarginLayoutParams) binding.fKaliservicesRecyclerviewRowSecondary.getLayoutParams();
+			row2.topMargin = -binding.getRoot().getResources()
+					.getDimensionPixelSize(R.dimen.system_space_md);
+			binding.fKaliservicesRecyclerviewRowSecondary.setLayoutParams(row2);
 			// WearOS optimisation: the boot checkbox does not fit the round screen
 			if (WatchUi.isWatch(context)) {
 				binding.fKaliservicesRecyclerviewRunonchrootstartCheckbox.setVisibility(View.GONE);

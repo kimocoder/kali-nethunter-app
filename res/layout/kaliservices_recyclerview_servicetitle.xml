@@ -1,14 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Kali Services row: Tech card with the service name (long press to edit),
-     toggle switch, probe-derived status text and the run-on-chroot-start
-     checkbox. Status text and switch state are set from ServiceProbe results
-     only (issue #372). Ids are shared with the layout-watch twin. -->
+<!-- Kali Services row: compact two-line card. Line 1: service name (long press
+     to edit) + probe-driven toggle; line 2: sans status caption + the
+     run-on-chroot-start checkbox, sharing one indentation. The two interactive
+     boxes are pinned to system_touch_target and the lines overlap by
+     system_space_md (set in the adapter - AAPT rejects negative dimen
+     references) so each card is ~84dp of two centred text lines: the 48dp
+     touch boxes of switch and checkbox bleed into each other's band (the dense
+     Material two-line row idiom) instead of stacking dead space. Status text,
+     color and switch state are set from ServiceProbe results only (issue #372).
+     Ids are shared with the layout-watch twin. -->
 <com.offsec.nethunter.components.TechCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginTop="@dimen/system_space_xs"
-    android:layout_marginBottom="@dimen/system_space_xs">
+    android:layout_marginBottom="@dimen/system_space_xs"
+    android:paddingStart="@dimen/system_space_sm"
+    android:paddingEnd="@dimen/system_space_sm"
+    android:paddingTop="0dp"
+    android:paddingBottom="0dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -31,22 +41,21 @@
             android:maxLines="1"
             android:minHeight="@dimen/system_touch_target"
             android:tag="watch_focus_title"
-            android:textAppearance="@style/Tech.Text.Body" />
+            android:textAppearance="@style/Tech.Text.Title" />
 
         <com.google.android.material.materialswitch.MaterialSwitch
             android:id="@+id/f_kaliservices_recyclerview_switch_toggle"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="@dimen/system_touch_target"
             android:layout_marginStart="@dimen/system_space_sm"
-            android:minHeight="@dimen/system_touch_target"
             app:thumbTint="@color/tech_switch_thumb"
             app:trackTint="@color/tech_switch_track" />
     </LinearLayout>
 
     <LinearLayout
+        android:id="@+id/f_kaliservices_recyclerview_row_secondary"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/system_space_xs"
         android:baselineAligned="false"
         android:gravity="center_vertical"
         android:orientation="horizontal">
@@ -59,13 +68,12 @@
             android:accessibilityLiveRegion="polite"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textAppearance="@style/Tech.Text.Mono" />
+            android:textAppearance="@style/Tech.Text.Caption" />
 
         <com.google.android.material.checkbox.MaterialCheckBox
             android:id="@+id/f_kaliservices_recyclerview_runonchrootstart_checkbox"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minHeight="@dimen/system_touch_target"
+            android:layout_height="@dimen/system_touch_target"
             android:text="@string/nh_ksvc_run_on_chroot_start"
             android:textAppearance="@style/Tech.Text.Label" />
     </LinearLayout>
