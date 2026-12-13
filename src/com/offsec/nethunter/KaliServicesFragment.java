@@ -29,6 +29,7 @@ import com.offsec.nethunter.command.CommandResult;
 import com.offsec.nethunter.command.RootCommand;
 import com.offsec.nethunter.components.TechListDialogs;
 import com.offsec.nethunter.components.TechStatus;
+import com.offsec.nethunter.components.TechStatusRow;
 import com.offsec.nethunter.databinding.KaliservicesBinding;
 import com.offsec.nethunter.models.KaliServicesModel;
 import com.offsec.nethunter.utils.NhPaths;
@@ -133,6 +134,14 @@ public class KaliServicesFragment extends Fragment {
                 binding.fKaliservicesStatusAction.setStatus(TechStatus.UNKNOWN, getString(R.string.nh_ksvc_action_none));
             }
         });
+
+        // The status rows pad themselves 12dp in (TechStatusRow's own
+        // contract) on top of the card's 12dp content inset, so the labels
+        // and chips sat deeper than the banner prose below them. Zero the
+        // rows' own padding so every line in the header card shares one
+        // inset; each row's 48dp minimum height keeps the line rhythm.
+        flattenStatusRow(binding.fKaliservicesStatusServices);
+        flattenStatusRow(binding.fKaliservicesStatusAction);
 
         binding.fKaliservicesStatusAction.setStatus(TechStatus.UNKNOWN, getString(R.string.nh_ksvc_action_none));
         binding.fKaliservicesRunbar.setOnRunListener(() -> KaliServicesData.getInstance().refreshData());
@@ -396,6 +405,12 @@ public class KaliServicesFragment extends Fragment {
     }
 
     // ---- helpers --------------------------------------------------------------
+
+    /** Drops TechStatusRow's built-in inset inside a card, aligning the row
+     *  label and chip with the card's other content (see onViewCreated). */
+    private static void flattenStatusRow(TechStatusRow row) {
+        row.setPadding(0, 0, 0, 0);
+    }
 
     private static String[] serviceNames(List<KaliServicesModel> full) {
         String[] names = new String[full.size()];

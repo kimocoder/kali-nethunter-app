@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Watch twin of kaliservices_recyclerview_servicetitle.xml: same view ids
      and types (WATCH.md), tighter card padding for the round screen. The
-     run-on-chroot-start checkbox is hidden in code on watches. -->
+     run-on-chroot-start checkbox is hidden in code on watches, so the second
+     row carries only the status caption. The label stays Body (15sp) for the
+     12sp clamp and the circle's narrow chord. -->
 <com.offsec.nethunter.components.TechCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -36,17 +38,16 @@
         <com.google.android.material.materialswitch.MaterialSwitch
             android:id="@+id/f_kaliservices_recyclerview_switch_toggle"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="@dimen/system_touch_target"
             android:layout_marginStart="@dimen/system_space_sm"
-            android:minHeight="@dimen/system_touch_target"
             app:thumbTint="@color/tech_switch_thumb"
             app:trackTint="@color/tech_switch_track" />
     </LinearLayout>
 
     <LinearLayout
+        android:id="@+id/f_kaliservices_recyclerview_row_secondary"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/system_space_xs"
         android:baselineAligned="false"
         android:gravity="center_vertical"
         android:orientation="horizontal">
@@ -59,13 +60,12 @@
             android:accessibilityLiveRegion="polite"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textAppearance="@style/Tech.Text.Mono" />
+            android:textAppearance="@style/Tech.Text.Caption" />
 
         <com.google.android.material.checkbox.MaterialCheckBox
             android:id="@+id/f_kaliservices_recyclerview_runonchrootstart_checkbox"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minHeight="@dimen/system_touch_target"
+            android:layout_height="@dimen/system_touch_target"
             android:text="@string/nh_ksvc_run_on_chroot_start"
             android:textAppearance="@style/Tech.Text.Label" />
     </LinearLayout>
