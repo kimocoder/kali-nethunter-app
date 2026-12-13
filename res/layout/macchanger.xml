@@ -44,19 +44,12 @@
                 android:layout_height="wrap_content"
                 app:techTitle="@string/interface_select">
 
-                <com.google.android.material.textview.MaterialTextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:labelFor="@id/macInterfaceSpinner"
-                    android:paddingBottom="@dimen/system_space_xs"
-                    android:text="@string/interface_select"
-                    android:textAppearance="@style/Tech.Text.Label" />
-
                 <Spinner
                     android:id="@+id/macInterfaceSpinner"
                     android:layout_width="match_parent"
                     android:layout_height="@dimen/system_touch_target"
                     android:background="@drawable/nh_et_spinner_bg"
+                    android:contentDescription="@string/interface_select"
                     android:spinnerMode="dropdown" />
 
                 <LinearLayout
@@ -190,20 +183,25 @@
         </LinearLayout>
     </ScrollView>
 
-    <!-- Console + empty state share the slot: no root or an empty list
-         surfaces the TechEmptyView instead of a blank box. -->
+    <!-- Console + empty state share the slot: no root or an empty transcript
+         surfaces the TechEmptyView instead of a blank box. The console is a
+         compact box — it grows with its transcript up to a sane cap instead of
+         claiming every leftover pixel and anchoring a few lines at the bottom
+         of the dead space above them. -->
     <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="0dp"
+        android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/system_screen_pad"
         android:layout_marginEnd="@dimen/system_screen_pad"
-        android:layout_marginBottom="@dimen/system_space_sm"
-        android:layout_weight="1">
+        android:layout_marginBottom="@dimen/system_space_sm">
 
         <com.offsec.nethunter.components.TechConsoleView
             android:id="@+id/macConsole"
             android:layout_width="match_parent"
-            android:layout_height="match_parent" />
+            android:layout_height="wrap_content"
+            android:maxHeight="220dp"
+            android:minHeight="@dimen/system_touch_target"
+            android:visibility="gone" />
 
         <com.offsec.nethunter.components.TechEmptyView
             android:id="@+id/macEmpty"

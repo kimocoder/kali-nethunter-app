@@ -382,6 +382,11 @@
     <string name="nh_mac_hostname_set">Hostname set to %1$s</string>
     <string name="nh_mac_hostname_invalid">Invalid hostname. Use only letters, digits, hyphens, and dots.</string>
     <string name="nh_mac_ifaces_failed">Could not list network interfaces</string>
+    <string name="nh_mac_scanning">Scanning interfaces…</string>
+    <plurals name="nh_mac_ifaces_found">
+        <item quantity="one">%1$d interface found</item>
+        <item quantity="other">%1$d interfaces found</item>
+    </plurals>
     <string name="macchanger_clear">Clear</string>
     <string name="macchanger_set_hostname">Set Hostname</string>
 

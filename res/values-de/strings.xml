@@ -381,6 +381,11 @@
     <string name="nh_mac_hostname_set">Hostname auf %1$s gesetzt</string>
     <string name="nh_mac_hostname_invalid">Ungültiger Hostname. Nur Buchstaben, Ziffern, Bindestriche und Punkte erlaubt.</string>
     <string name="nh_mac_ifaces_failed">Netzwerk-Interfaces konnten nicht aufgelistet werden</string>
+    <string name="nh_mac_scanning">Schnittstellen werden gesucht…</string>
+    <plurals name="nh_mac_ifaces_found">
+        <item quantity="one">%1$d Schnittstelle gefunden</item>
+        <item quantity="other">%1$d Schnittstellen gefunden</item>
+    </plurals>
     <string name="macchanger_clear">Leeren</string>
     <string name="macchanger_set_hostname">Hostname setzen</string>
 

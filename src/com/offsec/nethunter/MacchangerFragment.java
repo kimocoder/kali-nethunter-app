@@ -11,7 +11,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
-import com.offsec.nethunter.command.CommandConsoleBuffer;
 import com.offsec.nethunter.command.CommandResult;
 import com.offsec.nethunter.command.RootCommand;
 import com.offsec.nethunter.components.TechEmptyView;
@@ -34,6 +33,14 @@ import java.util.regex.Pattern;
  * field with a random generator, and every action running through RootCommand so
  * the console shows real output instead of toasts. The old random/custom mode
  * spinner is gone — the field is always editable and Generate/Clear sit under it.
+ *
+ * The console carries a curated human transcript (audio screen's law): the
+ * screen appends its own lines to the TechConsoleView directly instead of
+ * attaching it to a CommandConsoleBuffer. Attaching from onCreateView double-
+ * registers the view's buffer listener (attachTo() plus onAttachedToWindow(),
+ * and CommandConsoleBuffer's CopyOnWriteArrayList accepts duplicates), so every
+ * streamed line reached the view twice; and the raw "iface name mac" probe
+ * output is internal plumbing that never belonged in the transcript anyway.
  */
 public class MacchangerFragment extends Fragment {
     private static final String ARG_SECTION_NUMBER = "section_number";
@@ -43,10 +50,10 @@ public class MacchangerFragment extends Fragment {
     private static final int LIST_SECONDS = 15;
 
     private MacchangerBinding binding;
-    private CommandConsoleBuffer console;
     private final Map<String, String> currentMacs = new LinkedHashMap<>();
     private final Map<String, String> originalMacs = new HashMap<>();
     private int lastSelectedIfacePosition;
+    private boolean ifaceTouched; // a selection happened; reloads restore it
     private int liveRuns;   // run bar is busy while any command is in flight
     private boolean reloading;
     private boolean interfacesLoaded;
@@ -63,8 +70,8 @@ public class MacchangerFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         binding = MacchangerBinding.inflate(inflater, container, false);
-        console = new CommandConsoleBuffer();
-        binding.macConsole.attachTo(console);
+        RootCommand.init(requireContext().getApplicationContext()); // HID pattern: the
+        // screen must not depend on some other screen having primed the static
 
         binding.macRunbar.setOnRunListener(this::onChangeMac);
         binding.macRunbar.setSecondaryListener(this::onResetMac);
@@ -87,7 +94,6 @@ public class MacchangerFragment extends Fragment {
     @Override
     public void onDestroyView() {
         binding = null;
-        console = null;
         super.onDestroyView();
     }
 
@@ -95,10 +101,16 @@ public class MacchangerFragment extends Fragment {
     // Interfaces
     ////
 
-    /** Lists interfaces and MACs from sysfs in one root call; parses "iface name mac" lines. */
+    /**
+     * Lists interfaces and MACs from sysfs in one root call; parses "iface name mac"
+     * lines from the result's stdout. The raw lines never touch the console: the
+     * transcript says "Scanning interfaces…" and then how many were found. Nothing
+     * truncates the parse either — it reads CommandResult.stdout, not the console.
+     */
     private void reloadInterfaces() {
         if (reloading) return; // one list in flight at a time
         reloading = true;
+        log(getString(R.string.nh_mac_scanning));
         String script = "for n in $(ls -1 /sys/class/net 2>/dev/null); do"
                 + " [ \"$n\" = lo ] && continue;"
                 + " m=$(cat /sys/class/net/$n/address 2>/dev/null);"
@@ -119,6 +131,8 @@ public class MacchangerFragment extends Fragment {
             }
             interfacesLoaded = true;
             applyInterfaceAdapter();
+            int found = currentMacs.size();
+            log(getResources().getQuantityString(R.plurals.nh_mac_ifaces_found, found, found));
             updateEmpty(false);
         });
     }
@@ -144,10 +158,24 @@ public class MacchangerFragment extends Fragment {
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         b.macInterfaceSpinner.setAdapter(adapter);
         if (!names.isEmpty()) {
-            int position = Math.min(lastSelectedIfacePosition, names.size() - 1);
+            // Nothing is excluded — users may want even the odd interface — but a
+            // MAC-less pseudo-device (bonding_masters and friends) must not win the
+            // first pick; after any selection the remembered position is restored.
+            int position = ifaceTouched
+                    ? Math.min(lastSelectedIfacePosition, names.size() - 1)
+                    : defaultIfacePosition(names);
+            ifaceTouched = true;
             b.macInterfaceSpinner.setSelection(position);
             showMacFor(names.get(position));
         }
+    }
+
+    /** First interface with a readable MAC; 0 when none has one. */
+    private int defaultIfacePosition(List<String> names) {
+        for (int i = 0; i < names.size(); i++) {
+            if (!currentMacs.getOrDefault(names.get(i), "").isEmpty()) return i;
+        }
+        return 0;
     }
 
     private void showMacFor(String iface) {
@@ -277,7 +305,12 @@ public class MacchangerFragment extends Fragment {
     // Plumbing
     ////
 
-    /** One supervised root command; console shows the transcript, run bar shows the state. */
+    /**
+     * One supervised root command; the run bar shows the state and the console the
+     * curated transcript. The command's raw stdout/stderr is not streamed to the
+     * console — successes speak through the caller's log lines, failures through
+     * describeFailure, and the transcript line is appended exactly once.
+     */
     private void runLogged(String script, int seconds, @Nullable Consumer<CommandResult> onDone) {
         MacchangerBinding b = binding;
         if (b == null) return;
@@ -285,7 +318,7 @@ public class MacchangerFragment extends Fragment {
         liveRuns++;
         b.macRunbar.setBusy(true);
         b.macRunbar.setStatus(TechStatus.UNKNOWN);
-        RootCommand.run(seconds, console, script).observe(getViewLifecycleOwner(), state -> {
+        RootCommand.run(seconds, null, script).observe(getViewLifecycleOwner(), state -> {
             if (binding == null || handled[0] || state.isRunning()) return;
             handled[0] = true;
             CommandResult result = state.result();
@@ -306,16 +339,17 @@ public class MacchangerFragment extends Fragment {
         if (b != null) b.macRunbar.setStatus(TechStatus.ERROR);
     }
 
+    /** Transcript line; the view owns the console (no buffer mirror to double it). */
     private void log(String message) {
-        CommandConsoleBuffer c = console;
-        if (c != null) c.append(message);
+        MacchangerBinding b = binding;
+        if (b != null) b.macConsole.appendLine(message);
     }
 
     /** Console wins once there is anything to show; errors surface as a tone. */
     private void updateEmpty(boolean error) {
         MacchangerBinding b = binding;
         if (b == null) return;
-        boolean showEmpty = !interfacesLoaded || (console != null && console.snapshot().isEmpty() && !error);
+        boolean showEmpty = !interfacesLoaded || (b.macConsole.getLines().isEmpty() && !error);
         b.macEmpty.setVisibility(showEmpty ? View.VISIBLE : View.GONE);
         b.macConsole.setVisibility(showEmpty ? View.GONE : View.VISIBLE);
         if (error) {

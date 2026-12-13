@@ -376,6 +376,11 @@
     <string name="nh_mac_hostname_set">Nom d\'hôte défini sur %1$s</string>
     <string name="nh_mac_hostname_invalid">Nom d\'hôte invalide. Utilisez uniquement des lettres, chiffres, tirets et points.</string>
     <string name="nh_mac_ifaces_failed">Impossible de lister les interfaces réseau</string>
+    <string name="nh_mac_scanning">Recherche des interfaces…</string>
+    <plurals name="nh_mac_ifaces_found">
+        <item quantity="one">%1$d interface trouvée</item>
+        <item quantity="other">%1$d interfaces trouvées</item>
+    </plurals>
     <string name="macchanger_clear">Effacer</string>
     <string name="macchanger_set_hostname">Définir le nom d\'hôte</string>
 
