@@ -10,6 +10,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.drawerlayout.widget.DrawerLayout;
 
+import com.offsec.nethunter.utils.ReduceMotion;
+
 /**
  * Watch: the section menu comes down from the top (where the ☰ button is) instead of sliding
  * in from the side. Keeps the DrawerLayout API (openDrawer / closeDrawers / isDrawerOpen),
@@ -42,6 +44,13 @@ public class WatchTopSheetLayout extends DrawerLayout {
         open = true;
         sheet.animate().cancel();
         sheet.setVisibility(View.VISIBLE);
+        if (ReduceMotion.enabled(getContext())) {
+            // animator scale 0: the sheet appears where it belongs, no slide
+            sheet.setTranslationY(0);
+            sheet.setAlpha(1f);
+            if (listener != null) listener.onSheetChanged(true);
+            return;
+        }
         int h = getHeight() > 0 ? getHeight() : getResources().getDisplayMetrics().heightPixels;
         sheet.setTranslationY(-h);
         sheet.setAlpha(0.6f);
@@ -54,6 +63,11 @@ public class WatchTopSheetLayout extends DrawerLayout {
         if (sheet == null || !open) return;
         open = false;
         sheet.animate().cancel();
+        if (ReduceMotion.enabled(getContext())) {
+            sheet.setVisibility(View.GONE);
+            if (listener != null) listener.onSheetChanged(false);
+            return;
+        }
         int h = getHeight() > 0 ? getHeight() : getResources().getDisplayMetrics().heightPixels;
         final View s = sheet;
         s.animate().translationY(-h).alpha(0.6f).setDuration(CLOSE_MS)
