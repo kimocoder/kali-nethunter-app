@@ -36,7 +36,6 @@
             android:id="@+id/f_chrootmanager_base_path_tv"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center"
             android:paddingTop="@dimen/system_space_xs"
             android:singleLine="false"
             android:text="@string/data_local_nhsystem"

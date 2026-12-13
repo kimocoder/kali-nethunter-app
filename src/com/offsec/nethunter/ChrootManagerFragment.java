@@ -458,7 +458,10 @@ public class ChrootManagerFragment extends Fragment {
         chrootManagerExecutor = new ChrootManagerExecutor(ChrootManagerExecutor.CHECK_CHROOT);
         chrootManagerExecutor.setListener(new ChrootManagerExecutor.ChrootManagerExecutorListener() {
             @Override public void onExecutorPrepare() {
-                showProgress(-1);
+                // No top progress line here: CHECK_CHROOT never reports determinate
+                // progress, and its indeterminate accent bar under the status card
+                // read as a stray teal hairline on every screen entry. The run bar
+                // (spinner + "Checking…") already carries this busy state.
                 broadcastBackPressedIntent(false);
                 barBusy(R.string.nh_chroot_bar_checking);
             }
