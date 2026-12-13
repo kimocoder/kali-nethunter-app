@@ -167,8 +167,8 @@ public class VisualDefectsTest {
         assertPlaceholder(usb.fUsbarsenalTilIdproduct, R.string.nh_usb_hint_product_id);
         assertPlaceholder(tilOf(usb.fUsbarsenalEtManufacturer), R.string.nh_usb_hint_optional);
         MacchangerBinding mac = MacchangerBinding.inflate(android.view.LayoutInflater.from(context));
-        // octet fields float no label on purpose; the example is a placeholder
-        assertPlaceholder(tilOf(mac.fMacchangerMac1Et), R.string.TwoMACDigits);
+        // the merged custom-MAC field floats its label; the example is a placeholder
+        assertPlaceholder(tilOf(mac.macInput), R.string.nh_mac_hint);
     }
 
     private static TextInputLayout tilOf(View edit) {

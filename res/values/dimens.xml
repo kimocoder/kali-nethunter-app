@@ -4,7 +4,7 @@
     <dimen name="watch_content_top">42dp</dimen>
     <dimen name="watch_content_side">14dp</dimen>
     <dimen name="watch_content_bottom">10dp</dimen>
-    <!-- Spacing / radius law (SPEC/STYLE.md) -->
+    <!-- Spacing / radius law (docs/design-system.md) -->
     <dimen name="system_space_xs">4dp</dimen>
     <dimen name="system_space_sm">8dp</dimen>
     <dimen name="system_space_md">12dp</dimen>
@@ -130,6 +130,7 @@
     <!-- AGENT:s-mpc -->
     <!-- Metasploit payload creator: probe console height (phone; the watch caps itself) -->
     <dimen name="nh_mpc_console_height">120dp</dimen>
+    <dimen name="nh_mac_console_height">160dp</dimen>
     <!-- END AGENT:s-mpc -->
 
     <!-- AGENT:s-usbarsenal -->

@@ -90,18 +90,10 @@
 
     <string name="macchanger_description">Nota: Android 10 y posteriores ya aleatorizan las direcciones MAC. Para establecer tú mismo una dirección MAC personalizada, se requiere lo siguiente:\n1. Activa \'Usar MAC aleatorizada\' para cada SSID al que te conectes.\n2. El AP al que quieres conectarte debe haber recibido ya una conexión con la contraseña correcta.\nConectarse manualmente a un AP descarta la MAC cambiada.</string>
     <string name="interface_select">Elige una interfaz:</string>
-    <string name="macchanger_select">Selecciona el modo de macchanger:</string>
-    <string name="reset_mac">Restablecer la dirección MAC de wlan0</string>
     <string name="currentmac">MAC actual:</string>
-    <string name="TwoMACDigits">XX</string>
     <string name="macSeparator">:</string>
     <string name="changeMAC">Cambiar MAC</string>
     <string name="resetMAC">Restablecer MAC</string>
-    <string name="reloadMAC">Recargar MAC</string>
-    <string-array name="macchanger_opts">
-        <item>MAC aleatoria</item>
-        <item>MAC personalizada</item>
-    </string-array>
 
     <!-- USB Army(Not in use yet) -->
 
@@ -307,6 +299,21 @@
 
     <!-- MACCHANGER -->
     <string name="macchanger_generate">Generar</string>
+    <string name="nh_mac_custom_title">MAC personalizada</string>
+    <string name="nh_mac_reload">Recargar</string>
+    <string name="nh_mac_invalid">MAC no válida. Usa aa:bb:cc:dd:ee:ff.</string>
+    <string name="nh_mac_hostname_title">Nombre de host</string>
+    <string name="nh_mac_no_interface">Ninguna interfaz seleccionada</string>
+    <string name="nh_mac_changing">Cambiando la MAC de %1$s a %2$s…</string>
+    <string name="nh_mac_changed">La MAC de %1$s ahora es %2$s</string>
+    <string name="nh_mac_change_failed">No se pudo cambiar la MAC en %1$s. Prueba otra MAC.</string>
+    <string name="nh_mac_resetting">Restaurando la MAC original de %1$s: %2$s</string>
+    <string name="nh_mac_reset_done">MAC de %1$s restaurada a %2$s</string>
+    <string name="nh_mac_reset_failed">No se pudo restaurar la MAC en %1$s</string>
+    <string name="nh_mac_original_unknown">No hay MAC original guardada para %1$s; recarga la lista de interfaces primero</string>
+    <string name="nh_mac_hostname_set">Nombre de host establecido a %1$s</string>
+    <string name="nh_mac_hostname_invalid">Nombre de host no válido. Usa solo letras, dígitos, guiones y puntos.</string>
+    <string name="nh_mac_ifaces_failed">No se pudieron listar las interfaces de red</string>
     <string name="macchanger_clear">Limpiar</string>
     <string name="macchanger_set_hostname">Establecer nombre de host</string>
 
@@ -1061,7 +1068,6 @@
     <string name="nethunter_add">Agregar</string>
     <string name="nethunter_delete">Eliminar</string>
     <string name="nethunter_move">Mover</string>
-    <string name="nethunter_system_information">Información del sistema</string>
     <string name="new_app_build_detected">Nueva compilación de la app detectada:</string>
     <string name="copying_new_files">Copiando archivos nuevos…</string>
 
@@ -2536,7 +2542,7 @@
     <string name="nh_audio_buffer_default">Predeterminado</string>
     <string name="nh_audio_port_invalid">Introduce un número de puerto válido</string>
     <string name="nh_audio_server_empty">El servidor no puede estar vacío</string>
-    <string name="nh_audio_log_disconnected">Desconectado</string>
+    <string name="nh_audio_log_disconnected">Reproducción detenida</string>
     <string name="nh_audio_log_connecting">Conectando a %1$s:%2$d</string>
     <string name="nh_audio_log_stopping">Desconectando</string>
     <string name="nh_audio_log_error">Error de reproducción: %1$s</string>

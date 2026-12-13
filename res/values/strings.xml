@@ -121,19 +121,11 @@
     <string name="descriptiontext" />
 
     <string name="macchanger_description">Note: Android 10 and later already randomize MAC addresses. To set a custom MAC address yourself, the following is required:\n1. Enable \'Use randomized MAC\' for each SSID you connect to.\n2. The AP you want to connect to must already have been connected to with the correct password.\nManually connecting to an AP discards the changed MAC.</string>
-    <string name="interface_select">Pick an interface:</string>
-    <string name="macchanger_select">Select macchanger mode:</string>
-    <string name="reset_mac">Reset wlan0 MAC address</string>
+    <string name="interface_select">Pick an interface</string>
     <string name="currentmac">Current MAC:</string>
-    <string name="TwoMACDigits">XX</string>
     <string name="macSeparator">:</string>
     <string name="changeMAC">Change MAC</string>
     <string name="resetMAC">Reset MAC</string>
-    <string name="reloadMAC">Reload MAC</string>
-    <string-array name="macchanger_opts">
-        <item>Random MAC</item>
-        <item>Custom MAC</item>
-    </string-array>
 
     <!-- USB Army(Not in use yet) -->
 
@@ -374,6 +366,22 @@
 
     <!-- MACCHANGER -->
     <string name="macchanger_generate">Generate</string>
+    <string name="nh_mac_custom_title">Custom MAC</string>
+    <string name="nh_mac_hint" translatable="false">aa:bb:cc:dd:ee:ff</string>
+    <string name="nh_mac_reload">Reload</string>
+    <string name="nh_mac_invalid">Invalid MAC. Use aa:bb:cc:dd:ee:ff.</string>
+    <string name="nh_mac_hostname_title">Hostname</string>
+    <string name="nh_mac_no_interface">No interface selected</string>
+    <string name="nh_mac_changing">Changing MAC on %1$s to %2$s…</string>
+    <string name="nh_mac_changed">MAC of %1$s is now %2$s</string>
+    <string name="nh_mac_change_failed">Failed to change the MAC on %1$s. Try another MAC.</string>
+    <string name="nh_mac_resetting">Restoring the original MAC for %1$s: %2$s</string>
+    <string name="nh_mac_reset_done">MAC of %1$s restored to %2$s</string>
+    <string name="nh_mac_reset_failed">Failed to restore the MAC on %1$s</string>
+    <string name="nh_mac_original_unknown">No stored original MAC for %1$s; reload the interface list first</string>
+    <string name="nh_mac_hostname_set">Hostname set to %1$s</string>
+    <string name="nh_mac_hostname_invalid">Invalid hostname. Use only letters, digits, hyphens, and dots.</string>
+    <string name="nh_mac_ifaces_failed">Could not list network interfaces</string>
     <string name="macchanger_clear">Clear</string>
     <string name="macchanger_set_hostname">Set Hostname</string>
 
@@ -1127,7 +1135,6 @@
     <string name="nethunter_add">Add</string>
     <string name="nethunter_delete">Delete</string>
     <string name="nethunter_move">Move</string>
-    <string name="nethunter_system_information">System information</string>
     <string name="new_app_build_detected">New app build detected:</string>
     <string name="copying_new_files">Copying new files…</string>
 
@@ -2635,7 +2642,7 @@
     <string name="nh_audio_buffer_default">Default</string>
     <string name="nh_audio_port_invalid">Enter a valid port number</string>
     <string name="nh_audio_server_empty">Server cannot be empty</string>
-    <string name="nh_audio_log_disconnected">Disconnected</string>
+    <string name="nh_audio_log_disconnected">Playback stopped</string>
     <string name="nh_audio_log_connecting">Connecting to %1$s:%2$d</string>
     <string name="nh_audio_log_stopping">Disconnecting</string>
     <string name="nh_audio_log_error">Playback error: %1$s</string>
@@ -2682,7 +2689,7 @@
     <string name="nh_usb_hint_optional">Optional</string>
     <string name="nh_usb_hint_serial">10 uppercase characters</string>
     <string name="nh_usb_save_config">Save config</string>
-    <string name="nh_usb_set_function">Set USB function</string>
+    <string name="nh_usb_set_function">Set function</string>
     <string name="nh_usb_recheck">Recheck</string>
     <!-- Image mounter -->
     <string name="nh_usb_field_image">Image file</string>
@@ -2768,7 +2775,7 @@
     <string name="nh_set_anim_ctos">ctOS</string>
     <string name="nh_set_anim_glitch">Glitch</string>
     <string name="nh_set_convert">Convert frames</string>
-    <string name="nh_set_convert_desc">Resize frames before the build, for phones that run the animation more smoothly at a lower resolution</string>
+    <string name="nh_set_convert_desc">Resize frames before building so slower phones animate smoothly</string>
     <string name="nh_set_preview">Preview animation</string>
     <string name="nh_set_video_desc">Boot animation preview</string>
     <string name="nh_set_image_resolution">Image resolution</string>

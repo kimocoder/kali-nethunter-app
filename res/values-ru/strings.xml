@@ -119,18 +119,10 @@
 
     <string name="macchanger_description">Примечание: Android 10 и новее уже рандомизирует MAC-адреса. Чтобы задать собственный MAC-адрес, требуется следующее:\n1. Включите \'Использовать случайный MAC\' для каждого SSID, к которому вы подключаетесь.\n2. Точка доступа, к которой вы хотите подключиться, должна быть подключена ранее с правильным паролем.\nРучное подключение к точке доступа сбрасывает изменённый MAC.</string>
     <string name="interface_select">Выберите интерфейс:</string>
-    <string name="macchanger_select">Выберите режим macchanger:</string>
-    <string name="reset_mac">Сбросить MAC-адрес wlan0</string>
     <string name="currentmac">Текущий MAC:</string>
-    <string name="TwoMACDigits">XX</string>
     <string name="macSeparator">:</string>
     <string name="changeMAC">Изменить MAC</string>
     <string name="resetMAC">Сбросить MAC</string>
-    <string name="reloadMAC">Обновить MAC</string>
-    <string-array name="macchanger_opts">
-        <item>Случайный MAC</item>
-        <item>Свой MAC</item>
-    </string-array>
 
     <!-- USB Army(Not in use yet) -->
 
@@ -369,6 +361,21 @@
 
     <!-- MACCHANGER -->
     <string name="macchanger_generate">Сгенерировать</string>
+    <string name="nh_mac_custom_title">Пользовательский MAC</string>
+    <string name="nh_mac_reload">Обновить</string>
+    <string name="nh_mac_invalid">Недопустимый MAC. Формат: aa:bb:cc:dd:ee:ff.</string>
+    <string name="nh_mac_hostname_title">Имя хоста</string>
+    <string name="nh_mac_no_interface">Интерфейс не выбран</string>
+    <string name="nh_mac_changing">Изменение MAC на %1$s на %2$s…</string>
+    <string name="nh_mac_changed">MAC %1$s теперь %2$s</string>
+    <string name="nh_mac_change_failed">Не удалось изменить MAC на %1$s. Попробуйте другой MAC.</string>
+    <string name="nh_mac_resetting">Восстановление исходного MAC для %1$s: %2$s</string>
+    <string name="nh_mac_reset_done">MAC %1$s восстановлен: %2$s</string>
+    <string name="nh_mac_reset_failed">Не удалось восстановить MAC на %1$s</string>
+    <string name="nh_mac_original_unknown">Нет сохранённого исходного MAC для %1$s; сначала обновите список интерфейсов</string>
+    <string name="nh_mac_hostname_set">Имя хоста установлено: %1$s</string>
+    <string name="nh_mac_hostname_invalid">Недопустимое имя хоста. Используйте только буквы, цифры, дефисы и точки.</string>
+    <string name="nh_mac_ifaces_failed">Не удалось получить список сетевых интерфейсов</string>
     <string name="macchanger_clear">Очистить</string>
     <string name="macchanger_set_hostname">Задать имя хоста</string>
 
@@ -1125,7 +1132,6 @@
     <string name="nethunter_add">Добавить</string>
     <string name="nethunter_delete">Удалить</string>
     <string name="nethunter_move">Переместить</string>
-    <string name="nethunter_system_information">Информация о системе</string>
     <string name="new_app_build_detected">Обнаружена новая сборка приложения:</string>
     <string name="copying_new_files">Копирование новых файлов…</string>
 
@@ -2638,7 +2644,7 @@
     <string name="nh_audio_buffer_default">По умолчанию</string>
     <string name="nh_audio_port_invalid">Введите корректный номер порта</string>
     <string name="nh_audio_server_empty">Сервер не может быть пустым</string>
-    <string name="nh_audio_log_disconnected">Отключено</string>
+    <string name="nh_audio_log_disconnected">Воспроизведение остановлено</string>
     <string name="nh_audio_log_connecting">Подключение к %1$s:%2$d</string>
     <string name="nh_audio_log_stopping">Отключение</string>
     <string name="nh_audio_log_error">Ошибка воспроизведения: %1$s</string>
