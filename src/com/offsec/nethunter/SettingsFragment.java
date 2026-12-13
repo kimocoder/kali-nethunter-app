@@ -256,7 +256,10 @@ public class SettingsFragment extends Fragment {
             screenH = displaymetrics.heightPixels;
             screenW = displaymetrics.widthPixels;
         }
-        binding.fSettingsScreenSize.setText(getString(R.string.nh_set_screen_size, screenW, screenH));
+        // Same row idiom as the SELinux read above: the measured value rides
+        // the status chip (UNKNOWN dot, monospace word — kernel.xml Build.* rows).
+        binding.fSettingsScreenSize.setStatus(TechStatus.UNKNOWN,
+                getString(R.string.nh_set_screen_size, screenW, screenH));
     }
 
     ////

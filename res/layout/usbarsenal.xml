@@ -16,8 +16,7 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/system_screen_pad"
         android:layout_marginEnd="@dimen/system_screen_pad"
-        android:layout_marginTop="@dimen/system_space_md"
-        app:techAccent="true">
+        android:layout_marginTop="@dimen/system_space_md">
 
         <com.offsec.nethunter.components.TechStatusRow
             android:id="@+id/f_usbarsenal_status_gadget"
@@ -37,19 +36,22 @@
             android:layout_height="wrap_content"
             android:text="@string/nh_usb_status_action" />
 
+        <!-- One typeface per block: the state line is human prose (the function
+             tokens it lists also reach the console below, which carries
+             machine text). Same token gap under the rows as in the block. -->
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/f_usbarsenal_tv_current_usb_state"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/system_space_xs"
+            android:layout_marginTop="@dimen/system_space_sm"
             android:accessibilityLiveRegion="polite"
-            android:textAppearance="@style/Tech.Text.Mono" />
+            android:textAppearance="@style/Tech.Text.Body" />
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/f_usbarsenal_desc"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/system_space_xs"
+            android:layout_marginTop="@dimen/system_space_sm"
             android:text="@string/usbarsenal_description"
             android:textAppearance="@style/Tech.Text.Caption" />
     </com.offsec.nethunter.components.TechCardView>
@@ -623,13 +625,27 @@
             app:techTone="error" />
     </FrameLayout>
 
-    <com.offsec.nethunter.components.TechConsoleView
-        android:id="@+id/f_usbarsenal_console"
+    <!-- Console slot: TechConsoleView + its empty state (audio/macchanger
+         pairing), driven by the buffer being empty — a fresh screen says
+         something instead of rendering a void. -->
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="@dimen/nh_usb_console_height"
         android:layout_marginStart="@dimen/system_screen_pad"
         android:layout_marginEnd="@dimen/system_screen_pad"
-        android:layout_marginBottom="@dimen/system_space_sm" />
+        android:layout_marginBottom="@dimen/system_space_sm">
+
+        <com.offsec.nethunter.components.TechConsoleView
+            android:id="@+id/f_usbarsenal_console"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <com.offsec.nethunter.components.TechEmptyView
+            android:id="@+id/f_usbarsenal_console_empty"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:techTone="empty" />
+    </FrameLayout>
 
     <com.offsec.nethunter.components.TechRunBar
         android:id="@+id/f_usbarsenal_runbar"

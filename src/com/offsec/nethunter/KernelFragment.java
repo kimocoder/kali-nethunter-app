@@ -268,6 +268,7 @@ public class KernelFragment extends Fragment implements MenuProvider {
             repoAdapter.clear();
             repoAdapter.addAll(model.getRepoEntries());
             repoAdapter.notifyDataSetChanged();
+            binding.repoList.setEnabled(true);
         } else if (model.getRepoRun() != null) {
             showRepoLoading();
             observeRepoRun(model.getRepoRun());
@@ -335,6 +336,7 @@ public class KernelFragment extends Fragment implements MenuProvider {
                     repoAdapter.clear();
                     repoAdapter.addAll(entries);
                     repoAdapter.notifyDataSetChanged();
+                    binding.repoList.setEnabled(true);
                     setRunStatus(TechStatus.ON, getString(R.string.nh_kernel_status_loaded));
                     if (model.markRepoTerminal(state)) {
                         model.getConsole().append(getString(R.string.nh_kernel_repo_loaded));
@@ -353,9 +355,13 @@ public class KernelFragment extends Fragment implements MenuProvider {
 
     private void showRepoUnavailable() {
         if (binding == null || repoAdapter == null) return;
+        // An error sentence must not live inside a dropdown's data: the box
+        // stays empty with no selection (the label above names it, the run bar
+        // reads Unavailable and the console line carries the failure). The
+        // spinner goes unselectable until the next fetch fills it.
         repoAdapter.clear();
-        repoAdapter.add(getString(R.string.nh_kernel_repo_unavailable));
         repoAdapter.notifyDataSetChanged();
+        binding.repoList.setEnabled(false);
     }
 
     ////

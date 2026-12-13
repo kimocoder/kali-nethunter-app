@@ -28,7 +28,6 @@
         <com.offsec.nethunter.components.TechCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:techAccent="true"
             app:techTitle="@string/nh_nfc_title_status">
 
             <com.offsec.nethunter.components.TechStatusRow
