@@ -30,6 +30,7 @@ import com.offsec.nethunter.components.TechStatus;
 import com.offsec.nethunter.components.TechToggleRow;
 import com.offsec.nethunter.databinding.BtMainBinding;
 import com.offsec.nethunter.utils.NhPaths;
+import com.offsec.nethunter.utils.ReduceMotion;
 import com.offsec.nethunter.utils.ShellExecuter;
 
 import java.io.File;
@@ -630,11 +631,13 @@ public class BTMainFragment extends BTShared {
 
     private void toggleAirplaneMode() {
         if (binding == null || !airplaneBusy.compareAndSet(false, true)) return;
-        View button = binding.airplaneModeButton;
-        button.animate().scaleX(0.92f).scaleY(0.92f).setDuration(90)
-                .withEndAction(() -> button.animate()
-                        .scaleX(1f).scaleY(1f).setDuration(120).start())
-                .start();
+        if (!ReduceMotion.enabled(requireContext())) {
+            View button = binding.airplaneModeButton;
+            button.animate().scaleX(0.92f).scaleY(0.92f).setDuration(90)
+                    .withEndAction(() -> button.animate()
+                            .scaleX(1f).scaleY(1f).setDuration(120).start())
+                    .start();
+        }
 
         RootCommand.run(PROBE_SECONDS, null, "pidof bluebinder").observe(getViewLifecycleOwner(), state -> {
             if (state.isRunning()) return;
@@ -730,6 +733,8 @@ public class BTMainFragment extends BTShared {
 
     private void playAirplaneAnimation() {
         if (binding == null) return;
+        android.content.Context ctx = getContext();
+        if (ctx == null || ReduceMotion.enabled(ctx)) return;
         try {
             Drawable d = binding.airplaneModeButton.getDrawable();
             if (d instanceof Animatable) ((Animatable) d).start();
