@@ -123,6 +123,18 @@ public class USBArsenalFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         RootCommand.init(requireContext());
         binding.fUsbarsenalConsole.attachTo(consoleBuffer);
+        // Console slot pairing (audio/macchanger pattern): while the buffer is
+        // empty the TechEmptyView speaks instead of a void; the first command
+        // line takes the slot back.
+        binding.fUsbarsenalConsoleEmpty.setIcon(R.drawable.ic_usb);
+        binding.fUsbarsenalConsoleEmpty.setTitle(getString(R.string.nh_usb_console_empty_title));
+        binding.fUsbarsenalConsoleEmpty.setDetail(getString(R.string.nh_usb_console_empty_detail));
+        consoleBuffer.live().observe(getViewLifecycleOwner(), lines -> {
+            if (binding == null) return;
+            boolean linesEmpty = lines == null || lines.isEmpty();
+            binding.fUsbarsenalConsole.setVisibility(linesEmpty ? View.GONE : View.VISIBLE);
+            binding.fUsbarsenalConsoleEmpty.setVisibility(linesEmpty ? View.VISIBLE : View.GONE);
+        });
 
         setupPickers();
         setupActions();
@@ -956,6 +968,11 @@ public class USBArsenalFragment extends Fragment {
 
     private void console(String line) {
         consoleBuffer.append(line);
+    }
+
+    /** HidFragment.logToConsole seam: append a line to this screen's console buffer. */
+    void logToConsole(String line) {
+        console(line);
     }
 
     private String currentTarget() {

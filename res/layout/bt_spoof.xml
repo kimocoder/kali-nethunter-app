@@ -19,11 +19,11 @@
             android:orientation="vertical"
             android:padding="@dimen/system_screen_pad">
 
-            <!-- The one emphasized section: the card that reads real state -->
+            <!-- Real adapter state card: hairline like every status card
+                 (app:techAccent marks action sections, not read-outs) -->
             <com.offsec.nethunter.components.TechCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:techAccent="true"
                 app:techTitle="@string/nh_bttools_current_title">
 
                 <com.offsec.nethunter.components.TechStatusRow

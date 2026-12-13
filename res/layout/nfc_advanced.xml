@@ -24,7 +24,6 @@
             <com.offsec.nethunter.components.TechCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:techAccent="true"
                 app:techTitle="@string/nh_nfcb_adv_section_hw">
 
                 <com.offsec.nethunter.components.TechStatusRow

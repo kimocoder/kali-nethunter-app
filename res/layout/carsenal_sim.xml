@@ -35,7 +35,6 @@
             <com.offsec.nethunter.components.TechCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:techAccent="true"
                 app:techTitle="@string/nh_cansim_status_title">
 
                 <com.offsec.nethunter.components.TechStatusRow

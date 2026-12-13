@@ -39,7 +39,6 @@
                 android:id="@+id/status_card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:techAccent="true"
                 app:techTitle="@string/nh_wh_section_status">
 
                 <com.offsec.nethunter.components.TechStatusRow

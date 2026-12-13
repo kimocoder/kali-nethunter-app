@@ -2646,6 +2646,8 @@
     <string name="nh_usb_console_remove_init_done">Archivo init eliminado. Reinicia USB Arsenal para cambiar funciones desde la app.</string>
     <string name="nh_usb_console_remove_init_failed">Error al eliminar /init.nethunter.rc. Prueba a eliminarlo manualmente.</string>
     <string name="nh_usb_console_launched">usbtethering lanzado en la terminal de NetHunter.</string>
+    <string name="nh_usb_console_empty_title">Aún no hay salida</string>
+    <string name="nh_usb_console_empty_detail">Establecer funciones USB, montar imágenes y acciones de la base de datos se informan aquí.</string>
     <!-- Menu + dialogs -->
     <string name="nh_usb_menu_backup_restore">Copia de seguridad y restauración</string>
     <string name="nh_usb_menu_reset">Restablecer valores predeterminados</string>

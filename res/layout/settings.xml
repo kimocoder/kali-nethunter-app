@@ -28,7 +28,9 @@
             android:paddingEnd="@dimen/system_screen_pad">
 
             <!-- Status: SELinux mode is probed with getenforce; screen size is
-                 read from the window (it feeds the resolution defaults). -->
+                 read from the window (it feeds the resolution defaults). Both
+                 rows are the same TechStatusRow idiom: same indent, same 48dp
+                 rhythm; the measured value rides the status chip. -->
             <com.offsec.nethunter.components.TechCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -40,26 +42,11 @@
                     android:layout_height="wrap_content"
                     android:text="@string/nh_set_selinux_row" />
 
-                <LinearLayout
+                <com.offsec.nethunter.components.TechStatusRow
+                    android:id="@+id/f_settings_screen_size"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/system_space_xs"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <com.google.android.material.textview.MaterialTextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/nh_set_screen_size_label"
-                        android:textAppearance="@style/Tech.Text.Label" />
-
-                    <com.google.android.material.textview.MaterialTextView
-                        android:id="@+id/f_settings_screen_size"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textAppearance="@style/Tech.Text.Mono" />
-                </LinearLayout>
+                    android:text="@string/nh_set_screen_size_label" />
             </com.offsec.nethunter.components.TechCardView>
 
             <!-- Boot animation builder; make / install live on the run bar -->
