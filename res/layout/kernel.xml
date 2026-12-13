@@ -104,7 +104,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/custom_search"
-                    style="@style/Tech.Button.Primary"
+                    style="@style/Tech.Button.Outlined"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:minHeight="@dimen/system_touch_target"

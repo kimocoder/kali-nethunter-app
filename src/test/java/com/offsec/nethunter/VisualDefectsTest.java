@@ -1240,6 +1240,9 @@ public class VisualDefectsTest {
             {"res/layout/settings.xml", "f_settings_restore"},
             {"res/layout/wearhunter_main.xml", "adb_install_apk"},
             {"res/layout/wifi_session_activity.xml", "wifi_session_captures"},
+            {"res/layout/customcommands_recyclerview_main.xml",
+                    "f_customcommands_recyclerview_btn_run"},
+            {"res/layout/kernel.xml", "custom_search"},
         };
         for (String[] d : demotions) {
             String xml = new String(java.nio.file.Files.readAllBytes(

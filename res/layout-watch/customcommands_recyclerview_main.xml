@@ -33,7 +33,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/f_customcommands_recyclerview_btn_run"
-            style="@style/Tech.Button.Primary"
+            style="@style/Tech.Button.Tonal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/system_space_sm"
