@@ -9,7 +9,7 @@ system. The component gallery
 The law in three sentences:
 
 - **The accent marks interactive state and nothing else.** `system_accent`
-  (calm azure-indigo) appears on ONE primary action per view, on selections,
+  (NetHunter cyan #18FFFF night / #00838F day) appears on ONE primary action per view, on selections,
   and on focus. It never decorates chrome: not headers, not secondary
   outlines, not empty checkboxes, not icons inside neutral buttons. Status
   colors are not accents; accents are not status colors.
@@ -39,9 +39,9 @@ itself — you never hardcode a hex in a layout to "fix" a theme.
 | `md_theme_dark_onSurface` | #E6EAF0 | #1B1F24 | primary text |
 | `md_theme_dark_onSurfaceVariant` | #AEB8C4 | #47505A | tertiary text |
 | `system_tab_text` | #9FB0C0 | #47505A | secondary/label text, section labels |
-| `system_accent` | #7C9EFF | #3B5BDB | **the** accent — interactive only |
+| `system_accent` | #18FFFF | #00838F | **the** accent — interactive only |
 | `system_accent_foreground` | #0B0E14 | #FFFFFF | ink ON the accent fill (contrast law) |
-| `system_accent_tint` | #337C9EFF | #1F3B5BDB | checked-chip fill (`res/color/tech_chip_bg`), drawer active indicator |
+| `system_accent_tint` | #3318FFFF | #1F00838F | checked-chip fill (`res/color/tech_chip_bg`), drawer active indicator |
 | `system_status_on/off/running/error` | #53B96A / #6B7A85 / #FFB74D / #E57373 | same | status rows, nothing else |
 
 Dark is the default look; the canvas gradient is `bg_tech_gradient`
