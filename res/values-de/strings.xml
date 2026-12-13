@@ -3390,6 +3390,10 @@
     <string name="nh_kernel_repo_loading">Kernel-Liste wird geladen…</string>
     <string name="nh_kernel_repo_unavailable">Kernel-Liste nicht verfügbar</string>
     <string name="nh_kernel_repo_loaded">Kernel-Liste geladen</string>
+    <!-- Run-bar status words (the sentences above stay in the console/list) -->
+    <string name="nh_kernel_status_loading">Wird geladen…</string>
+    <string name="nh_kernel_status_unavailable">Nicht verfügbar</string>
+    <string name="nh_kernel_status_loaded">Geladen</string>
     <!-- Codename check -->
     <string name="nh_kernel_check_running">Prüfen…</string>
     <string name="nh_kernel_codename_required">Geben Sie zuerst einen Geräte-Codename ein.</string>
@@ -3413,8 +3417,10 @@
     <string name="nh_kernel_flash_path_required">Geben Sie zuerst eine Kernel-Zip ein oder wählen Sie sie aus.</string>
     <string name="nh_kernel_downloading_detail">%1$s wird heruntergeladen…</string>
     <string name="nh_kernel_downloaded">%1$s heruntergeladen</string>
+    <string name="nh_kernel_status_downloading">Herunterladen…</string>
+    <string name="nh_kernel_status_downloaded">Heruntergeladen</string>
     <string name="nh_kernel_flash_manual_hint">Tippen Sie auf Kernel flashen, um ihn zu installieren.</string>
-    <string name="nh_kernel_status_flash_terminal">Flashen im Terminal</string>
+    <string name="nh_kernel_status_flashing">Flashen…</string>
     <string name="nh_kernel_flash_sent">Kernel-Flash an das Terminal übergeben. Starten Sie neu, sobald er abgeschlossen ist.</string>
     <string name="nh_kernel_status_failed">Fehlgeschlagen</string>
     <string name="nh_kernel_status_cancelled">Abgebrochen</string>

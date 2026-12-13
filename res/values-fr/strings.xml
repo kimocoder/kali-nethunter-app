@@ -3386,6 +3386,10 @@
     <string name="nh_kernel_repo_loading">Chargement de la liste des kernels…</string>
     <string name="nh_kernel_repo_unavailable">Liste des kernels indisponible</string>
     <string name="nh_kernel_repo_loaded">Liste des kernels chargée</string>
+    <!-- Run-bar status words (the sentences above stay in the console/list) -->
+    <string name="nh_kernel_status_loading">Chargement…</string>
+    <string name="nh_kernel_status_unavailable">Indisponible</string>
+    <string name="nh_kernel_status_loaded">Chargée</string>
     <!-- Codename check -->
     <string name="nh_kernel_check_running">Vérification…</string>
     <string name="nh_kernel_codename_required">Saisissez d\'abord un nom de code d\'appareil.</string>
@@ -3409,8 +3413,10 @@
     <string name="nh_kernel_flash_path_required">Saisissez ou parcourez jusqu\'à un zip de kernel d\'abord.</string>
     <string name="nh_kernel_downloading_detail">Téléchargement de %1$s…</string>
     <string name="nh_kernel_downloaded">%1$s téléchargé</string>
+    <string name="nh_kernel_status_downloading">Téléchargement…</string>
+    <string name="nh_kernel_status_downloaded">Téléchargé</string>
     <string name="nh_kernel_flash_manual_hint">Touchez Flasher le kernel pour l\'installer.</string>
-    <string name="nh_kernel_status_flash_terminal">Flash dans le terminal</string>
+    <string name="nh_kernel_status_flashing">Flash…</string>
     <string name="nh_kernel_flash_sent">Flash du kernel confié au terminal. Redémarrez une fois terminé.</string>
     <string name="nh_kernel_status_failed">Échec</string>
     <string name="nh_kernel_status_cancelled">Annulé</string>

@@ -3419,6 +3419,10 @@
     <string name="nh_kernel_repo_loading">Loading kernel list…</string>
     <string name="nh_kernel_repo_unavailable">Kernel list unavailable</string>
     <string name="nh_kernel_repo_loaded">Kernel list loaded</string>
+    <!-- Run-bar status words (the sentences above stay in the console/list) -->
+    <string name="nh_kernel_status_loading">Loading…</string>
+    <string name="nh_kernel_status_unavailable">Unavailable</string>
+    <string name="nh_kernel_status_loaded">Loaded</string>
     <!-- Codename check -->
     <string name="nh_kernel_check_running">Checking…</string>
     <string name="nh_kernel_codename_required">Enter a device codename first.</string>
@@ -3442,8 +3446,10 @@
     <string name="nh_kernel_flash_path_required">Enter or browse to a kernel zip first.</string>
     <string name="nh_kernel_downloading_detail">Downloading %1$s…</string>
     <string name="nh_kernel_downloaded">Downloaded %1$s</string>
+    <string name="nh_kernel_status_downloading">Downloading…</string>
+    <string name="nh_kernel_status_downloaded">Downloaded</string>
     <string name="nh_kernel_flash_manual_hint">Tap Flash kernel to install it.</string>
-    <string name="nh_kernel_status_flash_terminal">Flashing in terminal</string>
+    <string name="nh_kernel_status_flashing">Flashing…</string>
     <string name="nh_kernel_flash_sent">Kernel flash handed to the terminal. Reboot once it completes.</string>
     <string name="nh_kernel_status_failed">Failed</string>
     <string name="nh_kernel_status_cancelled">Cancelled</string>

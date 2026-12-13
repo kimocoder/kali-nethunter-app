@@ -296,7 +296,7 @@ public class KernelFragment extends Fragment implements MenuProvider {
     private void fetchRepoCodenames() {
         if (binding == null || model == null) return;
         showRepoLoading();
-        setRunStatus(TechStatus.RUNNING, getString(R.string.nh_kernel_repo_loading));
+        setRunStatus(TechStatus.RUNNING, getString(R.string.nh_kernel_status_loading));
         String cmd = "echo " + getString(R.string.nh_kernel_repo_none)
                 + ";curl -s " + REPO_URL
                 + " | sed -n '/<tr class/{n;p;n;p;}' | sed 's/<[^>]*>//g' | sed 'n;/,/!s/^/- /'"
@@ -326,17 +326,23 @@ public class KernelFragment extends Fragment implements MenuProvider {
                 if (entries.size() <= 1) {
                     // Nothing but "None" came back: the list is not usable
                     showRepoUnavailable();
-                    setRunStatus(TechStatus.ERROR, getString(R.string.nh_kernel_repo_unavailable));
+                    setRunStatus(TechStatus.ERROR, getString(R.string.nh_kernel_status_unavailable));
+                    if (model.markRepoTerminal(state)) {
+                        model.getConsole().append(getString(R.string.nh_kernel_repo_unavailable));
+                    }
                 } else {
                     model.markRepoLoaded(entries);
                     repoAdapter.clear();
                     repoAdapter.addAll(entries);
                     repoAdapter.notifyDataSetChanged();
-                    setRunStatus(TechStatus.ON, getString(R.string.nh_kernel_repo_loaded));
+                    setRunStatus(TechStatus.ON, getString(R.string.nh_kernel_status_loaded));
+                    if (model.markRepoTerminal(state)) {
+                        model.getConsole().append(getString(R.string.nh_kernel_repo_loaded));
+                    }
                 }
             } else {
                 showRepoUnavailable();
-                setRunStatus(TechStatus.ERROR, getString(R.string.nh_kernel_repo_unavailable));
+                setRunStatus(TechStatus.ERROR, getString(R.string.nh_kernel_status_unavailable));
                 if (model.markRepoTerminal(state) && result != null) {
                     model.getConsole().append(result.describeFailure());
                 }
@@ -465,7 +471,7 @@ public class KernelFragment extends Fragment implements MenuProvider {
         String cmd = "cd " + OwnedProcess.quote(sdcard) + " && curl -s "
                 + OwnedProcess.quote(KERNEL_URL + kernelName) + " -o " + OwnedProcess.quote(kernelName);
         model.getConsole().append(getString(R.string.nh_kernel_downloading_detail, kernelName));
-        setRunStatus(TechStatus.RUNNING, getString(R.string.nh_kernel_downloading_detail, kernelName));
+        setRunStatus(TechStatus.RUNNING, getString(R.string.nh_kernel_status_downloading));
         observeKernelRun(model.startCommand(KernelViewModel.RunKind.DOWNLOAD, cmd));
     }
 
@@ -474,7 +480,7 @@ public class KernelFragment extends Fragment implements MenuProvider {
         String target = model.getDownloadTarget();
         if (result != null && result.isSuccess() && target != null) {
             binding.kernelpath.setText(target);
-            setRunStatus(TechStatus.ON, getString(R.string.nh_kernel_downloaded, target));
+            setRunStatus(TechStatus.ON, getString(R.string.nh_kernel_status_downloaded));
             if (model.markTerminal(currentTerminalState())) {
                 model.getConsole().append(getString(R.string.nh_kernel_downloaded, target));
                 model.getConsole().append(getString(R.string.nh_kernel_flash_manual_hint));
@@ -605,7 +611,7 @@ public class KernelFragment extends Fragment implements MenuProvider {
                 + "echo -e '\\e[32m" + getString(R.string.nh_kernel_term_done) + "\\e[0m';"
                 + "sleep 2 && exit";
         model.getConsole().append(getString(R.string.nh_kernel_flash_sent));
-        setRunStatus(TechStatus.RUNNING, getString(R.string.nh_kernel_status_flash_terminal));
+        setRunStatus(TechStatus.RUNNING, getString(R.string.nh_kernel_status_flashing));
         runInTerminal(cmd);
     }
 
