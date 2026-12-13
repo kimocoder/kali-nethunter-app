@@ -14,7 +14,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -25,8 +24,8 @@ import androidx.core.widget.TextViewCompat;
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.offsec.nethunter.databinding.WifiCaptureDetailsBinding;
 import com.offsec.nethunter.utils.NhPaths;
 import com.offsec.nethunter.wifi.WifiStore;
 import com.offsec.nethunter.wifi.WifiViewModel;
@@ -39,6 +38,8 @@ public class WifiCaptureDialog extends DialogFragment {
     private WifiViewModel model;
     private WifiStore.Capture capture;
     private boolean detailsExpanded;
+    @Nullable
+    private WifiCaptureDetailsBinding binding;
 
     public static WifiCaptureDialog newInstance(WifiStore.Capture capture) {
         Bundle args = new Bundle();
@@ -61,35 +62,37 @@ public class WifiCaptureDialog extends DialogFragment {
     }
 
     @Nullable @Override public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle state) {
-        return inflater.inflate(R.layout.wifi_capture_details, container, false);
+        binding = WifiCaptureDetailsBinding.inflate(inflater, container, false);
+        return binding.getRoot();
     }
 
     @Override public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
+        WifiCaptureDetailsBinding b = binding;
         model = new ViewModelProvider(requireParentFragment()).get(WifiViewModel.class);
         detailsExpanded = state != null && state.getBoolean("details_expanded");
         Bundle args = requireArguments();
-        render(view, args.getString("name", ""), args.getLong("size"), args.getLong("created"),
+        render(b, args.getString("name", ""), args.getLong("size"), args.getLong("created"),
                 args.getString("validation", "UNVERIFIED"), args.getString("details", ""));
-        view.findViewById(R.id.wifi_capture_close).setOnClickListener(v -> dismiss());
-        view.findViewById(R.id.wifi_capture_details_toggle).setOnClickListener(v -> {
+        b.wifiCaptureClose.setOnClickListener(v -> dismiss());
+        b.wifiCaptureDetailsToggle.setOnClickListener(v -> {
             detailsExpanded = !detailsExpanded;
-            updateDetails(view);
+            updateDetails(b);
         });
-        view.findViewById(R.id.wifi_capture_validate).setOnClickListener(v -> { if (capture != null) model.validate(capture); });
-        view.findViewById(R.id.wifi_capture_share).setOnClickListener(v -> share());
-        view.findViewById(R.id.wifi_capture_rename).setOnClickListener(v -> {
+        b.wifiCaptureValidate.setOnClickListener(v -> { if (capture != null) model.validate(capture); });
+        b.wifiCaptureShare.setOnClickListener(v -> share());
+        b.wifiCaptureRename.setOnClickListener(v -> {
             if (capture == null) return;
             WifiFragment.prompt(this, getString(R.string.wifi_rename), "", getString(R.string.wifi_name),
                     capture.name, false, value -> model.rename(capture, value));
         });
-        view.findViewById(R.id.wifi_capture_delete).setOnClickListener(v -> {
+        b.wifiCaptureDelete.setOnClickListener(v -> {
             if (capture == null) return;
             WifiFragment.show(this, new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.wifi_delete)
                     .setMessage(getString(R.string.wifi_delete_question, capture.name))
                     .setPositiveButton(R.string.wifi_delete, (dialog, which) -> model.delete(capture))
                     .setNegativeButton(R.string.wifi_cancel, null).create());
         });
-        view.findViewById(R.id.wifi_capture_submit).setOnClickListener(v -> {
+        b.wifiCaptureSubmit.setOnClickListener(v -> {
             if (capture == null) return;
             WifiFragment.prompt(this, getString(R.string.wifi_submit),
                     getString(R.string.wifi_submit_description, capture.name, Formatter.formatShortFileSize(requireContext(), capture.size))
@@ -105,45 +108,54 @@ public class WifiCaptureDialog extends DialogFragment {
                 if (item.id.equals(args.getString("id"))) { capture = item; break; }
             }
             if (capture == null) { dismiss(); return; }
-            render(view, capture.name, capture.size, capture.created, capture.validation, capture.details);
-            updateActions(view);
+            render(b, capture.name, capture.size, capture.created, capture.validation, capture.details);
+            updateActions(b);
         });
-        model.working.observe(getViewLifecycleOwner(), ignored -> updateActions(view));
-        updateActions(view);
-        updateDetails(view);
+        model.working.observe(getViewLifecycleOwner(), ignored -> updateActions(b));
+        updateActions(b);
+        updateDetails(b);
     }
 
-    private void render(View view, String name, long size, long created, String validation, String details) {
-        text(view, R.id.wifi_capture_name, name);
-        text(view, R.id.wifi_capture_size, Formatter.formatShortFileSize(requireContext(), size));
-        text(view, R.id.wifi_capture_date, WifiFragment.date(created));
-        TextView status = view.findViewById(R.id.wifi_capture_state);
-        status.setText(WifiFragment.captureState(requireContext(), validation));
+    @Override public void onDestroyView() {
+        binding = null;
+        super.onDestroyView();
+    }
+
+    private void render(WifiCaptureDetailsBinding b, String name, long size, long created, String validation, String details) {
+        b.wifiCaptureName.setText(name);
+        b.wifiCaptureSize.setText(Formatter.formatShortFileSize(requireContext(), size));
+        b.wifiCaptureDate.setText(WifiFragment.date(created));
+        b.wifiCaptureState.setText(WifiFragment.captureState(requireContext(), validation));
         boolean verified = validation.equals("HANDSHAKE") || validation.equals("PMKID") || validation.equals("HANDSHAKE_AND_PMKID");
-        TextViewCompat.setCompoundDrawablesRelativeWithIntrinsicBounds(status,
+        TextViewCompat.setCompoundDrawablesRelativeWithIntrinsicBounds(b.wifiCaptureState,
                 verified ? R.drawable.ic_wifi_selected : R.drawable.ic_wifi_capture, 0, 0, 0);
-        TextViewCompat.setCompoundDrawableTintList(status, ContextCompat.getColorStateList(requireContext(),
+        TextViewCompat.setCompoundDrawableTintList(b.wifiCaptureState, ContextCompat.getColorStateList(requireContext(),
                 verified ? R.color.system_accent : R.color.system_tab_text));
-        ((TextView) view.findViewById(R.id.wifi_capture_state_help)).setText(verified ? R.string.wifi_capture_verified_help
+        b.wifiCaptureStateHelp.setText(verified ? R.string.wifi_capture_verified_help
                 : validation.equals("EMPTY") ? R.string.wifi_capture_empty_help : R.string.wifi_capture_unverified_help);
-        text(view, R.id.wifi_capture_verification, details.isEmpty() ? getString(R.string.wifi_capture_no_details) : details);
+        b.wifiCaptureVerification.setText(details.isEmpty() ? getString(R.string.wifi_capture_no_details) : details);
     }
 
-    private void updateActions(View view) {
+    private void updateActions(WifiCaptureDetailsBinding b) {
         boolean working = Boolean.TRUE.equals(model.working.getValue());
-        int[] actions = {R.id.wifi_capture_submit, R.id.wifi_capture_validate, R.id.wifi_capture_share,
-                R.id.wifi_capture_rename, R.id.wifi_capture_delete};
-        for (int id : actions) {
-            view.findViewById(id).setEnabled(capture != null && !working);
-            view.findViewById(id).setAlpha(capture != null && !working ? 1f : 0.45f);
-        }
-        view.findViewById(R.id.wifi_capture_action_busy).setVisibility(working ? View.VISIBLE : View.GONE);
+        boolean enabled = capture != null && !working;
+        float alpha = enabled ? 1f : 0.45f;
+        b.wifiCaptureSubmit.setEnabled(enabled);
+        b.wifiCaptureSubmit.setAlpha(alpha);
+        b.wifiCaptureValidate.setEnabled(enabled);
+        b.wifiCaptureValidate.setAlpha(alpha);
+        b.wifiCaptureShare.setEnabled(enabled);
+        b.wifiCaptureShare.setAlpha(alpha);
+        b.wifiCaptureRename.setEnabled(enabled);
+        b.wifiCaptureRename.setAlpha(alpha);
+        b.wifiCaptureDelete.setEnabled(enabled);
+        b.wifiCaptureDelete.setAlpha(alpha);
+        b.wifiCaptureActionBusy.setVisibility(working ? View.VISIBLE : View.GONE);
     }
 
-    private void updateDetails(View view) {
-        view.findViewById(R.id.wifi_capture_verification).setVisibility(detailsExpanded ? View.VISIBLE : View.GONE);
-        ((MaterialButton) view.findViewById(R.id.wifi_capture_details_toggle))
-                .setIconResource(detailsExpanded ? R.drawable.ic_expand_less : R.drawable.ic_expand_more);
+    private void updateDetails(WifiCaptureDetailsBinding b) {
+        b.wifiCaptureVerification.setVisibility(detailsExpanded ? View.VISIBLE : View.GONE);
+        b.wifiCaptureDetailsToggle.setIconResource(detailsExpanded ? R.drawable.ic_expand_less : R.drawable.ic_expand_more);
     }
 
     private void share() {
@@ -181,5 +193,4 @@ public class WifiCaptureDialog extends DialogFragment {
     }
 
     private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
-    private static void text(View view, int id, String value) { ((TextView) view.findViewById(id)).setText(value); }
 }

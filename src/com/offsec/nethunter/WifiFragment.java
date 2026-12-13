@@ -15,11 +15,8 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
-import android.widget.EditText;
 import android.widget.LinearLayout;
-import android.widget.ProgressBar;
 import android.widget.ScrollView;
-import android.widget.Spinner;
 import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -38,12 +35,19 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
-import androidx.viewpager2.widget.ViewPager2;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.tabs.TabLayoutMediator;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
+import com.offsec.nethunter.databinding.WifiBinding;
+import com.offsec.nethunter.databinding.WifiCapturesBinding;
+import com.offsec.nethunter.databinding.WifiCapturesHeaderBinding;
+import com.offsec.nethunter.databinding.WifiListItemBinding;
+import com.offsec.nethunter.databinding.WifiNetworksBinding;
+import com.offsec.nethunter.databinding.WifiNetworksHeaderBinding;
+import com.offsec.nethunter.databinding.WifiUploadsBinding;
+import com.offsec.nethunter.databinding.WifiUploadsHeaderBinding;
 import com.offsec.nethunter.service.WifiSessionService;
 import com.offsec.nethunter.utils.NhPaths;
 import com.offsec.nethunter.wifi.OnlineHashCrackClient;
@@ -65,7 +69,8 @@ import java.util.function.Consumer;
 public class WifiFragment extends Fragment {
     private WifiViewModel model;
     private TabLayoutMediator mediator;
-    private ViewPager2 pager;
+    @Nullable
+    private WifiBinding binding;
 
     public static WifiFragment newInstance(int sectionNumber) {
         WifiFragment fragment = new WifiFragment();
@@ -81,12 +86,13 @@ public class WifiFragment extends Fragment {
     }
 
     @Nullable @Override public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle state) {
-        return inflater.inflate(R.layout.wifi, container, false);
+        binding = WifiBinding.inflate(inflater, container, false);
+        return binding.getRoot();
     }
 
     @Override public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
-        pager = view.findViewById(R.id.wifi_pager);
-        pager.setAdapter(new FragmentStateAdapter(this) {
+        WifiBinding b = binding;
+        b.wifiPager.setAdapter(new FragmentStateAdapter(this) {
             @NonNull @Override public Fragment createFragment(int position) {
                 if (position == 1) return new CapturesTab();
                 if (position == 2) return new UploadsTab();
@@ -96,10 +102,10 @@ public class WifiFragment extends Fragment {
             @Override public int getItemCount() { return 4; }
         });
         int[] titles = {R.string.wifi_networks, R.string.wifi_captures, R.string.wifi_uploads, R.string.wifi_logs};
-        mediator = new TabLayoutMediator(view.findViewById(R.id.wifi_tabs), pager,
+        mediator = new TabLayoutMediator(b.wifiTabs, b.wifiPager,
                 (tab, position) -> tab.setText(titles[position]));
         mediator.attach();
-        view.findViewById(R.id.wifi_open_session).setOnClickListener(v -> {
+        b.wifiOpenSession.setOnClickListener(v -> {
             WifiSessionState.Snapshot session = WifiSessionState.current();
             Intent intent = WifiSessionActivity.intent(requireContext());
             WifiSessionState.markCompletedSessionViewed(session.generation);
@@ -107,11 +113,11 @@ public class WifiFragment extends Fragment {
         });
         WifiSessionState.live().observe(getViewLifecycleOwner(), session -> {
             boolean targetSession = session.request != null && session.request.hasSessionScreen();
-            view.findViewById(R.id.wifi_open_session).setVisibility(targetSession
+            b.wifiOpenSession.setVisibility(targetSession
                     && (session.active || !session.completedSessionViewed) ? View.VISIBLE : View.GONE);
             String target = !targetSession ? "" : session.request.ssid.isEmpty() ? session.request.bssid : session.request.ssid;
             String status = session.status.isEmpty() ? getString(R.string.wifi_stage_preparing) : session.status;
-            ((TextView) view.findViewById(R.id.wifi_active_session_status)).setText(getString(R.string.wifi_session_summary, target, status));
+            b.wifiActiveSessionStatus.setText(getString(R.string.wifi_session_summary, target, status));
         });
         model.changes().observe(getViewLifecycleOwner(), ignored -> model.refresh());
         model.messages.observe(getViewLifecycleOwner(), event -> {
@@ -147,24 +153,25 @@ public class WifiFragment extends Fragment {
 
     public void showRequestedTab() {
         Intent intent = requireActivity().getIntent();
-        if (pager != null && intent.hasExtra("wifi_tab")) {
-            pager.setCurrentItem(Math.max(0, Math.min(3, intent.getIntExtra("wifi_tab", 0))), false);
+        if (binding != null && intent.hasExtra("wifi_tab")) {
+            binding.wifiPager.setCurrentItem(Math.max(0, Math.min(3, intent.getIntExtra("wifi_tab", 0))), false);
             intent.removeExtra("wifi_tab");
         }
     }
 
     @Override public void onDestroyView() {
         if (mediator != null) mediator.detach();
-        if (pager != null) pager.setAdapter(null);
+        if (binding != null) binding.wifiPager.setAdapter(null);
         mediator = null;
-        pager = null;
+        binding = null;
         super.onDestroyView();
     }
 
     public static class NetworksTab extends Fragment {
         private WifiViewModel model;
         private Rows adapter;
-        private Spinner interfaces;
+        private WifiNetworksBinding binding;
+        private WifiNetworksHeaderBinding controls;
         private List<WirelessInterface> radios = Collections.emptyList();
         private List<WifiNetwork> lastNetworks;
 
@@ -174,33 +181,34 @@ public class WifiFragment extends Fragment {
         }
 
         @Nullable @Override public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle state) {
-            return inflater.inflate(R.layout.wifi_networks, container, false);
+            binding = WifiNetworksBinding.inflate(inflater, container, false);
+            return binding.getRoot();
         }
 
         @Override public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
-            View controls = header(this, (RecyclerView) view, R.layout.wifi_networks_header);
-            interfaces = controls.findViewById(R.id.wifi_adapter);
-            adapter = list((RecyclerView) view, controls);
+            prepare(binding.getRoot());
+            controls = WifiNetworksHeaderBinding.inflate(getLayoutInflater(), binding.getRoot(), false);
+            adapter = list(binding.getRoot(), controls.getRoot());
             model.interfaces.observe(getViewLifecycleOwner(), found -> {
                 radios = found;
                 List<String> labels = new ArrayList<>();
                 for (WirelessInterface radio : found) labels.add(radio.toString());
                 if (labels.isEmpty()) labels.add(getString(R.string.wifi_no_adapters));
-                interfaces.setAdapter(spinner(requireContext(), labels));
+                controls.wifiAdapter.setAdapter(spinner(requireContext(), labels));
                 for (int i = 0; i < found.size(); i++) {
-                    if (found.get(i).name.equals(model.selectedInterface())) interfaces.setSelection(i);
+                    if (found.get(i).name.equals(model.selectedInterface())) controls.wifiAdapter.setSelection(i);
                 }
                 updateControls(controls);
             });
-            interfaces.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            controls.wifiAdapter.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
                 @Override public void onItemSelected(AdapterView<?> parent, View selected, int position, long id) {
                     if (position < radios.size()) model.selectedInterface(radios.get(position).name);
                 }
                 @Override public void onNothingSelected(AdapterView<?> parent) { }
             });
-            controls.findViewById(R.id.wifi_refresh_adapters).setOnClickListener(v -> model.discover());
-            controls.findViewById(R.id.wifi_stop).setOnClickListener(v -> WifiSessionService.stop(requireContext()));
-            controls.findViewById(R.id.wifi_scan).setOnClickListener(v -> {
+            controls.wifiRefreshAdapters.setOnClickListener(v -> model.discover());
+            controls.wifiStop.setOnClickListener(v -> WifiSessionService.stop(requireContext()));
+            controls.wifiScan.setOnClickListener(v -> {
                 String iface = selected();
                 if (iface == null || busy(requireContext())) return;
                 model.start(new WifiSessionRequest(WifiSessionRequest.Mode.SCAN, iface, "", "", "", 0,
@@ -219,31 +227,31 @@ public class WifiFragment extends Fragment {
                                 -1, () -> selectNetwork(network)));
                     }
                     adapter.submitList(rows);
-                    controls.findViewById(R.id.wifi_network_empty).setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);
+                    controls.wifiNetworkEmpty.setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);
                 }
                 updateControls(controls);
             });
             model.working.observe(getViewLifecycleOwner(), ignored -> updateControls(controls));
         }
 
-        private void updateControls(View view) {
+        private void updateControls(WifiNetworksHeaderBinding view) {
             boolean working = Boolean.TRUE.equals(model.working.getValue());
             WifiSessionState.Snapshot session = WifiSessionState.current();
             boolean active = session.active;
-            view.findViewById(R.id.wifi_scan).setEnabled(!active && !working && !radios.isEmpty());
-            view.findViewById(R.id.wifi_stop).setEnabled(active && session.cancellable && !session.stopRequested);
-            view.findViewById(R.id.wifi_scan).setAlpha(view.findViewById(R.id.wifi_scan).isEnabled() ? 1f : 0.45f);
-            view.findViewById(R.id.wifi_stop).setAlpha(view.findViewById(R.id.wifi_stop).isEnabled() ? 1f : 0.45f);
-            ((TextView) view.findViewById(R.id.wifi_session_status)).setText(session.status.isEmpty()
+            view.wifiScan.setEnabled(!active && !working && !radios.isEmpty());
+            view.wifiStop.setEnabled(active && session.cancellable && !session.stopRequested);
+            view.wifiScan.setAlpha(view.wifiScan.isEnabled() ? 1f : 0.45f);
+            view.wifiStop.setAlpha(view.wifiStop.isEnabled() ? 1f : 0.45f);
+            view.wifiSessionStatus.setText(session.status.isEmpty()
                     ? getString(active ? R.string.wifi_stage_preparing : R.string.wifi_idle)
                     : getString(R.string.wifi_session_status, session.iface, session.elapsed, session.status));
-            view.findViewById(R.id.wifi_refresh_adapters).setEnabled(!active && !working);
-            interfaces.setEnabled(!active && !working && !radios.isEmpty());
-            view.findViewById(R.id.wifi_network_busy).setVisibility(active || working ? View.VISIBLE : View.GONE);
+            view.wifiRefreshAdapters.setEnabled(!active && !working);
+            view.wifiAdapter.setEnabled(!active && !working && !radios.isEmpty());
+            view.wifiNetworkBusy.setVisibility(active || working ? View.VISIBLE : View.GONE);
         }
 
         private String selected() {
-            int position = interfaces.getSelectedItemPosition();
+            int position = controls == null ? -1 : controls.wifiAdapter.getSelectedItemPosition();
             if (position < 0 || position >= radios.size()) {
                 NhPaths.showMessage(requireContext(), getString(R.string.wifi_choose_adapter));
                 return null;
@@ -260,8 +268,8 @@ public class WifiFragment extends Fragment {
         }
 
         @Override public void onDestroyView() {
-            if (getView() != null) ((RecyclerView) getView().findViewById(R.id.wifi_network_list)).setAdapter(null);
-            interfaces = null; adapter = null; lastNetworks = null;
+            if (binding != null) binding.getRoot().setAdapter(null);
+            binding = null; controls = null; adapter = null; lastNetworks = null;
             super.onDestroyView();
         }
     }
@@ -269,6 +277,8 @@ public class WifiFragment extends Fragment {
     public static class CapturesTab extends Fragment {
         private WifiViewModel model;
         private ActivityResultLauncher<String[]> importer;
+        @Nullable
+        private WifiCapturesBinding binding;
 
         @Override public void onCreate(@Nullable Bundle state) {
             super.onCreate(state);
@@ -277,16 +287,18 @@ public class WifiFragment extends Fragment {
         }
 
         @Nullable @Override public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle state) {
-            return inflater.inflate(R.layout.wifi_captures, container, false);
+            binding = WifiCapturesBinding.inflate(inflater, container, false);
+            return binding.getRoot();
         }
 
         @Override public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
-            View controls = header(this, (RecyclerView) view, R.layout.wifi_captures_header);
-            Rows rows = list((RecyclerView) view, controls);
-            controls.findViewById(R.id.wifi_import).setOnClickListener(v -> importer.launch(new String[]{"*/*"}));
+            prepare(binding.getRoot());
+            WifiCapturesHeaderBinding controls = WifiCapturesHeaderBinding.inflate(getLayoutInflater(), binding.getRoot(), false);
+            Rows rows = list(binding.getRoot(), controls.getRoot());
+            controls.wifiImport.setOnClickListener(v -> importer.launch(new String[]{"*/*"}));
             model.working.observe(getViewLifecycleOwner(), working -> {
-                controls.findViewById(R.id.wifi_import).setEnabled(!working);
-                controls.findViewById(R.id.wifi_capture_busy).setVisibility(working ? View.VISIBLE : View.GONE);
+                controls.wifiImport.setEnabled(!working);
+                controls.wifiCaptureBusy.setVisibility(working ? View.VISIBLE : View.GONE);
             });
             model.captures.observe(getViewLifecycleOwner(), captures -> {
                 List<Row> items = new ArrayList<>();
@@ -297,7 +309,7 @@ public class WifiFragment extends Fragment {
                     items.add(new Row(capture.id, capture.name, detail, -1, () -> actions(capture)));
                 }
                 rows.submitList(items);
-                controls.findViewById(R.id.wifi_capture_empty).setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
+                controls.wifiCaptureEmpty.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
             });
         }
 
@@ -307,13 +319,15 @@ public class WifiFragment extends Fragment {
         }
 
         @Override public void onDestroyView() {
-            if (getView() != null) ((RecyclerView) getView().findViewById(R.id.wifi_capture_list)).setAdapter(null);
+            if (binding != null) binding.getRoot().setAdapter(null);
             super.onDestroyView();
         }
     }
 
     public static class UploadsTab extends Fragment {
         private WifiViewModel model;
+        @Nullable
+        private WifiUploadsBinding binding;
 
         @Override public void onCreate(@Nullable Bundle state) {
             super.onCreate(state);
@@ -321,21 +335,22 @@ public class WifiFragment extends Fragment {
         }
 
         @Nullable @Override public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle state) {
-            return inflater.inflate(R.layout.wifi_uploads, container, false);
+            binding = WifiUploadsBinding.inflate(inflater, container, false);
+            return binding.getRoot();
         }
 
         @Override public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
-            View controls = header(this, (RecyclerView) view, R.layout.wifi_uploads_header);
-            EditText email = controls.findViewById(R.id.wifi_account_email);
-            email.setText(model.email());
-            controls.findViewById(R.id.wifi_save_email).setOnClickListener(v -> {
-                String value = email.getText().toString().trim();
-                if (!Patterns.EMAIL_ADDRESS.matcher(value).matches()) { email.setError(getString(R.string.wifi_email_invalid)); return; }
+            prepare(binding.getRoot());
+            WifiUploadsHeaderBinding controls = WifiUploadsHeaderBinding.inflate(getLayoutInflater(), binding.getRoot(), false);
+            controls.wifiAccountEmail.setText(model.email());
+            controls.wifiSaveEmail.setOnClickListener(v -> {
+                String value = controls.wifiAccountEmail.getText().toString().trim();
+                if (!Patterns.EMAIL_ADDRESS.matcher(value).matches()) { controls.wifiAccountEmail.setError(getString(R.string.wifi_email_invalid)); return; }
                 model.email(value);
                 NhPaths.showMessage(requireContext(), getString(R.string.wifi_email_saved));
             });
-            controls.findViewById(R.id.wifi_dashboard).setOnClickListener(v -> dashboard(this));
-            Rows rows = list((RecyclerView) view, controls);
+            controls.wifiDashboard.setOnClickListener(v -> dashboard(this));
+            Rows rows = list(binding.getRoot(), controls.getRoot());
             model.uploads.observe(getViewLifecycleOwner(), uploads -> {
                 List<Row> items = new ArrayList<>();
                 List<WifiStore.Capture> captures = model.captures.getValue();
@@ -348,7 +363,7 @@ public class WifiFragment extends Fragment {
                     items.add(new Row(upload.id, name, detail, upload.state.equals("UPLOADING") ? upload.progress : -1, () -> actions(upload)));
                 }
                 rows.submitList(items);
-                controls.findViewById(R.id.wifi_upload_empty).setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
+                controls.wifiUploadEmpty.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
             });
         }
 
@@ -367,7 +382,7 @@ public class WifiFragment extends Fragment {
         }
 
         @Override public void onDestroyView() {
-            if (getView() != null) ((RecyclerView) getView().findViewById(R.id.wifi_upload_list)).setAdapter(null);
+            if (binding != null) binding.getRoot().setAdapter(null);
             super.onDestroyView();
         }
     }
@@ -467,10 +482,7 @@ public class WifiFragment extends Fragment {
     static String date(long time) { return DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(new Date(time)); }
     private static int dp(Context context, int value) { return Math.round(value * context.getResources().getDisplayMetrics().density); }
 
-    private static View header(Fragment owner, RecyclerView view, int layout) {
-        view.setLayoutManager(new LinearLayoutManager(view.getContext()));
-        return owner.getLayoutInflater().inflate(layout, view, false);
-    }
+    private static void prepare(RecyclerView view) { view.setLayoutManager(new LinearLayoutManager(view.getContext())); }
 
     private static Rows list(RecyclerView view, View header) {
         Rows rows = new Rows();
@@ -508,7 +520,7 @@ public class WifiFragment extends Fragment {
             });
         }
         @NonNull @Override public RowHolder onCreateViewHolder(@NonNull ViewGroup parent, int type) {
-            RowHolder holder = new RowHolder(LayoutInflater.from(parent.getContext()).inflate(R.layout.wifi_list_item, parent, false));
+            RowHolder holder = new RowHolder(WifiListItemBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
             holder.itemView.setOnClickListener(v -> {
                 int position = holder.getBindingAdapterPosition();
                 if (position != RecyclerView.NO_POSITION) getItem(position).action.run();
@@ -517,21 +529,18 @@ public class WifiFragment extends Fragment {
         }
         @Override public void onBindViewHolder(@NonNull RowHolder holder, int position) {
             Row row = getItem(position);
-            holder.title.setText(row.title);
-            holder.detail.setText(row.detail);
-            holder.progress.setVisibility(row.progress < 0 ? View.GONE : View.VISIBLE);
-            holder.progress.setProgress(Math.max(0, row.progress));
+            holder.binding.wifiRowTitle.setText(row.title);
+            holder.binding.wifiRowDetail.setText(row.detail);
+            holder.binding.wifiRowProgress.setVisibility(row.progress < 0 ? View.GONE : View.VISIBLE);
+            holder.binding.wifiRowProgress.setProgress(Math.max(0, row.progress));
         }
     }
 
     private static final class RowHolder extends RecyclerView.ViewHolder {
-        final TextView title, detail;
-        final ProgressBar progress;
-        RowHolder(View view) {
-            super(view);
-            title = view.findViewById(R.id.wifi_row_title);
-            detail = view.findViewById(R.id.wifi_row_detail);
-            progress = view.findViewById(R.id.wifi_row_progress);
+        final WifiListItemBinding binding;
+        RowHolder(WifiListItemBinding binding) {
+            super(binding.getRoot());
+            this.binding = binding;
         }
     }
 }
