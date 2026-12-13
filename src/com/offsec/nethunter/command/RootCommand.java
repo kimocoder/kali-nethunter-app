@@ -193,6 +193,8 @@ public final class RootCommand {
 
             @Override public String sessionLeader() { return "exec " + leader + " " + shell + " -c"; }
 
+            @Override public String workBase() { return "/data/local/tmp"; }  // Android has no /tmp
+
             @Override public String stopTrap() {
                 String kill = busybox.isEmpty() ? "kill" : OwnedProcess.quote(busybox) + " kill";
                 return "trap '' TERM HUP INT; " + kill + " -TERM -$$ 2>/dev/null; sleep 2; " + kill + " -KILL -$$";

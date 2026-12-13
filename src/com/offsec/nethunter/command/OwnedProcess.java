@@ -44,6 +44,9 @@ public class OwnedProcess implements AutoCloseable {
         /** True when stderr is already folded into stdout (redirectErrorStream). */
         boolean mergedOutput();
 
+        /** Directory the supervisor creates its pid/token dir under. Android hosts have no /tmp. */
+        default String workBase() { return "/tmp"; }
+
         /** Run a bounded root script that must exit 0; throw IOException otherwise. */
         void runVerified(String script, int seconds) throws IOException;
 
@@ -85,7 +88,7 @@ public class OwnedProcess implements AutoCloseable {
         this.env = env;
         this.listener = listener;
         token = tokenPrefix + UUID.randomUUID();
-        directory = "/tmp/" + token;
+        directory = env.workBase() + "/" + token;
         process = env.launch(supervisor(command, seconds, directory, token, env));
         reader = readLines(process.getInputStream(), this::accept, env.readerName(),
                 () -> { processExited = true; notifyExit(); });
@@ -103,7 +106,7 @@ public class OwnedProcess implements AutoCloseable {
     public static String supervisor(String command, int seconds, String directory, String token,
                                     Environment env) {
         String stop = env.stopTrap();
-        String body = "umask 077; mkdir " + quote(directory)
+        String body = "umask 077; mkdir -p " + quote(directory)
                 + " || exit 1; echo $$ > " + quote(directory + "/pid")
                 + "; trap " + quote(stop) + " TERM HUP INT; "
                 + "printf '%s\\n' " + quote(token + ":ready") + "; "
