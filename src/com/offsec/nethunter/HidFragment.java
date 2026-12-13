@@ -147,6 +147,9 @@ public class HidFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         binding.hidConsole.attachTo(consoleBuffer);
+        // The empty state speaks while the buffer is empty, so a fresh session
+        // is never a featureless box (audio/macchanger pattern).
+        consoleBuffer.live().observe(getViewLifecycleOwner(), lines -> updateConsoleEmptyState());
 
         binding.hidRunBar.setRunLabel(R.string.execute_attack);
         binding.hidRunBar.setStatus(TechStatus.OFF, getString(R.string.nh_ui_runbar_idle));
@@ -182,6 +185,14 @@ public class HidFragment extends Fragment {
     /** One console line from a tab (save results); the host owns the console. */
     public void logToConsole(String line) {
         consoleBuffer.append(line);
+    }
+
+    /** Console wins as soon as the buffer holds anything; until then the empty copy shows. */
+    private void updateConsoleEmptyState() {
+        if (binding == null) return;
+        boolean showEmpty = consoleBuffer.snapshot().isEmpty();
+        binding.hidConsoleEmpty.setVisibility(showEmpty ? View.VISIBLE : View.GONE);
+        binding.hidConsole.setVisibility(showEmpty ? View.GONE : View.VISIBLE);
     }
 
     // ---------- Execute / stop (run bar primary + menu alias) ----------

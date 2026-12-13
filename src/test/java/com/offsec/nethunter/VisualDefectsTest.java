@@ -16,6 +16,7 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.test.core.app.ApplicationProvider;
 
+import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.textfield.TextInputLayout;
 import com.offsec.nethunter.components.TechEmptyView;
 import com.offsec.nethunter.databinding.BtCarwhispererBinding;
@@ -310,6 +311,163 @@ public class VisualDefectsTest {
         assertNotNull("terminal prompt view missing from the layout", prompt);
         assertEquals("empty buffer must show the prompt",
                 View.VISIBLE, prompt.getVisibility());
+        controller.pause().stop().destroy();
+        Harness.settle(150);
+    }
+
+    // ---------- tab-bar rhythm (screenshot pass) ----------
+
+    private static void measureAtWidth(View view, int dp) {
+        int width = (int) (dp * ctx().getResources().getDisplayMetrics().density);
+        view.measure(
+                View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(2000, View.MeasureSpec.AT_MOST));
+        view.layout(0, 0, view.getMeasuredWidth(), view.getMeasuredHeight());
+    }
+
+    /** Inflate a screen, feed its TabLayout the labels the mediator would set, measure. */
+    private static TabLayout measuredTabs(int layoutRes, int[] labelRes, int widthDp) {
+        Context context = ctx();
+        View root = android.view.LayoutInflater.from(context).inflate(layoutRes, null);
+        TabLayout tabs = findTabLayout((ViewGroup) root);
+        assertNotNull("no TabLayout in " + context.getResources().getResourceEntryName(layoutRes), tabs);
+        for (int label : labelRes) tabs.addTab(tabs.newTab().setText(context.getString(label)));
+        FrameLayout host = new FrameLayout(context);
+        host.addView(root, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        measureAtWidth(host, widthDp);
+        return tabs;
+    }
+
+    private static TabLayout findTabLayout(ViewGroup group) {
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View child = group.getChildAt(i);
+            if (child instanceof TabLayout) return (TabLayout) child;
+            if (child instanceof ViewGroup) {
+                TabLayout found = findTabLayout((ViewGroup) child);
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
+    private static java.util.List<TextView> tabTexts(TabLayout tabs) {
+        java.util.List<TextView> texts = new java.util.ArrayList<>();
+        ViewGroup strip = (ViewGroup) tabs.getChildAt(0);
+        for (int i = 0; i < strip.getChildCount(); i++) {
+            TextView text = firstText(strip.getChildAt(i));
+            assertNotNull("tab without a label view", text);
+            texts.add(text);
+        }
+        return texts;
+    }
+
+    private static TextView firstText(View view) {
+        if (view instanceof TextView) return (TextView) view;
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                TextView text = firstText(group.getChildAt(i));
+                if (text != null) return text;
+            }
+        }
+        return null;
+    }
+
+    private static void assertEveryLabelOneLineUnbroken(TabLayout tabs) {
+        for (TextView text : tabTexts(tabs)) {
+            assertEquals("tab label wrapped to " + text.getLineCount()
+                    + " lines: " + text.getText(), 1, text.getLineCount());
+            assertEquals("tab label ellipsized: " + text.getText(), 0,
+                    text.getLayout().getEllipsisCount(text.getLineCount() - 1));
+        }
+    }
+
+    private static void assertBarFullyVisible(TabLayout tabs) {
+        ViewGroup strip = (ViewGroup) tabs.getChildAt(0);
+        View last = strip.getChildAt(strip.getChildCount() - 1);
+        assertTrue("last tab ran past the tab bar (" + last.getRight() + " > "
+                        + tabs.getWidth() + "): " + firstText(last).getText(),
+                last.getRight() <= tabs.getWidth());
+    }
+
+    /**
+     * The HID payload bar ran fixed: "Powershell HTTP payload" wrapped onto two
+     * lines and broke the one-line rhythm. The bar is scrollable with Caption
+     * text now — at the 1080x2400 screenshot width all three labels sit on one
+     * line inside the bar, and on smaller widths every label stays single-line
+     * and unellipsized (the bar simply scrolls).
+     */
+    @Test
+    public void hidPayloadTabsFitOneLineInsideTheBar() {
+        int[] labels = {R.string.nh_hid_title_powersploit,
+                R.string.nh_hid_title_windows_cmd,
+                R.string.nh_hid_title_powershell_http};
+        TabLayout phone = measuredTabs(R.layout.hid, labels, 411);
+        assertEveryLabelOneLineUnbroken(phone);
+        assertBarFullyVisible(phone);
+
+        TabLayout small = measuredTabs(R.layout.hid, labels, 320);
+        assertEveryLabelOneLineUnbroken(small);
+    }
+
+    /**
+     * The Bluetooth arsenal strip overflowed at 1080x2400, so the fifth tab
+     * read as "Bad Blue…" — cut at the screen edge. Caption text plus
+     * token tab padding/min-width bring all five labels fully onto the bar at
+     * that width; narrower screens keep every label single-line and whole,
+     * scrolling instead of truncating.
+     */
+    @Test
+    public void btArsenalTabsNeverCutALabelInHalf() {
+        int[] labels = {R.string.nh_host_bt_tab_main, R.string.nh_host_bt_tab_tools,
+                R.string.nh_host_bt_tab_spoof, R.string.nh_host_bt_tab_carwhisperer,
+                R.string.nh_host_bt_tab_badbt};
+        TabLayout phone = measuredTabs(R.layout.bt, labels, 411);
+        assertEveryLabelOneLineUnbroken(phone);
+        assertBarFullyVisible(phone);
+
+        TabLayout small = measuredTabs(R.layout.bt, labels, 320);
+        assertEveryLabelOneLineUnbroken(small);
+    }
+
+    // ---------- HID console empty state ----------
+
+    /**
+     * The HID console area rendered as a large empty box with no message. It
+     * now pairs with a TechEmptyView (audio/macchanger pattern): fresh screen
+     * shows copy, the first console line — from an attack, a reset or a tab
+     * save — takes the slot back.
+     */
+    @Test
+    public void hidConsoleSpeaksWhileEmpty() {
+        HidFragment fragment = HidFragment.newInstance(R.id.hid_item);
+        ActivityController<com.offsec.nethunter.test.HostActivity> controller = host(fragment);
+        Harness.settle(600);
+
+        TechEmptyView empty = controller.get().findViewById(R.id.hidConsoleEmpty);
+        com.offsec.nethunter.components.TechConsoleView console =
+                controller.get().findViewById(R.id.hidConsole);
+        assertNotNull("console empty state missing from hid.xml", empty);
+        assertEquals("empty console must show the empty state",
+                View.VISIBLE, empty.getVisibility());
+        assertEquals("empty state must replace the console, not sit behind it",
+                View.GONE, console.getVisibility());
+        assertTrue("empty state must carry a message",
+                titleOf(empty).getText().length() > 0);
+
+        fragment.logToConsole("probe line");
+        // The buffer batches listener lines at most 250 ms; advance the virtual
+        // clock past the window so the console view receives the drain.
+        org.robolectric.shadows.ShadowLooper.idleMainLooper(
+                400, java.util.concurrent.TimeUnit.MILLISECONDS);
+        Harness.settle(300);
+        assertEquals("first console line must dismiss the empty state",
+                View.GONE, empty.getVisibility());
+        assertEquals(View.VISIBLE, console.getVisibility());
+        assertTrue("the line must reach the console (behavior preserved)",
+                console.getLines().contains("probe line"));
+
         controller.pause().stop().destroy();
         Harness.settle(150);
     }
