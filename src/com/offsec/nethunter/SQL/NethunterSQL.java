@@ -37,13 +37,32 @@ public class NethunterSQL extends SQLiteOpenHelper {
         COLUMNS.add("Delimiter");
         COLUMNS.add("RunOnCreate");
     }
+    // Seed titles the home screen renders as compact rows inside its
+    // System/Interfaces status cards instead of list cards. Titles are DB
+    // constants (seeded here, never localized), so string equality holds.
+    public static final String TITLE_KERNEL_VERSION = "Kernel Version";
+    public static final String TITLE_BUSYBOX_VERSION = "Busybox Version";
+    public static final String TITLE_ROOT_STATUS = "Root Status";
+    public static final String TITLE_HID_STATUS = "HID Status";
+    public static final String TITLE_CAN_STATUS = "CAN Status";
+    public static final String TITLE_TERMINAL_STATUS = "NetHunter Terminal Status";
+    private static final java.util.Set<String> STATUS_CARD_TITLES =
+            java.util.Collections.unmodifiableSet(new java.util.HashSet<>(java.util.Arrays.asList(
+                    TITLE_KERNEL_VERSION, TITLE_BUSYBOX_VERSION, TITLE_ROOT_STATUS,
+                    TITLE_HID_STATUS, TITLE_CAN_STATUS, TITLE_TERMINAL_STATUS)));
+
+    /** True for the seeded probe items home shows as status-card rows (rows 1-6). */
+    public static boolean isStatusCardTitle(String title) {
+        return title != null && STATUS_CARD_TITLES.contains(title);
+    }
+
     private static final String[][] nethunterData = {
-            {"1", "Kernel Version", "uname -a", "\\n", "1"},
-            {"2", "Busybox Version", "busybox_nh | head -n1", "\\n", "1"},
-            {"3", "Root Status", "su -v", "\\n", "1"},
-            {"4", "HID Status", "[ -n \"$(ls /dev/hidg* 2>/dev/null)\" ] && ls /dev/hidg* || { echo \"HID interface not found.\"; if [[ $(uname -r | cut -d. -f1) -ge 4 ]]; then echo \"Please enable in USB Arsenal.\"; fi }", "\\n", "1"},
-            {"5", "CAN Status", "busybox_nh ip -o link show | awk -F': ' '{print $2}' | grep -E '^(can|vcan|slcan)[0-9]+$' || echo \"CAN interface not found.\nPlease enable in CARsenal.\"", "\\n", "1"},
-            {"6", "NetHunter Terminal Status", "[ \"$(pm list packages | grep 'com.offsec.nhterm')\" ] && echo \"NetHunter Terminal is installed.\" || echo \"NetHunter Terminal is NOT installed.\"", "\\n", "1"},
+            {"1", TITLE_KERNEL_VERSION, "uname -a", "\\n", "1"},
+            {"2", TITLE_BUSYBOX_VERSION, "busybox_nh | head -n1", "\\n", "1"},
+            {"3", TITLE_ROOT_STATUS, "su -v", "\\n", "1"},
+            {"4", TITLE_HID_STATUS, "[ -n \"$(ls /dev/hidg* 2>/dev/null)\" ] && ls /dev/hidg* || { echo \"HID interface not found.\"; if [[ $(uname -r | cut -d. -f1) -ge 4 ]]; then echo \"Please enable in USB Arsenal.\"; fi }", "\\n", "1"},
+            {"5", TITLE_CAN_STATUS, "busybox_nh ip -o link show | awk -F': ' '{print $2}' | grep -E '^(can|vcan|slcan)[0-9]+$' || echo \"CAN interface not found.\nPlease enable in CARsenal.\"", "\\n", "1"},
+            {"6", TITLE_TERMINAL_STATUS, "[ \"$(pm list packages | grep 'com.offsec.nhterm')\" ] && echo \"NetHunter Terminal is installed.\" || echo \"NetHunter Terminal is NOT installed.\"", "\\n", "1"},
             {"7", "Network Interface Status", "ip -o addr show | busybox_nh awk '{print $2, $3, $4}'", "\\n", "1"},
             {"8", "External IP", "busybox_nh which wget > /dev/null 2>&1 && busybox_nh wget -qO - icanhazip.com || curl -s ipv4.icanhazip.com", "\\n", "0"}
     };

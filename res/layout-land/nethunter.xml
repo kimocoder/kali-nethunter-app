@@ -1,52 +1,191 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- NetHunter home, landscape twin of layout/nethunter.xml (same ids/types,
-     the fragment binds by id): banner collapses to one line and the action
-     row pads tight so the list keeps the height landscape takes away. -->
+     the fragment binds by id): status cards and intro ride one scroller, the
+     banner collapses to one line and the action row pads tight so the list
+     keeps the height landscape takes away. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <com.offsec.nethunter.components.TechCardView
-        android:id="@+id/f_nethunter_status_card"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/system_screen_pad"
-        android:layout_marginEnd="@dimen/system_screen_pad"
-        android:layout_marginTop="@dimen/system_space_sm"
-        app:techTitle="@string/drawertitlecustomcommands">
-
-        <com.google.android.material.textview.MaterialTextView
-            android:id="@+id/f_nethunter_banner2"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="@string/nethunter_description"
-            android:textAppearance="@style/Tech.Text.Body" />
-    </com.offsec.nethunter.components.TechCardView>
-
-    <FrameLayout
+    <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_weight="1"
+        android:scrollbars="vertical">
 
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/f_nethunter_recyclerview"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:clipToPadding="false"
-            android:paddingBottom="@dimen/system_space_md"
-            android:scrollbars="vertical" />
-
-        <com.offsec.nethunter.components.TechEmptyView
-            android:id="@+id/f_nethunter_empty"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            app:techTone="empty" />
-    </FrameLayout>
+            android:orientation="vertical"
+            android:paddingTop="@dimen/system_space_sm"
+            android:paddingBottom="@dimen/system_space_md">
+
+            <com.offsec.nethunter.components.TechCardView
+                android:id="@+id/f_nethunter_system_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/system_screen_pad"
+                android:layout_marginEnd="@dimen/system_screen_pad"
+                app:techTitle="@string/nh_home_section_system">
+
+                <LinearLayout
+                    android:id="@+id/f_nethunter_row_kernel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:baselineAligned="false"
+                    android:gravity="center_vertical"
+                    android:minHeight="@dimen/system_touch_target"
+                    android:orientation="horizontal"
+                    android:paddingStart="@dimen/system_space_md"
+                    android:paddingTop="@dimen/system_space_xs"
+                    android:paddingEnd="@dimen/system_space_md"
+                    android:paddingBottom="@dimen/system_space_xs">
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/nh_home_row_kernel"
+                        android:textAppearance="@style/Tech.Text.Body" />
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/f_nethunter_value_kernel"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/system_space_sm"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:gravity="end"
+                        android:maxLines="1"
+                        android:textAppearance="@style/Tech.Text.Mono" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/f_nethunter_row_busybox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:baselineAligned="false"
+                    android:gravity="center_vertical"
+                    android:minHeight="@dimen/system_touch_target"
+                    android:orientation="horizontal"
+                    android:paddingStart="@dimen/system_space_md"
+                    android:paddingTop="@dimen/system_space_xs"
+                    android:paddingEnd="@dimen/system_space_md"
+                    android:paddingBottom="@dimen/system_space_xs">
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/nh_home_row_busybox"
+                        android:textAppearance="@style/Tech.Text.Body" />
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/f_nethunter_value_busybox"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/system_space_sm"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:gravity="end"
+                        android:maxLines="1"
+                        android:textAppearance="@style/Tech.Text.Mono" />
+                </LinearLayout>
+
+                <com.offsec.nethunter.components.TechStatusRow
+                    android:id="@+id/f_nethunter_status_root"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nh_home_row_root" />
+
+                <com.offsec.nethunter.components.TechStatusRow
+                    android:id="@+id/f_nethunter_status_terminal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nh_home_row_terminal" />
+            </com.offsec.nethunter.components.TechCardView>
+
+            <com.offsec.nethunter.components.TechCardView
+                android:id="@+id/f_nethunter_interfaces_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/system_screen_pad"
+                android:layout_marginTop="@dimen/system_space_md"
+                android:layout_marginEnd="@dimen/system_screen_pad"
+                app:techTitle="@string/nh_home_section_interfaces">
+
+                <com.offsec.nethunter.components.TechStatusRow
+                    android:id="@+id/f_nethunter_status_hid"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nh_home_row_hid" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/f_nethunter_hid_hint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingStart="@dimen/system_space_md"
+                    android:paddingEnd="@dimen/system_space_md"
+                    android:paddingBottom="@dimen/system_space_xs"
+                    android:textAppearance="@style/Tech.Text.Caption"
+                    android:visibility="gone" />
+
+                <com.offsec.nethunter.components.TechStatusRow
+                    android:id="@+id/f_nethunter_status_can"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nh_home_row_can" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/f_nethunter_can_hint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingStart="@dimen/system_space_md"
+                    android:paddingEnd="@dimen/system_space_md"
+                    android:paddingBottom="@dimen/system_space_xs"
+                    android:textAppearance="@style/Tech.Text.Caption"
+                    android:visibility="gone" />
+            </com.offsec.nethunter.components.TechCardView>
+
+            <com.offsec.nethunter.components.TechCardView
+                android:id="@+id/f_nethunter_status_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/system_screen_pad"
+                android:layout_marginTop="@dimen/system_space_md"
+                android:layout_marginEnd="@dimen/system_screen_pad"
+                app:techTitle="@string/drawertitlecustomcommands">
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/f_nethunter_banner2"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="@string/nethunter_description"
+                    android:textAppearance="@style/Tech.Text.Body" />
+            </com.offsec.nethunter.components.TechCardView>
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/system_space_md">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/f_nethunter_recyclerview"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:nestedScrollingEnabled="false"
+                    android:overScrollMode="never" />
+
+                <com.offsec.nethunter.components.TechEmptyView
+                    android:id="@+id/f_nethunter_empty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:techTone="empty" />
+            </FrameLayout>
+        </LinearLayout>
+    </ScrollView>
 
     <!-- Sticky action row, compacted for landscape: sm padding, same
          48dp targets (run bar contract); the fragment adds the bottom inset. -->

@@ -1,5 +1,7 @@
 package com.offsec.nethunter;
 
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Bundle;
@@ -16,6 +18,7 @@ import android.widget.LinearLayout;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.textview.MaterialTextView;
 import com.offsec.nethunter.RecyclerViewAdapter.NethunterRecyclerViewAdapter;
 import com.offsec.nethunter.RecyclerViewData.NethunterData;
 import com.offsec.nethunter.SQL.NethunterSQL;
@@ -23,6 +26,8 @@ import com.offsec.nethunter.command.CommandResult;
 import com.offsec.nethunter.command.CommandState;
 import com.offsec.nethunter.command.RootCommand;
 import com.offsec.nethunter.components.TechListDialogs;
+import com.offsec.nethunter.components.TechStatus;
+import com.offsec.nethunter.components.TechStatusRow;
 import com.offsec.nethunter.databinding.NethunterAddBottomsheetBinding;
 import com.offsec.nethunter.databinding.NethunterBinding;
 import com.offsec.nethunter.databinding.NethunterDeleteBottomsheetBinding;
@@ -34,6 +39,7 @@ import com.offsec.nethunter.utils.WatchUi;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -167,6 +173,10 @@ public class NetHunterFragment extends Fragment {
         List<NethunterModel> initList = NethunterData.getInstance().getNethunterModels(requireContext()).getValue();
         if (initList == null) initList = new ArrayList<>();
         nethunterRecyclerViewAdapter = new NethunterRecyclerViewAdapter(getContext(), initList);
+        // Phones render the seeded probe items as rows in the status cards, so
+        // they leave the list; on the watch the cards stay hidden and the list
+        // keeps every item (pre-existing Wear OS choice).
+        nethunterRecyclerViewAdapter.setHideStatusCardItems(!iswatch);
         nethunterRecyclerViewAdapter.setOnItemEditListener(this::showEditItemSheet);
         binding.fNethunterRecyclerview.setAdapter(nethunterRecyclerViewAdapter);
 
@@ -176,9 +186,11 @@ public class NetHunterFragment extends Fragment {
 
         // Observe data changes and notify adapter
         NethunterData.getInstance().getNethunterModels(requireContext()).observe(getViewLifecycleOwner(), list -> {
-            if (nethunterRecyclerViewAdapter != null) nethunterRecyclerViewAdapter.notifyDataSetChanged();
+            if (nethunterRecyclerViewAdapter != null) nethunterRecyclerViewAdapter.refresh();
+            renderStatusCards();
             updateEmptyState();
         });
+        renderStatusCards();
         updateEmptyState();
 
         binding.fNethunterRefreshButton.setOnClickListener(v -> NethunterData.getInstance().refreshData());
@@ -190,6 +202,8 @@ public class NetHunterFragment extends Fragment {
         // WearOS optimisation: keep the home screen a clean list (pre-existing choice)
         sharedpreferences.edit().putBoolean("running_on_wearos", iswatch).apply();
         if (iswatch) {
+            binding.fNethunterSystemCard.setVisibility(View.GONE);
+            binding.fNethunterInterfacesCard.setVisibility(View.GONE);
             binding.fNethunterStatusCard.setVisibility(View.GONE);
             binding.fNethunterActionbar.setVisibility(View.GONE);
         } else {
@@ -224,6 +238,177 @@ public class NetHunterFragment extends Fragment {
         boolean empty = nethunterRecyclerViewAdapter.getItemCount() == 0;
         binding.fNethunterEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
         binding.fNethunterRecyclerview.setVisibility(empty ? View.GONE : View.VISIBLE);
+    }
+
+    // ---- status cards (seeded probe items rendered as compact rows) -----------
+
+    /**
+     * Render the six seeded probe items (NethunterSQL rows 1-6) as rows in the
+     * System / Interfaces cards. Values read straight from the full model list,
+     * never the (search-filtered) live list, so a filter never blanks a row.
+     * Labels are sans, machine strings mono, states go through TechStatusRow
+     * pills; the probe's human sentences ("Please enable in USB Arsenal.") keep
+     * a sans caption under their row.
+     */
+    private void renderStatusCards() {
+        if (binding == null || WatchUi.isWatch(requireContext())) return;
+
+        renderValueRow(binding.fNethunterRowKernel, binding.fNethunterValueKernel,
+                NethunterSQL.TITLE_KERNEL_VERSION);
+        renderValueRow(binding.fNethunterRowBusybox, binding.fNethunterValueBusybox,
+                NethunterSQL.TITLE_BUSYBOX_VERSION);
+
+        NethunterModel root = findItem(NethunterSQL.TITLE_ROOT_STATUS);
+        if (bindStatusRow(binding.fNethunterStatusRoot, root)) {
+            String value = firstValueLine(root);
+            binding.fNethunterStatusRoot.setStatus(value == null
+                    ? TechStatus.UNKNOWN : TechStatus.ON,
+                    value == null ? getString(R.string.nh_home_value_pending) : value);
+        }
+
+        NethunterModel terminal = findItem(NethunterSQL.TITLE_TERMINAL_STATUS);
+        if (bindStatusRow(binding.fNethunterStatusTerminal, terminal)) {
+            String value = firstValueLine(terminal);
+            if (value == null) {
+                binding.fNethunterStatusTerminal.setStatus(TechStatus.UNKNOWN,
+                        getString(R.string.nh_home_value_pending));
+            } else if (value.toLowerCase(Locale.ROOT).contains("not installed")) {
+                // The seed's own English wording - locale-independent by contract.
+                binding.fNethunterStatusTerminal.setStatus(TechStatus.ERROR,
+                        getString(R.string.nh_home_status_not_installed));
+            } else {
+                binding.fNethunterStatusTerminal.setStatus(TechStatus.ON,
+                        value.toLowerCase(Locale.ROOT).contains("installed")
+                                ? getString(R.string.nh_home_status_installed) : value);
+            }
+        }
+
+        renderInterfaceRow(binding.fNethunterStatusHid, binding.fNethunterHidHint,
+                NethunterSQL.TITLE_HID_STATUS);
+        renderInterfaceRow(binding.fNethunterStatusCan, binding.fNethunterCanHint,
+                NethunterSQL.TITLE_CAN_STATUS);
+    }
+
+    /** Label/value row for a machine string: dim dash while probing, long value truncates. */
+    private void renderValueRow(LinearLayout row, MaterialTextView value, String title) {
+        NethunterModel model = findItem(title);
+        if (model == null) {
+            row.setVisibility(View.GONE); // user deleted the item: the row goes with it
+            return;
+        }
+        row.setVisibility(View.VISIBLE);
+        bindRowLongPress(row, model);
+        String line = firstValueLine(model);
+        if (line == null) {
+            value.setText(R.string.nh_home_value_pending);
+            value.setTextColor(ContextCompat.getColor(requireContext(), R.color.system_tab_text));
+            value.setOnLongClickListener(null); // a dash is not data to copy
+        } else {
+            value.setText(line);
+            value.setTextColor(ContextCompat.getColor(requireContext(), R.color.md_theme_dark_onSurface));
+            value.setOnLongClickListener(v -> {
+                copyToClipboard(line);
+                return true;
+            });
+        }
+    }
+
+    /**
+     * HID/CAN rows: device or interface list = ON pill (machine word); the
+     * seed's "not found" echo = ERROR pill plus the prose tail (e.g. "Please
+     * enable in USB Arsenal.") as a sans caption below the row.
+     */
+    private void renderInterfaceRow(TechStatusRow row, MaterialTextView hint, String title) {
+        NethunterModel model = findItem(title);
+        if (model == null) {
+            row.setVisibility(View.GONE);
+            hint.setVisibility(View.GONE);
+            return;
+        }
+        row.setVisibility(View.VISIBLE);
+        bindRowLongPress(row, model);
+        String value = firstValueLine(model);
+        if (value == null) {
+            row.setStatus(TechStatus.UNKNOWN, getString(R.string.nh_home_value_pending));
+            hint.setVisibility(View.GONE);
+        } else if (value.toLowerCase(Locale.ROOT).contains("not found")) {
+            row.setStatus(TechStatus.ERROR, getString(R.string.nh_home_status_not_found));
+            String tail = tailLines(model);
+            if (tail.isEmpty()) {
+                hint.setVisibility(View.GONE);
+            } else {
+                hint.setText(tail);
+                hint.setVisibility(View.VISIBLE);
+            }
+        } else {
+            row.setStatus(TechStatus.ON, value);
+            hint.setVisibility(View.GONE);
+        }
+    }
+
+    /** Show/hide + edit gesture for a status row; false when the row is hidden. */
+    private boolean bindStatusRow(TechStatusRow row, @Nullable NethunterModel model) {
+        if (model == null) {
+            row.setVisibility(View.GONE);
+            return false;
+        }
+        row.setVisibility(View.VISIBLE);
+        bindRowLongPress(row, model);
+        return true;
+    }
+
+    /** Long-press on a row opens the item's edit sheet - the list title's old gesture. */
+    private void bindRowLongPress(View row, NethunterModel model) {
+        row.setOnLongClickListener(v -> {
+            List<NethunterModel> full = NethunterData.getInstance().nethunterModelListFull;
+            int fullIndex = full == null ? -1 : full.indexOf(model);
+            if (fullIndex >= 0) showEditItemSheet(fullIndex);
+            return true;
+        });
+    }
+
+    /** Find a model by its (untranslated, DB-seeded) title in the FULL list. */
+    @Nullable
+    private NethunterModel findItem(String title) {
+        List<NethunterModel> full = NethunterData.getInstance().nethunterModelListFull;
+        if (full == null) return null;
+        for (NethunterModel model : full) {
+            if (title.equals(model.getTitle())) return model;
+        }
+        return null;
+    }
+
+    /** First non-blank result line, or null while the probe has nothing to show. */
+    @Nullable
+    private static String firstValueLine(@Nullable NethunterModel model) {
+        if (model == null || model.getResult() == null) return null;
+        for (String line : model.getResult()) {
+            if (line != null && !line.trim().isEmpty()) return line.trim();
+        }
+        return null;
+    }
+
+    /** The non-blank lines after the first one, joined - the probe's prose tail. */
+    private static String tailLines(NethunterModel model) {
+        StringBuilder tail = new StringBuilder();
+        boolean pastFirst = false;
+        for (String line : model.getResult() == null ? new String[0] : model.getResult()) {
+            if (line == null || line.trim().isEmpty()) continue;
+            if (!pastFirst) {
+                pastFirst = true;
+                continue;
+            }
+            if (tail.length() > 0) tail.append('\n');
+            tail.append(line.trim());
+        }
+        return tail.toString();
+    }
+
+    /** Long-press copy on a value, mirroring the result lines' gesture. */
+    private void copyToClipboard(String text) {
+        ClipboardManager cm = (ClipboardManager) requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
+        cm.setPrimaryClip(ClipData.newPlainText("text", text));
+        NhPaths.showMessage(requireContext(), getString(R.string.nh_home_copied_to_clipboard, text));
     }
 
     // ---- item CRUD sheets ----------------------------------------------------

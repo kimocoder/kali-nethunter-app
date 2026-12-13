@@ -2414,6 +2414,19 @@
     <string name="nh_home_restore_done">Database restored from %1$s</string>
     <string name="nh_home_backup_failed">Failed to back up the database</string>
     <string name="nh_home_restore_failed">Failed to restore the database</string>
+    <!-- Home status cards: the seeded probe items render as compact rows in
+         the System / Interfaces cards (labels sans, machine values mono) -->
+    <string name="nh_home_section_system">System</string>
+    <string name="nh_home_section_interfaces">Interfaces</string>
+    <string name="nh_home_row_kernel">Kernel</string>
+    <string name="nh_home_row_busybox">BusyBox</string>
+    <string name="nh_home_row_root">Root</string>
+    <string name="nh_home_row_terminal">Terminal</string>
+    <string name="nh_home_row_hid">HID</string>
+    <string name="nh_home_row_can">CAN</string>
+    <string name="nh_home_status_installed">Installed</string>
+    <string name="nh_home_status_not_installed">Not installed</string>
+    <string name="nh_home_status_not_found">Not found</string>
     <!-- END AGENT:s-home -->
 
     <!-- AGENT:s-vnc -->

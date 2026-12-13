@@ -1,13 +1,140 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Round-screen twin of res/layout/nethunter.xml: same ids, same view types.
-     The fragment keeps this a clean list (status card and action bar hidden
-     at runtime — pre-existing Wear OS choice); buttons stack vertically so
-     they would stay inside the circle if ever shown. -->
+     The fragment keeps this a clean list (status cards, intro card and action
+     bar hidden at runtime — pre-existing Wear OS choice, the cards also ship
+     gone here so nothing flashes before the fragment hides them); buttons
+     stack vertically so they would stay inside the circle if ever shown. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical">
+
+    <com.offsec.nethunter.components.TechCardView
+        android:id="@+id/f_nethunter_system_card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/system_space_md"
+        android:layout_marginEnd="@dimen/system_space_md"
+        android:visibility="gone"
+        app:techTitle="@string/nh_home_section_system">
+
+        <LinearLayout
+            android:id="@+id/f_nethunter_row_kernel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:baselineAligned="false"
+            android:gravity="center_vertical"
+            android:minHeight="@dimen/system_touch_target"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/system_space_md"
+            android:paddingTop="@dimen/system_space_xs"
+            android:paddingEnd="@dimen/system_space_md"
+            android:paddingBottom="@dimen/system_space_xs">
+
+            <com.google.android.material.textview.MaterialTextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/nh_home_row_kernel"
+                android:textAppearance="@style/Tech.Text.Body" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/f_nethunter_value_kernel"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/system_space_sm"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:gravity="end"
+                android:maxLines="1"
+                android:textAppearance="@style/Tech.Text.Mono" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/f_nethunter_row_busybox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:baselineAligned="false"
+            android:gravity="center_vertical"
+            android:minHeight="@dimen/system_touch_target"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/system_space_md"
+            android:paddingTop="@dimen/system_space_xs"
+            android:paddingEnd="@dimen/system_space_md"
+            android:paddingBottom="@dimen/system_space_xs">
+
+            <com.google.android.material.textview.MaterialTextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/nh_home_row_busybox"
+                android:textAppearance="@style/Tech.Text.Body" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/f_nethunter_value_busybox"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/system_space_sm"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:gravity="end"
+                android:maxLines="1"
+                android:textAppearance="@style/Tech.Text.Mono" />
+        </LinearLayout>
+
+        <com.offsec.nethunter.components.TechStatusRow
+            android:id="@+id/f_nethunter_status_root"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/nh_home_row_root" />
+
+        <com.offsec.nethunter.components.TechStatusRow
+            android:id="@+id/f_nethunter_status_terminal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/nh_home_row_terminal" />
+    </com.offsec.nethunter.components.TechCardView>
+
+    <com.offsec.nethunter.components.TechCardView
+        android:id="@+id/f_nethunter_interfaces_card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/system_space_md"
+        android:layout_marginEnd="@dimen/system_space_md"
+        android:visibility="gone"
+        app:techTitle="@string/nh_home_section_interfaces">
+
+        <com.offsec.nethunter.components.TechStatusRow
+            android:id="@+id/f_nethunter_status_hid"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/nh_home_row_hid" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/f_nethunter_hid_hint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="@dimen/system_space_md"
+            android:paddingEnd="@dimen/system_space_md"
+            android:paddingBottom="@dimen/system_space_xs"
+            android:textAppearance="@style/Tech.Text.Caption"
+            android:visibility="gone" />
+
+        <com.offsec.nethunter.components.TechStatusRow
+            android:id="@+id/f_nethunter_status_can"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/nh_home_row_can" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/f_nethunter_can_hint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="@dimen/system_space_md"
+            android:paddingEnd="@dimen/system_space_md"
+            android:paddingBottom="@dimen/system_space_xs"
+            android:textAppearance="@style/Tech.Text.Caption"
+            android:visibility="gone" />
+    </com.offsec.nethunter.components.TechCardView>
 
     <com.offsec.nethunter.components.TechCardView
         android:id="@+id/f_nethunter_status_card"
@@ -32,7 +159,8 @@
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <!-- watch: the list scrolls itself so rows can scale around the screen centre -->
+        <!-- watch: the list scrolls itself so rows can scale around the screen centre;
+             the seeded probe items stay list rows here (the compact cards hide) -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/f_nethunter_recyclerview"
             android:layout_width="match_parent"
