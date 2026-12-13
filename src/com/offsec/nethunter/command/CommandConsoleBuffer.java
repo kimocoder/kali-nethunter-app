@@ -93,7 +93,9 @@ public final class CommandConsoleBuffer implements OwnedProcess.LineListener, Te
     }
 
     @Override public void addConsoleListener(Listener listener) {
-        if (listener != null) consoleListeners.add(listener);
+        // TechConsoleView registers in attachTo() and again in onAttachedToWindow();
+        // a duplicate registration would render every line twice.
+        if (listener != null && !consoleListeners.contains(listener)) consoleListeners.add(listener);
     }
 
     @Override public void removeConsoleListener(Listener listener) {
