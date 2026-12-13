@@ -314,6 +314,11 @@
     <string name="nh_mac_hostname_set">Nombre de host establecido a %1$s</string>
     <string name="nh_mac_hostname_invalid">Nombre de host no válido. Usa solo letras, dígitos, guiones y puntos.</string>
     <string name="nh_mac_ifaces_failed">No se pudieron listar las interfaces de red</string>
+    <string name="nh_mac_scanning">Buscando interfaces…</string>
+    <plurals name="nh_mac_ifaces_found">
+        <item quantity="one">%1$d interfaz encontrada</item>
+        <item quantity="other">%1$d interfaces encontradas</item>
+    </plurals>
     <string name="macchanger_clear">Limpiar</string>
     <string name="macchanger_set_hostname">Establecer nombre de host</string>
 

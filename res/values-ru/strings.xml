@@ -376,6 +376,13 @@
     <string name="nh_mac_hostname_set">Имя хоста установлено: %1$s</string>
     <string name="nh_mac_hostname_invalid">Недопустимое имя хоста. Используйте только буквы, цифры, дефисы и точки.</string>
     <string name="nh_mac_ifaces_failed">Не удалось получить список сетевых интерфейсов</string>
+    <string name="nh_mac_scanning">Поиск интерфейсов…</string>
+    <plurals name="nh_mac_ifaces_found">
+        <item quantity="one">Найден %1$d интерфейс</item>
+        <item quantity="few">Найдено %1$d интерфейса</item>
+        <item quantity="many">Найдено %1$d интерфейсов</item>
+        <item quantity="other">Найдено %1$d интерфейса</item>
+    </plurals>
     <string name="macchanger_clear">Очистить</string>
     <string name="macchanger_set_hostname">Задать имя хоста</string>
 

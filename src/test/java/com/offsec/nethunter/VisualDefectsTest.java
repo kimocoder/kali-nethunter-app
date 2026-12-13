@@ -1,6 +1,7 @@
 package com.offsec.nethunter;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
@@ -470,6 +471,138 @@ public class VisualDefectsTest {
 
         controller.pause().stop().destroy();
         Harness.settle(150);
+    }
+
+    // ---------- macchanger console transcript (phone screenshot pass) ----------
+
+    private static void invoke(Object target, String method, Class<?>[] types, Object... args)
+            throws Exception {
+        java.lang.reflect.Method m = target.getClass().getDeclaredMethod(method, types);
+        m.setAccessible(true);
+        m.invoke(target, args);
+    }
+
+    private static void setField(Object target, String name, Object value) throws Exception {
+        java.lang.reflect.Field f = target.getClass().getDeclaredField(name);
+        f.setAccessible(true);
+        f.set(target, value);
+    }
+
+    /**
+     * The phone screenshot showed every console line twice ("iface bond0 …",
+     * "iface bonding_masters", each exactly doubled). Root cause: TechConsoleView
+     * registered its buffer listener twice when the screen attached it from
+     * onCreateView (attachTo() once, onAttachedToWindow() once more), and
+     * CommandConsoleBuffer's drain delivers every batched line once per
+     * registration. The raw probe lines were plumbing anyway: the console now
+     * carries the screen's curated transcript, appended straight to the view —
+     * one line per transcript event, and no "iface …" echoes.
+     */
+    @Test
+    public void macchangerConsoleShowsEachTranscriptLineOnce() throws Exception {
+        MacchangerFragment fragment = MacchangerFragment.newInstance(R.id.macchanger_item);
+        ActivityController<com.offsec.nethunter.test.HostActivity> controller = host(fragment);
+        Harness.settle(1200); // the iface + hostname probes fall over on the su stub
+        com.offsec.nethunter.components.TechConsoleView console =
+                controller.get().findViewById(R.id.macConsole);
+
+        java.util.List<String> lines = console.getLines();
+        long scanning = lines.stream()
+                .filter(l -> l.equals(ctx().getString(R.string.nh_mac_scanning))).count();
+        assertEquals("the scan transcript must speak exactly once", 1, scanning);
+        for (String line : lines) {
+            assertFalse("probe plumbing must never reach the console: " + line,
+                    line.startsWith("iface "));
+        }
+
+        // The doubling pin: one transcript event renders one line. On the old
+        // double-registered buffer mirror this landed in the view twice.
+        invoke(fragment, "log", new Class<?>[] {String.class}, "probe line");
+        org.robolectric.shadows.ShadowLooper.idleMainLooper(
+                400, java.util.concurrent.TimeUnit.MILLISECONDS);
+        Harness.settle(200);
+        long probes = console.getLines().stream()
+                .filter(l -> l.equals("probe line")).count();
+        assertEquals("one transcript event must render one line", 1, probes);
+        controller.pause().stop().destroy();
+    }
+
+    /**
+     * The device screenshot preselected bonding_masters — the sysfs pseudo-file
+     * won the reverse-alphabetical sort and nothing challenged it. Nothing is
+     * excluded from the list, but the first pick goes to the first interface
+     * whose MAC was readable; once a selection happened the remembered position
+     * is restored (clamped) on later reloads.
+     */
+    @Test
+    public void macchangerSpinnerNeverDefaultsToAMaclessPseudoDevice() throws Exception {
+        MacchangerFragment fragment = MacchangerFragment.newInstance(R.id.macchanger_item);
+        ActivityController<com.offsec.nethunter.test.HostActivity> controller = host(fragment);
+        Harness.settle(600);
+        java.lang.reflect.Field macsField =
+                MacchangerFragment.class.getDeclaredField("currentMacs");
+        macsField.setAccessible(true);
+        @SuppressWarnings("unchecked")
+        java.util.Map<String, String> current =
+                (java.util.Map<String, String>) macsField.get(fragment);
+        current.clear();
+        current.put("bond0", "52:ec:e3:a2:65:e1");
+        current.put("bonding_masters", "");
+        invoke(fragment, "applyInterfaceAdapter", new Class<?>[] {});
+        android.widget.Spinner spinner = controller.get().findViewById(R.id.macInterfaceSpinner);
+        assertEquals("a MAC-less pseudo-device must not win the first pick",
+                "bond0", spinner.getSelectedItem());
+
+        // After any selection, reloads restore the remembered position: sorted
+        // down it is [wlan0, bonding_masters, bond0], so position 2 must land on
+        // bond0 — the fresh default would have picked wlan0.
+        current.put("wlan0", "aa:bb:cc:dd:ee:ff");
+        setField(fragment, "lastSelectedIfacePosition", 2);
+        invoke(fragment, "applyInterfaceAdapter", new Class<?>[] {});
+        assertEquals("the remembered position must survive the reload",
+                "bond0", spinner.getSelectedItem());
+        controller.pause().stop().destroy();
+    }
+
+    /**
+     * The console claimed every leftover pixel under the scroller (match_parent
+     * in a weighted slot), so a two-line transcript drew at the bottom of ~600px
+     * of dead space. It is now a compact box: wrap_content up to a 220dp cap,
+     * flowing below the content and ending at the run bar's margin.
+     */
+    @Test
+    public void macchangerConsoleIsACompactBoxUnderTheContent() {
+        Context context = ctx();
+        MacchangerBinding mac = MacchangerBinding.inflate(android.view.LayoutInflater.from(context));
+        mac.macConsole.setVisibility(View.VISIBLE);
+        mac.macEmpty.setVisibility(View.GONE);
+        mac.macConsole.appendLine(context.getString(R.string.nh_mac_scanning));
+        mac.macConsole.appendLine("2 interfaces found");
+        FrameLayout host = new FrameLayout(context);
+        host.addView(mac.getRoot(), new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        float density = context.getResources().getDisplayMetrics().density;
+        int width = (int) (411 * density);
+        int height = (int) (914 * density);
+        host.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY));
+        host.layout(0, 0, width, height);
+
+        com.offsec.nethunter.components.TechConsoleView console = mac.macConsole;
+        int cap = (int) (220 * density);
+        assertTrue("console grew past its cap: " + console.getHeight() + "px",
+                console.getHeight() <= cap);
+        assertTrue("console must hug its transcript, not the leftover screen: "
+                        + console.getHeight() + "px of " + height,
+                console.getHeight() <= height / 3);
+        android.widget.ScrollView scroller = findScroller(mac.getRoot());
+        assertNotNull("macchanger lost its scroller", scroller);
+        View slot = (View) console.getParent(); // the FrameLayout shares the root with the scroller
+        assertTrue("console must flow below the scroll content, not overlap it",
+                slot.getTop() >= scroller.getBottom());
+        int margin = (int) (12 * density); // the slot's marginBottom breathing room
+        assertTrue("console must end at the run bar, not float above leftover space",
+                mac.macRunbar.getTop() - slot.getBottom() <= margin);
     }
 
     /**
