@@ -4,14 +4,14 @@
         android:id="@+id/action_search"
         android:title="@string/nh_mod_menu_search"
         android:iconTint="@color/system_tab_text"
-            android:icon="@android:drawable/ic_menu_search"
+            android:icon="@drawable/nh_ic_search"
         app:showAsAction="ifRoom|collapseActionView"
         app:actionViewClass="androidx.appcompat.widget.SearchView" />
     <item
         android:id="@+id/action_sort"
         android:title="@string/nh_mod_menu_sort"
         android:iconTint="@color/system_tab_text"
-            android:icon="@android:drawable/ic_menu_sort_by_size"
+            android:icon="@drawable/nh_ic_sort"
         app:showAsAction="ifRoom" />
     <item
         android:id="@+id/action_enable_faulty_check"

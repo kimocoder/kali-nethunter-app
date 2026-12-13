@@ -287,7 +287,7 @@ public class LocationUpdateService extends Service {
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(getApplicationContext(), CHANNEL_ID)
                 .setAutoCancel(false)
-                .setSmallIcon(android.R.drawable.ic_dialog_info)
+                .setSmallIcon(R.drawable.ic_stat_ic_nh_notification)
                 .setContentText(notificationText)
                 .setStyle(new NotificationCompat.DecoratedCustomViewStyle())
                 .setContentTitle(notificationTitle)
@@ -393,7 +393,7 @@ public class LocationUpdateService extends Service {
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(getApplicationContext(), CHANNEL_ID)
                 .setAutoCancel(false)
-                .setSmallIcon(android.R.drawable.ic_dialog_info)
+                .setSmallIcon(R.drawable.ic_stat_ic_nh_notification)
                 .setContent(contentView)
                 .setStyle(new NotificationCompat.DecoratedCustomViewStyle())
                 .setCustomContentView(contentView)

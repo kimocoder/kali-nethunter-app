@@ -4,6 +4,6 @@
         android:id="@+id/action_info"
         android:title="@string/vnc_information_menu_button"
         android:iconTint="@color/system_tab_text"
-            android:icon="@android:drawable/ic_menu_info_details"
+            android:icon="@drawable/nh_ic_info"
         app:showAsAction="ifRoom" />
 </menu>
