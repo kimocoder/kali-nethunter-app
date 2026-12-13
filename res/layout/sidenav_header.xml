@@ -1,13 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 
-<!-- Drawer header, restyled to the Hi-Tech law (issue #415): flat system_bg canvas,
-     logo + info button, hairline divider, monospace version/date. AppNavHomeActivity
-     hides the first child (logo + info button) on watch and re-pads the root. -->
+<!-- Drawer header, restyled to the Hi-Tech law (issue #415): flat dark brand block
+     (mode-blind token — the white wordmark asset needs the dark canvas in both modes),
+     logo, hairline divider, monospace version/date. The old info FloatingActionButton
+     (floating teal circle over the drawer chrome, screenshot-review defect) opened the
+     license dialog; that trigger now rides a tap on the version stamp
+     (AppNavHomeActivity header block). AppNavHomeActivity hides the first child (logo)
+     on watch and re-pads the root. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@color/system_bg"
+    android:background="@color/system_drawer_header_bg"
     android:orientation="vertical">
 
     <RelativeLayout
@@ -24,20 +28,6 @@
             android:layout_centerVertical="true"
             android:importantForAccessibility="no"
             android:src="@drawable/offsec_logo_transparent" />
-
-        <com.google.android.material.floatingactionbutton.FloatingActionButton
-            android:id="@+id/info_fab"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_alignParentEnd="true"
-            android:layout_centerVertical="true"
-            android:backgroundTint="@color/system_card_button_bg"
-            android:contentDescription="@string/nh_nav_info_fab_cd"
-            android:src="@drawable/ic_action_information"
-            app:elevation="0dp"
-            app:fabSize="normal"
-            app:pressedTranslationZ="0dp"
-            app:tint="@color/system_accent" />
     </RelativeLayout>
 
     <View
@@ -60,13 +50,15 @@
             style="@style/Tech.Text.Mono"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center" />
+            android:gravity="center"
+            android:textColor="@color/system_drawer_header_fg" />
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/buildinfo2"
             style="@style/Tech.Text.Mono"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center" />
+            android:gravity="center"
+            android:textColor="@color/system_drawer_header_fg" />
     </LinearLayout>
 </LinearLayout>

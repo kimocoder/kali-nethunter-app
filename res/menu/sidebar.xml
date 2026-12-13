@@ -35,7 +35,7 @@
     <group android:id="@+id/chrootDependentGroup">
          <item
              android:id="@+id/kaliservices_item"
-             android:icon="@drawable/ic_action_settings_applications"
+             android:icon="@drawable/ic_action_services"
              android:title="@string/drawertitlekaliservices" />
          <item
              android:id="@+id/custom_commands_item"
