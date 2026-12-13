@@ -4,7 +4,7 @@
     android:id="@+id/wifi_session_scroll" android:layout_width="match_parent" android:layout_height="match_parent">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="@dimen/system_space_lg">
         <LinearLayout android:id="@+id/wifi_session_target" style="@style/Tech.Card"
-            android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="@dimen/system_space_md">
             <ImageView android:layout_width="40dp" android:layout_height="40dp" android:layout_gravity="center_horizontal"
                 app:srcCompat="@drawable/ic_action_network_wifi" app:tint="@color/system_accent"
                 android:contentDescription="@null" android:importantForAccessibility="no" />
@@ -27,13 +27,13 @@
                 android:layout_marginTop="@dimen/system_space_md" android:textAppearance="@style/WifiCaption" />
         </LinearLayout>
         <LinearLayout style="@style/Tech.Card" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/system_space_lg" android:orientation="vertical" android:padding="20dp">
+            android:layout_marginTop="@dimen/system_space_md" android:orientation="vertical" android:padding="@dimen/system_space_md">
             <TextView android:id="@+id/wifi_session_phase" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:textAppearance="@style/TextAppearance.Material3.TitleMedium" android:accessibilityLiveRegion="polite" />
             <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/wifi_session_busy"
                 android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/system_space_lg"
                 android:indeterminate="true" app:indicatorColor="@color/system_accent" app:trackColor="@color/md_theme_dark_outlineVariant" />
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp"
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/system_space_lg"
                 android:orientation="horizontal" android:baselineAligned="false">
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
                     <TextView android:layout_width="match_parent" android:layout_height="wrap_content"

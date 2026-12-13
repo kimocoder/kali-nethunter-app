@@ -7,7 +7,7 @@
     <TextView android:id="@+id/wifi_row_title" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:textAppearance="?android:attr/textAppearanceMedium" android:textColor="@color/system_accent" android:textStyle="bold" />
     <TextView android:id="@+id/wifi_row_detail" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="6dp" android:maxLines="5" android:ellipsize="end"
+        android:layout_marginTop="@dimen/system_space_xs" android:maxLines="5" android:ellipsize="end"
         android:textAppearance="?android:attr/textAppearanceSmall" android:textColor="@color/system_tab_text" />
     <ProgressBar android:id="@+id/wifi_row_progress" style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:visibility="gone" />

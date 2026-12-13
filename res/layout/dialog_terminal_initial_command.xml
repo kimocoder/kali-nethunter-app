@@ -92,7 +92,7 @@
             android:id="@+id/chips_initial_cmd"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="@dimen/system_space_sm"
             app:singleLine="false">
 
             <com.google.android.material.chip.Chip

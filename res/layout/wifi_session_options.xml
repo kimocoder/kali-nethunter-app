@@ -6,7 +6,7 @@
     <ScrollView android:id="@+id/wifi_target_scroll" android:layout_width="match_parent"
         android:layout_height="0dp" android:layout_weight="1" android:fillViewport="false">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:orientation="vertical" android:padding="20dp">
+            android:orientation="vertical" android:padding="@dimen/system_space_lg">
             <FrameLayout android:layout_width="64dp" android:layout_height="64dp"
                 android:layout_gravity="center_horizontal" android:background="@drawable/bg_card_tech">
                 <ImageView android:layout_width="36dp" android:layout_height="36dp" android:layout_gravity="center"
@@ -29,21 +29,21 @@
                 <TextView android:id="@+id/wifi_target_channel_metric" style="@style/WifiTargetMetric"
                     android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
                 <TextView android:id="@+id/wifi_target_signal_metric" style="@style/WifiTargetMetric"
-                    android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="6dp" />
+                    android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="@dimen/system_space_sm" />
                 <TextView android:id="@+id/wifi_target_clients_metric" style="@style/WifiTargetMetric"
-                    android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="6dp" />
+                    android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="@dimen/system_space_sm" />
             </LinearLayout>
             <TextView android:id="@+id/wifi_target_adapter" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:layout_marginTop="@dimen/system_space_sm" android:gravity="center"
                 android:textAppearance="@style/TextAppearance.Material3.BodySmall" android:textColor="@color/system_tab_text" />
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="20dp" android:text="@string/wifi_target_actions"
+                android:layout_marginTop="@dimen/system_space_lg" android:text="@string/wifi_target_actions"
                 android:textAppearance="@style/TextAppearance.Material3.TitleSmall" />
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/system_space_sm" android:orientation="horizontal" android:baselineAligned="false">
                 <com.google.android.material.card.MaterialCardView android:id="@+id/wifi_target_capture_mode"
                     style="@style/WifiActionCard" android:layout_width="0dp" android:layout_height="match_parent"
-                    android:layout_weight="1" android:layout_marginEnd="6dp"
+                    android:layout_weight="1" android:layout_marginEnd="@dimen/system_space_sm"
                     android:contentDescription="@string/wifi_capture_action">
                     <androidx.appcompat.widget.AppCompatTextView
                         android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -54,7 +54,7 @@
                 </com.google.android.material.card.MaterialCardView>
                 <com.google.android.material.card.MaterialCardView android:id="@+id/wifi_target_deauth_mode"
                     style="@style/WifiActionCard" android:layout_width="0dp" android:layout_height="match_parent"
-                    android:layout_weight="1" android:layout_marginStart="6dp"
+                    android:layout_weight="1" android:layout_marginStart="@dimen/system_space_sm"
                     android:contentDescription="@string/wifi_deauth_action">
                     <androidx.appcompat.widget.AppCompatTextView
                         android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -74,19 +74,19 @@
                     android:textAppearance="@style/TextAppearance.Material3.TitleSmall" />
             </com.google.android.material.card.MaterialCardView>
             <TextView android:id="@+id/wifi_target_mode_help" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:layout_marginTop="10dp"
+                android:layout_height="wrap_content" android:layout_marginTop="@dimen/system_space_sm"
                 android:textAppearance="@style/TextAppearance.Material3.BodySmall" android:textColor="@color/system_tab_text" />
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/wifi_target_client_field"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
-                android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/system_space_lg"
                 android:hint="@string/wifi_target_client_label" app:boxStrokeColor="@color/wifi_field_stroke" app:endIconTint="@color/system_accent">
                 <com.google.android.material.textfield.MaterialAutoCompleteTextView android:id="@+id/wifi_target_client"
                     android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp"
                     android:inputType="none" android:fontFamily="monospace" android:textSize="14sp" />
             </com.google.android.material.textfield.TextInputLayout>
             <TextView android:id="@+id/wifi_target_client_help" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:layout_marginTop="6dp"
+                android:layout_height="wrap_content" android:layout_marginTop="@dimen/system_space_xs"
                 android:textAppearance="@style/TextAppearance.Material3.BodySmall" android:textColor="@color/system_tab_text" />
             <com.google.android.material.button.MaterialButton android:id="@+id/wifi_target_scan_clients"
                 style="@style/Tech.Button.Outlined" android:layout_width="match_parent"
@@ -96,7 +96,7 @@
                 <com.google.android.material.textfield.TextInputLayout
                     style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-                    android:layout_marginEnd="6dp" android:hint="@string/wifi_channel" app:boxStrokeColor="@color/wifi_field_stroke">
+                    android:layout_marginEnd="@dimen/system_space_sm" android:hint="@string/wifi_channel" app:boxStrokeColor="@color/wifi_field_stroke">
                     <com.google.android.material.textfield.TextInputEditText android:id="@+id/wifi_target_channel"
                         android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number"
                         android:maxLength="3" android:imeOptions="actionNext" />
@@ -104,7 +104,7 @@
                 <com.google.android.material.textfield.TextInputLayout
                     style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-                    android:layout_marginStart="6dp" android:hint="@string/wifi_target_seconds" app:boxStrokeColor="@color/wifi_field_stroke">
+                    android:layout_marginStart="@dimen/system_space_sm" android:hint="@string/wifi_target_seconds" app:boxStrokeColor="@color/wifi_field_stroke">
                     <com.google.android.material.textfield.TextInputEditText android:id="@+id/wifi_target_duration"
                         android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number"
                         android:maxLength="3" android:imeOptions="actionDone" />
@@ -132,10 +132,10 @@
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/system_space_sm" android:orientation="horizontal" android:baselineAligned="false">
             <com.google.android.material.button.MaterialButton android:id="@+id/wifi_target_cancel" style="@style/Tech.Button.Outlined"
-                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginEnd="6dp"
+                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginEnd="@dimen/system_space_sm"
                 android:minHeight="@dimen/system_touch_target" android:text="@string/wifi_cancel" />
             <com.google.android.material.button.MaterialButton android:id="@+id/wifi_target_start" style="@style/Tech.Button.Primary"
-                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="6dp"
+                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="@dimen/system_space_sm"
                 android:minHeight="@dimen/system_touch_target" android:text="@string/wifi_start_capture" />
         </LinearLayout>
     </LinearLayout>

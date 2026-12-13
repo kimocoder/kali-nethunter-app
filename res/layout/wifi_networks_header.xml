@@ -18,11 +18,11 @@
             android:orientation="horizontal" android:baselineAligned="false">
             <com.google.android.material.button.MaterialButton android:id="@+id/wifi_scan"
                 style="@style/Tech.Button.Primary" android:layout_width="0dp" android:layout_weight="1"
-                android:layout_height="match_parent" android:minHeight="56dp" android:layout_marginEnd="6dp"
+                android:layout_height="match_parent" android:minHeight="56dp" android:layout_marginEnd="@dimen/system_space_sm"
                 android:text="@string/wifi_scan" app:icon="@drawable/ic_search_black_24dp" app:iconGravity="textStart" />
             <com.google.android.material.button.MaterialButton android:id="@+id/wifi_stop"
                 style="@style/Tech.Button.Outlined" android:layout_width="0dp" android:layout_weight="1"
-                android:layout_height="match_parent" android:minHeight="56dp" android:layout_marginStart="6dp"
+                android:layout_height="match_parent" android:minHeight="56dp" android:layout_marginStart="@dimen/system_space_sm"
                 android:text="@string/wifi_stop" app:icon="@drawable/ic_action_stop" app:iconTint="@color/system_accent" app:iconGravity="textStart" />
         </LinearLayout>
         <TextView android:id="@+id/wifi_session_status" android:layout_width="match_parent" android:layout_height="wrap_content"

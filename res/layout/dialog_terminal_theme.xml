@@ -4,8 +4,8 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:paddingStart="20dp"
-    android:paddingEnd="20dp"
+    android:paddingStart="@dimen/system_space_lg"
+    android:paddingEnd="@dimen/system_space_lg"
     android:paddingTop="@dimen/system_space_lg"
     android:paddingBottom="@dimen/system_space_sm">
 
