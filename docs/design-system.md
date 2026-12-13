@@ -70,7 +70,7 @@ Dimens follow the same discipline (`res/values/dimens.xml`):
 `system_radius_card` 12dp for cards, `system_radius_control` 8dp for every
 interactive surface (buttons, inputs, filled boxes; `nh_ui_corner_sharp` is
 the same value under its historical name) — `system_stroke` 1dp,
-`system_touch_target` 48dp, `system_screen_pad` 12dp (24dp on sw600dp+ via
+`system_touch_target` 48dp, `system_screen_pad` 16dp (24dp on sw600dp+ via
 `res/values-sw600dp/`). No new hardcoded dp in layouts.
 
 ## Text

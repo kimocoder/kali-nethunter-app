@@ -7,16 +7,16 @@
     <!-- Spacing / radius law (docs/design-system.md) -->
     <dimen name="system_space_xs">4dp</dimen>
     <dimen name="system_space_sm">8dp</dimen>
-    <dimen name="system_space_md">12dp</dimen>
-    <dimen name="system_space_lg">16dp</dimen>
-    <dimen name="system_space_xl">24dp</dimen>
+    <dimen name="system_space_md">16dp</dimen>
+    <dimen name="system_space_lg">20dp</dimen>
+    <dimen name="system_space_xl">32dp</dimen>
     <dimen name="system_radius_card">12dp</dimen>
     <!-- Control corner: every interactive surface (buttons, inputs, filled
          boxes) shares this ONE radius; cards stay on system_radius_card. -->
     <dimen name="system_radius_control">8dp</dimen>
     <dimen name="system_touch_target">48dp</dimen>
     <dimen name="system_stroke">1dp</dimen>
-    <dimen name="system_screen_pad">12dp</dimen>
+    <dimen name="system_screen_pad">16dp</dimen>
 
     <!-- AGENT:foundation-components -->
     <!-- Shared Tech components (src/com/offsec/nethunter/components) -->
