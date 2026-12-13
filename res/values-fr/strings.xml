@@ -2542,6 +2542,7 @@
     <string name="nh_btmain_scan_started">Scan de %1$s pendant %2$d secondes</string>
     <string name="nh_btmain_scan_failed">Échec du scan</string>
     <string name="nh_btmain_scan_cancelled">Scan annulé</string>
+    <string name="nh_btmain_results_unavailable">Résultats de l\'analyse indisponibles</string>
     <string name="nh_btmain_clear">Effacer</string>
     <string name="nh_btmain_toggle_failed">Échec de la commande %1$s</string>
     <string name="nh_btmain_no_iface">Aucune interface sélectionnée</string>
@@ -3342,6 +3343,8 @@
     <string name="nh_cansim_pane_controls">Commandes ICSim</string>
     <string name="nh_cansim_pane_empty_title">À l\'arrêt</string>
     <string name="nh_cansim_pane_empty_detail">Démarrez les simulateurs pour voir l\'affichage en direct ici.</string>
+    <string name="nh_cansim_probe_failed">État du simulateur indisponible</string>
+    <string name="nh_cansim_probe_failed_detail">Impossible d\'interroger les processus du simulateur. Vérifiez l\'accès root puis réessayez.</string>
     <string name="nh_cansim_already_running">Les simulateurs tournent déjà.</string>
     <string name="nh_cansim_not_running">Les simulateurs ne tournent pas.</string>
     <string name="nh_cansim_close_floating">Fermer la fenêtre flottante</string>

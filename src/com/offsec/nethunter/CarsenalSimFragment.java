@@ -37,6 +37,7 @@ import com.google.android.material.card.MaterialCardView;
 import com.offsec.nethunter.command.RootCommand;
 import com.offsec.nethunter.command.ServiceProbe;
 import com.offsec.nethunter.command.ServiceStatus;
+import com.offsec.nethunter.components.TechEmptyView;
 import com.offsec.nethunter.components.TechStatus;
 import com.offsec.nethunter.databinding.CarsenalSimBinding;
 import com.offsec.nethunter.utils.ShellExecuter;
@@ -219,9 +220,9 @@ public class CarsenalSimFragment extends CarsenalShared {
                 if (restored) setStatusNotice(getString(R.string.nh_cansim_restored), TechStatus.ON);
             }
             b.icsimEmpty.setVisibility(View.GONE);
-        } else if (status == ServiceStatus.OFF) {
-            icsimSessionLoaded = false;
-            b.icsimEmpty.setVisibility(View.VISIBLE);
+        } else if (status == ServiceStatus.OFF || status == ServiceStatus.ERROR) {
+            if (status == ServiceStatus.OFF) icsimSessionLoaded = false;
+            renderSimPane(b.icsimEmpty, status, () -> icsimMonitor.refresh());
         }
         updateRunBar();
     }
@@ -235,11 +236,32 @@ public class CarsenalSimFragment extends CarsenalShared {
                 loadUdsimSession();
             }
             b.udsimEmpty.setVisibility(View.GONE);
-        } else if (status == ServiceStatus.OFF) {
-            udsimSessionLoaded = false;
-            b.udsimEmpty.setVisibility(View.VISIBLE);
+        } else if (status == ServiceStatus.OFF || status == ServiceStatus.ERROR) {
+            if (status == ServiceStatus.OFF) udsimSessionLoaded = false;
+            renderSimPane(b.udsimEmpty, status, () -> udsimMonitor.refresh());
         }
         updateRunBar();
+    }
+
+    /**
+     * The pane copy follows the probe honestly: OFF is the true "not running"
+     * card, ERROR is a failed probe — we do not know whether the simulator
+     * runs, so the pane gets the error tone plus a re-probe button (the
+     * macchanger idiom). UNKNOWN (pre-first-probe) keeps the layout's default.
+     */
+    private void renderSimPane(TechEmptyView empty, ServiceStatus status, Runnable reprobe) {
+        if (status == ServiceStatus.ERROR) {
+            empty.setTone(TechEmptyView.TONE_ERROR);
+            empty.setTitle(getString(R.string.nh_cansim_probe_failed));
+            empty.setDetail(getString(R.string.nh_cansim_probe_failed_detail));
+            empty.setRetryListener(reprobe);
+        } else {
+            empty.setTone(TechEmptyView.TONE_EMPTY);
+            empty.setTitle(getString(R.string.nh_cansim_pane_empty_title));
+            empty.setDetail(getString(R.string.nh_cansim_pane_empty_detail));
+            empty.setRetryListener(null);
+        }
+        empty.setVisibility(View.VISIBLE);
     }
 
     /** Single writer for the run bar: label from real state, busy spinner, honest notices. */

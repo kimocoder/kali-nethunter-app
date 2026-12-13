@@ -2546,6 +2546,7 @@
     <string name="nh_btmain_scan_started">Scanne %1$s für %2$d Sekunden</string>
     <string name="nh_btmain_scan_failed">Scan fehlgeschlagen</string>
     <string name="nh_btmain_scan_cancelled">Scan abgebrochen</string>
+    <string name="nh_btmain_results_unavailable">Scan-Ergebnisse nicht verfügbar</string>
     <string name="nh_btmain_clear">Leeren</string>
     <string name="nh_btmain_toggle_failed">%1$s-Befehl fehlgeschlagen</string>
     <string name="nh_btmain_no_iface">Keine Schnittstelle ausgewählt</string>
@@ -3346,6 +3347,8 @@
     <string name="nh_cansim_pane_controls">ICSim-Steuerung</string>
     <string name="nh_cansim_pane_empty_title">Läuft nicht</string>
     <string name="nh_cansim_pane_empty_detail">Starten Sie die Simulatoren, um die Live-Anzeige hier zu sehen.</string>
+    <string name="nh_cansim_probe_failed">Simulator-Status nicht verfügbar</string>
+    <string name="nh_cansim_probe_failed_detail">Die Simulator-Prozesse konnten nicht abgefragt werden. Root-Zugriff prüfen und erneut versuchen.</string>
     <string name="nh_cansim_already_running">Simulatoren laufen bereits.</string>
     <string name="nh_cansim_not_running">Simulatoren laufen nicht.</string>
     <string name="nh_cansim_close_floating">Schwebendes Fenster schließen</string>

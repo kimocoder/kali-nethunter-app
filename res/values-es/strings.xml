@@ -2446,6 +2446,7 @@
     <string name="nh_btmain_scan_started">Escaneando %1$s durante %2$d segundos</string>
     <string name="nh_btmain_scan_failed">Error en el escaneo</string>
     <string name="nh_btmain_scan_cancelled">Escaneo cancelado</string>
+    <string name="nh_btmain_results_unavailable">Resultados del escaneo no disponibles</string>
     <string name="nh_btmain_clear">Limpiar</string>
     <string name="nh_btmain_toggle_failed">Error en el comando %1$s</string>
     <string name="nh_btmain_no_iface">Ninguna interfaz seleccionada</string>
@@ -3240,6 +3241,8 @@
     <string name="nh_cansim_pane_controls">Controles de ICSim</string>
     <string name="nh_cansim_pane_empty_title">No está en ejecución</string>
     <string name="nh_cansim_pane_empty_detail">Inicia los simuladores para ver aquí la pantalla en vivo.</string>
+    <string name="nh_cansim_probe_failed">Estado del simulador no disponible</string>
+    <string name="nh_cansim_probe_failed_detail">No se pudieron consultar los procesos del simulador. Comprueba el acceso root y vuelve a intentarlo.</string>
     <string name="nh_cansim_already_running">Los simuladores ya están en ejecución.</string>
     <string name="nh_cansim_not_running">Los simuladores no están en ejecución.</string>
     <string name="nh_cansim_close_floating">Cerrar ventana flotante</string>

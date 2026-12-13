@@ -26,6 +26,7 @@ import com.offsec.nethunter.command.CommandState;
 import com.offsec.nethunter.command.RootCommand;
 import com.offsec.nethunter.command.ServiceProbe;
 import com.offsec.nethunter.command.ServiceStatus;
+import com.offsec.nethunter.components.TechEmptyView;
 import com.offsec.nethunter.components.TechStatus;
 import com.offsec.nethunter.components.TechToggleRow;
 import com.offsec.nethunter.databinding.BtMainBinding;
@@ -529,12 +530,17 @@ public class BTMainFragment extends BTShared {
                         "cat " + ShellExecuter.shellEscape(NhPaths.CHROOT_PATH() + CHROOT_BLUE_LOG))
                 .observe(getViewLifecycleOwner(), state -> {
                     if (state.isRunning() || state.result() == null) return;
-                    List<String> found = new ArrayList<>();
                     CommandResult result = state.result();
-                    if (result.isSuccess()) {
-                        for (String line : result.stdout.split("\n")) {
-                            if (!line.trim().isEmpty()) found.add(line.trim());
-                        }
+                    if (!result.isSuccess()) {
+                        // The bluelog run "succeeded" but its log is unreadable:
+                        // that is a failed probe, not an empty scan. Reporting
+                        // "none found" here claimed a result we never read.
+                        finishScanWithError(getString(R.string.nh_btmain_results_unavailable), result);
+                        return;
+                    }
+                    List<String> found = new ArrayList<>();
+                    for (String line : result.stdout.split("\n")) {
+                        if (!line.trim().isEmpty()) found.add(line.trim());
                     }
                     finishScan(found);
                 });
@@ -560,6 +566,17 @@ public class BTMainFragment extends BTShared {
         binding.btRunbar.setRunLabel(R.string.nh_btmain_scan);
         binding.btRunbar.setStatus(TechStatus.ERROR, reason);
         if (result != null && !result.isSuccess()) binding.btConsole.appendLine(result.describeFailure());
+        // The pane must not keep the "Scanning…" placeholder rows or a cheerful
+        // empty card: the scan did not finish, and a rescan is the way out.
+        targetsAdapter.clear();
+        targetsAdapter.notifyDataSetChanged();
+        binding.targets.setVisibility(View.GONE);
+        binding.targetsEmpty.setTone(TechEmptyView.TONE_ERROR);
+        binding.targetsEmpty.setTitle(reason);
+        binding.targetsEmpty.setDetail(result != null && !result.isSuccess()
+                ? result.describeFailure() : null);
+        binding.targetsEmpty.setRetryListener(this::startScan);
+        binding.targetsEmpty.setVisibility(View.VISIBLE);
     }
 
     private int parseScanSeconds() {
@@ -582,8 +599,12 @@ public class BTMainFragment extends BTShared {
         binding.targets.setVisibility(empty ? View.GONE : View.VISIBLE);
         binding.targetsEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
         if (empty) {
+            // a finished scan is not the error that preceded it: restore the
+            // empty tone and take the retry button back with it
+            binding.targetsEmpty.setTone(TechEmptyView.TONE_EMPTY);
             binding.targetsEmpty.setTitle(getString(emptyTitleRes));
             binding.targetsEmpty.setDetail(getString(R.string.nh_btmain_targets_empty_detail));
+            binding.targetsEmpty.setRetryListener(null);
         }
     }
 

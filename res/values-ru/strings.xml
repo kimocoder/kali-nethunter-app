@@ -2548,6 +2548,7 @@
     <string name="nh_btmain_scan_started">Сканирование %1$s в течение %2$d секунд</string>
     <string name="nh_btmain_scan_failed">Сканирование не удалось</string>
     <string name="nh_btmain_scan_cancelled">Сканирование отменено</string>
+    <string name="nh_btmain_results_unavailable">Результаты сканирования недоступны</string>
     <string name="nh_btmain_clear">Очистить</string>
     <string name="nh_btmain_toggle_failed">Команда %1$s не выполнена</string>
     <string name="nh_btmain_no_iface">Интерфейс не выбран</string>
@@ -3348,6 +3349,8 @@
     <string name="nh_cansim_pane_controls">Управление ICSim</string>
     <string name="nh_cansim_pane_empty_title">Не выполняется</string>
     <string name="nh_cansim_pane_empty_detail">Запустите симуляторы, чтобы увидеть живой дисплей здесь.</string>
+    <string name="nh_cansim_probe_failed">Состояние симулятора недоступно</string>
+    <string name="nh_cansim_probe_failed_detail">Не удалось запросить процессы симулятора. Проверьте root-доступ и повторите попытку.</string>
     <string name="nh_cansim_already_running">Симуляторы уже работают.</string>
     <string name="nh_cansim_not_running">Симуляторы не работают.</string>
     <string name="nh_cansim_close_floating">Закрыть плавающее окно</string>

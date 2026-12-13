@@ -2546,6 +2546,7 @@
     <string name="nh_btmain_scan_started">Scanning %1$s for %2$d seconds</string>
     <string name="nh_btmain_scan_failed">Scan failed</string>
     <string name="nh_btmain_scan_cancelled">Scan cancelled</string>
+    <string name="nh_btmain_results_unavailable">Scan results unavailable</string>
     <string name="nh_btmain_clear">Clear</string>
     <string name="nh_btmain_toggle_failed">%1$s command failed</string>
     <string name="nh_btmain_no_iface">No interface selected</string>
@@ -3375,6 +3376,8 @@
     <string name="nh_cansim_pane_controls">ICSim controls</string>
     <string name="nh_cansim_pane_empty_title">Not running</string>
     <string name="nh_cansim_pane_empty_detail">Start the simulators to see the live display here.</string>
+    <string name="nh_cansim_probe_failed">Simulator state unavailable</string>
+    <string name="nh_cansim_probe_failed_detail">The app could not query the simulator processes. Check root access, then retry.</string>
     <string name="nh_cansim_already_running">Simulators are already running.</string>
     <string name="nh_cansim_not_running">Simulators are not running.</string>
     <string name="nh_cansim_close_floating">Close floating window</string>
