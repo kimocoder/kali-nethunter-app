@@ -9,15 +9,23 @@
     android:background="@drawable/bg_tech_gradient"
     android:orientation="vertical">
 
-    <com.google.android.material.textview.MaterialTextView
+    <!-- Intro prose rides a card like every other screen (badusb/hid pattern);
+         it used to float bare on the canvas. -->
+    <com.offsec.nethunter.components.TechCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/system_screen_pad"
-        android:layout_marginTop="@dimen/system_space_sm"
+        android:layout_marginTop="@dimen/system_space_md"
         android:layout_marginEnd="@dimen/system_screen_pad"
-        android:paddingBottom="@dimen/system_space_xs"
-        android:text="@string/modules_description"
-        android:textAppearance="@style/Tech.Text.Caption" />
+        android:layout_marginBottom="@dimen/system_space_md">
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/modulesIntro"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/modules_description"
+            android:textAppearance="@style/Tech.Text.Caption" />
+    </com.offsec.nethunter.components.TechCardView>
 
     <com.offsec.nethunter.components.TechFormSection
         android:id="@+id/modulesForm"
@@ -56,11 +64,16 @@
                 android:textAppearance="@style/Tech.Text.Mono" />
         </com.google.android.material.textfield.TextInputLayout>
 
+        <!-- Inset-free: the visible boxes land on the card's own 8dp gap
+             rhythm (Widget.Material3.Button's default 6dp insets otherwise
+             stack ~20dp of dead air between the two buttons). -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/refresh"
             style="@style/Tech.Button.Primary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
             android:minHeight="@dimen/system_touch_target"
             android:text="@string/modules_refresh"
             app:icon="@drawable/ic_refresh" />
@@ -70,6 +83,8 @@
             style="@style/Tech.Button.Outlined"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
             android:minHeight="@dimen/system_touch_target"
             android:text="@string/modules_lsmod" />
 
@@ -104,6 +119,8 @@
         android:textSize="@dimen/nh_ui_section_header_size"
         android:textStyle="bold" />
 
+    <!-- The empty state sits directly under the section header (its own top
+         padding is zeroed in the fragment) — no centered void above the fold. -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -125,7 +142,6 @@
             android:id="@+id/modulesEmpty"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
             android:text="@string/nh_mod_loading"
             app:techTone="empty" />
     </FrameLayout>

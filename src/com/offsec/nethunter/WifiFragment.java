@@ -40,6 +40,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.tabs.TabLayoutMediator;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
+import com.offsec.nethunter.components.TechStatus;
 import com.offsec.nethunter.databinding.WifiBinding;
 import com.offsec.nethunter.databinding.WifiCapturesBinding;
 import com.offsec.nethunter.databinding.WifiCapturesHeaderBinding;
@@ -188,12 +189,15 @@ public class WifiFragment extends Fragment {
         @Override public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
             prepare(binding.getRoot());
             controls = WifiNetworksHeaderBinding.inflate(getLayoutInflater(), binding.getRoot(), false);
+            // kaliservices idiom: inside a card the status row drops its own
+            // inset so the chip aligns with the card's other content
+            controls.wifiSessionStatus.setPadding(0, 0, 0, 0);
             adapter = list(binding.getRoot(), controls.getRoot());
             model.interfaces.observe(getViewLifecycleOwner(), found -> {
                 radios = found;
                 List<String> labels = new ArrayList<>();
                 for (WirelessInterface radio : found) labels.add(radio.toString());
-                if (labels.isEmpty()) labels.add(getString(R.string.wifi_no_adapters));
+                if (labels.isEmpty()) labels.add(getString(R.string.wifi_no_adapter));
                 controls.wifiAdapter.setAdapter(spinner(requireContext(), labels));
                 for (int i = 0; i < found.size(); i++) {
                     if (found.get(i).name.equals(model.selectedInterface())) controls.wifiAdapter.setSelection(i);
@@ -242,9 +246,12 @@ public class WifiFragment extends Fragment {
             view.wifiStop.setEnabled(active && session.cancellable && !session.stopRequested);
             view.wifiScan.setAlpha(view.wifiScan.isEnabled() ? 1f : 0.45f);
             view.wifiStop.setAlpha(view.wifiStop.isEnabled() ? 1f : 0.45f);
-            view.wifiSessionStatus.setText(session.status.isEmpty()
+            // the spinner only ever carries short items; the explanation lives here
+            view.wifiNoAdapterHint.setVisibility(radios.isEmpty() ? View.VISIBLE : View.GONE);
+            String status = session.status.isEmpty()
                     ? getString(active ? R.string.wifi_stage_preparing : R.string.wifi_idle)
-                    : getString(R.string.wifi_session_status, session.iface, session.elapsed, session.status));
+                    : getString(R.string.wifi_session_status, session.iface, session.elapsed, session.status);
+            view.wifiSessionStatus.setStatus(active ? TechStatus.RUNNING : TechStatus.OFF, status);
             view.wifiRefreshAdapters.setEnabled(!active && !working);
             view.wifiAdapter.setEnabled(!active && !working && !radios.isEmpty());
             view.wifiNetworkBusy.setVisibility(active || working ? View.VISIBLE : View.GONE);

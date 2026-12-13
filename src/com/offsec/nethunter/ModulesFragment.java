@@ -136,6 +136,10 @@ public class ModulesFragment extends Fragment implements MenuProvider {
         binding.modulesPathLayout.setEndIconOnClickListener(v -> copyModulesPath());
         binding.modulesEmpty.setRetryListener(this::scanModules);
         binding.modulesList.setEmptyView(binding.modulesEmpty);
+        // the empty state pins under the list header now (centered gravity is
+        // gone in XML); drop its own top padding so it sits flush there
+        binding.modulesEmpty.setPadding(binding.modulesEmpty.getPaddingLeft(), 0,
+                binding.modulesEmpty.getPaddingRight(), binding.modulesEmpty.getPaddingBottom());
 
         binding.modulesList.setOnItemClickListener((parent, view, position, id) -> {
             Object item = parent.getItemAtPosition(position);

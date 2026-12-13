@@ -24,7 +24,9 @@ import com.offsec.nethunter.databinding.BtCarwhispererBinding;
 import com.offsec.nethunter.databinding.BtSpoofBinding;
 import com.offsec.nethunter.databinding.BtToolsBinding;
 import com.offsec.nethunter.databinding.MacchangerBinding;
+import com.offsec.nethunter.databinding.ModulesBinding;
 import com.offsec.nethunter.databinding.UsbarsenalBinding;
+import com.offsec.nethunter.databinding.WifiNetworksHeaderBinding;
 import com.offsec.nethunter.databinding.WifipumpkinHostapdBinding;
 import com.offsec.nethunter.databinding.WpsBinding;
 import com.offsec.nethunter.test.Harness;
@@ -629,6 +631,165 @@ public class VisualDefectsTest {
                 ctx().getString(R.string.nh_home_value_pending), line.getText().toString());
         controller.pause().stop().destroy();
         Harness.settle(150);
+    }
+
+    // ---------- DeAuth networks + kernel modules (phone screenshot pass) ----------
+
+    private static int dp(int value) {
+        return Math.round(value * ctx().getResources().getDisplayMetrics().density);
+    }
+
+    private static WifiNetworksHeaderBinding measuredWifiHeader() {
+        Context context = ctx();
+        WifiNetworksHeaderBinding header =
+                WifiNetworksHeaderBinding.inflate(android.view.LayoutInflater.from(context));
+        FrameLayout host = new FrameLayout(context);
+        host.addView(header.getRoot(), new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        measureAtPhone(host);
+        return header;
+    }
+
+    /**
+     * The adapter spinner carried the full sentence "Refresh adapters to check
+     * connected wireless interfaces." as its item, so the widget ellipsized a
+     * sentence mid-word. An explanation is never a spinner item: the item is a
+     * terse placeholder and the sentence rides a caption line under the spinner,
+     * visible only while the probe has found no radio.
+     */
+    @Test
+    public void wifiAdapterSpinnerCarriesNoSentence() {
+        Context context = ctx();
+        WifiNetworksHeaderBinding header = measuredWifiHeader();
+        String placeholder = context.getString(R.string.wifi_no_adapter);
+        assertTrue("spinner placeholder must be terse: " + placeholder,
+                !placeholder.endsWith(".") && placeholder.split(" ").length <= 3);
+        assertEquals("the caption line carries the full sentence",
+                context.getString(R.string.wifi_no_adapters),
+                header.wifiNoAdapterHint.getText().toString());
+        assertEquals("the caption only speaks when no adapter was found",
+                View.GONE, header.wifiNoAdapterHint.getVisibility());
+
+        android.widget.Spinner spinner = header.wifiAdapter;
+        spinner.setAdapter(new android.widget.ArrayAdapter<>(context,
+                android.R.layout.simple_spinner_item,
+                java.util.Collections.singletonList(placeholder)));
+        measureAtPhone(header.getRoot());
+        TextView selected = firstText(spinner);
+        assertNotNull("spinner lost its selected view", selected);
+        assertEquals("placeholder must stay on one line: " + selected.getText(),
+                1, selected.getLineCount());
+        assertEquals("placeholder must never ellipsize inside the widget", 0,
+                selected.getLayout().getEllipsisCount(selected.getLineCount() - 1));
+    }
+
+    /**
+     * The control card stacked a full-width Outlined Refresh over a Scan+Stop
+     * pair of different styles and sizes, none of them clearly the primary.
+     * One full-width Primary Scan now outweighs a row of two identical
+     * secondary Outlined buttons (same style, size and height).
+     */
+    @Test
+    public void wifiHeaderStacksOnePrimaryOverUniformSecondaries() {
+        WifiNetworksHeaderBinding header = measuredWifiHeader();
+        assertTrue("the primary action must be the widest control",
+                header.wifiScan.getWidth() > header.wifiRefreshAdapters.getWidth());
+        assertTrue("the two secondary buttons must be the same width",
+                Math.abs(header.wifiRefreshAdapters.getWidth() - header.wifiStop.getWidth()) <= 1);
+        assertEquals("the two secondary buttons must be the same height",
+                header.wifiRefreshAdapters.getHeight(), header.wifiStop.getHeight());
+    }
+
+    /**
+     * On the fresh screen "Ready" was a bare word and Stop rendered lit while
+     * nothing ran. The state now renders through the design-system status pill
+     * (TechStatusRow, dot + mono word), and updateControls keeps Stop disabled
+     * until a cancellable session is actually active (enabled on start, off on
+     * finish/cancel through the same WifiSessionState observer).
+     */
+    @Test
+    public void wifiIdleScreenSpeaksThroughTheStatusPillWithStopDisabled() {
+        ActivityController<com.offsec.nethunter.test.HostActivity> controller =
+                host(WifiFragment.newInstance(R.id.wifi_item));
+        // ViewPager2 builds the Networks page; the adapter probe then falls over
+        // on the su stub, leaving radios empty — the fresh-screen state.
+        Harness.settleUntil(8000,
+                () -> controller.get().findViewById(R.id.wifi_session_status) != null);
+        Harness.settle(400);
+
+        View status = controller.get().findViewById(R.id.wifi_session_status);
+        assertTrue("session status must be the dot+word pill, not a bare word",
+                status instanceof com.offsec.nethunter.components.TechStatusRow);
+        TextView word = status.findViewById(R.id.tech_status_word);
+        assertEquals("idle state must read Ready",
+                ctx().getString(R.string.wifi_idle), word.getText().toString());
+        View stop = controller.get().findViewById(R.id.wifi_stop);
+        assertFalse("Stop must stay disabled while idle", stop.isEnabled());
+        TextView hint = controller.get().findViewById(R.id.wifi_no_adapter_hint);
+        assertEquals("the explanatory caption speaks while no adapter exists",
+                View.VISIBLE, hint.getVisibility());
+        android.widget.Spinner spinner = controller.get().findViewById(R.id.wifi_adapter);
+        assertEquals("the spinner item stays short",
+                ctx().getString(R.string.wifi_no_adapter), spinner.getSelectedItem().toString());
+
+        controller.pause().stop().destroy();
+        Harness.settle(150);
+    }
+
+    /**
+     * The modules intro was the one screen printing its prose bare on the
+     * canvas; every other screen (badusb/hid) sits its intro in a TechCardView.
+     */
+    @Test
+    public void modulesIntroSitsInACard() {
+        ModulesBinding modules =
+                ModulesBinding.inflate(android.view.LayoutInflater.from(ctx()));
+        android.view.ViewParent parent = modules.modulesIntro.getParent();
+        while (parent != null
+                && !(parent instanceof com.offsec.nethunter.components.TechCardView)) {
+            parent = parent.getParent();
+        }
+        assertNotNull("the intro prose must ride a TechCardView like every other screen",
+                parent);
+    }
+
+    /**
+     * Two voids on one screen: "No modules loaded" centered itself in the
+     * weight=1 leftover under the section header (a full dead scroll region
+     * above the fold), and the card's Refresh/lsmod boxes floated in doubled
+     * gaps — Material's default 6dp button insets stacked on the form's own
+     * 8dp rhythm. The empty state now pins flush under the header and the
+     * visible button gaps land on system_space_sm with 48dp boxes.
+     */
+    @Test
+    public void modulesListSectionKeepsTheCompactRhythm() {
+        Context context = ctx();
+        ModulesBinding modules =
+                ModulesBinding.inflate(android.view.LayoutInflater.from(context));
+        FrameLayout host = new FrameLayout(context);
+        host.addView(modules.getRoot(), new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        float density = context.getResources().getDisplayMetrics().density;
+        int width = (int) (411 * density);
+        int height = (int) (914 * density);
+        host.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY));
+        host.layout(0, 0, width, height);
+
+        assertTrue("the empty state must sit directly under the section header",
+                modules.modulesEmpty.getTop()
+                        <= modules.modulesListLabel.getBottom() + dp(1));
+        assertTrue("nothing is loaded must not be pushed below the fold",
+                modules.modulesEmpty.getTop() < height / 2);
+
+        int gap = context.getResources().getDimensionPixelSize(R.dimen.system_space_sm);
+        int buttonGap = modules.lsmod.getTop() - modules.refresh.getBottom();
+        assertTrue("Refresh/lsmod gap must be the card's 8dp rhythm, got " + buttonGap,
+                buttonGap >= gap && buttonGap <= gap + 2);
+        assertTrue("button boxes must stay at the touch target, got " + modules.refresh.getHeight(),
+                modules.refresh.getHeight() <= dp(48) + 2);
+        assertEquals("both buttons keep the 48dp touch target",
+                modules.refresh.getHeight(), modules.lsmod.getHeight());
     }
 
     private ActivityController<com.offsec.nethunter.test.HostActivity> host(Fragment fragment) {

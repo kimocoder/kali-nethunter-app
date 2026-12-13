@@ -55,6 +55,7 @@
     <string name="wifi_idle" translatable="false">Ready</string>
     <string name="wifi_no_networks" translatable="false">Choose an adapter and scan to see nearby networks.</string>
     <string name="wifi_no_adapters" translatable="false">Refresh adapters to check connected wireless interfaces.</string>
+    <string name="wifi_no_adapter" translatable="false">No adapter</string>
     <string name="wifi_choose_adapter" translatable="false">Select a wireless adapter first.</string>
     <string name="wifi_busy" translatable="false">Another Wi-Fi operation is running. Wait for it to finish or stop it first.</string>
     <string name="wifi_wait_for_operation" translatable="false">Wait for the current file or adapter operation to finish.</string>
@@ -100,7 +101,8 @@
     <string name="wifi_invalid_duration" translatable="false">Enter 5–600 seconds.</string>
     <string name="wifi_invalid_channel" translatable="false">Enter a supported channel between 1 and 233.</string>
     <string name="wifi_unsupported_capture" translatable="false">This capture workflow supports WPA/WPA2 personal networks. This network does not advertise a compatible PSK mode.</string>
-    <string name="wifi_session_status" translatable="false">%1$s · %2$ds\n%3$s</string>
+    <!-- Single line: the session state renders inside the TechStatusRow chip. -->
+    <string name="wifi_session_status" translatable="false">%1$s · %2$ds · %3$s</string>
     <string name="wifi_stage_preparing" translatable="false">Checking adapter and tools…</string>
     <string name="wifi_stage_scanning" translatable="false">Scanning networks…</string>
     <string name="wifi_stage_listening" translatable="false">Listening for a handshake…</string>
