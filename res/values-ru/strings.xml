@@ -3392,6 +3392,10 @@
     <string name="nh_kernel_repo_loading">Загрузка списка ядер…</string>
     <string name="nh_kernel_repo_unavailable">Список ядер недоступен</string>
     <string name="nh_kernel_repo_loaded">Список ядер загружен</string>
+    <!-- Run-bar status words (the sentences above stay in the console/list) -->
+    <string name="nh_kernel_status_loading">Загрузка…</string>
+    <string name="nh_kernel_status_unavailable">Недоступен</string>
+    <string name="nh_kernel_status_loaded">Загружен</string>
     <!-- Codename check -->
     <string name="nh_kernel_check_running">Проверка…</string>
     <string name="nh_kernel_codename_required">Сначала введите кодовое имя устройства.</string>
@@ -3415,8 +3419,10 @@
     <string name="nh_kernel_flash_path_required">Сначала введите путь к zip ядра или выберите его.</string>
     <string name="nh_kernel_downloading_detail">Загрузка %1$s…</string>
     <string name="nh_kernel_downloaded">Загружено %1$s</string>
+    <string name="nh_kernel_status_downloading">Загрузка…</string>
+    <string name="nh_kernel_status_downloaded">Загружено</string>
     <string name="nh_kernel_flash_manual_hint">Нажмите «Прошить ядро», чтобы установить его.</string>
-    <string name="nh_kernel_status_flash_terminal">Прошивка в терминале</string>
+    <string name="nh_kernel_status_flashing">Прошивка…</string>
     <string name="nh_kernel_flash_sent">Прошивка ядра передана терминалу. Перезагрузьте устройство после завершения.</string>
     <string name="nh_kernel_status_failed">Сбой</string>
     <string name="nh_kernel_status_cancelled">Отменено</string>

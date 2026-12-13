@@ -1,7 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- One compact resolution stepper for the boot animation builder (issue #415):
      label + step buttons + width/height fields. One step moves the pair the
-     legacy distance (width ±108, height ±192); the label is set per use site. -->
+     legacy distance (width ±108, height ±192); the label is set per use site.
+
+     Narrow-phone math: two 48dp targets + two 72dp fields + margins ≈ 248dp,
+     so at 320-360dp the label is the only elastic part: it carries all weight
+     and breaks to one ellipsized line (fixed-width fields never clip at
+     weight-shrink). The box padding drops to 8dp so the floating Width/Height
+     hints keep their full word inside the 72dp field at large system fonts
+     (the 16dp default left the label-appearance word with ~0dp of slack). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -14,6 +21,8 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="1"
         android:textAppearance="@style/Tech.Text.Label" />
 
     <com.google.android.material.button.MaterialButton
@@ -45,6 +54,10 @@
             android:layout_height="wrap_content"
             android:hint="@string/nh_set_field_width"
             android:inputType="number"
+            android:paddingLeft="@dimen/system_space_sm"
+            android:paddingRight="@dimen/system_space_sm"
+            android:paddingStart="@dimen/system_space_sm"
+            android:paddingEnd="@dimen/system_space_sm"
             android:text="@string/nh_set_res_default_width"
             android:textAlignment="center" />
     </com.google.android.material.textfield.TextInputLayout>
@@ -69,6 +82,10 @@
             android:layout_height="wrap_content"
             android:hint="@string/nh_set_field_height"
             android:inputType="number"
+            android:paddingLeft="@dimen/system_space_sm"
+            android:paddingRight="@dimen/system_space_sm"
+            android:paddingStart="@dimen/system_space_sm"
+            android:paddingEnd="@dimen/system_space_sm"
             android:text="@string/nh_set_res_default_height"
             android:textAlignment="center" />
     </com.google.android.material.textfield.TextInputLayout>
