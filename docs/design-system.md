@@ -25,15 +25,15 @@ itself — you never hardcode a hex in a layout to "fix" a theme.
 
 | Token | Dark | Light | Job |
 | --- | --- | --- | --- |
-| `system_bg` | #10131A | #F4F6F8 | window background (canvas) |
-| `hightech_card` | #1E1E1E | #FFFFFF | card surface (via `bg_card_tech`) |
-| `system_card_bg` | #181C24 | #EAEEF2 | nested surface, run bar |
-| `system_card_button_bg` | #1A2233 | #FFFFFF | buttons, chips, input fills |
-| `md_theme_dark_surfaceVariant` | #23272F | #EAEEF2 | tertiary surface, unchecked switch track |
-| `md_theme_dark_outlineVariant` | #3A3F4B | #E1E6EA | the 1dp hairline |
-| `md_theme_dark_onSurface` | #E0E0E0 | #1B1F24 | primary text |
-| `md_theme_dark_onSurfaceVariant` | #C6C6D0 | #47505A | tertiary text |
-| `system_tab_text` | #B0BEC5 | #47505A | secondary/label text |
+| `system_bg` | #0B0E14 | #F4F6F8 | window background (canvas) |
+| `hightech_card` | #161C26 | #FFFFFF | card surface (via `bg_card_tech`) |
+| `system_card_bg` | #161C26 | #EAEEF2 | nested surface, run bar |
+| `system_card_button_bg` | #1E2A3E | #FFFFFF | buttons, chips, input fills |
+| `md_theme_dark_surfaceVariant` | #1E2530 | #EAEEF2 | tertiary surface, unchecked switch track |
+| `md_theme_dark_outlineVariant` | #262E3D | #E1E6EA | the 1dp hairline |
+| `md_theme_dark_onSurface` | #E6EAF0 | #1B1F24 | primary text |
+| `md_theme_dark_onSurfaceVariant` | #AEB8C4 | #47505A | tertiary text |
+| `system_tab_text` | #9FB0C0 | #47505A | secondary/label text |
 | `system_accent` | #00FFF6 | #00838F | **the** accent |
 | `system_accent_tint` | #3300FFF6 | #1F00838F | checked-chip fill (`res/color/tech_chip_bg`) |
 | `system_status_on/off/running/error` | #53B96A / #6B7A85 / #FFB74D / #E57373 | same | status rows, nothing else |
@@ -73,7 +73,7 @@ Dimens follow the same discipline (`res/values/dimens.xml`):
 | `Tech.Text.Title` | 17sp med | onSurface | titles |
 | `Tech.Text.Headline` / `.Display` | 22 / 28sp | onSurface | big text, rarely |
 
-Section headers are `view_tech_section_header` (18sp bold `system_accent`,
+Section headers are `view_tech_section_header` (15sp medium `system_accent`,
 accessibility heading), added by `TechCardView`/`TechFormSection` via
 `app:techTitle` — you rarely touch that layout directly.
 
@@ -99,7 +99,7 @@ works. Java only. Snippets omit the usual `match_parent`/`wrap_content`.
 
 ```xml
 <TechCardView
-    app:techTitle="@string/section"    <!-- optional 18sp accent header -->
+    app:techTitle="@string/section"    <!-- optional 15sp accent header -->
     app:techAccent="true">             <!-- optional; ONE per screen -->
     ...children (vertical)...
 </TechCardView>
