@@ -54,7 +54,7 @@
             <com.offsec.nethunter.components.TechFormSection
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/system_space_sm"
+                android:layout_marginTop="@dimen/system_space_md"
                 app:techTitle="@string/Interface">
 
                 <LinearLayout
@@ -97,7 +97,7 @@
             <com.offsec.nethunter.components.TechFormSection
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/system_space_sm"
+                android:layout_marginTop="@dimen/system_space_md"
                 app:techTitle="@string/nh_cansim_options_title">
 
                 <com.google.android.material.card.MaterialCardView

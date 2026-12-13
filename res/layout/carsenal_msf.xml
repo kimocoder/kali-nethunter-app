@@ -76,7 +76,7 @@
             <com.offsec.nethunter.components.TechFormSection
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/system_space_sm"
+                android:layout_marginTop="@dimen/system_space_md"
                 app:techTitle="@string/nh_cansim_msf_elm_title">
 
                 <LinearLayout
@@ -125,7 +125,7 @@
             <com.offsec.nethunter.components.TechCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/system_space_sm"
+                android:layout_marginTop="@dimen/system_space_md"
                 app:techAccent="true"
                 app:techTitle="@string/nh_cansim_msf_title">
 
@@ -179,7 +179,7 @@
                 android:id="@+id/module_options_container"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/system_space_sm"
+                android:layout_marginTop="@dimen/system_space_md"
                 app:techTitle="@string/nh_cansim_msf_options_title">
 
                 <com.offsec.nethunter.components.TechEmptyView
