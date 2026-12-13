@@ -463,11 +463,10 @@ public class VisualDefectsTest {
                 titleOf(empty).getText().length() > 0);
 
         fragment.logToConsole("probe line");
-        // The buffer batches listener lines at most 250 ms; advance the virtual
-        // clock past the window so the console view receives the drain.
-        org.robolectric.shadows.ShadowLooper.idleMainLooper(
-                400, java.util.concurrent.TimeUnit.MILLISECONDS);
-        Harness.settle(300);
+        // Arrival rides the buffer's publish gate (>=250ms batches); poll until
+        // the line actually lands instead of guessing a fixed window.
+        awaitConsoleLine(console, "probe line");
+        Harness.settle(100);
         assertEquals("first console line must dismiss the empty state",
                 View.GONE, empty.getVisibility());
         assertEquals(View.VISIBLE, console.getVisibility());
@@ -523,8 +522,11 @@ public class VisualDefectsTest {
         // The doubling pin: one transcript event renders one line. On the old
         // double-registered buffer mirror this landed in the view twice.
         invoke(fragment, "log", new Class<?>[] {String.class}, "probe line");
+        awaitConsoleLine(console, "probe line");
+        // Let one full publish window pass afterwards: a duplicate delivery
+        // (the old double-registration) would land a second copy in it.
         org.robolectric.shadows.ShadowLooper.idleMainLooper(
-                400, java.util.concurrent.TimeUnit.MILLISECONDS);
+                600, java.util.concurrent.TimeUnit.MILLISECONDS);
         Harness.settle(200);
         long probes = console.getLines().stream()
                 .filter(l -> l.equals("probe line")).count();
@@ -910,9 +912,8 @@ public class VisualDefectsTest {
                 titleOf(empty).getText().length() > 0);
 
         fragment.logToConsole("probe line");
-        org.robolectric.shadows.ShadowLooper.idleMainLooper(
-                400, java.util.concurrent.TimeUnit.MILLISECONDS);
-        Harness.settle(300);
+        awaitConsoleLine(console, "probe line");
+        Harness.settle(100);
         assertEquals("first console line must dismiss the empty state",
                 View.GONE, empty.getVisibility());
         assertEquals(View.VISIBLE, console.getVisibility());
@@ -1075,6 +1076,21 @@ public class VisualDefectsTest {
             com.offsec.nethunter.components.TechConsoleView console) {
         Harness.settle(100);
         for (int i = 0; console.getLines().isEmpty() && i < 100; i++) {
+            Harness.settle(100);
+            org.robolectric.shadows.ShadowLooper.idleMainLooper(
+                    300, java.util.concurrent.TimeUnit.MILLISECONDS);
+        }
+    }
+
+    /**
+     * Same spin, but for a line appended to an already-filled console: the
+     * buffer publishes behind a >=250ms batch AND a publish-rate gate, so a
+     * fixed idle cannot promise arrival — poll until the line actually lands.
+     */
+    private static void awaitConsoleLine(
+            com.offsec.nethunter.components.TechConsoleView console, String line) {
+        Harness.settle(100);
+        for (int i = 0; !console.getLines().contains(line) && i < 100; i++) {
             Harness.settle(100);
             org.robolectric.shadows.ShadowLooper.idleMainLooper(
                     300, java.util.concurrent.TimeUnit.MILLISECONDS);
