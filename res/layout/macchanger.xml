@@ -61,16 +61,18 @@
                     android:paddingTop="@dimen/system_space_sm">
 
                     <com.google.android.material.textview.MaterialTextView
-                        android:layout_width="0dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
                         android:text="@string/currentmac"
                         android:textAppearance="@style/Tech.Text.Label" />
 
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/macCurrentMac"
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="@dimen/system_space_sm"
+                        android:layout_marginEnd="@dimen/system_space_sm"
                         android:fontFamily="monospace"
                         android:text="@string/macSeparator"
                         android:textColor="?attr/colorOnSurface" />

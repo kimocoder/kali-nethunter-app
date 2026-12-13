@@ -28,7 +28,7 @@
             <com.google.android.material.button.MaterialButton android:id="@+id/wifi_stop"
                 style="@style/Tech.Button.Outlined" android:layout_width="0dp" android:layout_weight="1"
                 android:layout_height="wrap_content" android:minHeight="@dimen/system_touch_target"
-                android:text="@string/wifi_stop" app:icon="@drawable/ic_action_stop" app:iconTint="@color/system_accent" app:iconGravity="textStart" />
+                android:text="@string/wifi_stop" app:icon="@drawable/ic_action_stop" app:iconGravity="textStart" />
         </LinearLayout>
         <com.google.android.material.button.MaterialButton android:id="@+id/wifi_scan"
             style="@style/Tech.Button.Primary" android:layout_width="match_parent"

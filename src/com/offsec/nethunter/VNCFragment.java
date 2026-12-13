@@ -170,6 +170,12 @@ public class VNCFragment extends Fragment {
             binding.console.setVisibility(empty ? View.INVISIBLE : View.VISIBLE);
             binding.consoleEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
         });
+        // Seed the swap now: live() only fires on CHANGE, so a screen that
+        // opens on an empty buffer would otherwise show a blank console box
+        // instead of the empty state (the console-void defect).
+        boolean seededEmpty = consoleBuffer.currentLines().isEmpty();
+        binding.console.setVisibility(seededEmpty ? View.INVISIBLE : View.VISIBLE);
+        binding.consoleEmpty.setVisibility(seededEmpty ? View.VISIBLE : View.GONE);
         if (iswatch) {
             // round screen: let the console wrap at its capped watch height
             ViewGroup.LayoutParams area = binding.consoleArea.getLayoutParams();

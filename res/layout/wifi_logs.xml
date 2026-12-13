@@ -9,7 +9,7 @@
             android:accessibilityLiveRegion="polite" />
         <com.google.android.material.checkbox.MaterialCheckBox android:id="@+id/wifi_log_follow"
             android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="@dimen/system_touch_target"
-            android:text="@string/wifi_log_follow" android:checked="true" app:buttonTint="@color/system_accent" />
+            android:text="@string/wifi_log_follow" android:checked="true" app:buttonTint="@color/tech_checkbox_tint" />
     </LinearLayout>
     <androidx.core.widget.NestedScrollView android:id="@+id/wifi_log_scroll" style="@style/Tech.Card"
         android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
