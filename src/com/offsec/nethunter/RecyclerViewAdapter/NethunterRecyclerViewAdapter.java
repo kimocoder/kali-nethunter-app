@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.offsec.nethunter.R;
 import com.offsec.nethunter.RecyclerViewData.NethunterData;
+import com.offsec.nethunter.SQL.NethunterSQL;
 import com.offsec.nethunter.databinding.NethunterRecyclerviewMainBinding;
 import com.offsec.nethunter.models.NethunterModel;
 
@@ -23,6 +24,14 @@ public class NethunterRecyclerViewAdapter extends RecyclerView.Adapter<Nethunter
     public static final String TAG = "NethunterRecyclerView";
     private final Context context;
     private final List<NethunterModel> nethunterModelList;
+    /**
+     * What the list actually shows: the source list minus the seeded probe
+     * titles while the home status cards are on screen (compact mode). The
+     * source list is the live LiveData value; this view of it is rebuilt on
+     * every notifyDataSetChanged, the same beat the fragment refreshes on.
+     */
+    private final List<NethunterModel> displayedItems = new ArrayList<>();
+    private boolean hideStatusCardItems;
     @Nullable
     private OnItemEditListener onItemEditListener;
 
@@ -34,10 +43,37 @@ public class NethunterRecyclerViewAdapter extends RecyclerView.Adapter<Nethunter
     public NethunterRecyclerViewAdapter(Context context, List<NethunterModel> nethunterModelList) {
         this.context = context;
         this.nethunterModelList = nethunterModelList;
+        rebuildDisplayedItems();
+    }
+
+    /**
+     * True while the screen renders the seeded probe items (kernel version and
+     * friends) as rows in its own status cards: they then leave the list so
+     * each probe is shown exactly once. Watch keeps this false - there the
+     * cards hide and the list still carries every item.
+     */
+    public void setHideStatusCardItems(boolean hide) {
+        if (hideStatusCardItems == hide) return;
+        hideStatusCardItems = hide;
+        rebuildDisplayedItems();
     }
 
     public void setOnItemEditListener(@Nullable OnItemEditListener listener) {
         this.onItemEditListener = listener;
+    }
+
+    /** Rebuild the displayed view of the list and tell the RecyclerView about it. */
+    public void refresh() {
+        rebuildDisplayedItems();
+        notifyDataSetChanged();
+    }
+
+    private void rebuildDisplayedItems() {
+        displayedItems.clear();
+        for (NethunterModel model : nethunterModelList) {
+            if (hideStatusCardItems && NethunterSQL.isStatusCardTitle(model.getTitle())) continue;
+            displayedItems.add(model);
+        }
     }
 
     @NonNull
@@ -50,7 +86,7 @@ public class NethunterRecyclerViewAdapter extends RecyclerView.Adapter<Nethunter
 
     @Override
     public void onBindViewHolder(@NonNull NethunterRecyclerViewAdapter.ItemViewHolder holder, int position) {
-        NethunterModel model = nethunterModelList.get(position);
+        NethunterModel model = displayedItems.get(position);
         holder.binding.fNethunterItemTitleTv.setText(model.getTitle());
         holder.binding.fNethunterItemResultRecyclerview.setLayoutManager(
                 new LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false));
@@ -71,8 +107,13 @@ public class NethunterRecyclerViewAdapter extends RecyclerView.Adapter<Nethunter
                 new NethunterRecyclerViewAdapterResult(context,
                         pending ? new String[] {context.getString(R.string.nh_home_value_pending)} : result,
                         pending));
-        holder.binding.fNethunterItemTitleTv.setOnClickListener(v ->
-                NethunterData.getInstance().runCommandforItem(position));
+        holder.binding.fNethunterItemTitleTv.setOnClickListener(v -> {
+            // Index against the FULL list (the executor's list): the display
+            // list may be shorter than the full one while the status cards
+            // hold the seeded probes, or filtered by the search field.
+            int fullIndex = NethunterData.getInstance().nethunterModelListFull.indexOf(model);
+            if (fullIndex >= 0) NethunterData.getInstance().runCommandforItem(fullIndex);
+        });
         holder.binding.fNethunterItemTitleTv.setOnLongClickListener(v -> {
             if (onItemEditListener != null) {
                 int fullIndex = NethunterData.getInstance().nethunterModelListFull.indexOf(model);
@@ -84,7 +125,7 @@ public class NethunterRecyclerViewAdapter extends RecyclerView.Adapter<Nethunter
 
     @Override
     public int getItemCount() {
-        return nethunterModelList.size();
+        return displayedItems.size();
     }
 
     @Override

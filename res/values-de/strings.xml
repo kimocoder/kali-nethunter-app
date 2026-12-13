@@ -2414,6 +2414,18 @@
     <string name="nh_home_restore_done">Datenbank von %1$s wiederhergestellt</string>
     <string name="nh_home_backup_failed">Sichern der Datenbank fehlgeschlagen</string>
     <string name="nh_home_restore_failed">Wiederherstellen der Datenbank fehlgeschlagen</string>
+    <!-- Home status cards (translation mirror of the nh_home_section_/row_/status_ keys) -->
+    <string name="nh_home_section_system">System</string>
+    <string name="nh_home_section_interfaces">Schnittstellen</string>
+    <string name="nh_home_row_kernel">Kernel</string>
+    <string name="nh_home_row_busybox">BusyBox</string>
+    <string name="nh_home_row_root">Root</string>
+    <string name="nh_home_row_terminal">Terminal</string>
+    <string name="nh_home_row_hid">HID</string>
+    <string name="nh_home_row_can">CAN</string>
+    <string name="nh_home_status_installed">Installiert</string>
+    <string name="nh_home_status_not_installed">Nicht installiert</string>
+    <string name="nh_home_status_not_found">Nicht gefunden</string>
     <!-- END AGENT:s-home -->
 
     <!-- AGENT:s-vnc -->

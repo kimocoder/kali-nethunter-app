@@ -6,7 +6,7 @@
     android:layout_height="wrap_content"
     android:layout_marginStart="@dimen/system_screen_pad"
     android:layout_marginEnd="@dimen/system_screen_pad"
-    android:layout_marginBottom="@dimen/system_space_sm">
+    android:layout_marginBottom="@dimen/system_space_md">
 
     <TextView
         android:id="@+id/f_nethunter_item_title_tv"
