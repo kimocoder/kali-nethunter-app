@@ -2058,6 +2058,8 @@
     <string name="nh_hid_file_write_failed">Datei konnte nicht geschrieben werden: %1$s</string>
     <string name="nh_hid_file_exists">Datei existiert bereits: %1$s</string>
     <string name="nh_hid_picker_failed">Dateiauswahl konnte nicht geöffnet werden.</string>
+    <string name="nh_hid_console_empty_title">Noch keine Ausgabe</string>
+    <string name="nh_hid_console_empty_detail">Führe einen Angriff aus oder setze USB zurück; das Befehlsprotokoll erscheint hier.</string>
     <string-array name="nh_hid_uac_platforms">
         <item>Keine UAC-Umgehung</item>
         <item>Windows 7</item>
@@ -3467,7 +3469,7 @@
     <string name="nh_host_nfc_ext_label_kali_tools">"Kali-Tools     : "</string>
     <string name="nh_host_nfc_ext_tools_not_installed">nicht installiert</string>
     <string name="nh_host_nfc_install_confirm">Dies installiert die folgenden Werkzeuge in Kali NetHunter:\n\n• libnfc-bin\n• mfoc\n• mfcuk\n• libfreefare\n• pcscd / pcsc-tools\n• proxmark3\n\nFortfahren?</string>
-    <string name="nh_host_bt_tab_main">Hauptseite</string>
+    <string name="nh_host_bt_tab_main">Start</string>
     <string name="nh_host_bt_tab_tools">Werkzeuge</string>
     <string name="nh_host_bt_tab_spoof">Spoofing</string>
     <string name="nh_host_bt_tab_carwhisperer">Carwhisperer</string>

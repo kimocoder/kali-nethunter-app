@@ -93,6 +93,9 @@ public class HidFragment extends Fragment {
         configFilePath = NhPaths.CHROOT_PATH() + "/var/www/html/powersploit-payload";
 
         binding.pagerHid.setAdapter(new TabsAdapter(this));
+        // Console slot copy (component defaults speak of items; this slot streams a transcript)
+        binding.hidConsoleEmpty.setTitle(R.string.nh_hid_console_empty_title);
+        binding.hidConsoleEmpty.setDetail(R.string.nh_hid_console_empty_detail);
         // Hook menu invalidation to page changes (Source only exists on the PowerSploit tab)
         binding.pagerHid.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
             @Override public void onPageSelected(int position) {

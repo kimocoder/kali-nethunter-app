@@ -2056,6 +2056,8 @@
     <string name="nh_hid_file_write_failed">Не удалось записать файл: %1$s</string>
     <string name="nh_hid_file_exists">Файл уже существует: %1$s</string>
     <string name="nh_hid_picker_failed">Не удалось открыть выбор файла.</string>
+    <string name="nh_hid_console_empty_title">Вывод пока нет</string>
+    <string name="nh_hid_console_empty_detail">Запустите атаку или сбросьте USB; протокол команд появится здесь.</string>
     <string-array name="nh_hid_uac_platforms">
         <item>Без обхода UAC</item>
         <item>Windows 7</item>
