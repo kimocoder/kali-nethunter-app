@@ -297,7 +297,10 @@ public class USBArsenalFragment extends Fragment {
 
     /** Functions offered by the kernel init script; fields stay read-only. */
     private void retrieveInitFunctions() {
-        String command = "cat /init.nethunter.rc | grep -E -o 'sys.usb.config=([a-zA-Z,_]+)'"
+        // the file is tested first, but an rc vanishing (or unreadable) between
+        // probe and read is a normal state, not console noise; stdout (the
+        // function list) is the payload
+        String command = "cat /init.nethunter.rc 2>/dev/null | grep -E -o 'sys.usb.config=([a-zA-Z,_]+)'"
                 + " | sed 's/sys.usb.config=//' | sort | uniq";
         observe(RootCommand.run(consoleBuffer, command), state -> {
             if (binding == null || state.isRunning()) return;
@@ -351,8 +354,10 @@ public class USBArsenalFragment extends Fragment {
     }
 
     private void probeStorageFunctionName() {
+        // a gadget with no functions/ dir yet is a normal state (the fallback
+        // below decides), so the find's stderr stays out of the console
         String command = "find /config/usb_gadget/g1/functions/ -name \"mass_storage.*\" -maxdepth 1"
-                + " -type d -exec basename {} \\; | head -n1";
+                + " -type d -exec basename {} \\; 2>/dev/null | head -n1";
         observe(RootCommand.run(consoleBuffer, command), state -> {
             if (binding == null || state.isRunning()) return;
             CommandResult result = state.result();
@@ -364,7 +369,9 @@ public class USBArsenalFragment extends Fragment {
     }
 
     private void probeGadgetState(boolean fromDiagnostics) {
-        String command = "find /config/usb_gadget/g1/configs/b.1 -type l -exec readlink -e {} \\; | xargs echo";
+        // a gadget with no configs/b.1 links is the disabled state (empty stdout
+        // renders "no function enabled"), so find's stderr adds nothing but noise
+        String command = "find /config/usb_gadget/g1/configs/b.1 -type l -exec readlink -e {} \\; 2>/dev/null | xargs echo";
         observe(RootCommand.run(consoleBuffer, command), state -> {
             if (binding == null || state.isRunning()) return;
             if (fromDiagnostics) {
@@ -410,7 +417,9 @@ public class USBArsenalFragment extends Fragment {
     }
 
     private void probeMountState() {
-        String command = "cat " + lunProperty(storageFunctionName(), "file");
+        // a missing or empty lun file reads as "no image" (legacy behavior), so
+        // cat's "No such file" for an absent lun is the normal state silenced
+        String command = "cat " + lunProperty(storageFunctionName(), "file") + " 2>/dev/null";
         observe(RootCommand.run(consoleBuffer, command), state -> {
             if (binding == null || state.isRunning()) return;
             CommandResult result = state.result();
