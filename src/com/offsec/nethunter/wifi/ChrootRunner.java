@@ -171,7 +171,7 @@ public class ChrootRunner {
                         char c = chars[i];
                         if (c == '\n' || c == '\r' || line.length() >= 4096) {
                             if (line.length() > 0) {
-                                String text = line.toString().replaceAll("\\u001B\\[[0-?]*[ -/]*[@-~]", "");
+                                String text = OwnedProcess.strip(line.toString());
                                 output.append(text);
                                 if (listener != null) listener.line(text);
                                 line.setLength(0);

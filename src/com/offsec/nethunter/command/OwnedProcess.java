@@ -219,7 +219,7 @@ public class OwnedProcess implements AutoCloseable {
         return reader;
     }
 
-    static String strip(String line) { return ANSI.matcher(line).replaceAll(""); }
+    public static String strip(String line) { return ANSI.matcher(line).replaceAll(""); }
 
     static Integer exitCode(Process process) {
         try { return process.exitValue(); } catch (IllegalThreadStateException ignored) { return null; }
