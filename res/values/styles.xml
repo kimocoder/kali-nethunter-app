@@ -31,6 +31,11 @@
         <item name="colorSurface">@color/md_theme_dark_background</item>
         <item name="colorSurfaceContainer">@color/system_bg</item>
         <item name="colorSurfaceContainerHigh">@color/md_theme_dark_surfaceVariant</item>
+        <!-- M3 widgets (switch tracks, filled spinner/field boxes, filled chips)
+             paint with these two; unpin them and they revert to stock M3 gray —
+             the main remaining "generic Android" tell on a navy canvas. -->
+        <item name="colorSurfaceContainerHighest">@color/system_card_button_bg</item>
+        <item name="colorOutline">@color/md_theme_dark_outlineVariant</item>
         <item name="colorOnSurfaceVariant">@color/system_tab_text</item>
         <item name="materialAlertDialogTheme">@style/DialogStyle</item>
         <item name="spinnerStyle">@style/Widget.AppCompat.Spinner</item>

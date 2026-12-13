@@ -627,10 +627,12 @@
 
     <!-- Console slot: TechConsoleView + its empty state (audio/macchanger
          pairing), driven by the buffer being empty — a fresh screen says
-         something instead of rendering a void. -->
+         something instead of rendering a void. Compact box law (macchanger
+         precedent): the console hugs its transcript up to a cap instead of
+         anchoring two lines at the floor of a fixed-height void. -->
     <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="@dimen/nh_usb_console_height"
+        android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/system_screen_pad"
         android:layout_marginEnd="@dimen/system_screen_pad"
         android:layout_marginBottom="@dimen/system_space_sm">
@@ -638,7 +640,9 @@
         <com.offsec.nethunter.components.TechConsoleView
             android:id="@+id/f_usbarsenal_console"
             android:layout_width="match_parent"
-            android:layout_height="match_parent" />
+            android:layout_height="wrap_content"
+            android:maxHeight="@dimen/nh_usb_console_height"
+            android:minHeight="@dimen/system_touch_target" />
 
         <com.offsec.nethunter.components.TechEmptyView
             android:id="@+id/f_usbarsenal_console_empty"
