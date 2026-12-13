@@ -28,6 +28,7 @@
         app:techTitle="@string/nh_mod_section_title">
 
         <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/modulesPathLayout"
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -38,6 +39,10 @@
             app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
             app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
             app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+            app:endIconContentDescription="@string/nh_ui_copy"
+            app:endIconDrawable="@drawable/nh_ic_copy"
+            app:endIconMode="custom"
+            app:endIconTint="@color/system_tab_text"
             app:hintTextAppearance="@style/Tech.Text.Label"
             app:hintTextColor="@color/system_tab_text">
 
@@ -82,6 +87,9 @@
             app:trackThickness="@dimen/nh_ui_progress_track" />
     </com.offsec.nethunter.components.TechFormSection>
 
+    <!-- List section header: same 18sp bold accent idiom as the form
+         section's techTitle, so the two sections read as peers (the heading
+         role is set in code, API 28+, like TechCardView's). -->
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/modulesListLabel"
         android:layout_width="match_parent"
@@ -89,9 +97,12 @@
         android:layout_marginStart="@dimen/system_screen_pad"
         android:layout_marginTop="@dimen/system_space_sm"
         android:layout_marginEnd="@dimen/system_screen_pad"
-        android:paddingBottom="@dimen/system_space_xs"
+        android:paddingBottom="@dimen/system_space_sm"
         android:text="@string/modules_available_modules"
-        android:textAppearance="@style/Tech.Text.Caption" />
+        android:textAppearance="@style/Tech.Text.Title"
+        android:textColor="@color/system_accent"
+        android:textSize="@dimen/nh_ui_section_header_size"
+        android:textStyle="bold" />
 
     <FrameLayout
         android:layout_width="match_parent"

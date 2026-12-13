@@ -1,6 +1,8 @@
 package com.offsec.nethunter;
 
 import android.Manifest;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -16,6 +18,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.ScrollView;
+import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -130,6 +133,7 @@ public class ModulesFragment extends Fragment implements MenuProvider {
 
         binding.refresh.setOnClickListener(v -> scanModules());
         binding.lsmod.setOnClickListener(v -> listLoadedModules());
+        binding.modulesPathLayout.setEndIconOnClickListener(v -> copyModulesPath());
         binding.modulesEmpty.setRetryListener(this::scanModules);
         binding.modulesList.setEmptyView(binding.modulesEmpty);
 
@@ -160,6 +164,10 @@ public class ModulesFragment extends Fragment implements MenuProvider {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         requireActivity().addMenuProvider(this, getViewLifecycleOwner());
+        // setAccessibilityHeading is API 28, not 26 (TechCardView idiom)
+        if (Build.VERSION.SDK_INT >= 28 && binding != null) {
+            binding.modulesListLabel.setAccessibilityHeading(true);
+        }
         applyEmptyCopy(getString(R.string.nh_mod_loading), null, false, false);
         // open with the real lsmod state; the path scan stays a manual action
         listLoadedModules();
@@ -523,6 +531,22 @@ public class ModulesFragment extends Fragment implements MenuProvider {
             if (state.isRunning() || binding == null) return;
             onTerminal.accept(state.result());
         });
+    }
+
+    /** Copies the configured scan path (the box's end-icon affordance). */
+    private void copyModulesPath() {
+        if (binding == null) return;
+        String path = binding.modulesPath.getText().toString();
+        ClipboardManager clipboard =
+                (ClipboardManager) requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
+        if (clipboard != null) {
+            clipboard.setPrimaryClip(ClipData.newPlainText(getString(R.string.modules_path), path));
+        }
+        // pre-33 the system shows nothing, so say it ourselves (TechConsoleView law)
+        if (Build.VERSION.SDK_INT < 33 && !path.isEmpty()) {
+            Toast.makeText(requireContext(),
+                    getString(R.string.nh_home_copied_to_clipboard, path), Toast.LENGTH_SHORT).show();
+        }
     }
 
     private String moduleFindCommand(String moduleName) {
