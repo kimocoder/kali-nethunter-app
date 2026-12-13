@@ -2,8 +2,9 @@
 
 Custom views for issue #415's screen overhaul. Each view inflates its own
 layout, so screens drop them in as plain XML tags and ViewBinding just works.
-Design law: docs/design-system.md (tokens, hairlines, sharp buttons, one
-accent); the watch twin rules ride with it. Java only.
+Design law: docs/design-system.md (tokens, hairlines, the three-rank button
+ladder, the accent marks interactive state only); the watch twin rules ride
+with it. Java only.
 
 Open `ComponentGalleryFragment` (drawer → "Component gallery") to see every
 component live before writing XML.
@@ -161,7 +162,8 @@ void setStatus(TechStatus, CharSequence)
 void setSecondaryLabel(CharSequence) // null hides it
 ```
 
-Sticky bottom bar: `system_card_bg`, 1dp top hairline, sharp buttons. Applies
+Sticky bottom bar: `system_card_bg`, 1dp top hairline, ladder buttons (run =
+`Primary`, secondary = `Outlined`). Applies
 its own bottom inset for edge-to-edge phones; restacks vertically on the
 round screen. Never compare button text to infer state — keep a `running`
 boolean (or the runner's state object) and relabel from it.
@@ -203,7 +205,7 @@ TechListDialogs.backupRestore(context, currentPath, onBackup, onRestore);
 ```
 
 Checkbox rows report `"true"/"false"` in `values`. All dialogs are
-`MaterialAlertDialogBuilder` on the app's `DialogStyleCompat` with sharp
+`MaterialAlertDialogBuilder` on the app's `DialogStyleCompat` with control-radius
 hairline inputs and `Tech.Text.Label` hints; watch builds get the round-screen
 dialog insets automatically. Destructive actions still need their own
 hold-to-confirm layer (STYLE.md) — these builders are the input/list shells.

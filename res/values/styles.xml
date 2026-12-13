@@ -356,6 +356,9 @@
          android:textAllCaps="true" on the view (textAllCaps is a TextView
          attribute, TextAppearance cannot carry it). -->
     <style name="Tech.Text.SectionLabel" parent="Tech.Text.Caption">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/system_tab_text</item>
+        <item name="android:fontFamily">@font/roboto_medium</item>
         <item name="android:letterSpacing">0.08</item>
     </style>
 

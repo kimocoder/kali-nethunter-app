@@ -1,4 +1,4 @@
-# Design system (Hi-Tech)
+# Design system (Instrument)
 
 The contributor digest of the app's design law: tokens, text, components,
 and the command layer that feeds them. This file is the law — when code and
@@ -8,10 +8,15 @@ system. The component gallery
 
 The law in three sentences:
 
-- **One accent.** `system_accent` (Kali cyan) for interactive, selection,
-  emphasis. Status colors are not accents; accents are not status colors.
-- **Hairlines, not elevation.** 1dp strokes on flat surfaces. Cards 12dp
-  corners; buttons 0dp (sharp — a signature, not an oversight).
+- **The accent marks interactive state and nothing else.** `system_accent`
+  (calm azure-indigo) appears on ONE primary action per view, on selections,
+  and on focus. It never decorates chrome: not headers, not secondary
+  outlines, not empty checkboxes, not icons inside neutral buttons. Status
+  colors are not accents; accents are not status colors.
+- **Chrome whispers, content speaks.** Group labels are neutral small-caps
+  (`Tech.Text.SectionLabel`); titles and values carry size and hue.
+  Hairlines, not elevation; one radius ladder — cards 12dp, every control
+  8dp.
 - **State comes from probes.** Buttons, toggles and status rows render state
   that was measured (root command, service probe, file check). Nothing
   infers state from its own label.
@@ -28,22 +33,26 @@ itself — you never hardcode a hex in a layout to "fix" a theme.
 | `system_bg` | #0B0E14 | #F4F6F8 | window background (canvas) |
 | `hightech_card` | #161C26 | #FFFFFF | card surface (via `bg_card_tech`) |
 | `system_card_bg` | #161C26 | #EAEEF2 | nested surface, run bar |
-| `system_card_button_bg` | #1E2A3E | #FFFFFF | buttons, chips, input fills |
+| `system_card_button_bg` | #1E2A3E | #FFFFFF | tonal buttons, chips, input fills |
 | `md_theme_dark_surfaceVariant` | #1E2530 | #EAEEF2 | tertiary surface, unchecked switch track |
 | `md_theme_dark_outlineVariant` | #262E3D | #E1E6EA | the 1dp hairline |
 | `md_theme_dark_onSurface` | #E6EAF0 | #1B1F24 | primary text |
 | `md_theme_dark_onSurfaceVariant` | #AEB8C4 | #47505A | tertiary text |
-| `system_tab_text` | #9FB0C0 | #47505A | secondary/label text |
-| `system_accent` | #00FFF6 | #00838F | **the** accent |
-| `system_accent_tint` | #3300FFF6 | #1F00838F | checked-chip fill (`res/color/tech_chip_bg`) |
+| `system_tab_text` | #9FB0C0 | #47505A | secondary/label text, section labels |
+| `system_accent` | #7C9EFF | #3B5BDB | **the** accent — interactive only |
+| `system_accent_foreground` | #0B0E14 | #FFFFFF | ink ON the accent fill (contrast law) |
+| `system_accent_tint` | #337C9EFF | #1F3B5BDB | checked-chip fill (`res/color/tech_chip_bg`), drawer active indicator |
 | `system_status_on/off/running/error` | #53B96A / #6B7A85 / #FFB74D / #E57373 | same | status rows, nothing else |
 
 Dark is the default look; the canvas gradient is `bg_tech_gradient`
 (`system_bg` → `system_bg_gradient_center` → `md_theme_dark_surfaceVariant`),
-or `system_bg` flat. Naming is law: `system_*`, `Tech.*`, `hightech_card`,
-`md_theme_dark_*` — no parallel `nh_color_` universe. The legacy
-`settings_accent_color` and the per-screen oranges/purples/greens are gone;
-meet one in an old branch, migrate it to `system_accent`.
+or `system_bg` flat. The navy ladder (ground → card → raised → hairline) is
+one hue stepped; the accent was chosen so no status color collides with
+"interactive" in either mode. Naming is law: `system_*`, `Tech.*`,
+`hightech_card`, `md_theme_dark_*` — no parallel `nh_color_` universe. The
+legacy `settings_accent_color`, the per-screen oranges/purples/greens and the
+neon-cyan era are gone; meet one in an old branch, migrate it to
+`system_accent`.
 
 **Adding a token correctly:**
 
@@ -57,37 +66,53 @@ meet one in an old branch, migrate it to `system_accent`.
    token at all.
 
 Dimens follow the same discipline (`res/values/dimens.xml`):
-`system_space_xs/sm/md/lg/xl` (4/8/12/16/24dp), `system_radius_card` 12dp,
-`system_stroke` 1dp, `system_touch_target` 48dp, `system_screen_pad` 12dp
-(24dp on sw600dp+ via `res/values-sw600dp/`). No new hardcoded dp in layouts.
+`system_space_xs/sm/md/lg/xl` (4/8/12/16/24dp), the radius ladder —
+`system_radius_card` 12dp for cards, `system_radius_control` 8dp for every
+interactive surface (buttons, inputs, filled boxes; `nh_ui_corner_sharp` is
+the same value under its historical name) — `system_stroke` 1dp,
+`system_touch_target` 48dp, `system_screen_pad` 12dp (24dp on sw600dp+ via
+`res/values-sw600dp/`). No new hardcoded dp in layouts.
 
 ## Text
 
 | Style | Size | Color | Use |
 | --- | --- | --- | --- |
+| `Tech.Text.SectionLabel` | 12sp med, 0.08 tracking, ALL CAPS | tab_text | group labels (card/section headers) |
 | `Tech.Text.Mono` | 12sp | onSurface | machine text: logs, macs, IPs, paths, status words |
 | `Tech.Text.Mono.Large` | 15sp | onSurface | primary consoles (`TechConsoleView` sets it) |
 | `Tech.Text.Caption` | 12sp med | tab_text | captions, dense labels |
 | `Tech.Text.Label` | 13sp med | tab_text | input hints, checkbox rows |
 | `Tech.Text.Body` | 15sp | onSurfaceVariant | body copy, row labels |
-| `Tech.Text.Title` | 17sp med | onSurface | titles |
+| `Tech.Text.Title` | 17sp med | onSurface | titles, toolbar title (`Tech.Text.ToolbarTitle`) |
 | `Tech.Text.Headline` / `.Display` | 22 / 28sp | onSurface | big text, rarely |
 
-Section headers are `view_tech_section_header` (15sp medium `system_accent`,
-accessibility heading), added by `TechCardView`/`TechFormSection` via
-`app:techTitle` — you rarely touch that layout directly.
+Section headers are `view_tech_section_header` (the neutral small-caps group
+label, accessibility heading), added by `TechCardView`/`TechFormSection` via
+`app:techTitle` — you rarely touch that layout directly. Chrome never wears
+the accent: the hue and the size rank belong to content. `textAllCaps` is a
+TextView attribute — set it on the view (the shared layouts already do).
 
 **When monospace:** if the string would survive being pasted into a shell —
 output, paths, addresses, interface names, the word in a status chip — it's
 `Tech.Text.Mono`. Human sentences get `Body`; picker values that map to
 command tokens (see Localization) are machine text even though humans read
-them. Buttons: `Tech.Button.Primary` (card-button fill, accent text/icons,
-sharp corners, 1dp hairline stroke), `.Outlined` (accent stroke + text),
-`.Danger` (error red, same shape); `Primary`/`Outlined` have `.Compact`
-variants for dense rows. Pickers use `Tech.Chip.Filter` chips in
-single-selection groups; switch/checkbox chrome comes from the
-`res/color/tech_switch_*` and `tech_chip_*` selectors (accent when checked,
-hairline gray when not).
+them.
+
+**Buttons are a three-rank ladder — pick a rank, never a color:**
+
+| Rank | Style | Look | Use |
+| --- | --- | --- | --- |
+| 1 | `Tech.Button.Primary` | filled accent, `system_accent_foreground` ink | the ONE action per view (run bar's run button) |
+| 2 | `Tech.Button.Outlined` | neutral hairline, onSurface ink | secondary actions, retry, pairs |
+| 2f | `Tech.Button.Tonal` | neutral filled (card-button surface), hairline | utility groups (terminal keys, key rows) where outlines would stack |
+| — | `Tech.Button.Danger` | error stroke + ink on card-button fill | destructive ONLY |
+
+`Primary`/`Outlined`/`Tonal` have `.Compact` variants for dense rows. A
+screen with two filled accents is a bug: demote the second. Pickers use
+`Tech.Chip.Filter` chips in single-selection groups; switch/checkbox chrome
+comes from the `res/color/tech_switch_*`, `tech_chip_*` and
+`tech_checkbox_tint` selectors (accent when checked, hairline gray when not —
+an unchecked box outlined in the accent reads pre-selected).
 
 ## Components
 
@@ -99,7 +124,7 @@ works. Java only. Snippets omit the usual `match_parent`/`wrap_content`.
 
 ```xml
 <TechCardView
-    app:techTitle="@string/section"    <!-- optional 15sp accent header -->
+    app:techTitle="@string/section"    <!-- optional small-caps group label -->
     app:techAccent="true">             <!-- optional; ONE per screen -->
     ...children (vertical)...
 </TechCardView>
@@ -195,7 +220,8 @@ API: `setOnRunListener(...)` / `setSecondaryListener(...)` ·
 `setBusy(boolean)` (spinner replaces the status dot) · `setStatus(...)` /
 `setStatusText(...)` · `setSecondaryLabel(...)` (null hides it).
 
-Sticky bottom bar: `system_card_bg`, 1dp top hairline, sharp buttons, own
+Sticky bottom bar: `system_card_bg`, 1dp top hairline, ladder buttons (run =
+Primary, secondary = Outlined), own
 bottom inset for edge-to-edge phones; restacks vertically on round screens.
 Never compare button text to infer state — keep the runner's state object
 and relabel from it. Actions live here so they never scroll away.
@@ -231,7 +257,7 @@ TechListDialogs.backupRestore(context, currentPath, onBackup, onRestore);
 ```
 
 The shared CRUD shells (~15 screens had cloned versions). MaterialAlertDialog
-on the app theme, hairline sharp inputs, watch gets round-screen insets
+on the app theme, hairline control-radius inputs, watch gets round-screen insets
 automatically. Checkbox rows report `"true"/"false"` in `values`. Don't
 build your own add/edit dialog — and note these are input shells; a
 destructive confirm still needs the hold-to-confirm layer (below).

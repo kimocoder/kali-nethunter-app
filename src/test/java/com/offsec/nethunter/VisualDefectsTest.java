@@ -1109,4 +1109,173 @@ public class VisualDefectsTest {
         controller.start().resume().visible();
         return controller;
     }
+
+    // ---------- Instrument law (docs/design-system.md) ----------
+
+    private static String resText(String... parts) throws java.io.IOException {
+        File f = Harness.moduleRoot();
+        for (String part : parts) f = new File(f, part);
+        return new String(java.nio.file.Files.readAllBytes(f.toPath()),
+                java.nio.charset.StandardCharsets.UTF_8);
+    }
+
+    /** The <style name="X" ...>...</style> block from res/values/styles.xml. */
+    private static String styleBlock(String styles, String name) {
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("<style name=\"" + java.util.regex.Pattern.quote(name)
+                        + "\"[\\s\\S]*?</style>")
+                .matcher(styles);
+        assertTrue("style " + name + " missing from styles.xml", m.find());
+        return m.group();
+    }
+
+    /**
+     * Instrument law, chrome half: the section header is the neutral small-caps
+     * group label, never the accent. view_tech_section_header once painted every
+     * card's header in system_accent at 15sp — the neon wall-to-wall that made
+     * every screen read rank-one and hobby-grade. Pin: the shared layout carries
+     * Tech.Text.SectionLabel + textAllCaps and NO accent reference; the style
+     * chain resolves to system_tab_text; and no layout anywhere pairs the
+     * section-header size with the accent color (the six loose copies now ride
+     * the same label).
+     */
+    @Test
+    public void sectionLabelsAreNeutralSmallCapsNeverAccent() throws Exception {
+        String header = resText("res", "layout", "view_tech_section_header.xml");
+        assertTrue("header must carry the SectionLabel idiom",
+                header.contains("Tech.Text.SectionLabel"));
+        assertTrue("section labels are small-caps", header.contains("android:textAllCaps"));
+        assertFalse("chrome never wears the accent", header.contains("system_accent"));
+
+        String styles = resText("res", "values", "styles.xml");
+        String label = styleBlock(styles, "Tech.Text.SectionLabel");
+        assertTrue("the label text color is the neutral tab_text",
+                label.contains("system_tab_text"));
+        assertFalse("the label style must not reach for the accent",
+                label.contains("system_accent"));
+
+        for (String name : Harness.layoutNames("layout")) {
+            String xml = resText("res", "layout", name + ".xml");
+            for (String block : xml.split("(?=<com\\.google\\.android\\.material\\.textview|"
+                    + "(?i)<textview|<TextView)")) {
+                if (block.contains("nh_ui_section_header_size")) {
+                    assertFalse(name + ": a section-header-sized text still wears "
+                            + "system_accent", block.contains("system_accent"));
+                }
+            }
+        }
+    }
+
+    /**
+     * Instrument law, button half: a three-rank ladder. Primary is the ONLY
+     * style that fills with the accent (ink = system_accent_foreground, the
+     * contrast-law pair); Outlined and Tonal are neutral ink and must not
+     * reference the accent at all — the old Outlined painted stroke AND text
+     * system_accent, turning every secondary pair into neon scaffolding. The
+     * radius ladder has two rungs (12dp cards, 8dp controls): no Tech.Button
+     * may pin a raw corner radius, and the retired sharp/pill signatures (0dp,
+     * 16dp) may not come back.
+     */
+    @Test
+    public void buttonLadderPrimaryFillsNeutralRanksStayNeutral() throws Exception {
+        String styles = resText("res", "values", "styles.xml");
+
+        String primary = styleBlock(styles, "Tech.Button.Primary");
+        assertTrue("Primary fills the accent",
+                primary.contains("android:backgroundTint\">@color/system_accent<"));
+        assertTrue("Primary ink is the accent-foreground pair",
+                primary.contains("@color/system_accent_foreground"));
+
+        for (String neutral : new String[] {"Tech.Button.Outlined", "Tech.Button.Tonal",
+                "Tech.Button.Outlined.Compact", "Tech.Button.Tonal.Compact"}) {
+            String block = styleBlock(styles, neutral);
+            assertFalse(neutral + ": the neutral ranks must not wear the accent",
+                    block.contains("system_accent"));
+        }
+
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("<style name=\"Tech\\.Button[^\"]*\"[\\s\\S]*?</style>")
+                .matcher(styles);
+        while (m.find()) {
+            String block = m.group();
+            java.util.regex.Matcher r = java.util.regex.Pattern
+                    .compile("cornerRadius\">([^<]+)<").matcher(block);
+            while (r.find()) {
+                String radius = r.group(1);
+                assertTrue("Tech.Button corner must be the control-radius token, got "
+                                + radius + " in " + block.substring(0, block.indexOf('\n')),
+                        radius.equals("@dimen/system_radius_control")
+                                || radius.equals("@dimen/nh_ui_corner_sharp"));
+            }
+        }
+    }
+
+    /**
+     * The rank law per screen: utility grids that used to ship a wall of
+     * filled/Primary buttons stay demoted (the run bar owns rank one). Each of
+     * these MaterialButtons is a utility inside a group — the demotion is the
+     * design decision, pinned by id so a future edit cannot quietly promote
+     * the grid back to a wall of accents. (Gallery is exempt on purpose: it is
+     * the variant sheet.)
+     */
+    @Test
+    public void utilityGridsStayOffThePrimaryRank() throws Exception {
+        String[][] demotions = {
+            {"res/layout/bt_tools.xml", "start_l2ping"},
+            {"res/layout/bt_tools.xml", "start_rfcommscan"},
+            {"res/layout/bt_tools.xml", "start_redfang"},
+            {"res/layout/bt_tools.xml", "start_blueranger"},
+            {"res/layout/nfc_advanced.xml", "readerDiagnostics"},
+            {"res/layout/nfc_advanced.xml", "mfClassicDump"},
+            {"res/layout/nfc_advanced.xml", "mfKeyRecovery"},
+            {"res/layout/nfc_advanced.xml", "uidSpoof"},
+            {"res/layout/nfc_readwrite.xml", "externalScan"},
+            {"res/layout/nfc_readwrite.xml", "externalDump"},
+            {"res/layout/usbarsenal.xml", "f_usbarsenal_btn_mountImage"},
+            {"res/layout/usbarsenal.xml", "f_usbarsenal_btn_runusbnetworktethering"},
+            {"res/layout/usbarsenal.xml", "f_usbarsenal_btn_openusbexfiltration"},
+            {"res/layout/chroot_manager.xml", "f_chrootmanager_mount_btn"},
+            {"res/layout/chroot_manager.xml", "f_chrootmanager_unmount_btn"},
+            {"res/layout/vnc_setup.xml", "addUserButton"},
+            {"res/layout/settings.xml", "f_settings_restore"},
+            {"res/layout/wearhunter_main.xml", "adb_install_apk"},
+            {"res/layout/wifi_session_activity.xml", "wifi_session_captures"},
+        };
+        for (String[] d : demotions) {
+            String xml = new String(java.nio.file.Files.readAllBytes(
+                    new File(Harness.moduleRoot(), d[0]).toPath()),
+                    java.nio.charset.StandardCharsets.UTF_8);
+            String[] parts = xml.split(
+                    "(?=<com\\.google\\.android\\.material\\.button\\.MaterialButton)");
+            boolean seen = false;
+            for (String p : parts) {
+                if (p.contains("android:id=\"@+id/" + d[1] + "\"")) {
+                    seen = true;
+                    String opening = p.substring(0, p.indexOf('>') + 1);
+                    assertFalse(d[0] + "/" + d[1]
+                                    + ": utility buttons must not ride the Primary rank",
+                            opening.contains("Tech.Button.Primary"));
+                }
+            }
+            assertTrue(d[0] + "/" + d[1] + ": button id vanished", seen);
+        }
+    }
+
+    /**
+     * The radius ladder is exactly two rungs: 12dp cards, 8dp controls. Both
+     * resolve through tokens so a restyle stays one-line; the legacy
+     * nh_ui_corner_sharp name now equals the control radius (0dp sharp corners
+     * read as an unfinished default next to the rounded cards).
+     */
+    @Test
+    public void radiusLadderIsTwoRungsThroughTokens() {
+        Context c = ctx();
+        float density = c.getResources().getDisplayMetrics().density;
+        assertEquals(12f * density,
+                c.getResources().getDimension(R.dimen.system_radius_card), 0.5f);
+        assertEquals(8f * density,
+                c.getResources().getDimension(R.dimen.system_radius_control), 0.5f);
+        assertEquals(c.getResources().getDimension(R.dimen.system_radius_control),
+                c.getResources().getDimension(R.dimen.nh_ui_corner_sharp), 0.5f);
+    }
 }

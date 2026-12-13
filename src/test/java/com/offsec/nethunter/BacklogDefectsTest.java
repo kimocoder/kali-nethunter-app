@@ -45,22 +45,26 @@ public class BacklogDefectsTest {
         root.layout(0, 0, root.getMeasuredWidth(), root.getMeasuredHeight());
     }
 
-    /** Count colored (accent) pixels inside a view's bounds — glyph + stroke. */
-    private static int accentPixels(View v, View drawRoot) {
+    /**
+     * Count pixels a draw paints — every non-transparent ARGB pixel. (The
+     * original helper counted SATURATED pixels: back then the stepper ring and
+     * glyph were both neon cyan, so "colored" ≡ "drawn". Since the Instrument
+     * pass the rank law makes utility buttons neutral ink, so saturation
+     * counting sees nothing — this counts drawn pixels, same intent, hue
+     * blind.)
+     */
+    private static int drawnPixels(View v, View drawRoot) {
         Bitmap bmp = Bitmap.createBitmap(v.getWidth(), v.getHeight(), Bitmap.Config.ARGB_8888);
         Canvas cv = new Canvas(bmp);
         cv.translate(-v.getLeft(), -v.getTop());
         drawRoot.draw(cv);
         int[] pixels = new int[bmp.getWidth() * bmp.getHeight()];
         bmp.getPixels(pixels, 0, bmp.getWidth(), 0, 0, bmp.getWidth(), bmp.getHeight());
-        int accent = 0;
+        int drawn = 0;
         for (int p : pixels) {
-            int r = (p >> 16) & 0xFF, g = (p >> 8) & 0xFF, b = p & 0xFF;
-            int max = Math.max(r, Math.max(g, b)), min = Math.min(r, Math.min(g, b));
-            int lum = (r * 30 + g * 59 + b * 11) / 100;
-            if (lum > 60 && max - min > 30) accent++;
+            if (((p >> 24) & 0xFF) > 0) drawn++;
         }
-        return accent;
+        return drawn;
     }
 
     /**
@@ -69,8 +73,9 @@ public class BacklogDefectsTest {
      * (m3_btn_padding_left), our styles only overrode paddingStart/End, and on
      * the fixed 48dp targets 24+24 left nothing for the glyph (layout width 0).
      * The Tech.Button styles now declare the left/right twins, so both buttons
-     * must lay the glyph out on one line and actually draw accent pixels —
-     * more than the stroke ring alone, and different counts for − and +
+     * must lay the glyph out on one line and actually DRAW it: emptying the
+     * text and re-rendering must measurably shrink the drawn-pixel count (the
+     * glyph adds ink over the box), and − and + must paint different counts
      * (different glyphs, not the same empty box).
      */
     @Test
@@ -87,12 +92,24 @@ public class BacklogDefectsTest {
                     text.getWidth() > 0 && text.getLineWidth(0) > 0);
         }
 
-        int minusPixels = accentPixels(row.nhSetStepperMinus, row.getRoot());
-        int plusPixels = accentPixels(row.nhSetStepperPlus, row.getRoot());
-        // 1dp stroke ring of the 48dp button at 420dpi ≈ 1300 px; a glyph adds
-        // a few hundred more. Zero-glyph (the defect) sat exactly at ring-only.
-        assertTrue("minus glyph must draw beyond the stroke ring", minusPixels > 1400);
-        assertTrue("plus glyph must draw beyond the stroke ring", plusPixels > 1400);
+        int minusPixels = drawnPixels(row.nhSetStepperMinus, row.getRoot());
+        int plusPixels = drawnPixels(row.nhSetStepperPlus, row.getRoot());
+        // The defect's signature was glyph-less: strip the text and the same
+        // box must draw fewer pixels (ring + fill minus the glyph ink).
+        CharSequence minusText = row.nhSetStepperMinus.getText();
+        CharSequence plusText = row.nhSetStepperPlus.getText();
+        row.nhSetStepperMinus.setText("");
+        row.nhSetStepperPlus.setText("");
+        row.getRoot().layout(0, 0, row.getRoot().getWidth(), row.getRoot().getHeight());
+        int minusRingOnly = drawnPixels(row.nhSetStepperMinus, row.getRoot());
+        int plusRingOnly = drawnPixels(row.nhSetStepperPlus, row.getRoot());
+        row.nhSetStepperMinus.setText(minusText);
+        row.nhSetStepperPlus.setText(plusText);
+        row.getRoot().layout(0, 0, row.getRoot().getWidth(), row.getRoot().getHeight());
+        assertTrue("minus glyph must draw ink over the empty box",
+                minusPixels - minusRingOnly > 50);
+        assertTrue("plus glyph must draw ink over the empty box",
+                plusPixels - plusRingOnly > 50);
         assertTrue("plus and minus must draw different glyphs",
                 Math.abs(plusPixels - minusPixels) > 40);
     }
