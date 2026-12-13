@@ -1,6 +1,8 @@
 package com.offsec.nethunter;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
@@ -27,6 +29,8 @@ import com.offsec.nethunter.databinding.UsbarsenalBinding;
 import com.offsec.nethunter.databinding.WifipumpkinHostapdBinding;
 import com.offsec.nethunter.databinding.WpsBinding;
 import com.offsec.nethunter.test.Harness;
+
+import java.io.File;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -496,6 +500,293 @@ public class VisualDefectsTest {
                 ctx().getString(R.string.nh_home_value_pending), line.getText().toString());
         controller.pause().stop().destroy();
         Harness.settle(150);
+    }
+
+    // ---------- status-card pass (screenshot review) ----------
+
+    /**
+     * app:techAccent is the ONE emphasized section per screen and it marks an
+     * action section (kernel.xml frames the flash card that way). A pure
+     * status read-out wearing the 2dp accent stroke looks selected/focused
+     * for no reason — the screenshot pass caught it on USB Arsenal, and the
+     * same class was swept off the other status cards the grep turned up
+     * (wearhunter, nfc main/advanced, carsenal sim, bt spoof). The gallery's
+     * accent demo and every accent over an input/action card stay.
+     */
+    @Test
+    public void accentBorderNeverFramesAStatusCard() throws Exception {
+        String open = "<com.offsec.nethunter.components.TechCardView";
+        String close = "</com.offsec.nethunter.components.TechCardView>";
+        for (String name : Harness.layoutNames("layout")) {
+            java.nio.file.Path path = new File(new File(Harness.moduleRoot(), "res/layout"),
+                    name + ".xml").toPath();
+            String source = new String(java.nio.file.Files.readAllBytes(path),
+                    java.nio.charset.StandardCharsets.UTF_8);
+            int from = 0;
+            int tag;
+            while ((tag = source.indexOf(open, from)) >= 0) {
+                int tagEnd = source.indexOf('>', tag);
+                String openTag = source.substring(tag, tagEnd + 1);
+                from = tagEnd + 1;
+                if (!openTag.contains("techAccent=\"true\"") || openTag.endsWith("/>")) continue;
+                // The card's body up to ITS closing tag, tracking nested cards.
+                int depth = 1;
+                int i = tagEnd + 1;
+                int bodyStart = i;
+                while (depth > 0) {
+                    int nextOpen = source.indexOf(open, i);
+                    int nextClose = source.indexOf(close, i);
+                    assertTrue(name + ": unterminated TechCardView", nextClose >= 0);
+                    if (nextOpen >= 0 && nextOpen < nextClose) {
+                        int openEnd = source.indexOf('>', nextOpen);
+                        if (!source.substring(nextOpen, openEnd + 1).endsWith("/>")) depth++;
+                        i = openEnd + 1;
+                    } else {
+                        depth--;
+                        i = nextClose + close.length();
+                    }
+                }
+                String body = source.substring(bodyStart, i - close.length());
+                assertFalse(name + ": an accent-border card contains a TechStatusRow — "
+                                + "status read-outs wear the default hairline",
+                        body.contains("TechStatusRow"));
+            }
+        }
+    }
+
+    /**
+     * USB Arsenal's status card was the screen's poster child: an accent
+     * border framing a read-out, a monospace sentence crammed between the
+     * rows and sans prose, and 4dp crumbs under rows that each hold 48dp.
+     * Now: default hairline, one typeface for the state block (human prose —
+     * the machine tokens have their own home in the console), and the same
+     * token gap under the rows as inside the text block.
+     */
+    @Test
+    public void usbarsenalStatusCardReadsAsOneBlock() {
+        Context context = ctx();
+        UsbarsenalBinding usb = UsbarsenalBinding.inflate(android.view.LayoutInflater.from(context));
+        FrameLayout host = new FrameLayout(context);
+        host.addView(usb.getRoot(), new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        measureAtPhone(host);
+
+        com.offsec.nethunter.components.TechCardView card = usb.fUsbarsenalCardStatus;
+        int hairline = topStrokeColor(ctx().getDrawable(R.drawable.bg_card_tech));
+        int accent = topStrokeColor(ctx().getDrawable(R.drawable.bg_card_tech_accent));
+        int stroked = topStrokeColor(card.getBackground());
+        assertNotEquals("status card must not wear the accent stroke", accent, stroked);
+        assertEquals("status card must keep the hairline stroke", hairline, stroked);
+
+        // Equal rhythm: three touch-target rows, stacked flush.
+        int rowHeight = context.getResources()
+                .getDimensionPixelSize(R.dimen.system_touch_target);
+        android.view.View previous = null;
+        for (int i = 1; i < card.getChildCount(); i++) {
+            android.view.View child = card.getChildAt(i);
+            if (!(child instanceof com.offsec.nethunter.components.TechStatusRow)) continue;
+            assertEquals("status row must hold the 48dp target", rowHeight, child.getHeight());
+            if (previous != null) {
+                assertEquals("status rows must sit flush (equal gaps)",
+                        previous.getBottom(), child.getTop());
+            }
+            previous = child;
+        }
+        assertNotNull(previous);
+
+        // One typeface: the state line is prose now (was monospace, jammed
+        // under the rows ahead of the sans description). Measured, not
+        // guessed: at equal size the same sample must not render with the
+        // fixed advance of the console font its sibling still carries.
+        android.widget.TextView state = usb.fUsbarsenalTvCurrentUsbState;
+        android.widget.TextView consoleFont = usb.fUsbarsenalTvCurrentInquiryString;
+        String sample = "iMWil01.!?";
+        state.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, consoleFont.getTextSize());
+        state.setText(sample);
+        consoleFont.setText(sample);
+        state.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+        consoleFont.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+        assertNotEquals("state line must not share the console (monospace) font",
+                consoleFont.getMeasuredWidth(), state.getMeasuredWidth());
+
+        // Same token gap under the rows as between the two text blocks.
+        int gap = context.getResources().getDimensionPixelSize(R.dimen.system_space_sm);
+        assertEquals("state line gap must use the token", gap,
+                ((ViewGroup.MarginLayoutParams)
+                        usb.fUsbarsenalTvCurrentUsbState.getLayoutParams()).topMargin);
+        assertEquals("description gap must use the token", gap,
+                ((ViewGroup.MarginLayoutParams)
+                        usb.fUsbarsenalDesc.getLayoutParams()).topMargin);
+    }
+
+    /**
+     * The stroke color a card background paints, sampled offscreen: the 1-2dp
+     * stroke owns the band a pixel below the top edge (mid-width, clear of the
+     * rounded corners), so the pixel IS the hairline or the accent.
+     */
+    private static int topStrokeColor(android.graphics.drawable.Drawable drawable) {
+        android.graphics.Bitmap bitmap = android.graphics.Bitmap
+                .createBitmap(64, 8, android.graphics.Bitmap.Config.ARGB_8888);
+        drawable.setBounds(0, 0, 64, 8);
+        drawable.draw(new android.graphics.Canvas(bitmap));
+        return bitmap.getPixel(32, 1);
+    }
+
+    /**
+     * The USB Arsenal console rendered as a giant empty void. It now pairs
+     * with a TechEmptyView (empty tone, audio/macchanger pattern) driven by
+     * the buffer: the su-stub diagnostics failure puts its line in the
+     * console and takes the slot; an emptied buffer hands it back; the next
+     * line takes it again.
+     */
+    @Test
+    public void usbarsenalConsoleSpeaksWhileEmpty() throws Exception {
+        USBArsenalFragment fragment = USBArsenalFragment.newInstance(R.id.usbarsenal_item);
+        ActivityController<com.offsec.nethunter.test.HostActivity> controller = host(fragment);
+        com.offsec.nethunter.components.TechConsoleView console =
+                controller.get().findViewById(R.id.f_usbarsenal_console);
+        // The ConfigFS probe falls over on the su stub. Its line needs three
+        // clocks: the shared command executor must drain stale work from
+        // earlier screens (marker task), the process exit callback re-runs on
+        // it, and the buffer batches lines to listeners at 250ms virtual time.
+        drainCommandQueue();
+        awaitConsoleLine(console);
+
+        TechEmptyView empty = controller.get().findViewById(R.id.f_usbarsenal_console_empty);
+        assertNotNull("console empty state missing from usbarsenal.xml", empty);
+
+        assertTrue("the failed probe must have reached the console", !console.getLines().isEmpty());
+        assertEquals("a full buffer must show the console", View.VISIBLE, console.getVisibility());
+        assertEquals("a full buffer must hide the empty state", View.GONE, empty.getVisibility());
+
+        java.lang.reflect.Field bufferField =
+                USBArsenalFragment.class.getDeclaredField("consoleBuffer");
+        bufferField.setAccessible(true);
+        com.offsec.nethunter.command.CommandConsoleBuffer buffer =
+                (com.offsec.nethunter.command.CommandConsoleBuffer) bufferField.get(fragment);
+        buffer.clear();
+        Harness.settle(300);
+        assertEquals("an emptied buffer must show the empty state again",
+                View.VISIBLE, empty.getVisibility());
+        assertEquals("the empty state must replace the console, not sit behind it",
+                View.GONE, console.getVisibility());
+        assertTrue("empty state must carry a message",
+                titleOf(empty).getText().length() > 0);
+
+        fragment.logToConsole("probe line");
+        org.robolectric.shadows.ShadowLooper.idleMainLooper(
+                400, java.util.concurrent.TimeUnit.MILLISECONDS);
+        Harness.settle(300);
+        assertEquals("first console line must dismiss the empty state",
+                View.GONE, empty.getVisibility());
+        assertEquals(View.VISIBLE, console.getVisibility());
+        assertTrue("the line must reach the console (behavior preserved)",
+                console.getLines().contains("probe line"));
+
+        controller.pause().stop().destroy();
+        Harness.settle(150);
+    }
+
+    /**
+     * A failed kernel-repo fetch used to park its error sentence inside the
+     * dropdown's data, so the spinner's "selected item" announced
+     * 'Kernel list unavailable'. The list now holds codenames only: on
+     * failure it stays empty with no selection and goes unselectable, while
+     * the failure itself stays where failures belong (console line + run bar,
+     * both already wired).
+     */
+    @Test
+    public void kernelSpinnerNeverHoldsAnErrorAsData() throws Exception {
+        ActivityController<com.offsec.nethunter.test.HostActivity> controller =
+                host(KernelFragment.newInstance(R.id.kernel_item));
+        com.offsec.nethunter.components.TechConsoleView console =
+                controller.get().findViewById(R.id.nh_kernel_console);
+        // The repo fetch fell over on the su stub; wait for its line the same
+        // deterministic way (shared-executor marker, then the exit callback).
+        drainCommandQueue();
+        awaitConsoleLine(console);
+
+        android.widget.Spinner spinner = controller.get().findViewById(R.id.repo_list);
+        assertNotNull("repo spinner missing from kernel.xml", spinner);
+        android.widget.SpinnerAdapter adapter = spinner.getAdapter();
+        assertEquals("a failed fetch must leave the dropdown empty, not hold prose",
+                0, adapter.getCount());
+        assertFalse("an empty list must not stay selectable", spinner.isEnabled());
+        assertEquals(android.widget.AdapterView.INVALID_POSITION,
+                spinner.getSelectedItemPosition());
+
+        assertTrue("the failure must still reach the console",
+                !console.getLines().isEmpty());
+
+        controller.pause().stop().destroy();
+        Harness.settle(150);
+    }
+
+    /**
+     * The Settings Status card mixed an indented TechStatusRow (SELinux) with
+     * a flush label/value pair (Screen size) at a different left inset. The
+     * value now rides the same row idiom: TechStatusRow chip (kernel.xml
+     * Build.* rows), same indent, same 48dp rhythm.
+     */
+    @Test
+    public void settingsStatusCardUsesOneRowIdiom() {
+        Context context = ctx();
+        com.offsec.nethunter.databinding.SettingsBinding settings =
+                com.offsec.nethunter.databinding.SettingsBinding
+                        .inflate(android.view.LayoutInflater.from(context));
+        View selinux = settings.fSettingsStatusSelinux;
+        View size = settings.fSettingsScreenSize;
+        assertTrue("screen size must use the shared status-row component",
+                size instanceof com.offsec.nethunter.components.TechStatusRow);
+        assertEquals("both rows must carry the same left inset",
+                selinux.getPaddingLeft(), size.getPaddingLeft());
+        int target = context.getResources()
+                .getDimensionPixelSize(R.dimen.system_touch_target);
+        assertEquals("both rows must hold the 48dp target", target, size.getMinimumHeight());
+        assertEquals(target, selinux.getMinimumHeight());
+    }
+
+    /**
+     * RootCommand's single shared executor runs su-stub processes in real
+     * time and keeps draining across test classes (the sandbox JVM outlives
+     * the class): a fixed settle() after launching a screen can expire while
+     * the screen's own diagnostics are still queued behind earlier screens'
+     * work. Enqueue a marker task — when it runs, every command submitted
+     * before it (this screen's included) has finished and its console line
+     * can be posted. After it, this screen's buffer receives no more writes.
+     */
+    private static void drainCommandQueue() throws Exception {
+        java.lang.reflect.Field executorField =
+                com.offsec.nethunter.command.RootCommand.class.getDeclaredField("EXECUTOR");
+        executorField.setAccessible(true);
+        java.util.concurrent.ExecutorService executor =
+                (java.util.concurrent.ExecutorService) executorField.get(null);
+        java.util.concurrent.CountDownLatch marker = new java.util.concurrent.CountDownLatch(1);
+        executor.execute(marker::countDown);
+        try {
+            assertTrue("the shared command queue must drain (stale work from prior screens)",
+                    marker.await(60, java.util.concurrent.TimeUnit.SECONDS));
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new AssertionError(e);
+        }
+    }
+
+    /**
+     * A buffer line reaches the console view through three clocks: real time
+     * (su-stub process + executor), the executor (exit callbacks re-run on
+     * it), and 250ms batches of VIRTUAL time (CommandConsoleBuffer posts its
+     * drain delayed, and a paused looper never reaches that deadline on its
+     * own). Spin real time AND advance virtual time until the line lands.
+     */
+    private static void awaitConsoleLine(
+            com.offsec.nethunter.components.TechConsoleView console) {
+        Harness.settle(100);
+        for (int i = 0; console.getLines().isEmpty() && i < 100; i++) {
+            Harness.settle(100);
+            org.robolectric.shadows.ShadowLooper.idleMainLooper(
+                    300, java.util.concurrent.TimeUnit.MILLISECONDS);
+        }
     }
 
     private ActivityController<com.offsec.nethunter.test.HostActivity> host(Fragment fragment) {
