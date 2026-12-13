@@ -18,7 +18,15 @@
             android:layout_height="wrap_content"
             android:minHeight="?attr/actionBarSize"
             android:background="@color/system_bg"
+            app:titleTextAppearance="@style/Tech.Text.ToolbarTitle"
             app:popupTheme="@style/PopupMenuDark" />
+
+        <!-- App-bar hairline: the bar floats on the same canvas token, so without
+             this 1dp line the toolbar and the scrolling content fuse. -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/system_stroke"
+            android:background="@color/md_theme_dark_outlineVariant" />
 
         <FrameLayout
             android:layout_width="match_parent"

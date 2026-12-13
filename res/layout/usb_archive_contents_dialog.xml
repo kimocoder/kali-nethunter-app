@@ -14,8 +14,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingBottom="@dimen/system_space_xs"
-        android:textAppearance="@style/Tech.Text.Title"
-        android:textColor="@color/system_accent"
+    android:textAppearance="@style/Tech.Text.SectionLabel"
+    android:textAllCaps="true"
         android:textSize="@dimen/nh_ui_section_header_size"
         android:textStyle="bold" />
 

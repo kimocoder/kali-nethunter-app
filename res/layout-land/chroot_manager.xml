@@ -158,7 +158,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/f_chrootmanager_mount_btn"
-                style="@style/Tech.Button.Primary.Compact"
+                style="@style/Tech.Button.Tonal.Compact"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:minHeight="@dimen/system_touch_target"
@@ -167,7 +167,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/f_chrootmanager_unmount_btn"
-                style="@style/Tech.Button.Primary.Compact"
+                style="@style/Tech.Button.Tonal.Compact"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/system_space_xs"

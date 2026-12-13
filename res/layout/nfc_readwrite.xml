@@ -85,7 +85,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/externalScan"
-                    style="@style/Tech.Button.Primary"
+                    style="@style/Tech.Button.Tonal"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/system_space_sm"
@@ -94,7 +94,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/externalDump"
-                    style="@style/Tech.Button.Primary"
+                    style="@style/Tech.Button.Tonal"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/system_space_sm"

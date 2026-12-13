@@ -51,8 +51,8 @@
                             android:layout_weight="1"
                             android:accessibilityHeading="true"
                             android:text="@string/nh_kex_status_title"
-                            android:textAppearance="@style/Tech.Text.Title"
-                            android:textColor="@color/system_accent"
+                        android:textAppearance="@style/Tech.Text.SectionLabel"
+                        android:textAllCaps="true"
                             android:textSize="@dimen/nh_ui_section_header_size"
                             android:textStyle="bold" />
 
@@ -266,7 +266,7 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/addVncResButton"
-                            style="@style/Tech.Button.Primary.Compact"
+                            style="@style/Tech.Button.Tonal.Compact"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
@@ -319,7 +319,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/addUserButton"
-                        style="@style/Tech.Button.Primary.Compact"
+                        style="@style/Tech.Button.Tonal.Compact"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:minHeight="@dimen/system_touch_target"
@@ -362,7 +362,7 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/applyResButton"
-                            style="@style/Tech.Button.Primary.Compact"
+                            style="@style/Tech.Button.Tonal.Compact"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"

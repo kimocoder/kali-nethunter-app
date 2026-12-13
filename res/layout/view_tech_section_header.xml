@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Shared section header for TechCardView and TechFormSection: 15sp medium
-     system_accent on Tech.Text.Title. The neon hue is the yesimxev identity,
-     but at 18sp BOLD every card shouted at the same rank — 15sp medium keeps
-     the signature and lets content outrank chrome. -->
+<!-- Shared section header for TechCardView and TechFormSection: the neutral
+     small-caps group label (Tech.Text.SectionLabel, 12sp tab_text, wide
+     tracking). Chrome whispers: the hue and rank belong to content. The old
+     15sp system_accent header made every card shout at rank one — the neon
+     wall-to-wall was the loudest amateur tell in the app. -->
 <com.google.android.material.textview.MaterialTextView
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/tech_section_header"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:paddingBottom="@dimen/system_space_sm"
-    android:textAppearance="@style/Tech.Text.Title"
-    android:textColor="@color/system_accent"
-    android:textSize="@dimen/nh_ui_section_header_size" />
+    android:textAllCaps="true"
+    android:textAppearance="@style/Tech.Text.SectionLabel" />

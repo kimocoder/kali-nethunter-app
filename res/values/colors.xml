@@ -17,12 +17,18 @@
     <item name="hightech_card" type="color">#FFFFFF</item>
     <item name="system_bg" type="color">#F4F6F8</item>
     <item name="system_tab_text" type="color">#47505A</item>
-    <item name="system_accent" type="color">#00838F</item>
+    <!-- system_accent is the single interactive hue (docs/design-system.md).
+         Calm azure-indigo, not neon: it marks the ONE action / selection on a
+         screen and never decorates chrome. system_accent_foreground is the ink
+         that sits ON the accent fill (white on the day ink, near-black on the
+         light night azure) — contrast law, both modes. -->
+    <item name="system_accent" type="color">#3B5BDB</item>
+    <item name="system_accent_foreground" type="color">#FFFFFF</item>
     <item name="system_card_bg" type="color">#EAEEF2</item>
     <item name="system_tab_ripple" type="color">#3347505A</item>
     <item name="system_card_button_bg" type="color">#FFFFFF</item>
     <item name="system_bg_gradient_center" type="color">#E8EDF2</item>
-    <item name="system_accent_tint" type="color">#1F00838F</item>
+    <item name="system_accent_tint" type="color">#1F3B5BDB</item>
     <!-- Drawer header brand block (res/layout*/sidenav_header.xml). Mode-blind like the
          system_status_* tokens (no values-night entry, on purpose): the
          offsec_logo_transparent asset is a pure white wordmark on transparency, so the

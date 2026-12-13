@@ -88,7 +88,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/readerDiagnostics"
-                    style="@style/Tech.Button.Primary"
+                    style="@style/Tech.Button.Tonal"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:minHeight="@dimen/system_touch_target"
@@ -112,7 +112,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/mfClassicDump"
-                    style="@style/Tech.Button.Primary"
+                    style="@style/Tech.Button.Tonal"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:minHeight="@dimen/system_touch_target"
@@ -120,7 +120,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/mfKeyRecovery"
-                    style="@style/Tech.Button.Primary"
+                    style="@style/Tech.Button.Tonal"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:minHeight="@dimen/system_touch_target"
@@ -159,7 +159,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/uidSpoof"
-                    style="@style/Tech.Button.Primary"
+                    style="@style/Tech.Button.Tonal"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:minHeight="@dimen/system_touch_target"

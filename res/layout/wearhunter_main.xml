@@ -334,7 +334,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/adb_install_apk"
-                    style="@style/Tech.Button.Primary"
+                    style="@style/Tech.Button.Tonal"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:minHeight="@dimen/system_touch_target"

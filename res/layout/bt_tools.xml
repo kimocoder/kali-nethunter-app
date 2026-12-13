@@ -150,7 +150,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/start_l2ping"
-                    style="@style/Tech.Button.Primary"
+                    style="@style/Tech.Button.Tonal"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:minHeight="@dimen/system_touch_target"
@@ -159,7 +159,7 @@
                 <!-- Hidden upstream (commit 3c6c74b4); wired in case it returns -->
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/start_rfcommscan"
-                    style="@style/Tech.Button.Primary"
+                    style="@style/Tech.Button.Tonal"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:minHeight="@dimen/system_touch_target"
@@ -221,7 +221,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/start_redfang"
-                    style="@style/Tech.Button.Primary"
+                    style="@style/Tech.Button.Tonal"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:minHeight="@dimen/system_touch_target"
@@ -242,7 +242,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/start_blueranger"
-                    style="@style/Tech.Button.Primary"
+                    style="@style/Tech.Button.Tonal"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:minHeight="@dimen/system_touch_target"

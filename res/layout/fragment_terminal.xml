@@ -100,7 +100,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_esc"
-                        style="@style/Tech.Button.Primary.Compact"
+                        style="@style/Tech.Button.Tonal.Compact"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -112,7 +112,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_up"
-                        style="@style/Tech.Button.Primary.Compact"
+                        style="@style/Tech.Button.Tonal.Compact"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -124,7 +124,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_down"
-                        style="@style/Tech.Button.Primary.Compact"
+                        style="@style/Tech.Button.Tonal.Compact"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -147,7 +147,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_tab"
-                        style="@style/Tech.Button.Primary.Compact"
+                        style="@style/Tech.Button.Tonal.Compact"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -159,7 +159,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_ctrl"
-                        style="@style/Tech.Button.Primary.Compact"
+                        style="@style/Tech.Button.Tonal.Compact"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"

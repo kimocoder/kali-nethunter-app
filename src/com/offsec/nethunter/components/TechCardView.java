@@ -15,7 +15,7 @@ import com.offsec.nethunter.R;
 /**
  * The card surface every screen sits on: bg_card_tech (12dp radius, 1dp
  * outlineVariant hairline, hightech_card fill, zero elevation) with an optional
- * 18sp bold system_accent section header.
+ * neutral small-caps section label (Tech.Text.SectionLabel).
  *
  * XML:
  * <pre>
