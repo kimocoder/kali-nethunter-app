@@ -7,7 +7,7 @@ class names counted as layout references and cascade re-checks.
 Kept despite zero direct refs (documented in the wave report):
   - strings whose VALUE duplicates a live string (rule: not dead)
   - colors system_tab_selected, md_theme_dark_{background,primary,secondary}
-    (values-night overrides + SPEC/STYLE.md palette names)
+    (values-night overrides + docs/design-system.md palette names)
   - bool db_compatibility_wal_supported (config.xml, outside this wave's scope)
   - id snowfall (ids.xml comment: kept for optional watch lookup)
 """

@@ -3,7 +3,7 @@
      card reading the real eth0 link state, the setup form, start options and
      a console mirroring pine-nano output. The ScrollView is the outermost
      scroller so WatchUi.adapt() gives it the round-screen treatment; the
-     console inside is a nested scroller by design (SPEC/WATCH.md). -->
+     console inside is a nested scroller by design (docs/design-system.md). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"

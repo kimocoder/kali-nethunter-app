@@ -1,9 +1,9 @@
 # Design system (Hi-Tech)
 
 The contributor digest of the app's design law: tokens, text, components,
-and the command layer that feeds them. Full law: `SPEC/STYLE.md` (phone) and
-`SPEC/WATCH.md` (round screens). When this file and the spec disagree, the
-spec wins — file an issue, don't fork a third system. The component gallery
+and the command layer that feeds them. This file is the law — when code and
+this file disagree, fix the code and file an issue; don't fork a third
+system. The component gallery
 (drawer → **Component gallery**) shows everything live.
 
 The law in three sentences:
@@ -361,7 +361,8 @@ components restyle themselves on watch).
 
 ## Watch (round screen) rules
 
-Full law in `SPEC/WATCH.md`; the parts that bite most often:
+The parts that bite most often (full contract enforced by
+`tools/watch_twin_check.py`):
 
 - **Twin layouts**: `res/layout-watch/<name>.xml` must expose the **same
   android:id names on the same view types** as `res/layout/<name>.xml` —

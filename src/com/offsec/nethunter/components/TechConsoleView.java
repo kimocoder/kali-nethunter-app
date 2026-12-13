@@ -28,7 +28,7 @@ import java.util.List;
  * scrolling, fadeScrollbars, selectable text, accessibilityLiveRegion polite.
  *
  * On the round screen it switches itself to the watch_log_bg pattern
- * (10sp mono, 8dp padding, 48-120dp height when wrap_content) per SPEC/WATCH.md.
+ * (10sp mono, 8dp padding, 48-120dp height when wrap_content) per docs/design-system.md.
  *
  * Output follows the buffer only while the view is already scrolled to the
  * bottom; reading backwards is never yanked around. Ring cap: 500 lines /

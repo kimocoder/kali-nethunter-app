@@ -3,7 +3,7 @@
      adapter form (device picker, baudrate, CAN speed), console + sticky run
      bar. ScrollView is the outermost scroller so WatchUi.adapt() gives it the
      round-screen treatment; the console below it is a nested scroller by
-     design (SPEC/WATCH.md). -->
+     design (docs/design-system.md). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"

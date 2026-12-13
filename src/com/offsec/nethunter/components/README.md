@@ -2,8 +2,8 @@
 
 Custom views for issue #415's screen overhaul. Each view inflates its own
 layout, so screens drop them in as plain XML tags and ViewBinding just works.
-Design law: SPEC/STYLE.md (tokens, hairlines, sharp buttons, one accent);
-round-screen law: SPEC/WATCH.md. Java only.
+Design law: docs/design-system.md (tokens, hairlines, sharp buttons, one
+accent); the watch twin rules ride with it. Java only.
 
 Open `ComponentGalleryFragment` (drawer → "Component gallery") to see every
 component live before writing XML.

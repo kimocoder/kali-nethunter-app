@@ -39,7 +39,7 @@ If your device is connected to your computer then you can click Run > Run 'nethu
 
 ## Design system & components
 
-The app's UI follows the "Hi-Tech" design system: one accent, hairlines instead of elevation, sharp buttons, monospace for machine text, and state that comes from real probes instead of button labels. Read [docs/design-system.md](docs/design-system.md) before writing layouts or screens — it covers the color/type tokens (`res/values/` vs `res/values-night/`), the shared components in `src/com/offsec/nethunter/components/` (each with XML + API), the root command layer in `src/com/offsec/nethunter/command/`, and a checklist for adding a new tool screen. The **Component gallery** item in the drawer shows every component live; hold new work against it. The full law is `SPEC/STYLE.md` and `SPEC/WATCH.md` (round screens — watch layouts must keep the same view ids and types as their phone twins).
+The app's UI follows the "Hi-Tech" design system: one accent, hairlines instead of elevation, sharp buttons, monospace for machine text, and state that comes from real probes instead of button labels. Read [docs/design-system.md](docs/design-system.md) before writing layouts or screens — it covers the color/type tokens (`res/values/` vs `res/values-night/`), the shared components in `src/com/offsec/nethunter/components/` (each with XML + API), the root command layer in `src/com/offsec/nethunter/command/`, and a checklist for adding a new tool screen. The **Component gallery** item in the drawer shows every component live; hold new work against it. The full law lives in this document; the watch-twin rule (round screens keep the same view ids and types as their phone twins) is enforced by `tools/watch_twin_check.py`.
 
 ## Documentation
 
@@ -71,7 +71,6 @@ assets
   etc/init.d            <-- Startup scripts
   scripts               <-- Launches chroot (bootkali), checks services
   nh_files              <-- Copied to sdcard: configs, duckyscripts, modules
-docs                    <-- Contributor docs
-SPEC                    <-- STYLE.md + WATCH.md — the design law
+docs                    <-- Contributor docs; design-system.md is the design law (Hi-Tech)
 tools                   <-- Hygiene scripts + pmkid-helper
 ```

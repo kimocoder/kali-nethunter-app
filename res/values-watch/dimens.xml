@@ -15,7 +15,7 @@
 
 <!-- AGENT:s-eviltwin -->
     <!-- Round screens: cap the attack console at the watch_log pattern's 120dp
-         so it cannot eat the usable circle (SPEC/WATCH.md). Phone keeps 220dp. -->
+         so it cannot eat the usable circle (docs/design-system.md). Phone keeps 220dp. -->
     <dimen name="nh_et_console_height">120dp</dimen>
     <!-- END AGENT:s-eviltwin -->
 
@@ -38,7 +38,7 @@
 
 <!-- AGENT:s-watchverify -->
     <!-- Round screen: fixed-height consoles that had no watch override, capped
-          to the console budget (SPEC/WATCH.md 48–120dp) so they cannot eat the
+          to the console budget (docs/design-system.md 48–120dp) so they cannot eat the
           ~233dp usable circle; phone values stay in values/dimens.xml.
           Found by tools/watch_twin_check.py. -->
     <dimen name="nh_wh_console_height">120dp</dimen>

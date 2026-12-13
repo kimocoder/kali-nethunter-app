@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Watch-twin contract verifier for the NetHunter app (issue #415, SPEC/WATCH.md).
+"""Watch-twin contract verifier for the NetHunter app (issue #415; the watch rule lives in docs/design-system.md).
 
 The law (WATCH.md): every res/layout-watch/<name>.xml must expose the SAME
 android:id names bound to the SAME view types as its phone twin
@@ -74,8 +74,10 @@ BUTTON_TAGS = {'Button', 'MaterialButton', 'MaterialCheckBox',
 SUBCLASS_OK = {
     'com.offsec.nethunter.WatchTopSheetLayout':
         'androidx.drawerlayout.widget.DrawerLayout',
+    # WatchToolbar extends MaterialToolbar, which extends the androidx
+    # Toolbar the phone base_layout declares — the phone binding is satisfied.
     'com.offsec.nethunter.WatchToolbar':
-        'com.google.android.material.appbar.MaterialToolbar',
+        'androidx.appcompat.widget.Toolbar',
 }
 
 def type_matches(phone_type, watch_type):

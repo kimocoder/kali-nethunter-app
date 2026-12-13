@@ -37,7 +37,7 @@ use now is replaying the same removals against new translation mirrors
 
 ## watch_twin_check.py — enforce the round-screen contract (exit 1 on drift)
 
-Verifies `SPEC/WATCH.md`'s law that every `res/layout-watch/<name>.xml`
+Verifies `docs/design-system.md watch rules`'s law that every `res/layout-watch/<name>.xml`
 exposes the same android:id names on the same view types as its phone twin,
 so fragments and ViewBinding bind both unchanged (drift is a
 NullPointerException waiting for a real watch). Beyond the twin contract it
