@@ -96,4 +96,69 @@ public class BacklogDefectsTest {
         assertTrue("plus and minus must draw different glyphs",
                 Math.abs(plusPixels - minusPixels) > 40);
     }
+
+    /**
+     * The stepper on narrow phones. Inside the settings card the row is the
+     * device width minus the screen padding and the form-section padding; at
+     * 320-360dp the two 48dp targets + two 72dp fields leave the label only a
+     * stub. The row must survive that without clipping: the fields keep their
+     * full 72dp (fixed width, no weight — a weighted field shrank to ~52dp at
+     * 320dp and clipped the floating hint inside the box), the box padding is
+     * 8dp so the hint word keeps slack for large system fonts (the 16dp
+     * default left "Height" with ~0dp and phones clipped it), the label stays
+     * one ellipsized line instead of wrapping the row, and no child crosses
+     * the right edge.
+     */
+    @Test
+    public void stepperRowSurvivesNarrowPhones() {
+        Context c = ctx();
+        float density = c.getResources().getDisplayMetrics().density;
+        int fieldWidth = c.getResources().getDimensionPixelSize(R.dimen.nh_set_field_width);
+        int maxFieldPad = c.getResources().getDimensionPixelSize(R.dimen.system_space_sm);
+        for (int deviceDp : new int[]{320, 360, 411}) {
+            NhSetStepperRowBinding stepper =
+                    NhSetStepperRowBinding.inflate(LayoutInflater.from(c), null, false);
+            stepper.nhSetStepperLabel.setText(R.string.nh_set_image_resolution);
+            int rowWidth = (int) ((deviceDp - 48) * density);
+            stepper.getRoot().measure(
+                    View.MeasureSpec.makeMeasureSpec(rowWidth, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(2000, View.MeasureSpec.AT_MOST));
+            stepper.getRoot().layout(0, 0, stepper.getRoot().getMeasuredWidth(),
+                    stepper.getRoot().getMeasuredHeight());
+            String at = " at " + deviceDp + "dp device";
+
+            // Nothing crosses the row's right edge.
+            for (int i = 0; i < stepper.getRoot().getChildCount(); i++) {
+                View child = stepper.getRoot().getChildAt(i);
+                assertTrue("child must fit the row" + at, child.getRight() <= rowWidth);
+            }
+            // Fields hold the full nh_set_field_width and the thin box padding.
+            for (android.widget.TextView field
+                    : new android.widget.TextView[]{stepper.nhSetStepperWidth,
+                            stepper.nhSetStepperHeight}) {
+                View box = (View) field.getParent();
+                assertTrue("field must keep its full width" + at, box.getWidth() >= fieldWidth);
+                assertTrue("box padding must stay thin for the hint" + at,
+                        field.getPaddingLeft() <= maxFieldPad
+                                && field.getPaddingRight() <= maxFieldPad);
+                // The floating hint word, measured in its own appearance, plus
+                // a third of slack for large system fonts, must fit inside the
+                // box past the start padding (the clip: 16dp padding ate it).
+                android.widget.TextView probe = new android.widget.TextView(c);
+                probe.setTextAppearance(R.style.Tech_Text_Label);
+                probe.setText(box instanceof com.google.android.material.textfield.TextInputLayout
+                        ? ((com.google.android.material.textfield.TextInputLayout) box)
+                                .getHint() : "");
+                probe.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+                int hintRoom = box.getWidth() - field.getPaddingLeft()
+                        - (int) (4 * density); // collapsed-legend stroke gap
+                assertTrue("hint word must fit the field with font slack" + at
+                                + " (room " + hintRoom + " need " + probe.getMeasuredWidth() + ")",
+                        hintRoom * 3 >= probe.getMeasuredWidth() * 4);
+            }
+            // The label takes the whole hit: one line, no row-height blowup.
+            assertEquals("label must stay on one line" + at,
+                    1, stepper.nhSetStepperLabel.getLayout().getLineCount());
+        }
+    }
 }
