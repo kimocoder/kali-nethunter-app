@@ -19,7 +19,6 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.IBinder;
-import android.provider.Settings;
 import android.text.SpannableString;
 import android.text.method.LinkMovementMethod;
 import android.text.util.Linkify;
@@ -891,7 +890,7 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
 
     /** Reduced motion: animator duration scale 0 parks the snow. */
     public boolean isReducedMotionActive() {
-        return Settings.Global.getFloat(getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f;
+        return com.offsec.nethunter.utils.ReduceMotion.enabled(this);
     }
 
     /** Snow is a dark-theme thing; resolved from the activity theme, not the system mode. */
