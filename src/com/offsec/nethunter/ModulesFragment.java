@@ -589,6 +589,22 @@ public class ModulesFragment extends Fragment implements MenuProvider {
         binding.scanProgress.setVisibility(scanning ? View.VISIBLE : View.GONE);
         binding.refresh.setEnabled(!scanning);
         binding.lsmod.setEnabled(!scanning);
+        // loading > empty > content: the skeleton owns the list pane while a
+        // root scan runs. Detaching the ListView's empty view must come FIRST:
+        // AdapterView treats the list as the empty view's target, and passing
+        // null re-shows the list from the stale adapter count, which would
+        // otherwise overlay the skeleton with the previous results. Re-attaching
+        // on completion re-syncs its visibility against the fresh adapter.
+        if (scanning) {
+            binding.modulesList.setEmptyView(null);
+            binding.modulesEmpty.setVisibility(View.GONE);
+            binding.modulesList.setVisibility(View.GONE);
+            binding.modulesSkeleton.setVisibility(View.VISIBLE);
+        } else {
+            binding.modulesList.setVisibility(View.VISIBLE);
+            binding.modulesSkeleton.setVisibility(View.GONE);
+            binding.modulesList.setEmptyView(binding.modulesEmpty);
+        }
     }
 
     private void setListAdapter(@StringRes int labelRes) {

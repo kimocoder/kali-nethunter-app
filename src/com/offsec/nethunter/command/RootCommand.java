@@ -36,6 +36,13 @@ public final class RootCommand {
 
     private static volatile Context appContext;
 
+    /**
+     * Set once the setsid supervisor is caught truncating the su client's streams
+     * (seen on Magisk when su is launched from an app context); every later command
+     * then runs in the destroy-only mode described on Run.complete.
+     */
+    private static volatile boolean supervisorBroken;
+
     private RootCommand() { }
 
     /** Call once with any context (an Activity's onCreate is fine) before the first command. */
@@ -350,7 +357,7 @@ public final class RootCommand {
 
         void begin() {
             live.postValue(new CommandState.Running(this));
-            OwnedProcess.Environment environment = ownedEnvironment(chroot);
+            OwnedProcess.Environment environment = supervisorBroken ? null : ownedEnvironment(chroot);
             try {
                 if (environment != null) {
                     owned = new OwnedProcess(executionCommand(), seconds, lines, TOKEN_PREFIX, environment);
@@ -411,6 +418,26 @@ public final class RootCommand {
             closeFailure = null;
             try { process.close(); }
             catch (IOException e) { closeFailure = e; }
+            if (!cancelled && !process.exitedByItself() && !supervisorBroken) {
+                // The stream closed before the supervisor reported its exit token.
+                // Observed on Magisk (OnePlus 7T, LOS 23.2): an su client launched
+                // from an app detaches from the setsid session, exits 0 immediately
+                // and its output — everything the command printed — is lost. Any
+                // result here, whatever the exit code says, is a truncation; redo
+                // the command in destroy-only mode and route the rest of this
+                // process's commands the same way.
+                supervisorBroken = true;
+                owned = null;
+                EXECUTOR.execute(() -> {
+                    try {
+                        beginUnsupervised();
+                    } catch (IOException e) {
+                        finish(new CommandResult(-1, "", String.valueOf(e.getMessage()),
+                                SystemClock.elapsedRealtime() - started, display, false, false));
+                    }
+                });
+                return;
+            }
             String stderr = process.errors();
             if (closeFailure != null) {
                 stderr = stderr.isEmpty() ? String.valueOf(closeFailure.getMessage())
