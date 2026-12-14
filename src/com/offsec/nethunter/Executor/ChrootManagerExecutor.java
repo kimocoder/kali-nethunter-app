@@ -58,13 +58,16 @@ public class ChrootManagerExecutor {
     /**
      * Runs the action on the executor thread. The console buffer receives the
      * command output live (it is thread-safe); the fragment's TechConsoleView
-     * mirrors it. Extra arguments keep their historical positions after it.
+     * mirrors it.
      */
     public void execute(CommandConsoleBuffer console, Object... objects) {
         mainHandler.post(this::onPreExecute);
         executorService.submit(() -> {
-            doInBackground(console, objects);
-            mainHandler.post(this::onPostExecute);
+            try {
+                doInBackground(console, objects);
+            } finally {
+                mainHandler.post(this::onPostExecute);
+            }
         });
     }
 
@@ -80,13 +83,13 @@ public class ChrootManagerExecutor {
         switch (ACTIONCODE) {
             case ISSUE_BANNER:
                 // static informational banner (about text), line-split for the console
-                for (String line : objects[1].toString().split("\n")) {
+                for (String line : objects[0].toString().split("\n")) {
                     console.append(line);
                 }
                 resultCode = 0;
                 break;
             case CHECK_CHROOT:
-                resultCode = runRoot(NhPaths.APP_SCRIPTS_PATH + "/chrootmgr -c \"status\" -p " + objects[1], console);
+                resultCode = runRoot(NhPaths.APP_SCRIPTS_PATH + "/chrootmgr -c \"status\" -p " + objects[0], console);
                 break;
             case MOUNT_CHROOT:
                 resultCode = runRoot(NhPaths.APP_SCRIPTS_PATH + "/bootkali_init", console);
@@ -114,13 +117,13 @@ public class ChrootManagerExecutor {
                 resultCode = runRoot(NhPaths.APP_SCRIPTS_PATH + "/killkali", console);
                 break;
             case INSTALL_CHROOT:
-                resultCode = runRoot(NhPaths.APP_SCRIPTS_PATH + "/chrootmgr -c \"restore " + objects[1] + " " + objects[2] + "\"", console);
+                resultCode = runRoot(NhPaths.APP_SCRIPTS_PATH + "/chrootmgr -c \"restore " + objects[0] + " " + objects[1] + "\"", console);
                 break;
             case REMOVE_CHROOT:
                 resultCode = runRoot(NhPaths.APP_SCRIPTS_PATH + "/chrootmgr -c \"remove " + NhPaths.CHROOT_PATH() + "\"", console);
                 break;
             case BACKUP_CHROOT:
-                resultCode = runRoot(NhPaths.APP_SCRIPTS_PATH + "/chrootmgr -c \"backup " + objects[1].toString() + " " + objects[2].toString() + "\"", console);
+                resultCode = runRoot(NhPaths.APP_SCRIPTS_PATH + "/chrootmgr -c \"backup " + objects[0].toString() + " " + objects[1].toString() + "\"", console);
                 break;
             case FIND_CHROOT:
                 resultString.addAll(Arrays.asList(new ShellExecuter().RunAsRootOutput(NhPaths.APP_SCRIPTS_PATH + "/chrootmgr -c \"findchroot\"").split("\\n")));
@@ -140,7 +143,7 @@ public class ChrootManagerExecutor {
                         BufferedOutputStream writer = null;
 
                         try {
-                            String imagePath = objects[2].toString();
+                            String imagePath = objects[1].toString();
                             if (imagePath.contains("minimal") && imagePath.contains("arm64")) {
                                 imagePath = "/nethunter-images/current/rootfs/kali-nethunter-rootfs-minimal-arm64.tar.xz";
                             }
@@ -151,9 +154,9 @@ public class ChrootManagerExecutor {
                             InputStream input = connection.getInputStream();
                             reader = new BufferedInputStream(input);
                             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-                                writer = new BufferedOutputStream(Files.newOutputStream(Paths.get(objects[3].toString())));
+                                writer = new BufferedOutputStream(Files.newOutputStream(Paths.get(objects[2].toString())));
                             } else {
-                                writer = new BufferedOutputStream(new FileOutputStream(objects[3].toString()));
+                                writer = new BufferedOutputStream(new FileOutputStream(objects[2].toString()));
                             }
 
                             byte[] data = new byte[1024];
@@ -161,14 +164,17 @@ public class ChrootManagerExecutor {
 
                             while ((count = reader.read(data)) != -1) {
                                 bytes += count;
-                                int progress = (int) ((bytes / (float) lengthOfFile) * 100);
-                                publishProgress(progress);
+                                if (lengthOfFile > 0) {
+                                    int progress = (int) ((bytes / (float) lengthOfFile) * 100);
+                                    publishProgress(progress);
+                                }
                                 if (writer != null) {
                                     writer.write(data, 0, count);
                                 }
                             }
 
                             console.append("[+] Download completed. It's time to install from storage.");
+                            resultCode = 0;
                             success = true;
                             break;
 
@@ -244,9 +250,11 @@ public class ChrootManagerExecutor {
     }
 
     private void publishProgress(int progress) {
-        if (listener != null) {
-            listener.onExecutorProgressUpdate(progress);
-        }
+        mainHandler.post(() -> {
+            if (listener != null) {
+                listener.onExecutorProgressUpdate(progress);
+            }
+        });
     }
 
     private void onPostExecute() {

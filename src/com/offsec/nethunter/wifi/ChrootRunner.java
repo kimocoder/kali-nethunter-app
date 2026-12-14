@@ -180,8 +180,9 @@ public class ChrootRunner {
                     }
                 }
                 if (line.length() > 0) {
-                    output.append(line.toString());
-                    if (listener != null) listener.line(line.toString());
+                    String text = OwnedProcess.strip(line.toString());
+                    output.append(text);
+                    if (listener != null) listener.line(text);
                 }
             } catch (IOException ignored) { }
         }, "wifi-command-output");

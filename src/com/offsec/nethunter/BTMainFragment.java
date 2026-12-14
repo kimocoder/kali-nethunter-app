@@ -505,9 +505,11 @@ public class BTMainFragment extends BTShared {
     }
 
     private void runBluelog(String iface, int seconds) {
+        // bluelog opens -o in append mode; remove the prior log so old scans never linger
         // bluelog runs until the timeout kills it (exit 124): that is the normal
         // end of a scan, not a failure
-        String scan = "timeout " + seconds + " bluelog -i " + iface + " -ncqo " + CHROOT_BLUE_LOG
+        String scan = "rm -f " + CHROOT_BLUE_LOG + "; "
+                + "timeout " + seconds + " bluelog -i " + iface + " -ncqo " + CHROOT_BLUE_LOG
                 + "; err=$?; hciconfig " + iface + " noscan; [ \"$err\" -eq 0 ] || [ \"$err\" -eq 124 ]";
         RootCommand.runChroot(seconds + 60, null, scan).observe(getViewLifecycleOwner(), state -> {
             if (binding == null) return;

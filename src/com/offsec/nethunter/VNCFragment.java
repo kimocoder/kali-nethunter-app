@@ -559,7 +559,7 @@ public class VNCFragment extends Fragment {
         String chroot = NhPaths.CHROOT_PATH();
         String probe = "for f in " + chroot + "/usr/lib/*/libgcc_s.so.1 " + chroot + "/lib/*/libgcc_s.so.1 "
                 + chroot + "/usr/lib/libgcc_s.so.1 " + chroot + "/lib/libgcc_s.so.1; do "
-                + "if [ -f \"$f\" ]; then printf '%s\\n' \"${f#" + chroot + "/}\"; exit 0; fi; done; exit 1";
+                + "if [ -f \"$f\" ]; then printf '/%s\\n' \"${f#" + chroot + "/}\"; exit 0; fi; done; exit 1";
         RootCommand.run(15, null, probe).observe(getViewLifecycleOwner(), state -> {
             if (state.isRunning()) return;
             String path = null;
@@ -773,6 +773,7 @@ public class VNCFragment extends Fragment {
                     if (iswatch) {
                         run_cmd("echo -ne \"\\033]0;KeX Setup\\007\" && clear; "
                                 + "[ -d /root/.config ] || mkdir /root/.config; "
+                                + "[ -d /root/.vnc ] || mkdir -p /root/.vnc; "
                                 + "[ -f /root/.vnc/xstartup ] || cp /sdcard/nh_files/configs/xstartup /root/.vnc/; "
                                 + "echo 'Setting root:123456 KeX credentials..' && sleep 2 && "
                                 + "echo \"123456\\n123456\\n\\n\" | vncpasswd >/dev/null 2>&1; "

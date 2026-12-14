@@ -398,7 +398,7 @@ public class UsbExfiltrationFragment extends Fragment {
                 return;
             }
 
-            String scriptPath = NhPaths.APP_SCRIPTS_PATH + "/usb_exfil/start.sh";
+            String scriptPath = NhPaths.APP_SD_FILES_PATH + "/usb_exfil/start.sh";
             appendLog(context.getString(R.string.nh_exfil_log_executing, scriptPath));
             CommandResult result = RootCommand.runSync(SCRIPT_TIMEOUT_S,
                     "chmod 755 " + scriptPath,
@@ -464,7 +464,7 @@ public class UsbExfiltrationFragment extends Fragment {
                 finishAttackOp(0);
                 return;
             }
-            String scriptPath = NhPaths.APP_SCRIPTS_PATH + "/usb_exfil/stop.sh";
+            String scriptPath = NhPaths.APP_SD_FILES_PATH + "/usb_exfil/stop.sh";
             CommandResult result = RootCommand.runSync(SCRIPT_TIMEOUT_S,
                     "chmod 755 " + scriptPath,
                     "sh " + scriptPath + " " + NhPaths.APP_SCRIPTS_PATH);

@@ -314,9 +314,8 @@ public class CopyBootFilesExecutor {
                 Runnable launch = () -> {
                     try {
                         boolean iswatch = activity.getPackageManager().hasSystemFeature(PackageManager.FEATURE_WATCH);
-                        Intent intent = new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION);
-                        intent.setData(Uri.parse("package:" + activity.getPackageName()));
                         if (iswatch) {
+                            Intent intent = new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION);
                             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                             if (intent.resolveActivity(activity.getPackageManager()) != null) {
                                 try {
@@ -329,6 +328,8 @@ public class CopyBootFilesExecutor {
                             mainHandler.post(() -> ActivityCompat.requestPermissions(activity, new String[]{Manifest.permission.READ_MEDIA_IMAGES}, 1001));
                         } else {
                             TechToast.show(requireActivity(), "Please allow storage access and return to app", true);
+                            Intent intent = new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION);
+                            intent.setData(Uri.parse("package:" + activity.getPackageName()));
                             activity.startActivity(intent);
                         }
                     } catch (Exception e) {

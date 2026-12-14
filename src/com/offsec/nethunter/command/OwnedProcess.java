@@ -115,7 +115,7 @@ public class OwnedProcess implements AutoCloseable {
                 + "; trap " + quote(stop) + " TERM HUP INT; "
                 + "printf '%s\\n' " + quote(token + ":ready") + "; "
                 + env.timeoutWrap(quote(command), seconds) + "; code=$?; "
-                + "printf '%s%s\\n' " + quote(token + ":exit:") + " \"$code\"; " + stop;
+                + "printf '\\n%s%s\\n' " + quote(token + ":exit:") + " \"$code\"; " + stop;
         return env.sessionLeader() + " " + quote(body) + " " + quote(token);
     }
 
@@ -176,13 +176,26 @@ public class OwnedProcess implements AutoCloseable {
     }
 
     private void accept(String text) {
-        stdout.append(text);
-        if (text.equals(token + ":ready")) ready.countDown();
-        else if (text.startsWith(token + ":exit:")) {
-            try { commandResult = Integer.parseInt(text.substring((token + ":exit:").length())); }
-            catch (NumberFormatException ignored) { }
+        if (text.equals(token + ":ready")) {
+            stdout.append(text);
+            ready.countDown();
+            return;
         }
-        else if (listener != null) listener.line(text);
+        String exitMarker = token + ":exit:";
+        int exitIdx = text.indexOf(exitMarker);
+        if (exitIdx >= 0) {
+            if (exitIdx > 0) {
+                String prefix = text.substring(0, exitIdx);
+                stdout.append(prefix);
+                if (listener != null) listener.line(prefix);
+            }
+            stdout.append(text.substring(exitIdx));
+            try { commandResult = Integer.parseInt(text.substring(exitIdx + exitMarker.length())); }
+            catch (NumberFormatException ignored) { }
+            return;
+        }
+        stdout.append(text);
+        if (listener != null) listener.line(text);
     }
 
     private void acceptError(String text) {

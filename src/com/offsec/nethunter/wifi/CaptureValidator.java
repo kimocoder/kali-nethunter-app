@@ -68,10 +68,10 @@ public final class CaptureValidator {
             if (p.length != 9 || !p[0].equals("WPA") || !p[2].matches("(?i)[0-9a-f]{32}")
                     || p[2].matches("0{32}")
                     || !p[3].matches("(?i)[0-9a-f]{12}") || !p[4].matches("(?i)[0-9a-f]{12}")
-                    || !p[5].matches("(?i)([0-9a-f]{2}){1,32}")) continue;
+                    || !p[5].matches("(?i)([0-9a-f]{2}){0,32}")) continue;
             if (!target.isEmpty() && !target.equalsIgnoreCase(p[3])) continue;
             if (!station.isEmpty() && !station.equalsIgnoreCase(p[4])) continue;
-            if (p[1].equals("01") && p[6].isEmpty() && p[7].isEmpty() && p[8].isEmpty()) pmkid = true;
+            if (p[1].equals("01") && p[6].isEmpty() && p[7].isEmpty() && p[8].matches("(?i)[0-9a-f]{0,2}")) pmkid = true;
             else if (p[1].equals("02") && p.length >= 9 && p[6].matches("(?i)[0-9a-f]{64}")
                     && p[7].matches("(?i)([0-9a-f]{2}){99,256}") && p[8].matches("(?i)[0-9a-f]{2}")) eapol = true;
             else continue;
