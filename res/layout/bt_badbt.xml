@@ -33,10 +33,15 @@
                 android:text="@string/bt_badbt"
                 android:textAppearance="@style/Tech.Text.Body" />
 
-            <!-- Server state: probe-driven status row + start/stop toggle -->
+            <!-- Server state: probe-driven status row + start/stop toggle.
+                 row card: sm sides (rows self-pad md) -->
             <com.offsec.nethunter.components.TechCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:paddingStart="@dimen/system_space_sm"
+                android:paddingTop="@dimen/system_space_md"
+                android:paddingEnd="@dimen/system_space_sm"
+                android:paddingBottom="@dimen/system_space_md"
                 app:techTitle="@string/nh_btcw_badbt_section_server">
 
                 <LinearLayout
@@ -288,7 +293,7 @@
                         android:orientation="vertical"
                         android:visibility="gone">
 
-                        <CheckBox
+                        <com.google.android.material.checkbox.MaterialCheckBox
                             android:id="@+id/badbt_uac"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"

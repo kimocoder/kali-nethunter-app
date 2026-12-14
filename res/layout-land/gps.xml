@@ -9,7 +9,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="@dimen/system_space_lg"
+    android:layout_margin="@dimen/system_screen_pad"
     app:cardBackgroundColor="@color/hightech_card"
     app:cardCornerRadius="@dimen/system_radius_card"
     app:cardElevation="0dp"
@@ -25,7 +25,10 @@
         android:layout_height="wrap_content"
         android:baselineAligned="false"
         android:orientation="horizontal"
-        android:padding="@dimen/system_space_xl">
+        android:paddingStart="@dimen/system_space_sm"
+        android:paddingTop="@dimen/system_space_md"
+        android:paddingEnd="@dimen/system_space_sm"
+        android:paddingBottom="@dimen/system_space_md">
 
         <LinearLayout
             android:layout_width="0dp"
@@ -118,12 +121,14 @@
                 app:hintTextAppearance="@style/Tech.Text.Label"
                 app:hintTextColor="@color/system_tab_text">
 
-                <!-- the maintainers' orange satellite readout: the one sanctioned legacy accent -->
+                <!-- Satellite count is data, not status: onSurface, like every other
+                     readout (matches the portrait twin). The amber stays on the
+                     Kismet launch icon (the one sanctioned legacy accent). -->
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/gps_current_satellites"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/orange"
+                    android:textColor="@color/md_theme_dark_onSurface"
                     android:cursorVisible="false"
                     android:text="@string/gps_current_satellites_null"
                     android:focusable="false"
@@ -180,7 +185,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:minHeight="@dimen/nh_ui_runbar_min_height"
+                    android:minHeight="@dimen/system_touch_target"
                     android:text="@string/launch_kismet"
                     app:icon="@drawable/ic_kismet"
                     app:iconPadding="@dimen/system_space_sm"
@@ -192,7 +197,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/system_space_sm"
-                    android:icon="@drawable/ic_action_settings_applications"
+                    app:icon="@drawable/ic_action_settings_applications"
                     android:contentDescription="@string/gps_button_settings_description"
                     style="@style/Tech.Button.Outlined.Card"
                     android:visibility="gone" />

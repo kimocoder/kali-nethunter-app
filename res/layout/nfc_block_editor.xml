@@ -14,10 +14,15 @@
         android:orientation="vertical"
         android:padding="@dimen/system_screen_pad">
 
-        <!-- Tag state: rows read the real tag/adapter state, never button text -->
+        <!-- Tag state: rows read the real tag/adapter state, never button text.
+             row card: sm sides (rows self-pad md) -->
         <com.offsec.nethunter.components.TechCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:paddingStart="@dimen/system_space_sm"
+            android:paddingTop="@dimen/system_space_md"
+            android:paddingEnd="@dimen/system_space_sm"
+            android:paddingBottom="@dimen/system_space_md"
             app:techTitle="@string/nh_nfcb_section_tag">
 
             <com.offsec.nethunter.components.TechStatusRow
@@ -88,6 +93,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="@drawable/nh_nfcb_spinner_bg"
+                    android:minHeight="@dimen/system_touch_target"
                     android:prompt="@string/nh_nfcb_label_key_type" />
             </LinearLayout>
 
@@ -108,6 +114,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="@drawable/nh_nfcb_spinner_bg"
+                    android:minHeight="@dimen/system_touch_target"
                     android:prompt="@string/nh_nfcb_label_sector" />
             </LinearLayout>
 
@@ -128,6 +135,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="@drawable/nh_nfcb_spinner_bg"
+                    android:minHeight="@dimen/system_touch_target"
                     android:prompt="@string/nh_nfcb_label_block" />
             </LinearLayout>
 

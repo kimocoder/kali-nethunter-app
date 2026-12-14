@@ -74,6 +74,7 @@
             android:id="@+id/f_kaliservices_recyclerview_runonchrootstart_checkbox"
             android:layout_width="wrap_content"
             android:layout_height="@dimen/system_touch_target"
+            android:layout_marginStart="@dimen/system_space_sm"
             android:text="@string/nh_ksvc_run_on_chroot_start"
             android:textAppearance="@style/Tech.Text.Label" />
     </LinearLayout>

@@ -18,6 +18,10 @@
         android:layout_marginStart="@dimen/system_space_md"
         android:layout_marginEnd="@dimen/system_space_md"
         android:layout_marginTop="@dimen/system_space_md"
+        android:paddingStart="@dimen/system_space_sm"
+        android:paddingTop="@dimen/system_space_md"
+        android:paddingEnd="@dimen/system_space_sm"
+        android:paddingBottom="@dimen/system_space_md"
         app:layout_constraintTop_toTopOf="parent">
 
         <com.offsec.nethunter.components.TechStatusRow

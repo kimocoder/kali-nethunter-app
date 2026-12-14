@@ -28,7 +28,8 @@ import com.offsec.nethunter.R;
  * &lt;/com.offsec.nethunter.components.TechCardView&gt;
  * </pre>
  *
- * Padding defaults to 12dp; android:padding on the tag overrides it. Children
+ * Padding defaults to system_space_md (16dp); android:padding on the tag
+ * overrides it. Children
  * stack vertically. See components/README.md for when to reach for which variant.
  */
 public class TechCardView extends LinearLayout {
@@ -55,8 +56,8 @@ public class TechCardView extends LinearLayout {
             accent = a.getBoolean(R.styleable.TechCardView_techAccent, false);
             a.recycle();
         }
-        // bg_card_tech ships 8dp of drawable padding; the card law is 12dp at the
-        // use site. android:padding on the tag still wins.
+        // The card law: system_space_md around the content. android:padding on
+        // the tag still wins.
         if (!paddingFromXml(context, attrs)) {
             int pad = context.getResources().getDimensionPixelSize(R.dimen.system_space_md);
             setPadding(pad, pad, pad, pad);

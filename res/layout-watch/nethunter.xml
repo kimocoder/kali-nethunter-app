@@ -17,6 +17,10 @@
         android:layout_marginStart="@dimen/system_space_md"
         android:layout_marginEnd="@dimen/system_space_md"
         android:visibility="gone"
+        android:paddingStart="@dimen/system_space_sm"
+        android:paddingTop="@dimen/system_space_md"
+        android:paddingEnd="@dimen/system_space_sm"
+        android:paddingBottom="@dimen/system_space_md"
         app:techTitle="@string/nh_home_section_system">
 
         <LinearLayout
@@ -101,6 +105,10 @@
         android:layout_marginStart="@dimen/system_space_md"
         android:layout_marginEnd="@dimen/system_space_md"
         android:visibility="gone"
+        android:paddingStart="@dimen/system_space_sm"
+        android:paddingTop="@dimen/system_space_md"
+        android:paddingEnd="@dimen/system_space_sm"
+        android:paddingBottom="@dimen/system_space_md"
         app:techTitle="@string/nh_home_section_interfaces">
 
         <com.offsec.nethunter.components.TechStatusRow

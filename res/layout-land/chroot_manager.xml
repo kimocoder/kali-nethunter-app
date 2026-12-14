@@ -33,7 +33,11 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/system_screen_pad"
                 android:layout_marginEnd="@dimen/system_space_md"
-                android:layout_marginTop="@dimen/system_screen_pad">
+                android:layout_marginTop="@dimen/system_screen_pad"
+                android:paddingStart="@dimen/system_space_sm"
+                android:paddingTop="@dimen/system_space_md"
+                android:paddingEnd="@dimen/system_space_sm"
+                android:paddingBottom="@dimen/system_space_md">
 
                 <com.offsec.nethunter.components.TechStatusRow
                     android:id="@+id/f_chrootmanager_mount_status"
@@ -105,10 +109,7 @@
         android:gravity="center_vertical"
         android:minHeight="@dimen/nh_ui_runbar_min_height"
         android:orientation="horizontal"
-        android:paddingStart="@dimen/system_space_md"
-        android:paddingTop="@dimen/system_space_sm"
-        android:paddingEnd="@dimen/system_space_md"
-        android:paddingBottom="@dimen/system_space_sm"
+        android:padding="@dimen/system_space_md"
         app:layout_constraintBottom_toBottomOf="parent">
 
         <LinearLayout
@@ -215,20 +216,18 @@
                 android:text="@string/chroot_manager_restore"
                 android:visibility="gone" />
 
-            <!-- Danger: same sharp shape, system_status_error stroke + text (status
-                 color, never an accent) — Tech.Button.Danger has no Compact variant
-                 and styles.xml is shared, so the tint is applied here. -->
+            <!-- Danger: the shared Tech.Button.Danger.Compact style carries the
+                 sharp shape and system_status_error stroke + text (status
+                 color, never an accent). -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/f_chrootmanager_removechroot_btn"
-                style="@style/Tech.Button.Outlined.Compact"
+                style="@style/Tech.Button.Danger.Compact"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/system_space_xs"
                 android:minHeight="@dimen/system_touch_target"
                 android:text="@string/chroot_manager_remove"
-                android:textColor="@color/system_status_error"
-                android:visibility="gone"
-                app:strokeColor="@color/system_status_error" />
+                android:visibility="gone" />
         </LinearLayout>
     </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

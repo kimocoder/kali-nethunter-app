@@ -10,9 +10,13 @@
         android:id="@+id/nfcTabs"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:tabTextColor="@color/system_tab_text"
+        app:tabMinWidth="@dimen/system_touch_target"
+        app:tabMode="scrollable"
+        app:tabPaddingEnd="@dimen/system_space_sm"
+        app:tabPaddingStart="@dimen/system_space_sm"
         app:tabSelectedTextColor="@color/system_accent"
-        app:tabIndicatorColor="@color/system_accent"/>
+        app:tabTextAppearance="@style/Tech.Text.Caption"
+        app:tabTextColor="@color/system_tab_text"/>
 
     <androidx.viewpager2.widget.ViewPager2
         android:id="@+id/nfcPager"

@@ -25,10 +25,15 @@
             android:orientation="vertical"
             android:padding="@dimen/system_screen_pad">
 
-            <!-- Status: real state from the interface sequence / last command -->
+            <!-- Status: real state from the interface sequence / last command.
+                 row card: sm sides (rows self-pad md) -->
             <com.offsec.nethunter.components.TechCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:paddingStart="@dimen/system_space_sm"
+                android:paddingTop="@dimen/system_space_md"
+                android:paddingEnd="@dimen/system_space_sm"
+                android:paddingBottom="@dimen/system_space_md"
                 app:techTitle="@string/nh_canmain_section_status">
 
                 <com.offsec.nethunter.components.TechStatusRow
@@ -101,11 +106,16 @@
                 </LinearLayout>
             </com.offsec.nethunter.components.TechFormSection>
 
-            <!-- Daemon launchers: tap runs in the terminal, hold edits the command -->
+            <!-- Daemon launchers: tap runs in the terminal, hold edits the
+                 command. row card: sm sides (rows self-pad md) -->
             <com.offsec.nethunter.components.TechCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/system_space_md"
+                android:paddingStart="@dimen/system_space_sm"
+                android:paddingTop="@dimen/system_space_md"
+                android:paddingEnd="@dimen/system_space_sm"
+                android:paddingBottom="@dimen/system_space_md"
                 app:techTitle="@string/nh_canmain_section_daemons">
 
                 <LinearLayout
@@ -377,6 +387,7 @@
                     style="@style/Tech.Button.Outlined"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/system_space_sm"
                     android:minHeight="@dimen/system_touch_target"
                     android:text="@string/Check" />
             </com.offsec.nethunter.components.TechCardView>

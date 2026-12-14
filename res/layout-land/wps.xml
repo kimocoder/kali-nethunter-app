@@ -31,11 +31,16 @@
                 android:padding="@dimen/system_screen_pad">
 
                 <!-- Status: what the radio actually is, plus the controls that
-                     change it. Opening this screen no longer enables Wi-Fi. -->
+                     change it. Opening this screen no longer enables Wi-Fi.
+                     row card: sm sides (rows self-pad md) -->
                 <com.offsec.nethunter.components.TechCardView
                     android:id="@+id/wps_status_card"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:paddingStart="@dimen/system_space_sm"
+                    android:paddingTop="@dimen/system_space_md"
+                    android:paddingEnd="@dimen/system_space_sm"
+                    android:paddingBottom="@dimen/system_space_md"
                     app:techTitle="@string/nh_wps_status_title">
 
                     <com.offsec.nethunter.components.TechStatusRow
@@ -71,12 +76,17 @@
 
                 <!-- Attack setup: interface picker, option toggles (Pixie Dust,
                      Pixie Force, bruteforce, PBC, custom PIN, delay) and the
-                     fields the last two reveal. -->
+                     fields the last two reveal. row card: sm sides (toggle
+                     rows self-pad md). -->
                 <com.offsec.nethunter.components.TechFormSection
                     android:id="@+id/wps_setup_section"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/system_space_md"
+                    android:paddingStart="@dimen/system_space_sm"
+                    android:paddingTop="@dimen/system_space_md"
+                    android:paddingEnd="@dimen/system_space_sm"
+                    android:paddingBottom="@dimen/system_space_md"
                     app:techTitle="@string/nh_wps_setup_title">
 
                     <com.google.android.material.textfield.TextInputLayout

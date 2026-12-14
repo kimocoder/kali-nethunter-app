@@ -6,7 +6,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="@dimen/system_space_sm"
+    android:layout_marginBottom="@dimen/system_space_list_gap"
     android:longClickable="true">
 
     <com.google.android.material.textview.MaterialTextView
@@ -14,7 +14,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:tag="watch_focus_title"
-        android:textAppearance="@style/Tech.Text.Title" />
+        android:textAppearance="@style/Tech.Text.Title"
+        android:maxLines="1"
+        android:ellipsize="end" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -41,7 +43,7 @@
                 android:id="@+id/platform"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:singleLine="true"
+                android:maxLines="1"
                 android:ellipsize="end"
                 android:textAppearance="@style/Tech.Text.Mono" />
         </LinearLayout>
@@ -64,7 +66,7 @@
                 android:id="@+id/type"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:singleLine="true"
+                android:maxLines="1"
                 android:ellipsize="end"
                 android:textAppearance="@style/Tech.Text.Mono" />
         </LinearLayout>
@@ -95,9 +97,9 @@
                 android:id="@+id/author"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:singleLine="true"
+                android:maxLines="1"
                 android:ellipsize="end"
-                android:textAppearance="@style/Tech.Text.Body" />
+                android:textAppearance="@style/Tech.Text.Mono" />
         </LinearLayout>
 
         <LinearLayout
@@ -118,7 +120,7 @@
                 android:id="@+id/exploit_date"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:singleLine="true"
+                android:maxLines="1"
                 android:ellipsize="end"
                 android:textAppearance="@style/Tech.Text.Mono" />
         </LinearLayout>
@@ -129,8 +131,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/system_space_xs"
-        android:ellipsize="start"
-        android:singleLine="true"
+        android:ellipsize="end"
+        android:maxLines="1"
         android:textAppearance="@style/Tech.Text.Mono"
         android:textColor="@color/system_tab_text" />
 
@@ -150,6 +152,10 @@
             android:minWidth="@dimen/system_touch_target"
             app:icon="@drawable/nh_ss_ic_source"
             app:iconGravity="textStart"
+            android:paddingLeft="0dp"
+            android:paddingRight="0dp"
+            android:paddingStart="0dp"
+            android:paddingEnd="0dp"
             app:iconPadding="0dp" />
 
         <com.google.android.material.button.MaterialButton
@@ -162,6 +168,10 @@
             android:minWidth="@dimen/system_touch_target"
             app:icon="@drawable/nh_ss_ic_web"
             app:iconGravity="textStart"
+            android:paddingLeft="0dp"
+            android:paddingRight="0dp"
+            android:paddingStart="0dp"
+            android:paddingEnd="0dp"
             app:iconPadding="0dp" />
 
         <com.google.android.material.button.MaterialButton
@@ -174,6 +184,10 @@
             android:minWidth="@dimen/system_touch_target"
             app:icon="@drawable/nh_ss_ic_hid"
             app:iconGravity="textStart"
+            android:paddingLeft="0dp"
+            android:paddingRight="0dp"
+            android:paddingStart="0dp"
+            android:paddingEnd="0dp"
             app:iconPadding="0dp" />
     </LinearLayout>
 </com.offsec.nethunter.components.TechCardView>

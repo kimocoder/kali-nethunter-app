@@ -47,9 +47,7 @@
                 android:gravity="center"
                 android:maxLines="1"
                 android:ellipsize="end"
-                android:textSize="13sp"
-                android:textStyle="bold"
-                android:textColor="@color/md_theme_dark_onSurface"
+                style="@style/WatchToolbarTitle"
                 android:paddingBottom="@dimen/system_space_xs" />
 
             <FrameLayout

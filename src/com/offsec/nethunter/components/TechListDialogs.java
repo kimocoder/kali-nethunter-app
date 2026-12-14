@@ -128,7 +128,7 @@ public final class TechListDialogs {
             box.setMinHeight(context.getResources().getDimensionPixelSize(R.dimen.system_touch_target));
             TextViewCompat.setTextAppearance(box, R.style.Tech_Text_Label);
             box.setButtonTintList(androidx.core.content.ContextCompat
-                    .getColorStateList(context, R.color.tech_switch_track));
+                    .getColorStateList(context, R.color.tech_checkbox_tint));
             list.addView(box);
             boxes.add(box);
         }

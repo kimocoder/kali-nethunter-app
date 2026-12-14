@@ -619,7 +619,7 @@ public class NetHunterFragment extends Fragment {
             cb.setTag(i); // store 0-based position index
             cb.setMinHeight(touchTarget);
             TextViewCompat.setTextAppearance(cb, R.style.Tech_Text_Label);
-            cb.setButtonTintList(ContextCompat.getColorStateList(requireContext(), R.color.tech_switch_track));
+            cb.setButtonTintList(ContextCompat.getColorStateList(requireContext(), R.color.tech_checkbox_tint));
             container.addView(cb);
         }
 

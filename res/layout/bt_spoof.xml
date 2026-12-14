@@ -6,6 +6,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/system_bg"
     android:orientation="vertical">
 
     <ScrollView
@@ -20,10 +21,15 @@
             android:padding="@dimen/system_screen_pad">
 
             <!-- Real adapter state card: hairline like every status card
-                 (app:techAccent marks action sections, not read-outs) -->
+                 (app:techAccent marks action sections, not read-outs).
+                 row card: sm sides (rows self-pad md) -->
             <com.offsec.nethunter.components.TechCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:paddingStart="@dimen/system_space_sm"
+                android:paddingTop="@dimen/system_space_md"
+                android:paddingEnd="@dimen/system_space_sm"
+                android:paddingBottom="@dimen/system_space_md"
                 app:techTitle="@string/nh_bttools_current_title">
 
                 <com.offsec.nethunter.components.TechStatusRow

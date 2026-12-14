@@ -1158,7 +1158,10 @@ public class ChrootManagerFragment extends Fragment {
         TextInputLayout layout = new TextInputLayout(ctx, null,
                 com.google.android.material.R.attr.textInputOutlinedStyle);
         layout.setBoxBackgroundColor(ContextCompat.getColor(ctx, R.color.system_card_button_bg));
-        layout.setBoxCornerRadii(0f, 0f, 0f, 0f);
+        // Same 8dp control radius every XML field uses (was hand-set 0dp,
+        // making these dialogs' fields squarer than every screen field).
+        float fieldRadius = ctx.getResources().getDimension(R.dimen.nh_ui_corner_sharp);
+        layout.setBoxCornerRadii(fieldRadius, fieldRadius, fieldRadius, fieldRadius);
         layout.setBoxStrokeColor(ContextCompat.getColor(ctx, R.color.md_theme_dark_outlineVariant));
         layout.setHintTextAppearance(R.style.Tech_Text_Label);
         layout.setHintTextColor(android.content.res.ColorStateList.valueOf(
@@ -1202,7 +1205,7 @@ public class ChrootManagerFragment extends Fragment {
                 TextViewCompat.setTextAppearance(cb, R.style.Tech_Text_Mono);
                 cb.setTypeface(Typeface.MONOSPACE);
                 cb.setMinHeight(getResources().getDimensionPixelSize(R.dimen.system_touch_target));
-                cb.setButtonTintList(ContextCompat.getColorStateList(activity, R.color.tech_switch_track));
+                cb.setButtonTintList(ContextCompat.getColorStateList(activity, R.color.tech_checkbox_tint));
                 sheetBinding.metapackageLinearLayout.addView(cb,
                         new LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT));
             }

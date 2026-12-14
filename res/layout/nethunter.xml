@@ -32,6 +32,10 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/system_screen_pad"
                 android:layout_marginEnd="@dimen/system_screen_pad"
+                android:paddingStart="@dimen/system_space_sm"
+                android:paddingTop="@dimen/system_space_md"
+                android:paddingEnd="@dimen/system_space_sm"
+                android:paddingBottom="@dimen/system_space_md"
                 app:techTitle="@string/nh_home_section_system">
 
                 <!-- Kernel / BusyBox carry machine strings, not states:
@@ -122,6 +126,10 @@
                 android:layout_marginStart="@dimen/system_screen_pad"
                 android:layout_marginTop="@dimen/system_space_md"
                 android:layout_marginEnd="@dimen/system_screen_pad"
+                android:paddingStart="@dimen/system_space_sm"
+                android:paddingTop="@dimen/system_space_md"
+                android:paddingEnd="@dimen/system_space_sm"
+                android:paddingBottom="@dimen/system_space_md"
                 app:techTitle="@string/nh_home_section_interfaces">
 
                 <com.offsec.nethunter.components.TechStatusRow
@@ -174,7 +182,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/nethunter_description"
-                    android:textAppearance="@style/Tech.Text.Body" />
+                    android:textAppearance="@style/Tech.Text.Caption" />
             </com.offsec.nethunter.components.TechCardView>
 
             <FrameLayout
@@ -208,6 +216,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@drawable/bg_tech_run_bar"
+        android:minHeight="@dimen/nh_ui_runbar_min_height"
         android:orientation="horizontal"
         android:padding="@dimen/system_space_md">
 

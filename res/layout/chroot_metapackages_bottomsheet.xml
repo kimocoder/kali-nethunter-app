@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Metapackages bottom sheet: one Tech surface — section header (18sp bold
-     system_accent), hairline checkbox list built from the
-     nh_chroot_metapackages array, sharp Tech buttons. The package names are
-     machine identifiers and live in the string-array, not as UI copy. -->
+<!-- Metapackages bottom sheet: one Tech surface — sheet title on the
+     Tech.Text.Title rung (same family as the home add/move sheets), hairline
+     checkbox list built from the nh_chroot_metapackages array, Tech compact
+     buttons. The package names are machine identifiers and live in the
+     string-array, not as UI copy. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -23,10 +24,7 @@
             android:layout_height="wrap_content"
             android:paddingBottom="@dimen/system_space_sm"
             android:text="@string/nh_chroot_meta_title"
-        android:textAppearance="@style/Tech.Text.SectionLabel"
-        android:textAllCaps="true"
-            android:textSize="@dimen/nh_ui_section_header_size"
-            android:textStyle="bold" />
+            android:textAppearance="@style/Tech.Text.Title" />
 
         <com.google.android.material.textview.MaterialTextView
             android:layout_width="match_parent"

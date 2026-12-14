@@ -5,9 +5,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginStart="@dimen/system_space_sm"
     android:layout_marginTop="@dimen/system_space_xs"
-    android:layout_marginEnd="@dimen/system_space_sm"
     android:layout_marginBottom="@dimen/system_space_xs">
 
     <com.google.android.material.textview.MaterialTextView

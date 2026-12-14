@@ -13,8 +13,8 @@
     <com.offsec.nethunter.components.TechCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/system_space_md"
-        android:layout_marginEnd="@dimen/system_space_md"
+        android:layout_marginStart="@dimen/system_screen_pad"
+        android:layout_marginEnd="@dimen/system_screen_pad"
         android:layout_marginTop="@dimen/system_space_md">
 
         <LinearLayout
@@ -28,6 +28,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:minHeight="@dimen/system_touch_target"
                 android:background="@drawable/nh_kernel_input_bg"
                 android:iconifiedByDefault="false"
                 android:queryHint="@string/searchsploit_searchbar" />
@@ -91,8 +92,8 @@
         android:layout_height="0dp"
         android:layout_marginTop="@dimen/system_space_sm"
         android:layout_weight="1"
-        android:paddingStart="@dimen/system_space_md"
-        android:paddingEnd="@dimen/system_space_md">
+        android:paddingStart="@dimen/system_screen_pad"
+        android:paddingEnd="@dimen/system_screen_pad">
 
         <ListView
             android:id="@+id/searchResultsList"

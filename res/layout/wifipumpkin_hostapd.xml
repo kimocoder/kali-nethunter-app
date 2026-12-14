@@ -31,9 +31,14 @@
                 android:text="@string/wifipumpkin_description"
                 android:textAppearance="@style/Tech.Text.Body" />
 
+            <!-- row card: sm sides (rows self-pad md) -->
             <com.offsec.nethunter.components.TechCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:paddingStart="@dimen/system_space_sm"
+                android:paddingTop="@dimen/system_space_md"
+                android:paddingEnd="@dimen/system_space_sm"
+                android:paddingBottom="@dimen/system_space_md"
                 app:techTitle="@string/nh_wp3_status_title">
 
                 <com.offsec.nethunter.components.TechStatusRow
@@ -49,10 +54,15 @@
                     android:text="@string/nh_wp3_service_label" />
             </com.offsec.nethunter.components.TechCardView>
 
+            <!-- row card: sm sides (the toggle row self-pads md) -->
             <com.offsec.nethunter.components.TechFormSection
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/system_space_md"
+                android:paddingStart="@dimen/system_space_sm"
+                android:paddingTop="@dimen/system_space_md"
+                android:paddingEnd="@dimen/system_space_sm"
+                android:paddingBottom="@dimen/system_space_md"
                 app:techTitle="@string/nh_wp3_section_ap">
 
                 <com.google.android.material.textfield.TextInputLayout
@@ -183,10 +193,15 @@
                     app:techDescription="@string/nh_wp3_virtual_iface_desc" />
             </com.offsec.nethunter.components.TechFormSection>
 
+            <!-- row card: sm sides (the toggle row self-pads md) -->
             <com.offsec.nethunter.components.TechFormSection
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/system_space_md"
+                android:paddingStart="@dimen/system_space_sm"
+                android:paddingTop="@dimen/system_space_md"
+                android:paddingEnd="@dimen/system_space_sm"
+                android:paddingBottom="@dimen/system_space_md"
                 app:techTitle="@string/nh_wp3_section_portal">
 
                 <com.google.android.material.textview.MaterialTextView
@@ -208,6 +223,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:minHeight="@dimen/system_touch_target"
                         android:prompt="@string/payload_select" />
 
                     <ImageButton

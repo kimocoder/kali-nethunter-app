@@ -5,14 +5,15 @@
     android:orientation="vertical">
     <com.google.android.material.tabs.TabLayout
         android:id="@+id/wifi_tabs" android:layout_width="match_parent" android:layout_height="wrap_content"
-        app:tabMode="scrollable" app:tabGravity="center"
+        app:tabMinWidth="@dimen/system_touch_target" app:tabMode="scrollable"
+        app:tabPaddingEnd="@dimen/system_space_sm" app:tabPaddingStart="@dimen/system_space_sm"
         app:tabTextColor="@color/system_tab_text" app:tabSelectedTextColor="@color/system_accent"
-        app:tabIndicatorColor="@color/system_accent" />
+        app:tabTextAppearance="@style/Tech.Text.Caption" />
     <com.google.android.material.card.MaterialCardView android:id="@+id/wifi_open_session"
         android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="@dimen/system_space_md"
         android:minHeight="64dp" android:clickable="true" android:focusable="true" android:visibility="gone"
         app:cardBackgroundColor="@color/hightech_card" app:cardCornerRadius="@dimen/system_radius_card" app:cardElevation="0dp"
-        app:strokeWidth="1dp" app:strokeColor="@color/md_theme_dark_outlineVariant">
+        app:strokeWidth="@dimen/system_stroke" app:strokeColor="@color/md_theme_dark_outlineVariant">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="vertical" android:padding="@dimen/system_space_md">
         <androidx.appcompat.widget.AppCompatTextView android:layout_width="match_parent" android:layout_height="wrap_content"

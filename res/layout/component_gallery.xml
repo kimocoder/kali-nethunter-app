@@ -85,11 +85,15 @@
                 android:textAppearance="@style/Tech.Text.Body" />
         </com.offsec.nethunter.components.TechCardView>
 
-        <!-- Toggles -->
+        <!-- Toggles. row card: sm sides (rows self-pad md) -->
         <com.offsec.nethunter.components.TechCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/system_space_md"
+            android:paddingStart="@dimen/system_space_sm"
+            android:paddingTop="@dimen/system_space_md"
+            android:paddingEnd="@dimen/system_space_sm"
+            android:paddingBottom="@dimen/system_space_md"
             app:techTitle="@string/nh_ui_gallery_toggles">
 
             <com.offsec.nethunter.components.TechToggleRow
@@ -113,11 +117,15 @@
                 app:techDescription="@string/nh_ui_gallery_toggle_quiet_description" />
         </com.offsec.nethunter.components.TechCardView>
 
-        <!-- Status rows -->
+        <!-- Status rows. row card: sm sides (rows self-pad md) -->
         <com.offsec.nethunter.components.TechCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/system_space_md"
+            android:paddingStart="@dimen/system_space_sm"
+            android:paddingTop="@dimen/system_space_md"
+            android:paddingEnd="@dimen/system_space_sm"
+            android:paddingBottom="@dimen/system_space_md"
             app:techTitle="@string/nh_ui_gallery_status">
 
             <com.offsec.nethunter.components.TechStatusRow

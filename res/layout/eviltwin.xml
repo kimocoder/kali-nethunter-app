@@ -11,14 +11,19 @@
     android:background="@color/system_bg"
     android:orientation="vertical">
 
-    <!-- Status: target summary + attack state from the pid liveness probe -->
+    <!-- Status: target summary + attack state from the pid liveness probe.
+         row card: sm sides (rows self-pad md) -->
     <com.offsec.nethunter.components.TechCardView
         android:id="@+id/eviltwin_status_card"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/system_screen_pad"
-        android:layout_marginTop="@dimen/system_space_sm"
+        android:layout_marginTop="@dimen/system_space_md"
         android:layout_marginEnd="@dimen/system_screen_pad"
+        android:paddingStart="@dimen/system_space_sm"
+        android:paddingTop="@dimen/system_space_md"
+        android:paddingEnd="@dimen/system_space_sm"
+        android:paddingBottom="@dimen/system_space_md"
         app:techTitle="@string/nh_et_status_title">
 
         <com.offsec.nethunter.components.TechStatusRow
@@ -212,7 +217,6 @@
         android:id="@+id/eviltwin_runbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/system_space_sm"
         app:techRunLabel="@string/nh_et_start"
         app:techSecondaryLabel="@string/nh_et_clear" />
 </LinearLayout>

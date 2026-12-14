@@ -25,10 +25,15 @@
             android:orientation="vertical"
             android:padding="@dimen/system_screen_pad">
 
-            <!-- Status: probed USB device + last action -->
+            <!-- Status: probed USB device + last action.
+                 row card: sm sides (rows self-pad md) -->
             <com.offsec.nethunter.components.TechCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:paddingStart="@dimen/system_space_sm"
+                android:paddingTop="@dimen/system_space_md"
+                android:paddingEnd="@dimen/system_space_sm"
+                android:paddingBottom="@dimen/system_space_md"
                 app:techTitle="@string/nh_cancar_section_status">
 
                 <com.offsec.nethunter.components.TechStatusRow
@@ -90,7 +95,8 @@
                         android:layout_marginStart="@dimen/system_space_sm"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:contentDescription="@string/Refresh"
-                        android:src="@drawable/ic_action_refresh" />
+                        android:src="@drawable/ic_action_refresh"
+                        app:tint="@color/system_accent" />
                 </LinearLayout>
 
                 <com.google.android.material.textfield.TextInputLayout

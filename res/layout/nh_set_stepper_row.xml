@@ -8,7 +8,12 @@
      and breaks to one ellipsized line (fixed-width fields never clip at
      weight-shrink). The box padding drops to 8dp so the floating Width/Height
      hints keep their full word inside the 72dp field at large system fonts
-     (the 16dp default left the label-appearance word with ~0dp of slack). -->
+     (the 16dp default left the label-appearance word with ~0dp of slack).
+     The width/height fields carry BOTH android:paddingLeft/Right AND
+     paddingStart/End at 8dp: TextInputLayout's custom-padding check reads
+     only the legacy left/right attributes, and without them it overrides
+     the field with its 16dp box default (BacklogDefectsTest.
+     stepperRowSurvivesNarrowPhones guards this). Do not strip the "dupes". -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"

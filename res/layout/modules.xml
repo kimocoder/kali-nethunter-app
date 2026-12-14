@@ -114,10 +114,7 @@
         android:layout_marginEnd="@dimen/system_screen_pad"
         android:paddingBottom="@dimen/system_space_sm"
         android:text="@string/modules_available_modules"
-    android:textAppearance="@style/Tech.Text.SectionLabel"
-    android:textAllCaps="true"
-        android:textSize="@dimen/nh_ui_section_header_size"
-        android:textStyle="bold" />
+        style="@style/Nh.SectionLabel" />
 
     <!-- The empty state sits directly under the section header (its own top
          padding is zeroed in the fragment) — no centered void above the fold. -->

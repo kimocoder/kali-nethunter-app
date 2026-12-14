@@ -8,10 +8,15 @@
     android:background="@drawable/bg_tech_gradient"
     android:orientation="vertical">
 
+    <!-- row card: sm sides (rows self-pad md) -->
     <com.offsec.nethunter.components.TechCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_margin="@dimen/system_space_md">
+        android:layout_margin="@dimen/system_space_md"
+        android:paddingStart="@dimen/system_space_sm"
+        android:paddingTop="@dimen/system_space_md"
+        android:paddingEnd="@dimen/system_space_sm"
+        android:paddingBottom="@dimen/system_space_md">
 
         <com.offsec.nethunter.components.TechStatusRow
             android:id="@+id/hidInterfaceStatus"
@@ -27,8 +32,6 @@
         android:id="@+id/tabLayoutHid"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/system_space_md"
-        android:layout_marginEnd="@dimen/system_space_md"
         app:tabMinWidth="@dimen/system_touch_target"
         app:tabMode="scrollable"
         app:tabPaddingEnd="@dimen/system_space_sm"

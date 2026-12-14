@@ -14,9 +14,14 @@
         android:orientation="vertical"
         android:padding="@dimen/system_space_md">
 
+        <!-- row card: sm sides (toggle rows self-pad md) -->
         <com.offsec.nethunter.components.TechFormSection
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:paddingStart="@dimen/system_space_sm"
+            android:paddingTop="@dimen/system_space_md"
+            android:paddingEnd="@dimen/system_space_sm"
+            android:paddingBottom="@dimen/system_space_md"
             app:techTitle="@string/nh_canmain_cfg_canutils">
 
             <com.google.android.material.textfield.TextInputLayout
@@ -75,7 +80,8 @@
                     android:layout_marginStart="@dimen/system_space_sm"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/nh_canmain_browse_input"
-                    android:src="@drawable/baseline_folder_open_24" />
+                    android:src="@drawable/baseline_folder_open_24"
+                    app:tint="@color/system_accent" />
             </LinearLayout>
 
             <LinearLayout
@@ -113,7 +119,8 @@
                     android:layout_marginStart="@dimen/system_space_sm"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/nh_canmain_browse_output"
-                    android:src="@drawable/baseline_folder_open_24" />
+                    android:src="@drawable/baseline_folder_open_24"
+                    app:tint="@color/system_accent" />
             </LinearLayout>
 
             <com.offsec.nethunter.components.TechToggleRow

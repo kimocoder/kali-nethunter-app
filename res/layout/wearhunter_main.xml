@@ -34,11 +34,16 @@
                 android:text="@string/wearhunter_description"
                 android:textAppearance="@style/Tech.Text.Caption" />
 
-            <!-- Status: real state — adbd via ServiceProbe, watch via adb devices -->
+            <!-- Status: real state — adbd via ServiceProbe, watch via adb
+                 devices. row card: sm sides (rows self-pad md) -->
             <com.offsec.nethunter.components.TechCardView
                 android:id="@+id/status_card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:paddingStart="@dimen/system_space_sm"
+                android:paddingTop="@dimen/system_space_md"
+                android:paddingEnd="@dimen/system_space_sm"
+                android:paddingBottom="@dimen/system_space_md"
                 app:techTitle="@string/nh_wh_section_status">
 
                 <com.offsec.nethunter.components.TechStatusRow
@@ -154,7 +159,10 @@
                         android:layout_height="wrap_content"
                         android:layout_columnWeight="1"
                         android:minHeight="@dimen/system_touch_target"
-                        android:text="@string/btn_adb_forward_adbhub" />
+                        android:text="@string/btn_adb_forward_adbhub"
+                        app:autoSizeMaxTextSize="14sp"
+                        app:autoSizeMinTextSize="10sp"
+                        app:autoSizeTextType="uniform" />
                 </GridLayout>
 
                 <com.google.android.material.button.MaterialButton
@@ -298,7 +306,10 @@
                         android:layout_height="wrap_content"
                         android:layout_columnWeight="1"
                         android:minHeight="@dimen/system_touch_target"
-                        android:text="@string/btn_enter_keyevent" />
+                        android:text="@string/btn_enter_keyevent"
+                        app:autoSizeMaxTextSize="14sp"
+                        app:autoSizeMinTextSize="10sp"
+                        app:autoSizeTextType="uniform" />
                 </GridLayout>
             </com.offsec.nethunter.components.TechFormSection>
 

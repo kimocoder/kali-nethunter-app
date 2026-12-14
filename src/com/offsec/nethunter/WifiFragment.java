@@ -24,6 +24,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.ContextCompat;
 import androidx.core.view.MenuProvider;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
@@ -416,14 +417,26 @@ public class WifiFragment extends Fragment {
         Context context = owner.requireContext();
         LinearLayout form = new LinearLayout(context);
         form.setOrientation(LinearLayout.VERTICAL);
-        int pad = dp(context, 20);
+        int pad = dp(context, 16);   // system_space_md, the TechListDialogs dialog form pad
         form.setPadding(pad, 0, pad, 0);
         if (!message.isEmpty()) {
             TextView description = new TextView(context);
             description.setText(message);
+            androidx.core.widget.TextViewCompat.setTextAppearance(description, R.style.Tech_Text_Base);
             form.addView(description);
         }
-        TextInputLayout input = new TextInputLayout(context);
+        // Canonical field recipe (view_tech_dialog_field.xml / chroot
+        // techPathInput): outlined, filled, 8dp control radius, tech hint.
+        // A bare new TextInputLayout() silently renders the M3 FilledBox.
+        TextInputLayout input = new TextInputLayout(context, null,
+                com.google.android.material.R.attr.textInputOutlinedStyle);
+        input.setBoxBackgroundColor(ContextCompat.getColor(context, R.color.system_card_button_bg));
+        float fieldRadius = context.getResources().getDimension(R.dimen.nh_ui_corner_sharp);
+        input.setBoxCornerRadii(fieldRadius, fieldRadius, fieldRadius, fieldRadius);
+        input.setBoxStrokeColor(ContextCompat.getColor(context, R.color.md_theme_dark_outlineVariant));
+        input.setHintTextAppearance(R.style.Tech_Text_Label);
+        input.setHintTextColor(android.content.res.ColorStateList.valueOf(
+                ContextCompat.getColor(context, R.color.system_tab_text)));
         input.setHint(hint);
         TextInputEditText text = new TextInputEditText(context);
         text.setInputType(email ? InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS : InputType.TYPE_CLASS_TEXT);

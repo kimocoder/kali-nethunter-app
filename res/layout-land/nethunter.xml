@@ -28,6 +28,10 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/system_screen_pad"
                 android:layout_marginEnd="@dimen/system_screen_pad"
+                android:paddingStart="@dimen/system_space_sm"
+                android:paddingTop="@dimen/system_space_md"
+                android:paddingEnd="@dimen/system_space_sm"
+                android:paddingBottom="@dimen/system_space_md"
                 app:techTitle="@string/nh_home_section_system">
 
                 <LinearLayout
@@ -112,6 +116,10 @@
                 android:layout_marginStart="@dimen/system_screen_pad"
                 android:layout_marginTop="@dimen/system_space_md"
                 android:layout_marginEnd="@dimen/system_screen_pad"
+                android:paddingStart="@dimen/system_space_sm"
+                android:paddingTop="@dimen/system_space_md"
+                android:paddingEnd="@dimen/system_space_sm"
+                android:paddingBottom="@dimen/system_space_md"
                 app:techTitle="@string/nh_home_section_interfaces">
 
                 <com.offsec.nethunter.components.TechStatusRow
@@ -163,7 +171,7 @@
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:text="@string/nethunter_description"
-                    android:textAppearance="@style/Tech.Text.Body" />
+                    android:textAppearance="@style/Tech.Text.Caption" />
             </com.offsec.nethunter.components.TechCardView>
 
             <FrameLayout
@@ -187,15 +195,16 @@
         </LinearLayout>
     </ScrollView>
 
-    <!-- Sticky action row, compacted for landscape: sm padding, same
-         48dp targets (run bar contract); the fragment adds the bottom inset. -->
+    <!-- Sticky action row, compacted for landscape: md padding and the run-bar
+         minHeight contract; the fragment adds the bottom inset. -->
     <LinearLayout
         android:id="@+id/f_nethunter_actionbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@drawable/bg_tech_run_bar"
+        android:minHeight="@dimen/nh_ui_runbar_min_height"
         android:orientation="horizontal"
-        android:padding="@dimen/system_space_sm">
+        android:padding="@dimen/system_space_md">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/f_nethunter_refreshButton"
@@ -204,6 +213,10 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:minHeight="@dimen/system_touch_target"
+            android:maxLines="1"
+            app:autoSizeMaxTextSize="14sp"
+            app:autoSizeMinTextSize="10sp"
+            app:autoSizeTextType="uniform"
             android:text="@string/nethunter_refresh" />
 
         <com.google.android.material.button.MaterialButton
@@ -214,6 +227,10 @@
             android:layout_marginStart="@dimen/system_space_xs"
             android:layout_weight="1"
             android:minHeight="@dimen/system_touch_target"
+            android:maxLines="1"
+            app:autoSizeMaxTextSize="14sp"
+            app:autoSizeMinTextSize="10sp"
+            app:autoSizeTextType="uniform"
             android:text="@string/nethunter_add" />
 
         <com.google.android.material.button.MaterialButton
@@ -224,6 +241,10 @@
             android:layout_marginStart="@dimen/system_space_xs"
             android:layout_weight="1"
             android:minHeight="@dimen/system_touch_target"
+            android:maxLines="1"
+            app:autoSizeMaxTextSize="14sp"
+            app:autoSizeMinTextSize="10sp"
+            app:autoSizeTextType="uniform"
             android:text="@string/nethunter_delete" />
 
         <com.google.android.material.button.MaterialButton
@@ -234,6 +255,10 @@
             android:layout_marginStart="@dimen/system_space_xs"
             android:layout_weight="1"
             android:minHeight="@dimen/system_touch_target"
+            android:maxLines="1"
+            app:autoSizeMaxTextSize="14sp"
+            app:autoSizeMinTextSize="10sp"
+            app:autoSizeTextType="uniform"
             android:text="@string/nethunter_move" />
     </LinearLayout>
 </LinearLayout>

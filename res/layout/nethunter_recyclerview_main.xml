@@ -6,7 +6,7 @@
     android:layout_height="wrap_content"
     android:layout_marginStart="@dimen/system_screen_pad"
     android:layout_marginEnd="@dimen/system_screen_pad"
-    android:layout_marginBottom="@dimen/system_space_md">
+    android:layout_marginBottom="@dimen/system_space_list_gap">
 
     <TextView
         android:id="@+id/f_nethunter_item_title_tv"
@@ -18,6 +18,8 @@
         android:focusable="true"
         android:gravity="center_vertical"
         android:minHeight="@dimen/system_touch_target"
+        android:maxLines="1"
+        android:ellipsize="end"
         android:textAppearance="@style/Tech.Text.Title" />
 
     <androidx.recyclerview.widget.RecyclerView

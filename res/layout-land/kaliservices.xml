@@ -15,7 +15,11 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/system_screen_pad"
         android:layout_marginEnd="@dimen/system_screen_pad"
-        android:layout_marginTop="@dimen/system_space_sm">
+        android:layout_marginTop="@dimen/system_space_md"
+        android:paddingStart="@dimen/system_space_sm"
+        android:paddingTop="@dimen/system_space_md"
+        android:paddingEnd="@dimen/system_space_sm"
+        android:paddingBottom="@dimen/system_space_md">
 
         <com.offsec.nethunter.components.TechStatusRow
             android:id="@+id/f_kaliservices_status_services"

@@ -144,9 +144,8 @@ public class KaliServicesRecyclerViewAdapter extends RecyclerView.Adapter<KaliSe
 		private ItemViewHolder(KaliservicesRecyclerviewServicetitleBinding binding) {
 			super(binding.getRoot());
 			this.binding = binding;
-			// bg_card_tech carries 8dp of drawable padding, which stacks on
-			// the layout's zeroed vertical padding; pin the card to 8dp sides
-			// and no top/bottom so the compact lines own the box height.
+			// The compact service row pins its own padding: 8dp sides, zero
+			// top/bottom so the centred lines own the box height.
 			int side = binding.getRoot().getResources()
 					.getDimensionPixelSize(R.dimen.system_space_sm);
 			binding.getRoot().setPadding(side, 0, side, 0);

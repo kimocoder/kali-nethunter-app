@@ -25,10 +25,15 @@
             android:orientation="vertical"
             android:padding="@dimen/system_screen_pad">
 
-            <!-- Status: probed interface + last action -->
+            <!-- Status: probed interface + last action.
+                 row card: sm sides (rows self-pad md) -->
             <com.offsec.nethunter.components.TechCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:paddingStart="@dimen/system_space_sm"
+                android:paddingTop="@dimen/system_space_md"
+                android:paddingEnd="@dimen/system_space_sm"
+                android:paddingBottom="@dimen/system_space_md"
                 app:techTitle="@string/nh_canmain_section_status">
 
                 <com.offsec.nethunter.components.TechStatusRow
@@ -96,11 +101,16 @@
                     android:visibility="gone" />
             </com.offsec.nethunter.components.TechFormSection>
 
-            <!-- can-utils + friends: tap runs in the terminal, hold edits the command -->
+            <!-- can-utils + friends: tap runs in the terminal, hold edits the
+                 command. row card: sm sides (rows self-pad md) -->
             <com.offsec.nethunter.components.TechCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/system_space_md"
+                android:paddingStart="@dimen/system_space_sm"
+                android:paddingTop="@dimen/system_space_md"
+                android:paddingEnd="@dimen/system_space_sm"
+                android:paddingBottom="@dimen/system_space_md"
                 app:techTitle="@string/nh_canmain_section_tools">
 
                 <LinearLayout

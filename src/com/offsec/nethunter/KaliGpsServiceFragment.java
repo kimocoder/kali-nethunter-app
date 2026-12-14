@@ -724,7 +724,9 @@ public class KaliGpsServiceFragment extends Fragment implements KaliGPSUpdates.R
     private void showSettingsDialog() {
         GpsDialogSettingsBinding dialogBinding =
                 GpsDialogSettingsBinding.inflate(LayoutInflater.from(requireContext()));
-        AlertDialog dialog = new AlertDialog.Builder(requireContext())
+        // Every dialog in the app rides DialogStyleCompat; the bare builder
+        // silently got the stock alertDialogTheme (wrong surface, no insets).
+        AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext(), R.style.DialogStyleCompat)
                 .setView(dialogBinding.getRoot())
                 .create();
 

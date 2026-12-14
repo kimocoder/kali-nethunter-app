@@ -6,6 +6,7 @@
     <item>
         <shape android:shape="rectangle">
             <solid android:color="@color/system_card_button_bg" />
+            <corners android:radius="@dimen/nh_ui_corner_sharp" />
             <stroke
                 android:width="@dimen/system_stroke"
                 android:color="@color/md_theme_dark_outlineVariant" />
@@ -14,6 +15,7 @@
     <item android:id="@android:id/mask">
         <shape android:shape="rectangle">
             <solid android:color="@color/system_accent" />
+            <corners android:radius="@dimen/nh_ui_corner_sharp" />
         </shape>
     </item>
 </ripple>

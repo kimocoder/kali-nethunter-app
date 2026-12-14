@@ -9,7 +9,8 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <!-- Status card: target summary + scan state read from the command runner -->
+    <!-- Status card: target summary + scan state read from the command runner.
+         row card: sm sides (rows self-pad md) -->
     <com.offsec.nethunter.components.TechCardView
         android:id="@+id/nmap_status_card"
         android:layout_width="match_parent"
@@ -17,6 +18,10 @@
         android:layout_marginStart="@dimen/system_space_md"
         android:layout_marginTop="@dimen/system_space_md"
         android:layout_marginEnd="@dimen/system_space_md"
+        android:paddingStart="@dimen/system_space_sm"
+        android:paddingTop="@dimen/system_space_md"
+        android:paddingEnd="@dimen/system_space_sm"
+        android:paddingBottom="@dimen/system_space_md"
         app:techTitle="@string/nh_nmap_status_title">
 
         <com.offsec.nethunter.components.TechStatusRow
@@ -166,12 +171,17 @@
                 </com.google.android.material.textfield.TextInputLayout>
             </com.offsec.nethunter.components.TechFormSection>
 
-            <!-- Option switches: each one adds its nmap flag to the command -->
+            <!-- Option switches: each one adds its nmap flag to the command.
+                 row card: sm sides (toggle rows self-pad md) -->
             <com.offsec.nethunter.components.TechFormSection
                 android:id="@+id/nmap_options_section"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/system_space_md"
+                android:paddingStart="@dimen/system_space_sm"
+                android:paddingTop="@dimen/system_space_md"
+                android:paddingEnd="@dimen/system_space_sm"
+                android:paddingBottom="@dimen/system_space_md"
                 app:techTitle="@string/nh_nmap_section_options">
 
                 <com.offsec.nethunter.components.TechToggleRow

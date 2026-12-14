@@ -8,8 +8,8 @@
     <!-- Easter Egg Button -->
     <ImageView
         android:id="@+id/easter_egg_button"
-        android:layout_width="52dp"
-        android:layout_height="52dp"
+        android:layout_width="@dimen/system_touch_target"
+        android:layout_height="@dimen/system_touch_target"
         android:layout_gravity="center_horizontal"
         android:src="@drawable/carsenal_about"
         android:contentDescription="@string/nh_a11y_carsenal_logo"
@@ -22,6 +22,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/system_space_md"
         android:layout_marginBottom="@dimen/system_space_md"
+        app:cardBackgroundColor="@color/hightech_card"
         app:cardCornerRadius="@dimen/system_radius_card"
         app:cardElevation="0dp"
         app:strokeColor="@color/md_theme_dark_outlineVariant"
@@ -32,14 +33,14 @@
             android:layout_height="wrap_content"
             android:scrollbars="vertical"
             android:fadeScrollbars="false"
-            android:paddingEnd="4dp">
+            android:paddingEnd="@dimen/system_space_xs">
 
             <TextView
                 android:id="@+id/about_text"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:padding="@dimen/system_space_lg"
-                android:textSize="14sp"
+                android:textAppearance="@style/Tech.Text.Body"
                 android:lineSpacingExtra="2dp"
                 android:linksClickable="true"
                 android:textColorLink="@color/system_accent" />
@@ -50,8 +51,8 @@
     <!-- Credits Card -->
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
-        android:layout_height="200dp"
-        android:layout_marginBottom="0dp"
+        android:layout_height="wrap_content"
+        app:cardBackgroundColor="@color/hightech_card"
         app:cardCornerRadius="@dimen/system_radius_card"
         app:cardElevation="0dp"
         app:strokeColor="@color/md_theme_dark_outlineVariant"
@@ -62,14 +63,14 @@
             android:layout_height="match_parent"
             android:scrollbars="vertical"
             android:fadeScrollbars="false"
-            android:paddingEnd="4dp">
+            android:paddingEnd="@dimen/system_space_xs">
 
             <TextView
                 android:id="@+id/credits_text"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:padding="@dimen/system_space_lg"
-                android:textSize="14sp"
+                android:textAppearance="@style/Tech.Text.Body"
                 android:lineSpacingExtra="2dp"
                 android:linksClickable="true"
                 android:textColorLink="@color/system_accent" />

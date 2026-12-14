@@ -1,7 +1,7 @@
 <!-- Wardriving: the maintainers' single-card redesign kept (MaterialCardView with
      16dp margins, big amber Kismet launch button, the icon is the one legacy
      accent left). Styling converged on the Tech law: hairline instead of elevation,
-     12dp radius, wifi_field_stroke inputs, TechToggleRow service rows and a
+     12dp radius, canonical Tech input fields, TechToggleRow service rows and a
      TechConsoleView NMEA log. -->
 <com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
@@ -9,7 +9,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="@dimen/system_space_lg"
+    android:layout_margin="@dimen/system_screen_pad"
     app:cardBackgroundColor="@color/hightech_card"
     app:cardCornerRadius="@dimen/system_radius_card"
     app:cardElevation="0dp"
@@ -24,7 +24,10 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="@dimen/system_space_xl">
+        android:paddingStart="@dimen/system_space_sm"
+        android:paddingTop="@dimen/system_space_md"
+        android:paddingEnd="@dimen/system_space_sm"
+        android:paddingBottom="@dimen/system_space_md">
 
         <View
             android:id="@+id/watch_padding"
@@ -57,7 +60,7 @@
             app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
             app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
             app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
-            app:boxStrokeColor="@color/wifi_field_stroke"
+            app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
             app:hintTextAppearance="@style/Tech.Text.Label"
             app:hintTextColor="@color/system_tab_text">
 
@@ -82,7 +85,7 @@
             app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
             app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
             app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
-            app:boxStrokeColor="@color/wifi_field_stroke"
+            app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
             app:hintTextAppearance="@style/Tech.Text.Label"
             app:hintTextColor="@color/system_tab_text">
 
@@ -107,7 +110,7 @@
             app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
             app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
             app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
-            app:boxStrokeColor="@color/wifi_field_stroke"
+            app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
             app:hintTextAppearance="@style/Tech.Text.Label"
             app:hintTextColor="@color/system_tab_text">
 
@@ -167,7 +170,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:minHeight="@dimen/nh_ui_runbar_min_height"
+                android:minHeight="@dimen/system_touch_target"
                 android:text="@string/launch_kismet"
                 app:icon="@drawable/ic_kismet"
                 app:iconPadding="@dimen/system_space_sm"
@@ -179,7 +182,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/system_space_sm"
-                android:icon="@drawable/ic_action_settings_applications"
+                app:icon="@drawable/ic_action_settings_applications"
                 android:contentDescription="@string/gps_button_settings_description"
                 style="@style/Tech.Button.Outlined.Card"
                 android:visibility="gone" />

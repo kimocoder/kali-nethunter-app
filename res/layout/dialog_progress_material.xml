@@ -12,11 +12,11 @@
 
     <com.google.android.material.progressindicator.CircularProgressIndicator
         android:id="@+id/progress_indicator"
-        android:layout_width="32dp"
-        android:layout_height="32dp"
-        app:indicatorSize="32dp"
+        android:layout_width="@dimen/nh_ui_progress_size_large"
+        android:layout_height="@dimen/nh_ui_progress_size_large"
+        app:indicatorSize="@dimen/nh_ui_progress_size_large"
         app:indicatorInset="0dp"
-        app:trackThickness="4dp" />
+        app:trackThickness="@dimen/nh_ui_progress_track_large" />
 
     <LinearLayout
         android:layout_width="0dp"
@@ -30,7 +30,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/new_app_build_detected"
-            android:textAppearance="@style/TextAppearance.MaterialComponents.Headline6" />
+            android:textAppearance="@style/TextAppearance.Material3.TitleLarge" />
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/progress_message"
@@ -38,7 +38,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/system_space_xs"
             android:text="@string/copying_new_files"
-            android:textAppearance="@style/TextAppearance.MaterialComponents.Body2" />
+            android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
 
     </LinearLayout>
 

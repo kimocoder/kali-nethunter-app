@@ -15,7 +15,7 @@
         android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
         android:fillViewport="true" android:padding="@dimen/system_space_md">
         <TextView android:id="@+id/wifi_log_output" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:fontFamily="monospace" android:textSize="13sp" android:textColor="@color/md_theme_dark_onSurface"
+            style="@style/Tech.Text.Mono.Large"
             android:accessibilityLiveRegion="polite"
             android:textIsSelectable="true" />
     </androidx.core.widget.NestedScrollView>

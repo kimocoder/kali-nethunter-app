@@ -25,10 +25,15 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- Status: probed from ip link show eth0, never from button text -->
+            <!-- Status: probed from ip link show eth0, never from button text.
+                 row card: sm sides (rows self-pad md) -->
             <com.offsec.nethunter.components.TechCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:paddingStart="@dimen/system_space_sm"
+                android:paddingTop="@dimen/system_space_md"
+                android:paddingEnd="@dimen/system_space_sm"
+                android:paddingBottom="@dimen/system_space_md"
                 app:techTitle="@string/nh_pine_status_title">
 
                 <com.offsec.nethunter.components.TechStatusRow
@@ -163,10 +168,15 @@
                 </LinearLayout>
             </com.offsec.nethunter.components.TechFormSection>
 
+            <!-- row card: sm sides (toggle rows self-pad md) -->
             <com.offsec.nethunter.components.TechCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/system_space_md"
+                android:paddingStart="@dimen/system_space_sm"
+                android:paddingTop="@dimen/system_space_md"
+                android:paddingEnd="@dimen/system_space_sm"
+                android:paddingBottom="@dimen/system_space_md"
                 app:techTitle="@string/nh_pine_options_title">
 
                 <com.offsec.nethunter.components.TechToggleRow

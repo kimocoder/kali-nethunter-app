@@ -20,10 +20,15 @@
             android:orientation="vertical"
             android:padding="@dimen/system_screen_pad">
 
-            <!-- Hardware: real capability state, refreshed off the main thread -->
+            <!-- Hardware: real capability state, refreshed off the main thread.
+                 row card: sm sides (rows self-pad md) -->
             <com.offsec.nethunter.components.TechCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:paddingStart="@dimen/system_space_sm"
+                android:paddingTop="@dimen/system_space_md"
+                android:paddingEnd="@dimen/system_space_sm"
+                android:paddingBottom="@dimen/system_space_md"
                 app:techTitle="@string/nh_nfcb_adv_section_hw">
 
                 <com.offsec.nethunter.components.TechStatusRow

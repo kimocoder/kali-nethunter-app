@@ -29,7 +29,11 @@
             <!-- Status card: every row reads probed state -->
             <com.offsec.nethunter.components.TechCardView
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                android:paddingStart="@dimen/system_space_sm"
+                android:paddingTop="@dimen/system_space_md"
+                android:paddingEnd="@dimen/system_space_sm"
+                android:paddingBottom="@dimen/system_space_md">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -44,10 +48,7 @@
                         android:layout_weight="1"
                         android:accessibilityHeading="true"
                         android:text="@string/nh_kex_status_title"
-                    android:textAppearance="@style/Tech.Text.SectionLabel"
-                    android:textAllCaps="true"
-                        android:textSize="@dimen/nh_ui_section_header_size"
-                        android:textStyle="bold" />
+                        style="@style/Nh.SectionLabel" />
 
                     <ImageButton
                         android:id="@+id/refreshKeX"
@@ -106,6 +107,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/system_space_md"
+                android:paddingStart="@dimen/system_space_sm"
+                android:paddingTop="@dimen/system_space_md"
+                android:paddingEnd="@dimen/system_space_sm"
+                android:paddingBottom="@dimen/system_space_md"
                 app:techTitle="@string/nh_kex_form_title">
 
                 <com.google.android.material.textfield.TextInputLayout
@@ -228,6 +233,10 @@
                 android:layout_marginTop="@dimen/system_space_sm"
                 android:saveEnabled="true"
                 android:visibility="gone"
+                android:paddingStart="@dimen/system_space_sm"
+                android:paddingTop="@dimen/system_space_md"
+                android:paddingEnd="@dimen/system_space_sm"
+                android:paddingBottom="@dimen/system_space_md"
                 app:techTitle="@string/nh_kex_advanced_title">
 
                 <com.google.android.material.textfield.TextInputLayout
@@ -264,6 +273,9 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:minHeight="@dimen/system_touch_target"
+                        app:autoSizeMaxTextSize="14sp"
+                        app:autoSizeMinTextSize="10sp"
+                        app:autoSizeTextType="uniform"
                         android:text="@string/vnc_new_resolution_button" />
 
                     <com.google.android.material.button.MaterialButton
@@ -274,6 +286,9 @@
                         android:layout_marginStart="@dimen/system_space_sm"
                         android:layout_weight="1"
                         android:minHeight="@dimen/system_touch_target"
+                        app:autoSizeMaxTextSize="14sp"
+                        app:autoSizeMinTextSize="10sp"
+                        app:autoSizeTextType="uniform"
                         android:text="@string/vnc_remove_selected_resolution_button" />
                 </LinearLayout>
 
@@ -386,6 +401,9 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:minHeight="@dimen/system_touch_target"
+                        app:autoSizeMaxTextSize="14sp"
+                        app:autoSizeMinTextSize="10sp"
+                        app:autoSizeTextType="uniform"
                         android:text="@string/vnc_new_resolution" />
 
                     <com.google.android.material.button.MaterialButton
@@ -396,6 +414,9 @@
                         android:layout_marginStart="@dimen/system_space_sm"
                         android:layout_weight="1"
                         android:minHeight="@dimen/system_touch_target"
+                        app:autoSizeMaxTextSize="14sp"
+                        app:autoSizeMinTextSize="10sp"
+                        app:autoSizeTextType="uniform"
                         android:text="@string/vnc_remove_selected_resolution" />
                 </LinearLayout>
 

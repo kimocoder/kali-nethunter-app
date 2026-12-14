@@ -7,13 +7,18 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:paddingLeft="@dimen/system_screen_pad"
-    android:paddingRight="@dimen/system_screen_pad"
+    android:paddingStart="@dimen/system_screen_pad"
+    android:paddingEnd="@dimen/system_screen_pad"
     android:paddingTop="@dimen/system_space_sm">
 
+    <!-- row card: sm sides (rows self-pad md) -->
     <com.offsec.nethunter.components.TechCardView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:paddingStart="@dimen/system_space_sm"
+        android:paddingTop="@dimen/system_space_md"
+        android:paddingEnd="@dimen/system_space_sm"
+        android:paddingBottom="@dimen/system_space_md">
 
         <com.offsec.nethunter.components.TechStatusRow
             android:id="@+id/conversionStatus"
@@ -32,7 +37,8 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:layout_marginTop="@dimen/system_space_sm">
+        android:layout_marginTop="@dimen/system_space_sm"
+        android:layout_marginBottom="@dimen/system_space_sm">
 
         <com.offsec.nethunter.components.TechConsoleView
             android:id="@+id/source"

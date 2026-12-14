@@ -121,11 +121,16 @@
                 </LinearLayout>
             </com.offsec.nethunter.components.TechFormSection>
 
-            <!-- Modules card: spinner fed by a chroot RootCommand, load state is real -->
+            <!-- Modules card: spinner fed by a chroot RootCommand, load state
+                 is real. row card: sm sides (rows self-pad md) -->
             <com.offsec.nethunter.components.TechCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/system_space_md"
+                android:paddingStart="@dimen/system_space_sm"
+                android:paddingTop="@dimen/system_space_md"
+                android:paddingEnd="@dimen/system_space_sm"
+                android:paddingBottom="@dimen/system_space_md"
                 app:techTitle="@string/nh_cansim_msf_title">
 
                 <com.offsec.nethunter.components.TechStatusRow

@@ -58,6 +58,7 @@
             style="@style/Tech.Text.Mono"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/system_space_xs"
             android:gravity="center"
             android:textColor="@color/system_drawer_header_fg" />
     </LinearLayout>

@@ -66,7 +66,7 @@ neon-cyan era are gone; meet one in an old branch, migrate it to
    token at all.
 
 Dimens follow the same discipline (`res/values/dimens.xml`):
-`system_space_xs/sm/md/lg/xl` (4/8/12/16/24dp), the radius ladder —
+`system_space_xs/sm/md/lg/xl` (4/8/16/20/32dp), the radius ladder —
 `system_radius_card` 12dp for cards, `system_radius_control` 8dp for every
 interactive surface (buttons, inputs, filled boxes; `nh_ui_corner_sharp` is
 the same value under its historical name) — `system_stroke` 1dp,
@@ -133,7 +133,8 @@ works. Java only. Snippets omit the usual `match_parent`/`wrap_content`.
 API: `setTitle(CharSequence)` (null removes) · `setAccent(boolean)` (2dp
 accent-stroke variant) · `getTitleView()` (null without `techTitle`).
 
-Use for grouped content on every screen; padding defaults to 12dp (explicit
+Use for grouped content on every screen; padding defaults to
+`system_space_md` 16dp (explicit
 `android:padding` on the tag wins). `app:techAccent` marks the ONE
 emphasized section per screen; everywhere else stays plain hairline. Not a
 form — that's `TechFormSection`.

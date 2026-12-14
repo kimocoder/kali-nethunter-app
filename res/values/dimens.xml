@@ -23,16 +23,25 @@
     <!-- Section label (docs/design-system.md): small neutral small-caps, the
          Instrument idiom — chrome never outshines content in size OR hue. -->
     <dimen name="nh_ui_section_header_size">12sp</dimen>
+    <!-- Shared rhythm: vertical gap between list/recycler cards -->
+    <dimen name="system_space_list_gap">8dp</dimen>
+    <!-- Dialog header icon -->
+    <dimen name="system_icon_dialog">40dp</dimen>
     <!-- Control corner used by dialog inputs and spinner/input boxes; same
          value as system_radius_control, kept under this name for the
          historical drawable set. -->
-    <dimen name="nh_ui_corner_sharp">8dp</dimen>
+    <dimen name="nh_ui_corner_sharp">@dimen/system_radius_control</dimen>
     <!-- Status dot shared by TechStatusRow and TechRunBar -->
     <dimen name="nh_ui_status_dot_size">8dp</dimen>
     <!-- TechRunBar -->
     <dimen name="nh_ui_runbar_min_height">56dp</dimen>
     <dimen name="nh_ui_progress_size">20dp</dimen>
     <dimen name="nh_ui_progress_track">2dp</dimen>
+    <!-- Large spinner in the build-copy progress dialog -->
+    <dimen name="nh_ui_progress_size_large">32dp</dimen>
+    <dimen name="nh_ui_progress_track_large">4dp</dimen>
+    <!-- FAB clearance under the terminal transcript (fragment_terminal) -->
+    <dimen name="nh_terminal_fab_clearance">72dp</dimen>
     <!-- TechConsoleView on the round screen (watch_log_bg pattern) -->
     <dimen name="nh_ui_console_text_watch">10sp</dimen>
     <dimen name="nh_ui_console_watch_max_height">120dp</dimen>
@@ -136,7 +145,8 @@
     <!-- AGENT:s-mpc -->
     <!-- Metasploit payload creator: probe console height (phone; the watch caps itself) -->
     <dimen name="nh_mpc_console_height">120dp</dimen>
-    <dimen name="nh_mac_console_height">160dp</dimen>
+    <!-- MAC Changer console cap (macchanger.xml maxHeight) -->
+    <dimen name="nh_mac_console_height">220dp</dimen>
     <!-- END AGENT:s-mpc -->
 
     <!-- AGENT:s-usbarsenal -->

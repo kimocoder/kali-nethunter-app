@@ -2,8 +2,8 @@
 <!-- Watch twin of kaliservices_recyclerview_servicetitle.xml: same view ids
      and types (WATCH.md), tighter card padding for the round screen. The
      run-on-chroot-start checkbox is hidden in code on watches, so the second
-     row carries only the status caption. The label stays Body (15sp) for the
-     12sp clamp and the circle's narrow chord. -->
+     row carries only the status caption. The label matches the portrait twin
+     (Tech.Text.Title, the selection-row title rank). -->
 <com.offsec.nethunter.components.TechCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -33,7 +33,7 @@
             android:maxLines="1"
             android:minHeight="@dimen/system_touch_target"
             android:tag="watch_focus_title"
-            android:textAppearance="@style/Tech.Text.Body" />
+            android:textAppearance="@style/Tech.Text.Title" />
 
         <com.google.android.material.materialswitch.MaterialSwitch
             android:id="@+id/f_kaliservices_recyclerview_switch_toggle"

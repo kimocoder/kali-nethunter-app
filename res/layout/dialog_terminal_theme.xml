@@ -14,7 +14,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/terminal_label_theme"
-        android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+        style="@style/Tech.Text.Title"
         android:paddingBottom="@dimen/system_space_sm" />
 
     <HorizontalScrollView
@@ -94,8 +94,11 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="@dimen/system_space_lg"
+        app:cardBackgroundColor="@color/hightech_card"
         app:cardElevation="0dp"
         app:cardCornerRadius="@dimen/system_radius_card"
+        app:strokeColor="@color/md_theme_dark_outlineVariant"
+        app:strokeWidth="@dimen/system_stroke"
         app:cardUseCompatPadding="true">
 
         <LinearLayout
@@ -109,8 +112,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/terminal_title_preview"
-                android:textStyle="bold"
-                android:textSize="16sp" />
+                android:textAppearance="@style/Tech.Text.Title" />
 
             <TextView
                 android:id="@+id/preview_line1"
@@ -118,21 +120,21 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/system_space_sm"
                 android:text="@string/preview_line1_text"
-                android:textSize="13sp" />
+                android:textAppearance="@style/Tech.Text.Caption" />
 
             <TextView
                 android:id="@+id/preview_line2"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/preview_line2_text"
-                android:textSize="13sp" />
+                android:textAppearance="@style/Tech.Text.Caption" />
 
             <TextView
                 android:id="@+id/preview_line3"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/preview_line3_text"
-                android:textSize="13sp" />
+                android:textAppearance="@style/Tech.Text.Caption" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
@@ -141,7 +143,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/terminal_title_layout"
-        android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+        style="@style/Tech.Text.Title"
         android:paddingBottom="@dimen/system_space_sm" />
 
     <HorizontalScrollView
@@ -212,7 +214,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_apply"
-            style="@style/Widget.Material3.Button.TonalButton"
+            style="@style/Tech.Button.Tonal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/terminal_btn_apply" />

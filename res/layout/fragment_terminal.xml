@@ -28,8 +28,11 @@
                 android:scrollbars="vertical"
                 android:background="@drawable/bg_card_tech"
                 android:clipToPadding="false"
+                android:paddingStart="@dimen/system_space_sm"
+                android:paddingTop="@dimen/system_space_sm"
+                android:paddingEnd="@dimen/system_space_sm"
                 android:accessibilityLiveRegion="polite"
-                android:paddingBottom="72dp" />
+                android:paddingBottom="@dimen/nh_terminal_fab_clearance" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/terminal_prompt"

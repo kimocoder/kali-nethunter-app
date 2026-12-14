@@ -30,10 +30,15 @@
                 android:text="@string/set_description"
                 android:textAppearance="@style/Tech.Text.Caption" />
 
-            <!-- real install state, probed from the chroot -->
+            <!-- real install state, probed from the chroot.
+                 row card: sm sides (rows self-pad md) -->
             <com.offsec.nethunter.components.TechCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:paddingStart="@dimen/system_space_sm"
+                android:paddingTop="@dimen/system_space_md"
+                android:paddingEnd="@dimen/system_space_sm"
+                android:paddingBottom="@dimen/system_space_md"
                 app:techTitle="@string/nh_set_section_status">
 
                 <com.offsec.nethunter.components.TechStatusRow

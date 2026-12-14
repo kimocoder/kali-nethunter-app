@@ -201,7 +201,7 @@
             android:id="@+id/macConsole"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:maxHeight="220dp"
+            android:maxHeight="@dimen/nh_mac_console_height"
             android:minHeight="@dimen/system_touch_target"
             android:visibility="gone" />
 

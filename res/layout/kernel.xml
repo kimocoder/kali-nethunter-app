@@ -25,10 +25,16 @@
             android:paddingTop="@dimen/system_screen_pad"
             android:paddingBottom="@dimen/system_space_lg">
 
-            <!-- Device details: real Build.* values on status rows -->
+            <!-- Device details: real Build.* values on status rows. The card
+                 sides drop to sm (8dp): TechStatusRow adds its own md padH, so
+                 the default md card padding double-insets these machine rows. -->
             <com.offsec.nethunter.components.TechCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:paddingStart="@dimen/system_space_sm"
+                android:paddingTop="@dimen/system_space_md"
+                android:paddingEnd="@dimen/system_space_sm"
+                android:paddingBottom="@dimen/system_space_md"
                 app:techTitle="@string/kernel_device_details">
 
                 <com.offsec.nethunter.components.TechStatusRow
@@ -170,6 +176,7 @@
             android:id="@+id/nh_kernel_console_empty"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:gravity="center"
             app:techTone="empty" />
     </FrameLayout>
 

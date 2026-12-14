@@ -752,9 +752,19 @@ public class TerminalFragment extends Fragment implements MenuProvider {
         if (terminalAdapter != null) terminalAdapter.setHighlightTerm(null);
         MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(requireContext(), R.style.DialogStyleCompat);
         builder.setTitle(getString(R.string.nh_term_search_title));
-        final EditText input = new EditText(requireContext()); input.setHint(getString(R.string.nh_term_search_term_hint)); builder.setView(input);
+        // Canonical dialog field (view_tech_dialog_field) instead of a bare
+        // platform EditText, so this search box looks like every other input.
+        View field = LayoutInflater.from(requireContext()).inflate(R.layout.view_tech_dialog_field, null, false);
+        View dropdown = field.findViewById(R.id.tech_dialog_dropdown_layout);
+        if (dropdown != null) dropdown.setVisibility(View.GONE);
+        View checkbox = field.findViewById(R.id.tech_dialog_checkbox);
+        if (checkbox != null) checkbox.setVisibility(View.GONE);
+        TextInputLayout fieldLayout = field.findViewById(R.id.tech_dialog_text_layout);
+        fieldLayout.setHint(getString(R.string.nh_term_search_term_hint));
+        final TextInputEditText input = field.findViewById(R.id.tech_dialog_text);
+        builder.setView(field);
         builder.setPositiveButton(getString(R.string.nh_term_search), (dialog, which) -> {
-            String term = input.getText().toString().trim();
+            String term = input.getText() == null ? "" : input.getText().toString().trim();
             if (!term.isEmpty()) { searchAndScrollTo(term); if (terminalAdapter != null) terminalAdapter.setHighlightTerm(term); }
             else { Toast.makeText(requireContext(), getString(R.string.nh_term_search_empty), Toast.LENGTH_SHORT).show(); }
         });
