@@ -33,7 +33,7 @@ itself — you never hardcode a hex in a layout to "fix" a theme.
 | `system_bg` | #0B0E14 | #F4F6F8 | window background (canvas) |
 | `hightech_card` | #161C26 | #FFFFFF | card surface (via `bg_card_tech`) |
 | `system_card_bg` | #161C26 | #EAEEF2 | nested surface, run bar |
-| `system_card_button_bg` | #1E2A3E | #FFFFFF | tonal buttons, chips, input fills |
+| `system_card_button_bg` | #2E405E | #D7DFE9 | tonal buttons, chips, input fills |
 | `md_theme_dark_surfaceVariant` | #1E2530 | #EAEEF2 | tertiary surface, unchecked switch track |
 | `md_theme_dark_outlineVariant` | #262E3D | #E1E6EA | the 1dp hairline |
 | `md_theme_dark_onSurface` | #E6EAF0 | #1B1F24 | primary text |
@@ -135,9 +135,9 @@ accent-stroke variant) · `getTitleView()` (null without `techTitle`).
 
 Use for grouped content on every screen; padding defaults to
 `system_space_md` 16dp sides/bottom + `system_space_sm` 8dp top — the card
-law: every card title lines up at the md inset (rows keep their own md
-self-padding for the one-step indent), and the header sits tight to the
-card's top edge (explicit
+law: every card title lines up at the md inset (rows carry no horizontal
+self-padding, so they sit flush with their header), and the header sits
+tight to the card's top edge (explicit
 `android:padding` on the tag wins). `app:techAccent` marks the ONE
 emphasized section per screen; everywhere else stays plain hairline. Not a
 form — that's `TechFormSection`.

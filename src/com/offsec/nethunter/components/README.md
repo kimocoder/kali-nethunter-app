@@ -32,7 +32,7 @@ All are in `com.offsec.nethunter.components`.
 <com.offsec.nethunter.components.TechCardView
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    app:techTitle="@string/section"   <!-- optional 18sp bold system_accent header -->
+    app:techTitle="@string/section"   <!-- optional neutral small-caps group label -->
     app:techAccent="true">             <!-- optional; ONE emphasized card per screen -->
     ...children (vertical)...
 </com.offsec.nethunter.components.TechCardView>
@@ -246,19 +246,31 @@ hold-to-confirm layer (STYLE.md) — these builders are the input/list shells.
 
 ## Tool screen recipe
 
-status card at top → content → sticky run bar → console filling the rest:
+status card leading the scroll → content → console filling the rest →
+sticky run bar:
 
 ```xml
 <LinearLayout orientation="vertical" height="match_parent">
-    <TechCardView techTitle="Status">
-        <TechStatusRow text="SSH" .../>
-        <TechStatusRow text="VNC" .../>
-    </TechCardView>
-    <!-- scrollable middle content, or TechEmptyView when empty -->
+    <ScrollView height="0dp" weight="1">
+        <LinearLayout padding="@dimen/system_screen_pad">
+            <TechCardView techTitle="Status">
+                <TechStatusRow text="SSH" .../>
+                <TechStatusRow text="VNC" .../>
+            </TechCardView>
+            <!-- form/content, or TechEmptyView when empty -->
+        </LinearLayout>
+    </ScrollView>
     <TechConsoleView height="0dp" weight="1" />
     <TechRunBar techRunLabel="Start" />
 </LinearLayout>
 ```
+
+The status card scrolls with the page; only the console and the run bar
+stay fixed. Pinning the card above the scroller looks tidy in a mockup and
+leaves the form a sliver of the screen on a real phone (USB Arsenal shipped
+that and walked it back). If the card can be hidden with the scroll (an
+unsupported/empty pane replacing it), the run bar's status must carry the
+state instead.
 
 A `ConstraintLayout` chain works equally well for the sticky bar. Status comes
 from the shared command runner / ServiceStatus probes; buttons relabel from
