@@ -5,7 +5,6 @@ import android.content.SharedPreferences;
 import android.os.Build;
 import android.os.Environment;
 import android.view.Gravity;
-import android.widget.Toast;
 
 import com.offsec.nethunter.BuildConfig;
 import com.offsec.nethunter.utils.TechToast;

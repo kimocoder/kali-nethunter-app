@@ -16,7 +16,6 @@ import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
 import android.util.Log;
-import android.widget.Toast;
 import android.widget.TextView;
 
 import androidx.core.app.ActivityCompat;
