@@ -73,6 +73,12 @@ the same value under its historical name) — `system_stroke` 1dp,
 `system_touch_target` 48dp, `system_screen_pad` 16dp (24dp on sw600dp+ via
 `res/values-sw600dp/`). No new hardcoded dp in layouts.
 
+The spacing rungs have jobs: `sm` between fields and rows (and on a card's
+top edge), `md` inside cards and screen gutters, `lg` above a section label
+that opens a new group (a label leading its container takes no margin),
+`xl` rarely, for a genuine break. A section label at `sm` reads glued to the
+card above it; at `xl` it reads like a new screen.
+
 ## Text
 
 | Style | Size | Color | Use |
@@ -84,7 +90,11 @@ the same value under its historical name) — `system_stroke` 1dp,
 | `Tech.Text.Label` | 13sp med | tab_text | input hints, checkbox rows |
 | `Tech.Text.Body` | 15sp | onSurfaceVariant | body copy, row labels |
 | `Tech.Text.Title` | 17sp med | onSurface | titles, toolbar title (`Tech.Text.ToolbarTitle`) |
-| `Tech.Text.Headline` / `.Display` | 22 / 28sp | onSurface | big text, rarely |
+| `Tech.Text.Base` | 16sp | textColorPrimary | legacy body (wifi, terminal sheets); new body copy takes `Body` |
+
+There is no headline/display rank: the 22/28sp styles were retired with the
+one-metric pass. A screen that seems to need big text usually needs a `Title`
+and more air.
 
 Section headers are `view_tech_section_header` (the neutral small-caps group
 label, accessibility heading), added by `TechCardView`/`TechFormSection` via
@@ -107,8 +117,11 @@ them.
 | 2f | `Tech.Button.Tonal` | neutral filled (card-button surface), hairline | utility groups (terminal keys, key rows) where outlines would stack |
 | — | `Tech.Button.Danger` | error stroke + ink on card-button fill | destructive ONLY |
 
-`Primary`/`Outlined`/`Tonal` have `.Compact` variants for dense rows. A
-screen with two filled accents is a bug: demote the second. Pickers use
+`Primary`/`Outlined`/`Tonal`/`Danger` have `.Compact` variants for dense
+rows. Every rank shares the same 14/8dp box padding, the 48dp floor and a
+one-line label (`maxLines` 1, ellipsize end) — a label that wraps is a label
+that's too long, not a button that should grow. A screen with two filled
+accents is a bug: demote the second. Pickers use
 `Tech.Chip.Filter` chips in single-selection groups; switch/checkbox chrome
 comes from the `res/color/tech_switch_*`, `tech_chip_*` and
 `tech_checkbox_tint` selectors (accent when checked, hairline gray when not —
@@ -208,7 +221,7 @@ scrolling, selectable text, polite live region. Follows output only while
 already scrolled to the bottom — reading backwards is never yanked. On round
 screens it restyles itself to the `watch_log_bg` pattern (10sp, capped height
 when `wrap_content`); embedded consoles live inside the screen's scroller,
-never as the outermost one (WATCH.md crown rules). A plain `TextView` for
+never as the outermost one (see Watch rules below). A plain `TextView` for
 output loses the follow/trim/a11y behavior — that behavior is the point.
 
 ### TechRunBar
@@ -224,7 +237,9 @@ API: `setOnRunListener(...)` / `setSecondaryListener(...)` ·
 `setBusy(boolean)` (spinner replaces the status dot) · `setStatus(...)` /
 `setStatusText(...)` · `setSecondaryLabel(...)` (null hides it).
 
-Sticky bottom bar: `system_card_bg`, 1dp top hairline, ladder buttons (run =
+Sticky bottom bar, 56dp minimum (`nh_ui_runbar_min_height` — hand-built
+bars like home's and the wifi session's use the same dimen): `system_card_bg`,
+1dp top hairline, ladder buttons (run =
 Primary, secondary = Tonal — same fill as the run button, hierarchy by
 color), own
 bottom inset for edge-to-edge phones; restacks vertically on round screens.
@@ -245,6 +260,51 @@ Every list and console needs an empty **and** an error state (screen-pattern
 law). Default copy comes from `nh_ui_empty_*` / `nh_ui_error_*`; override
 title/detail when you know something more specific. Centered content is
 what survives the round screen, which is why it's centered.
+
+### TechSkeletonView
+
+```xml
+<TechSkeletonView
+    android:visibility="gone"
+    app:techSkeletonRows="4" />        <!-- default 3 -->
+```
+
+Placeholder bars with a sweeping highlight (static under ReduceMotion) for
+loads that genuinely block a second or more — a root scan (Modules), a db
+query (SearchSploit), a device scan (Bluetooth). Instant data renders
+directly; a skeleton for it only flashes. Not a spinner, and never per row.
+
+**State precedence is loading > empty > content, and exactly one shows.**
+The view never toggles itself; the fragment owns the dance — skeleton up
+hides the empty view and the list, populate hides the skeleton and lets the
+list or the empty/error copy take over. Trap: `ListView.setEmptyView(null)`
+re-shows the list from its stale adapter count, so detach the empty view
+*before* assigning visibilities, and re-attach after the scan to re-sync
+(`ModulesFragment.setScanning` is the reference). Run bar status is a state
+too: a "Checking…" bar next to an error pane is two states at once.
+
+### TechToast (messages)
+
+```java
+TechToast.show(context, message);          // or (context, message, true) for long
+TechToast.show(context, R.string.x, args);
+```
+
+The one message channel (`utils/TechToast`): a card-styled snackbar (card
+fill, hairline, card radius, screen-gutter margins) on the current screen,
+callable from any thread. Stock `Toast.makeText` appears in exactly one
+place — TechToast's own fallback when there is no window to show in. Errors
+that belong to a run go to its console, not a message.
+
+### Scrollers
+
+Every visible scrollbar wears the quiet thumb:
+`android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"` +
+`android:scrollbarSize="4dp"` (outline gray, accent while dragged). Lists
+that draw no scrollbar (`scrollbars` unset on a RecyclerView, or `none` on
+watch) don't need it. Don't pin big blocks above a scroller: status cards
+lead the scroll and slide away, and only the console and run bar stay fixed
+(see the anatomy below).
 
 ### TechListDialogs
 
@@ -288,6 +348,10 @@ filling what's left:
 </LinearLayout>
 ```
 
+The status card leads the scroll rather than pinning above it — USB Arsenal
+shipped a pinned card and lost three quarters of its form viewport. If the
+card can disappear with the scroll (an unsupported pane replacing the
+content), the run bar's status has to carry the state.
 A `ConstraintLayout` chain works equally well for the sticky bar. Consoles
 embedded in scrollable content get fixed/capped heights from a
 `nh_<screen>_console_*` dimen (phone value in `values/`, watch + sw600dp
@@ -373,7 +437,7 @@ output drains on `nh-cmd-output`/`-error` readers.
    `setStatus`/`setCheckedQuietly`; wire the run bar to
    `RootCommand.run/runChroot(buffer, ...)` and relabel from `CommandState`.
 4. **Watch twin** `res/layout-watch/<same-name>.xml` if the screen ships on
-   watch — same ids, same view types (WATCH.md). Run
+   watch — same ids, same view types (Watch rules below). Run
    `python3 tools/watch_twin_check.py`; it exits 1 on drift.
 5. **Empty/error states** for every list and console (`TechEmptyView`).
 6. Destructive action? Confirm dialog + hold-to-confirm (below).

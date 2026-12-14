@@ -135,7 +135,7 @@ scrolling, `fadeScrollbars`, selectable text, `accessibilityLiveRegion`
 polite. Follows output only while already scrolled to the bottom. On the
 round screen it swaps itself to the `watch_log_bg` pattern (10sp, capped
 height when `wrap_content`) — put it inside the screen's scroller (nested
-scrollers are crown-secondary by design, WATCH.md).
+scrollers are crown-secondary by design; docs/design-system.md watch rules).
 
 `TechConsoleBuffer` is the minimal listener contract (currentLines +
 listener) and Foundation B's `command.CommandConsoleBuffer` implements it:
@@ -191,7 +191,7 @@ void setTone(int)                    // TONE_EMPTY / TONE_ERROR
 ```
 
 Defaults copy comes from `nh_ui_empty_*` / `nh_ui_error_*`. Use for empty AND
-error states — every list and console needs both (STYLE.md screen pattern).
+error states — every list and console needs both (docs/design-system.md screen pattern).
 
 ## TechSkeletonView
 
@@ -242,7 +242,7 @@ Checkbox rows report `"true"/"false"` in `values`. All dialogs are
 `MaterialAlertDialogBuilder` on the app's `DialogStyleCompat` with control-radius
 hairline inputs and `Tech.Text.Label` hints; watch builds get the round-screen
 dialog insets automatically. Destructive actions still need their own
-hold-to-confirm layer (STYLE.md) — these builders are the input/list shells.
+hold-to-confirm layer (docs/design-system.md) — these builders are the input/list shells.
 
 ## Tool screen recipe
 
