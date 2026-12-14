@@ -26,6 +26,8 @@
                 android:layout_height="match_parent"
                 android:overScrollMode="never"
                 android:scrollbars="vertical"
+                android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+                android:scrollbarSize="4dp"
                 android:background="@drawable/bg_card_tech"
                 android:clipToPadding="false"
                 android:paddingStart="@dimen/system_space_sm"
