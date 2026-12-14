@@ -29,7 +29,7 @@
                 android:gravity="center" android:text="@string/wifi_capture_saved" android:textAppearance="@style/WifiCaption" />
             <TextView android:id="@+id/wifi_capture_name" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/system_space_xs" android:gravity="center" android:textIsSelectable="true"
-                style="@style/Nh.SectionLabel" />
+                style="@style/Tech.Text.Mono" />
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/system_space_lg"
                 android:orientation="vertical" android:padding="@dimen/system_space_lg" android:background="@drawable/bg_card_tech">
                 <androidx.appcompat.widget.AppCompatTextView android:id="@+id/wifi_capture_state"
@@ -60,7 +60,7 @@
                         android:layout_marginTop="@dimen/system_space_xs" android:textAppearance="@style/Tech.Text.Base" />
                 </LinearLayout>
             </LinearLayout>
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/system_space_xl"
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/system_space_lg"
                 android:text="@string/wifi_capture_tools" style="@style/Nh.SectionLabel" />
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/system_space_sm"
                 android:orientation="horizontal" android:baselineAligned="false">
