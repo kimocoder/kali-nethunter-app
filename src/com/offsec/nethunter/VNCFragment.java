@@ -382,6 +382,7 @@ public class VNCFragment extends Fragment {
         sessionsProbeInFlight = true;
         RootCommand.run(20, consoleBuffer, bootkali(SESSIONS_COMMAND))
                 .observe(getViewLifecycleOwner(), state -> {
+                    if (state.isRunning()) return;
                     sessionsProbeInFlight = false;
                     if (binding == null) return;
                     if (state instanceof CommandState.Succeeded) {
@@ -622,7 +623,7 @@ public class VNCFragment extends Fragment {
     private void launchServer(String libgcc) {
         consoleBuffer.append(getString(R.string.nh_kex_libgcc_resolved, libgcc));
         // dbus first; the desktop session wants it
-        RootCommand.run(30, consoleBuffer, bootkali("service dbus start"))
+        RootCommand.runDetached(30, consoleBuffer, bootkali("service dbus start"))
                 .observe(getViewLifecycleOwner(), state -> {
                     if (state.isRunning()) return;
                     if (binding == null) return;

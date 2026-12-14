@@ -52,7 +52,7 @@ public class WPSFragment extends Fragment {
     private static final String PREF_INAPP_TERMINAL = "inapp_terminal_enabled";
 
     /** The nhterm session the attack has always run in (oneshot is interactive). */
-    private static final String KALI_TERMINAL = "/data/data/com.offsec.nethterm/files/usr/bin/kali";
+    private static final String KALI_TERMINAL = "/data/data/com.offsec.nhterm/files/usr/bin/kali";
 
     /** Real "is an attack running" check, the same idiom InterfaceController
      * trusts; the bracket keeps the probe's own shell from matching itself. */

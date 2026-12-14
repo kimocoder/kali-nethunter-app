@@ -126,7 +126,7 @@ public class WifipumpkinFragment extends Fragment {
      */
     private static String wp3CheckCommand() {
         String busybox = NhPaths.BUSYBOX == null ? "" : NhPaths.BUSYBOX;
-        String ps = busybox.isEmpty() ? "ps -eo args" : shQuote(busybox) + " ps -o args";
+        String ps = busybox.isEmpty() ? "ps -eo args" : shQuote(busybox) + " ps";
         return ps + " 2>/dev/null | grep -v grep | grep -q 'wifipumpkin[3] --xpulp' && echo 1 || echo 0";
     }
 

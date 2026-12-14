@@ -162,10 +162,8 @@ public class CARsenalFragment extends CarsenalShared {
                 } else if (id == R.id.action_canusb_settings) {
                         CarsenalBinding b = binding;
                         if (b != null && b.pagerCAN.getCurrentItem() == 2) { // CAN-USB tab
-                            Fragment current = getChildFragmentManager().getFragments().get(2);
-                            if (current instanceof CarsenalCanusbFragment) {
-                                ((CarsenalCanusbFragment) current).showCanUsbConfig();
-                            }
+                            CarsenalCanusbFragment current = findTabFragment(2, CarsenalCanusbFragment.class);
+                            if (current != null) current.showCanUsbConfig();
                         }
                         return true;
                 } else if (id == R.id.about) {
@@ -174,19 +172,15 @@ public class CARsenalFragment extends CarsenalShared {
                 } else if (id == R.id.action_settings) {
                     CarsenalBinding b = binding;
                     if (b != null && b.pagerCAN.getCurrentItem() == 0) {
-                        Fragment current = getChildFragmentManager().getFragments().get(0);
-                        if (current instanceof CarsenalMainFragment) {
-                            ((CarsenalMainFragment) current).showMainConfig();
-                        }
+                        CarsenalMainFragment current = findTabFragment(0, CarsenalMainFragment.class);
+                        if (current != null) current.showMainConfig();
                     }
                     return true;
                 } else if (id == R.id.action_tools_settings) {
                     CarsenalBinding b = binding;
                     if (b != null && b.pagerCAN.getCurrentItem() == 1) {
-                        Fragment current = getChildFragmentManager().getFragments().get(1);
-                        if (current instanceof CarsenalToolsFragment) {
-                            ((CarsenalToolsFragment) current).showToolsConfig();
-                        }
+                        CarsenalToolsFragment current = findTabFragment(1, CarsenalToolsFragment.class);
+                        if (current != null) current.showToolsConfig();
                     }
                     return true;
                 } else if (id == R.id.action_play) {
@@ -351,6 +345,16 @@ public class CARsenalFragment extends CarsenalShared {
         public int getItemCount() {
             return 6;
         }
+    }
+
+    @Nullable
+    private <T extends Fragment> T findTabFragment(int position, Class<T> type) {
+        Fragment byTag = getChildFragmentManager().findFragmentByTag("f" + position);
+        if (type.isInstance(byTag)) return type.cast(byTag);
+        for (Fragment child : getChildFragmentManager().getFragments()) {
+            if (type.isInstance(child)) return type.cast(child);
+        }
+        return null;
     }
 
     @Override

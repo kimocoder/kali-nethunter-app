@@ -1,123 +1,25 @@
 package com.offsec.nethunter;
 
-import android.Manifest;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.pm.PackageManager;
-import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
-import android.os.Environment;
-import android.provider.Settings;
 
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
 import com.offsec.nethunter.bridge.Bridge;
 
-import java.util.ArrayList;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import com.offsec.nethunter.utils.TechToast;
 
 // Base shared by the BT arsenal host and its tab fragments: executor, prefs
-// helper, terminal launchers and the runtime permission plumbing.
+// helper and terminal launchers.
 class BTShared extends Fragment {
     static final ExecutorService EXEC = Executors.newSingleThreadExecutor();
     Activity activity;
-
-    private final ActivityResultLauncher<String> btConnectPermissionLauncher =
-            registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
-                if (isGranted) {
-                    TechToast.show(requireActivity(), getString(R.string.nh_host_bt_perm_connect_granted));
-                } else {
-                    TechToast.show(requireActivity(), getString(R.string.nh_host_bt_perm_connect_denied));
-                }
-            });
-
-    // Request multiple permissions in one go when needed (Android 12+ BT + storage/media read)
-    private final ActivityResultLauncher<String[]> permissionsLauncher =
-            registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
-                // Give a compact summary for any critical denials
-                boolean btDenied = false;
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    Boolean conn = result.get(Manifest.permission.BLUETOOTH_CONNECT);
-                    Boolean scan = result.get(Manifest.permission.BLUETOOTH_SCAN);
-                    btDenied = (conn != null && !conn) || (scan != null && !scan);
-                }
-                boolean mediaDenied = false;
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    Boolean audio = result.get(Manifest.permission.READ_MEDIA_AUDIO);
-                    mediaDenied = (audio != null && !audio);
-                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    Boolean read = result.get(Manifest.permission.READ_EXTERNAL_STORAGE);
-                    mediaDenied = (read != null && !read);
-                }
-                if (btDenied) {
-                    TechToast.show(requireContext(), getString(R.string.nh_host_bt_perm_bt_denied));
-                }
-                if (mediaDenied) {
-                    TechToast.show(requireContext(), getString(R.string.nh_host_bt_perm_media_denied));
-                }
-            });
-
-    private void ensureRuntimePermissions() {
-        ArrayList<String> missing = new ArrayList<>();
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
-                missing.add(Manifest.permission.BLUETOOTH_CONNECT);
-            }
-            // Request SCAN as well for completeness on API 31+
-            if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.BLUETOOTH_SCAN) != PackageManager.PERMISSION_GRANTED) {
-                missing.add(Manifest.permission.BLUETOOTH_SCAN);
-            }
-        }
-        // Media/file read for audio/text selections
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.READ_MEDIA_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-                missing.add(Manifest.permission.READ_MEDIA_AUDIO);
-            }
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
-                missing.add(Manifest.permission.READ_EXTERNAL_STORAGE);
-            }
-        }
-        if (!missing.isEmpty()) {
-            permissionsLauncher.launch(missing.toArray(new String[0]));
-        }
-    }
-
-    private void ensureAllFilesAccessIfNeeded() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            try {
-                if (!Environment.isExternalStorageManager()) {
-                    TechToast.show(requireContext(), getString(R.string.nh_host_bt_perm_all_files), true);
-                    Intent intent = new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION);
-                    intent.setData(Uri.parse("package:" + requireContext().getPackageName()));
-                    startActivity(intent);
-                }
-            } catch (Throwable ignored) { }
-        }
-    }
-
-    @Override
-    public void onStart() {
-        super.onStart();
-        // Ensure required runtime permissions
-        ensureRuntimePermissions();
-        ensureAllFilesAccessIfNeeded();
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-                ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.BLUETOOTH_CONNECT)
-                        != PackageManager.PERMISSION_GRANTED) {
-            btConnectPermissionLauncher.launch(Manifest.permission.BLUETOOTH_CONNECT);
-        }
-    }
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -152,22 +54,28 @@ class BTShared extends Fragment {
         activity.startActivity(intent);
     }
 
-    // Helper: open TerminalFragment with an initial command; if not possible, fallback to legacy bridge
+    // Helper: open TerminalFragment with an initial command when in-app terminal is enabled;
+    // otherwise launch the external NeoTerm bridge.
     public void run_cmd_inapp(@NonNull String cmd) {
         Activity act = getActivity();
-        try {
-            if (act instanceof androidx.appcompat.app.AppCompatActivity) {
-                androidx.appcompat.app.AppCompatActivity app = (androidx.appcompat.app.AppCompatActivity) act;
-                TerminalFragment tf = TerminalFragment.newInstanceWithCommand(R.id.terminal_item, cmd);
-                app.getSupportFragmentManager()
-                        .beginTransaction()
-                        .replace(R.id.container, tf)
-                        .addToBackStack(null)
-                        .commitAllowingStateLoss();
-                return;
+        Context ctx = getContext();
+        boolean inapp = ctx != null && ctx.getSharedPreferences("com.offsec.nethunter", Context.MODE_PRIVATE)
+                .getBoolean("inapp_terminal_enabled", false);
+        if (inapp) {
+            try {
+                if (act instanceof androidx.appcompat.app.AppCompatActivity) {
+                    androidx.appcompat.app.AppCompatActivity app = (androidx.appcompat.app.AppCompatActivity) act;
+                    TerminalFragment tf = TerminalFragment.newInstanceWithCommand(R.id.terminal_item, cmd);
+                    app.getSupportFragmentManager()
+                            .beginTransaction()
+                            .replace(R.id.container, tf)
+                            .addToBackStack(null)
+                            .commitAllowingStateLoss();
+                    return;
+                }
+            } catch (Throwable t) {
+                // Ignore and fallback
             }
-        } catch (Throwable t) {
-            // Ignore and fallback
         }
         run_cmd(cmd);
     }

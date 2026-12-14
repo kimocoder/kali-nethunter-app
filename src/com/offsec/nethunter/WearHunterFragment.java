@@ -153,7 +153,12 @@ public class WearHunterFragment extends Fragment {
     }
 
     public void RunADBStart() {
-        runOnPage("adb start-server", null);
+        MainFragment page = mainPage();
+        if (page != null) {
+            page.executeDetached("adb start-server");
+        } else {
+            runInExternalTerminal("adb start-server");
+        }
     }
 
     public void RunADBKill() {
@@ -454,17 +459,25 @@ public class WearHunterFragment extends Fragment {
 
         // ---- command plumbing ---------------------------------------------------------------
 
-        void executeChroot(String cmd) { execute(cmd, true, null); }
+        void executeChroot(String cmd) { execute(cmd, true, true, null); }
 
-        void executeHost(String cmd) { execute(cmd, false, null); }
+        void executeHost(String cmd) { execute(cmd, false, true, null); }
+
+        void executeDetached(String cmd) { execute(cmd, true, false, null); }
 
         void execute(String cmd, boolean chroot, @Nullable Runnable onSuccess) {
+            execute(cmd, chroot, true, onSuccess);
+        }
+
+        private void execute(String cmd, boolean chroot, boolean supervised, @Nullable Runnable onSuccess) {
             CommandConsoleBuffer consoleBuffer = buffer;
             if (binding == null || consoleBuffer == null) return;
             consoleBuffer.append(getString(R.string.nh_wh_console_cmd, cmd));
             LiveData<CommandState> run = chroot
-                    ? RootCommand.runChroot(consoleBuffer, cmd)
-                    : RootCommand.run(consoleBuffer, cmd);
+                    ? (supervised ? RootCommand.runChroot(consoleBuffer, cmd)
+                            : RootCommand.runChrootDetached(consoleBuffer, cmd))
+                    : (supervised ? RootCommand.run(consoleBuffer, cmd)
+                            : RootCommand.runDetached(consoleBuffer, cmd));
             currentRun = run;
             run.observe(getViewLifecycleOwner(), state -> onCommandState(state, onSuccess));
         }

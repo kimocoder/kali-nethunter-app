@@ -93,7 +93,11 @@ public final class TechToast {
         Context c = context;
         while (c instanceof ContextWrapper) {
             if (c instanceof Activity) {
-                View content = ((Activity) c).findViewById(android.R.id.content);
+                Activity act = (Activity) c;
+                if (act.isFinishing() || act.isDestroyed()) {
+                    return null;
+                }
+                View content = act.findViewById(android.R.id.content);
                 if (content != null) {
                     return content;
                 }

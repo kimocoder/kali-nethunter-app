@@ -72,6 +72,7 @@ public class BTMainFragment extends BTShared {
     private ServiceProbe.Monitor binderMonitor;
     private ServiceProbe.Monitor dbusMonitor;
     private ServiceProbe.Monitor bluetoothMonitor;
+    private ServiceProbe.Monitor activeHciMonitor;
     /** The hci check names the selected interface, so the monitor is re-looked-up on selection changes. */
     private final Observer<ServiceStatus> hciObserver = status ->
             renderServiceRow(binding == null ? null : binding.hciRow, status);
@@ -145,13 +146,14 @@ public class BTMainFragment extends BTShared {
         wireServiceRow(binding.bluebinderRow, binderMonitor, this::onBinderToggled);
         wireServiceRow(binding.dbusRow, dbusMonitor,
                 start -> finishServiceToggle(getString(R.string.nh_btmain_dbus), dbusMonitor,
-                        RootCommand.runChroot("service dbus " + (start ? "start" : "stop"))));
+                        start
+                                ? RootCommand.runChrootDetached("service dbus start")
+                                : RootCommand.runChroot("service dbus stop")));
         wireServiceRow(binding.bluetoothRow, bluetoothMonitor, this::onBluetoothToggled);
         binding.hciRow.setOnCheckedChangeListener((row, checked) -> {
             hciMonitor().override(ServiceStatus.RUNNING);
             onHciToggled(checked);
         });
-        hciMonitor().live().observe(getViewLifecycleOwner(), hciObserver);
 
         binding.refreshStatus.setOnClickListener(v -> refreshAll());
         binding.airplaneModeButton.setOnClickListener(v -> toggleAirplaneMode());
@@ -183,6 +185,10 @@ public class BTMainFragment extends BTShared {
     @Override
     public void onDestroyView() {
         stopAirplaneRestoreWatch();
+        if (activeHciMonitor != null) {
+            activeHciMonitor.live().removeObserver(hciObserver);
+            activeHciMonitor = null;
+        }
         binding = null;
         super.onDestroyView();
     }
@@ -368,7 +374,9 @@ public class BTMainFragment extends BTShared {
                     CommandResult result = state.result();
                     if (result != null && result.stdout.contains("dbus is running")) {
                         finishServiceToggle(label, bluetoothMonitor,
-                                RootCommand.runChroot("service bluetooth " + (start ? "start" : "stop")));
+                                start
+                                        ? RootCommand.runChrootDetached("service bluetooth start")
+                                        : RootCommand.runChroot("service bluetooth stop"));
                     } else {
                         reportToggleBlocked(label, getString(R.string.nh_btmain_dbus_first));
                         bluetoothMonitor.refresh();
@@ -406,8 +414,13 @@ public class BTMainFragment extends BTShared {
         if (binding == null) return;
         String iface = usableIface();
         binding.hciRow.setDescription(iface == null ? getString(R.string.nh_btmain_iface_none) : iface);
-        hciMonitor().live().observe(getViewLifecycleOwner(), hciObserver);
-        hciMonitor().refresh();
+        ServiceProbe.Monitor next = hciMonitor();
+        if (activeHciMonitor != null && activeHciMonitor != next) {
+            activeHciMonitor.live().removeObserver(hciObserver);
+        }
+        activeHciMonitor = next;
+        activeHciMonitor.live().observe(getViewLifecycleOwner(), hciObserver);
+        activeHciMonitor.refresh();
     }
 
     private void reloadInterfaces() {

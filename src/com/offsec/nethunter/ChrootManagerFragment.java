@@ -99,7 +99,17 @@ public class ChrootManagerFragment extends Fragment {
     public static boolean isExecutorRunning = false;
     private Context context;
     private Activity activity;
-    private ActivityResultLauncher<Intent> restorePickerLauncher;
+    private final ActivityResultLauncher<Intent> restorePickerLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(),
+            result -> {
+                if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
+                    Uri fileUri = result.getData().getData();
+                    if (context != null && fileUri != null) {
+                        restoreFromPickedArchive(fileUri);
+                    }
+                }
+            }
+    );
     private int currentChrootState = NEED_TO_INSTALL;
 
     private boolean ensureNhFilesAndBackupDir() {
@@ -192,18 +202,6 @@ public class ChrootManagerFragment extends Fragment {
         }
 
         addOverflowMenu();
-
-        restorePickerLauncher = registerForActivityResult(
-                new ActivityResultContracts.StartActivityForResult(),
-                result -> {
-                    if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
-                        Uri fileUri = result.getData().getData();
-                        if (context != null && fileUri != null) {
-                            restoreFromPickedArchive(fileUri);
-                        }
-                    }
-                }
-        );
     }
 
     @Override public void onStart() {

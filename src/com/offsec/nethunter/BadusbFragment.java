@@ -214,7 +214,7 @@ public class BadusbFragment extends Fragment {
         consoleBuffer.append(getString(R.string.nh_badusb_starting));
         // Output keeps landing in the classic badusb.log; the console shows
         // its tail once the script is done, success or failure.
-        RootCommand.run(START_SECONDS, consoleBuffer, startCommand())
+        RootCommand.runDetached(START_SECONDS, consoleBuffer, startCommand())
                 .observe(getViewLifecycleOwner(), state -> {
                     if (state.isRunning()) return;
                     CommandResult result = state.result();

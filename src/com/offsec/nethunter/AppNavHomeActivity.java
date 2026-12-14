@@ -188,7 +188,7 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
                         public void onFragmentViewCreated(@NonNull FragmentManager fm, @NonNull androidx.fragment.app.Fragment f,
                                                           @NonNull View v, @Nullable Bundle state) {
                             com.offsec.nethunter.utils.WatchUi.adapt(v);
-                            if (f instanceof BTFragment) com.offsec.nethunter.utils.WatchUi.adaptForm(v);
+                            if (f instanceof BTShared) com.offsec.nethunter.utils.WatchUi.adaptForm(v);
                         }
                     }, true);
         }
@@ -1025,6 +1025,10 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
                 usbArsenalConfigfs = true;
             } else if (state instanceof CommandState.Failed) {
                 usbArsenalConfigfs = false;
+            }
+            if (navigationView != null && usbArsenalConfigfs != null) {
+                MenuItem usbItem = navigationView.getMenu().findItem(R.id.usbarsenal_item);
+                if (usbItem != null) usbItem.setVisible(usbArsenalConfigfs);
             }
         });
     }

@@ -29,6 +29,13 @@ public final class RootCommand {
         return thread;
     });
 
+    /** Unsupervised daemon-launcher runs execute here so they neither kill spawned daemons nor stall EXECUTOR. */
+    private static final ExecutorService DETACHED_EXECUTOR = Executors.newCachedThreadPool(r -> {
+        Thread thread = new Thread(r, "nh-cmd-detached");
+        thread.setDaemon(true);
+        return thread;
+    });
+
     private static final String TOKEN_PREFIX = "nethunter-cmd-";
     private static final int DEFAULT_SECONDS = 600;
     private static final int SYNC_DEFAULT_SECONDS = 240;
@@ -89,11 +96,45 @@ public final class RootCommand {
         return run(timeoutSeconds, lines, true, command);
     }
 
+    /**
+     * Unsupervised observable runs for scripts that start background daemons (service start,
+     * dnsmasq, gpsd, adb server): skips the setsid supervisor so exiting 0 leaves spawned
+     * daemons alive, while still streaming output and bounding runtime.
+     */
+    public static LiveData<CommandState> runDetached(String... command) {
+        return run(DEFAULT_SECONDS, null, false, false, command);
+    }
+
+    public static LiveData<CommandState> runDetached(int timeoutSeconds, OwnedProcess.LineListener lines, String... command) {
+        return run(timeoutSeconds, lines, false, false, command);
+    }
+
+    public static LiveData<CommandState> runDetached(OwnedProcess.LineListener lines, String... command) {
+        return run(DEFAULT_SECONDS, lines, false, false, command);
+    }
+
+    public static LiveData<CommandState> runChrootDetached(String... command) {
+        return run(DEFAULT_SECONDS, null, true, false, command);
+    }
+
+    public static LiveData<CommandState> runChrootDetached(int timeoutSeconds, OwnedProcess.LineListener lines, String... command) {
+        return run(timeoutSeconds, lines, true, false, command);
+    }
+
+    public static LiveData<CommandState> runChrootDetached(OwnedProcess.LineListener lines, String... command) {
+        return run(DEFAULT_SECONDS, lines, true, false, command);
+    }
+
     private static LiveData<CommandState> run(int timeoutSeconds, OwnedProcess.LineListener lines,
                                                boolean chroot, String... command) {
+        return run(timeoutSeconds, lines, chroot, true, command);
+    }
+
+    private static LiveData<CommandState> run(int timeoutSeconds, OwnedProcess.LineListener lines,
+                                               boolean chroot, boolean supervised, String... command) {
         ensureValid(timeoutSeconds, command);
-        Run run = new Run(join(command), timeoutSeconds, lines, chroot);
-        EXECUTOR.execute(run::begin);
+        Run run = new Run(join(command), timeoutSeconds, lines, chroot, supervised);
+        (supervised ? EXECUTOR : DETACHED_EXECUTOR).execute(run::begin);
         return run.live;
     }
 
@@ -336,6 +377,7 @@ public final class RootCommand {
         private final int seconds;
         private final OwnedProcess.LineListener lines;
         private final boolean chroot;
+        private final boolean supervised;
         private final MutableLiveData<CommandState> live = new MutableLiveData<>();
         private final AtomicBoolean finished = new AtomicBoolean();
         private final long started = SystemClock.elapsedRealtime();
@@ -347,17 +389,18 @@ public final class RootCommand {
         private boolean fallbackTimedOut;       // guarded by EXECUTOR
         private IOException closeFailure;       // guarded by EXECUTOR
 
-        Run(String command, int seconds, OwnedProcess.LineListener lines, boolean chroot) {
+        Run(String command, int seconds, OwnedProcess.LineListener lines, boolean chroot, boolean supervised) {
             this.command = command;
             this.display = CommandResult.redact(command);
             this.seconds = seconds;
             this.lines = lines;
             this.chroot = chroot;
+            this.supervised = supervised;
         }
 
         void begin() {
             live.postValue(new CommandState.Running(this));
-            OwnedProcess.Environment environment = supervisorBroken ? null : ownedEnvironment(chroot);
+            OwnedProcess.Environment environment = (!supervised || supervisorBroken) ? null : ownedEnvironment(chroot);
             try {
                 if (environment != null) {
                     owned = new OwnedProcess(executionCommand(), seconds, lines, TOKEN_PREFIX, environment);
@@ -378,16 +421,20 @@ public final class RootCommand {
                             + " /bin/bash -c " + OwnedProcess.quote(command));
         }
 
-        /** No setsid on this device: run like the legacy ShellExecuter, destroy-only cancellation. */
+        /** No setsid on this device (or detached daemon launcher): run without group-kill on exit. */
         private void beginUnsupervised() throws IOException {
             String script = chroot ? chrootScript(command, seconds) : hostScript(command, seconds);
             fallback = new ProcessBuilder("su", "-mm", "-c", script).start();
             fallbackStdout = new OwnedProcess.LogBuffer();
             fallbackStderr = new OwnedProcess.LogBuffer();
-            fallbackOut = OwnedProcess.readLines(fallback.getInputStream(), fallbackStdout::append,
-                    "nh-cmd-output", null);
-            fallbackErr = OwnedProcess.readLines(fallback.getErrorStream(), fallbackStderr::append,
-                    "nh-cmd-error", null);
+            fallbackOut = OwnedProcess.readLines(fallback.getInputStream(), text -> {
+                fallbackStdout.append(text);
+                if (lines != null) lines.line(text);
+            }, "nh-cmd-output", null);
+            fallbackErr = OwnedProcess.readLines(fallback.getErrorStream(), text -> {
+                fallbackStderr.append(text);
+                if (lines != null) lines.error(text);
+            }, "nh-cmd-error", null);
             long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos((long) seconds + 3);
             Integer code = null;
             while (code == null) {

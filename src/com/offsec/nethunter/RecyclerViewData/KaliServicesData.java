@@ -92,7 +92,9 @@ public class KaliServicesData {
 			probeServiceAt(position);
 			return;
 		}
-		final LiveData<CommandState> run = RootCommand.runChroot(command);
+		final LiveData<CommandState> run = start
+				? RootCommand.runChrootDetached(command)
+				: RootCommand.runChroot(command);
 		run.observeForever(new Observer<CommandState>() {
 			@Override
 			public void onChanged(CommandState state) {

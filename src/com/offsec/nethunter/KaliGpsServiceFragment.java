@@ -418,7 +418,7 @@ public class KaliGpsServiceFragment extends Fragment implements KaliGPSUpdates.R
         consoleLine(R.string.nh_gps_gpsd_starting);
         String command = NhPaths.APP_SCRIPTS_PATH + "/bootkali start_gpsd " + NhPaths.GPS_PORT;
         Log.d(TAG, command);
-        RootCommand.run(consoleBuffer, command).observe(getViewLifecycleOwner(), state -> {
+        RootCommand.runDetached(consoleBuffer, command).observe(getViewLifecycleOwner(), state -> {
             if (state.isRunning()) return;
             if (state.result() != null && !state.result().isSuccess()) {
                 consoleBuffer.append(state.result().describeFailure());

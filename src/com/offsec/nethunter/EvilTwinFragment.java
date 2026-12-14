@@ -494,9 +494,9 @@ public class EvilTwinFragment extends Fragment {
                 + " --interface " + selectedInterface
                 + " --bssid " + selectedTargetBSSID
                 + " --channel " + selectedTargetChannel
-                + " --ssid \"" + selectedTargetSSID + "\""
+                + " --ssid " + OwnedProcess.quote(selectedTargetSSID)
                 + " --ap-source " + apSource
-                + " --ap-name " + apName
+                + " --ap-name " + OwnedProcess.quote(apName)
                 + " --internet " + internetSource
                 + " > " + OUTPUT_LOG + " 2>&1 & echo $! > " + PID_FILE
                 + "; echo " + PID_MARKER + " $!";
@@ -678,7 +678,7 @@ public class EvilTwinFragment extends Fragment {
     private void RunSetup() {
         String command = "echo -ne \"\\033]0;Evil Twin Setup\\007\" && clear;apt update --fix-missing && apt install -y aircrack-ng hostapd dnsmasq php python3 python3-pip ethtool dnschef iw tshark xtables-addons-common python3-flask python3-requests && if [ ! -d /eviltwin ]; then git clone https://github.com/dr1408/eviltwin /eviltwin; else cd /eviltwin && git pull; fi";
         check_which_cmd(command);
-        sharedpreferences.edit().remove("eviltwin_setup_done").apply();
+        sharedpreferences.edit().putBoolean("eviltwin_setup_done", true).apply();
     }
 
     private void RunUpdate() {
