@@ -12,6 +12,7 @@
         <enum name="empty" value="0" />
         <enum name="error" value="1" />
     </attr>
+    <attr name="techSkeletonRows" format="integer" />
 
     <declare-styleable name="TechCardView">
         <attr name="techTitle" />
@@ -33,5 +34,9 @@
 
     <declare-styleable name="TechEmptyView">
         <attr name="techTone" />
+    </declare-styleable>
+
+    <declare-styleable name="TechSkeletonView">
+        <attr name="techSkeletonRows" />
     </declare-styleable>
 </resources>

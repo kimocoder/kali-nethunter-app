@@ -141,6 +141,8 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
             setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_NOSENSOR);
         }
         super.onCreate(savedInstanceState);
+        // System bars in the DayNight screen colour, icon appearance by its luminance.
+        com.offsec.nethunter.utils.TechSystemUi.apply(this);
         if (watchUi) {
             // Watch: the app has no ambient (AOD) mode of its own, so Wear OS drew a stock clock over it
             // when the screen dozed. Go to the watch face instead, so its own AOD shows.

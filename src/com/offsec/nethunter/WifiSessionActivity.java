@@ -46,6 +46,7 @@ public class WifiSessionActivity extends AppCompatActivity {
         catch (IllegalArgumentException | NullPointerException ignored) { request = null; }
         binding = WifiSessionActivityBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        com.offsec.nethunter.utils.TechSystemUi.apply(this);
         if (getResources().getConfiguration().screenHeightDp < 480) {
             // The current stage is also in each tab; reserve short windows for their content.
             binding.wifiSessionFooterStatus.setVisibility(View.GONE);
@@ -161,7 +162,7 @@ public class WifiSessionActivity extends AppCompatActivity {
                 b.wifiSessionPhase.setText(!available ? getString(R.string.wifi_session_unavailable_help)
                         : session.status.isEmpty() ? getString(R.string.wifi_stage_preparing) : session.status);
                 b.wifiSessionPhase.setTextColor(ContextCompat.getColor(requireContext(), available && session.error
-                        ? R.color.light_red : R.color.md_theme_dark_onSurface));
+                        ? R.color.system_status_error : R.color.md_theme_dark_onSurface));
                 b.wifiSessionElapsed.setText(DateUtils.formatElapsedTime(available ? session.elapsed : 0));
                 b.wifiSessionBusy.setVisibility(active ? View.VISIBLE : View.GONE);
                 b.wifiSessionHelp.setVisibility(active ? View.VISIBLE : View.GONE);

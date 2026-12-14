@@ -113,6 +113,13 @@
             android:layout_gravity="center"
             android:visibility="gone"
             app:techTone="empty" />
+
+        <!-- Loading treatment for db queries (loading > empty > content). -->
+        <com.offsec.nethunter.components.TechSkeletonView
+            android:id="@+id/nh_ss_skeleton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone" />
     </FrameLayout>
 
     <!-- Import / send-to-HID output; appears once there is something to show. -->

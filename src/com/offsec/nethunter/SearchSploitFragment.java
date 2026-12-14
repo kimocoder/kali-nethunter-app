@@ -248,6 +248,7 @@ public class SearchSploitFragment extends Fragment {
 
         if (!dbReady) {
             binding.searchResultsList.setVisibility(View.GONE);
+            binding.nhSsSkeleton.setVisibility(View.GONE);
             binding.nhSsEmpty.setVisibility(View.VISIBLE);
             binding.numex.setText("");
             if (importing) {
@@ -282,7 +283,14 @@ public class SearchSploitFragment extends Fragment {
         exploitAdapter.setData(safe);
         binding.numex.setText(String.format(Locale.getDefault(),
                 getString(R.string.nh_ss_results_count), safe.size()));
-        if (pending) return;   // first result set has not landed yet
+        if (pending) {
+            // first result set has not landed yet: loading > empty — the
+            // skeleton owns the pane while the db query runs, no empty flash
+            binding.nhSsSkeleton.setVisibility(View.VISIBLE);
+            binding.nhSsEmpty.setVisibility(View.GONE);
+            return;
+        }
+        binding.nhSsSkeleton.setVisibility(View.GONE);
         if (safe.isEmpty()) {
             binding.nhSsEmpty.setVisibility(View.VISIBLE);
             binding.nhSsEmpty.setTone(TechEmptyView.TONE_EMPTY);
@@ -326,6 +334,14 @@ public class SearchSploitFragment extends Fragment {
         final List<SearchSploit> cached = allExploits;
         final SearchSploitSQL db = database;
         queryPending = true;
+        // loading > empty: an empty pane switches to the skeleton for the
+        // query's duration; a pane that already shows results keeps them
+        // (no skeleton flicker over content, same spirit as queryPending's
+        // empty-flash suppression below)
+        if (binding != null && exploitAdapter.getCount() == 0) {
+            binding.nhSsSkeleton.setVisibility(View.VISIBLE);
+            binding.nhSsEmpty.setVisibility(View.GONE);
+        }
         DB_EXECUTOR.execute(() -> {
             List<SearchSploit> found;
             if (filtered) {

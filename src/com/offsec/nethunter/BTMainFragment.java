@@ -474,8 +474,14 @@ public class BTMainFragment extends BTShared {
         binding.btRunbar.setRunEnabled(false);
         binding.btRunbar.setStatus(TechStatus.RUNNING, getString(R.string.nh_btmain_status_scanning));
         binding.btConsole.appendLine(getString(R.string.nh_btmain_scan_started, iface, seconds));
-        setTargets(Collections.singletonList(getString(R.string.nh_btmain_status_scanning)),
-                R.string.nh_btmain_targets_empty_title);
+        // loading > empty > content: bluelog runs for a user-set number of
+        // seconds, so the targets pane waits under the skeleton — the old
+        // fake "Scanning…" text row is gone.
+        targetsAdapter.clear();
+        targetsAdapter.notifyDataSetChanged();
+        binding.targets.setVisibility(View.GONE);
+        binding.targetsEmpty.setVisibility(View.GONE);
+        binding.targetsSkeleton.setVisibility(View.VISIBLE);
 
         RootCommand.runChroot(PROBE_SECONDS + 5, null, "hciconfig | grep -q '^" + iface + ":'")
                 .observe(getViewLifecycleOwner(), state -> {
@@ -566,10 +572,11 @@ public class BTMainFragment extends BTShared {
         binding.btRunbar.setRunLabel(R.string.nh_btmain_scan);
         binding.btRunbar.setStatus(TechStatus.ERROR, reason);
         if (result != null && !result.isSuccess()) binding.btConsole.appendLine(result.describeFailure());
-        // The pane must not keep the "Scanning…" placeholder rows or a cheerful
+        // The pane must not keep the loading skeleton or a cheerful
         // empty card: the scan did not finish, and a rescan is the way out.
         targetsAdapter.clear();
         targetsAdapter.notifyDataSetChanged();
+        binding.targetsSkeleton.setVisibility(View.GONE);
         binding.targets.setVisibility(View.GONE);
         binding.targetsEmpty.setTone(TechEmptyView.TONE_ERROR);
         binding.targetsEmpty.setTitle(reason);
@@ -591,6 +598,8 @@ public class BTMainFragment extends BTShared {
 
     private void setTargets(List<String> items, int emptyTitleRes) {
         if (binding == null) return;
+        // the populate step ends the loading treatment (loading > empty > content)
+        binding.targetsSkeleton.setVisibility(View.GONE);
         binding.targets.clearChoices();
         targetsAdapter.clear();
         targetsAdapter.addAll(items);

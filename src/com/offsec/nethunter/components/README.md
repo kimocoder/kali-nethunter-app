@@ -20,6 +20,7 @@ component live before writing XML.
 | `TechConsoleView` | monospace output console |
 | `TechRunBar` | sticky bottom action bar |
 | `TechEmptyView` | empty + error state |
+| `TechSkeletonView` | skeleton-shimmer loading (slow async only) |
 | `TechListDialogs` | shared add/edit/delete/move/backup dialogs |
 | `TechStatus` | enum behind status colors |
 
@@ -191,6 +192,36 @@ void setTone(int)                    // TONE_EMPTY / TONE_ERROR
 
 Defaults copy comes from `nh_ui_empty_*` / `nh_ui_error_*`. Use for empty AND
 error states — every list and console needs both (STYLE.md screen pattern).
+
+## TechSkeletonView
+
+```xml
+<com.offsec.nethunter.components.TechSkeletonView
+    android:id="@+id/skeleton"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:visibility="gone"
+    app:techSkeletonRows="4" />         <!-- default 3 -->
+```
+
+Placeholder stack for slow async loads: N rows of a 14dp label bar (~40%
+wide) plus a right-aligned value bar, rounded `onSurfaceVariant` rects at
+~30% alpha, with a subtle light band sweeping left→right over the bars
+(~1.2s loop, hand-rolled LinearGradient — no shimmer dependency). With
+`ReduceMotion` on, the bars render static and the sweep never starts.
+
+Reach for it ONLY where a load genuinely blocks for a second or more —
+a root command (ModulesFragment scan), a local db query
+(SearchSploitFragment search), a device scan (BTMainFragment bluelog).
+Synchronous or instant data renders directly; a skeleton for it would
+just flash. And it is not a spinner: no spinners-in-cards, no per-row
+loaders.
+
+Precedence is loading > empty > content: show the skeleton while the
+request is in flight (hide the screen's `TechEmptyView` then — detach
+the ListView `setEmptyView` hook if one exists), hide it on populate
+and let the adapter or the empty/error copy take over. The view never
+toggles itself; the fragment owns the dance.
 
 ## TechListDialogs
 

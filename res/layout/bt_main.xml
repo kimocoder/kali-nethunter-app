@@ -189,6 +189,15 @@
                         android:text="@string/nh_btmain_targets_empty_title"
                         android:visibility="gone"
                         app:techTone="empty" />
+
+                    <!-- Loading treatment for the bluelog scan (loading >
+                         empty > content). -->
+                    <com.offsec.nethunter.components.TechSkeletonView
+                        android:id="@+id/targets_skeleton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:techSkeletonRows="4"
+                        android:visibility="gone" />
                 </FrameLayout>
             </com.offsec.nethunter.components.TechCardView>
 

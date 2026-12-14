@@ -8,13 +8,13 @@ import android.view.View;
 import com.offsec.nethunter.databinding.SourceBinding;
 import com.offsec.nethunter.utils.NhPaths;
 import com.offsec.nethunter.utils.ShellExecuter;
+import com.offsec.nethunter.utils.TechSystemUi;
 
 import java.util.Locale;
 
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.NavUtils;
-import androidx.core.content.ContextCompat;
 
 public class EditSourceActivity extends AppCompatActivity {
     private String configFilePath = "";
@@ -35,7 +35,8 @@ public class EditSourceActivity extends AppCompatActivity {
         configFilePath = b.getString("path");
         binding = SourceBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        getWindow().setStatusBarColor(ContextCompat.getColor(this, R.color.darkTitle));
+        // The old fixed darkTitle status bar is gone; the helper follows DayNight @color/system_bg.
+        TechSystemUi.apply(this);
 
         binding.source.setText(String.format(Locale.getDefault(),getString(R.string.loading_file), configFilePath));
         exe.ReadFile_ASYNC(configFilePath, binding.source);

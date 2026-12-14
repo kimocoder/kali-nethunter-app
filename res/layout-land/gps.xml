@@ -196,7 +196,7 @@
                     app:icon="@drawable/ic_kismet"
                     app:iconPadding="@dimen/system_space_sm"
                     app:iconSize="@dimen/nh_gps_launch_icon_size"
-                    app:iconTint="@color/orange" />
+                    app:iconTint="@color/md_theme_dark_onSurfaceVariant" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/gps_button_settings"

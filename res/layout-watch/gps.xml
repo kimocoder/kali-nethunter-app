@@ -161,7 +161,7 @@
             android:text="@string/launch_kismet"
             app:cornerRadius="22dp"
             app:icon="@drawable/ic_kismet"
-            app:iconTint="@color/orange"
+            app:iconTint="@color/system_accent"
             app:iconSize="20dp"
             app:iconPadding="8dp" />
 
