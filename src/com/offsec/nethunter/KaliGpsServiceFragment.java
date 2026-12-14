@@ -43,6 +43,7 @@ import androidx.lifecycle.Lifecycle;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.offsec.nethunter.utils.TechToast;
 
 /**
  * NOTICE: This code is part of the Kali NetHunter project.
@@ -156,14 +157,14 @@ public class KaliGpsServiceFragment extends Fragment implements KaliGPSUpdates.R
                 new ActivityResultContracts.RequestPermission(),
                 isGranted -> {
                     if (!isGranted && context != null) {
-                        Toast.makeText(context, getString(R.string.nh_gps_bg_location_denied), Toast.LENGTH_SHORT).show();
+                        TechToast.show(context, getString(R.string.nh_gps_bg_location_denied));
                     }
                 }
         );
 
         if (context != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             if (ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_BACKGROUND_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-                Toast.makeText(requireActivity().getApplicationContext(), getString(R.string.nh_gps_location_all_the_time), Toast.LENGTH_LONG).show();
+                TechToast.show(requireActivity(), getString(R.string.nh_gps_location_all_the_time), true);
                 backgroundLocationPermissionLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION);
             }
         }
@@ -212,9 +213,9 @@ public class KaliGpsServiceFragment extends Fragment implements KaliGPSUpdates.R
             public boolean onMenuItemSelected(@NonNull MenuItem menuItem) {
                 int id = menuItem.getItemId();
                 if (id == R.id.action_wifi_status) {
-                    Toast.makeText(requireContext(), getString(qcaMonitorSupported
+                    TechToast.show(requireContext(), getString(qcaMonitorSupported
                             ? R.string.nh_gps_wifi_monitor_supported
-                            : R.string.nh_gps_wifi_monitor_unsupported), Toast.LENGTH_SHORT).show();
+                            : R.string.nh_gps_wifi_monitor_unsupported));
                     return true;
                 } else if (id == R.id.action_info) {
                     showWardrivingDescription();
@@ -496,7 +497,7 @@ public class KaliGpsServiceFragment extends Fragment implements KaliGPSUpdates.R
         });
         consoleLine(R.string.nh_gps_kismet_starting);
         consoleLine(R.string.nh_gps_webui_hint);
-        Toast.makeText(requireActivity().getApplicationContext(), getString(R.string.nh_gps_terminal_toast), Toast.LENGTH_LONG).show();
+        TechToast.show(requireActivity(), getString(R.string.nh_gps_terminal_toast), true);
 
         kismetLaunchInFlight = true;
         kismetRechecksLeft = KISMET_START_RECHECKS;

@@ -17,8 +17,11 @@
     app:strokeWidth="@dimen/system_stroke">
 
     <ScrollView
+        android:scrollbars="vertical"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -160,9 +163,12 @@
             <!-- NMEA console: nested scroller by design (same wrapper + id,
                  crown-secondary on the round screen) -->
             <androidx.core.widget.NestedScrollView
+        android:scrollbars="vertical"
                 android:id="@+id/gps_scroll"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
 
                 <com.offsec.nethunter.components.TechConsoleView
                     android:id="@+id/gps_textview"

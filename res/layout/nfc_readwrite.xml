@@ -9,11 +9,14 @@
     android:orientation="vertical">
 
     <ScrollView
+        android:scrollbars="vertical"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:clipToPadding="false"
-        android:paddingBottom="@dimen/system_space_md">
+        android:paddingBottom="@dimen/system_space_md"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -21,13 +24,14 @@
             android:orientation="vertical"
             android:padding="@dimen/system_screen_pad">
 
-            <!-- row card: sm sides (rows self-pad md) -->
+            <!-- row card: card-law padding (md sides align its title with every
+             other card; sm top), rows self-pad md for the one-step indent -->
             <com.offsec.nethunter.components.TechCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingStart="@dimen/system_space_sm"
-                android:paddingTop="@dimen/system_space_md"
-                android:paddingEnd="@dimen/system_space_sm"
+                android:paddingStart="@dimen/system_space_md"
+                android:paddingTop="@dimen/system_space_sm"
+                android:paddingEnd="@dimen/system_space_md"
                 android:paddingBottom="@dimen/system_space_md"
                 app:techTitle="@string/nh_nfc_title_status">
 
@@ -122,6 +126,7 @@
         android:layout_width="match_parent"
         android:layout_height="@dimen/nh_nfc_console_height"
         android:layout_marginStart="@dimen/system_screen_pad"
+        android:layout_marginTop="@dimen/system_space_sm"
         android:layout_marginEnd="@dimen/system_screen_pad"
         android:layout_marginBottom="@dimen/system_space_sm">
 

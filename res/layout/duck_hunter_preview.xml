@@ -11,13 +11,14 @@
     android:paddingEnd="@dimen/system_screen_pad"
     android:paddingTop="@dimen/system_space_sm">
 
-    <!-- row card: sm sides (rows self-pad md) -->
+    <!-- row card: card-law padding (md sides align its title with every
+             other card; sm top), rows self-pad md for the one-step indent -->
     <com.offsec.nethunter.components.TechCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingStart="@dimen/system_space_sm"
-        android:paddingTop="@dimen/system_space_md"
-        android:paddingEnd="@dimen/system_space_sm"
+        android:paddingStart="@dimen/system_space_md"
+        android:paddingTop="@dimen/system_space_sm"
+        android:paddingEnd="@dimen/system_space_md"
         android:paddingBottom="@dimen/system_space_md">
 
         <com.offsec.nethunter.components.TechStatusRow
@@ -46,16 +47,16 @@
             android:layout_height="match_parent"
             android:visibility="gone" />
 
-        <com.offsec.nethunter.components.TechCardView
+        <!-- The empty state carries its own card surface: the fragment toggles
+             THIS view (and the console) on output, so an extra wrapper card
+             would float over the console transcript once the empty view flips
+             to gone. -->
+        <com.offsec.nethunter.components.TechEmptyView
+            android:id="@+id/previewEmpty"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="center">
-
-            <com.offsec.nethunter.components.TechEmptyView
-                android:id="@+id/previewEmpty"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:techTone="empty" />
-        </com.offsec.nethunter.components.TechCardView>
+            android:layout_gravity="center"
+            android:background="@drawable/bg_card_tech"
+            app:techTone="empty" />
     </FrameLayout>
 </LinearLayout>

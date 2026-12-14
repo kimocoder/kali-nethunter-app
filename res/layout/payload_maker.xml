@@ -11,12 +11,15 @@
     android:orientation="vertical">
 
     <ScrollView
+        android:scrollbars="vertical"
         android:id="@+id/mpc_scroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:clipToPadding="false"
-        android:fillViewport="false">
+        android:fillViewport="false"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -30,9 +33,9 @@
                 android:id="@+id/mpc_status_card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingStart="@dimen/system_space_sm"
-                android:paddingTop="@dimen/system_space_md"
-                android:paddingEnd="@dimen/system_space_sm"
+                android:paddingStart="@dimen/system_space_md"
+                android:paddingTop="@dimen/system_space_sm"
+                android:paddingEnd="@dimen/system_space_md"
                 android:paddingBottom="@dimen/system_space_md"
                 app:techTitle="@string/nh_mpc_status_title">
 

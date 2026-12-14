@@ -11,9 +11,12 @@
     android:orientation="vertical">
 
     <ScrollView
+        android:scrollbars="vertical"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_weight="1"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -269,6 +272,7 @@
         android:layout_width="match_parent"
         android:layout_height="@dimen/nh_bttools_console_height"
         android:layout_marginStart="@dimen/system_space_md"
+        android:layout_marginTop="@dimen/system_space_sm"
         android:layout_marginEnd="@dimen/system_space_md"
         android:layout_marginBottom="@dimen/system_space_sm">
 

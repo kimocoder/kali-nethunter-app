@@ -43,6 +43,7 @@ import java.util.Date;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import com.offsec.nethunter.utils.TechToast;
 
 public class CopyBootFilesExecutor {
     public static final String TAG = "CopyBootFilesExecutor";
@@ -80,7 +81,7 @@ public class CopyBootFilesExecutor {
 
     private void logToast(String message) {
         mainHandler.post(() ->
-                Toast.makeText(requireActivity().getApplicationContext(), message, Toast.LENGTH_SHORT).show()
+                TechToast.show(requireActivity(), message)
         );
     }
 
@@ -328,7 +329,7 @@ public class CopyBootFilesExecutor {
                             }
                             mainHandler.post(() -> ActivityCompat.requestPermissions(activity, new String[]{Manifest.permission.READ_MEDIA_IMAGES}, 1001));
                         } else {
-                            Toast.makeText(requireActivity().getApplicationContext(), "Please allow storage access and return to app", Toast.LENGTH_LONG).show();
+                            TechToast.show(requireActivity(), "Please allow storage access and return to app", true);
                             activity.startActivity(intent);
                         }
                     } catch (Exception e) {

@@ -3,8 +3,11 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     style="@style/Tech.Card" android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="vertical" android:padding="0dp">
-    <ScrollView android:id="@+id/wifi_target_scroll" android:layout_width="match_parent"
-        android:layout_height="0dp" android:layout_weight="1" android:fillViewport="false">
+    <ScrollView
+        android:scrollbars="vertical" android:id="@+id/wifi_target_scroll" android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1" android:fillViewport="false"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="vertical" android:padding="@dimen/system_space_lg">
             <FrameLayout android:layout_width="64dp" android:layout_height="64dp"
@@ -143,7 +146,7 @@
             android:accessibilityLiveRegion="polite" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/system_space_sm" android:orientation="horizontal" android:baselineAligned="false">
-            <com.google.android.material.button.MaterialButton android:id="@+id/wifi_target_cancel" style="@style/Tech.Button.Outlined"
+            <com.google.android.material.button.MaterialButton android:id="@+id/wifi_target_cancel" style="@style/Tech.Button.Tonal"
                 android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginEnd="@dimen/system_space_sm"
                 android:minHeight="@dimen/system_touch_target" android:text="@string/wifi_cancel" />
             <com.google.android.material.button.MaterialButton android:id="@+id/wifi_target_start" style="@style/Tech.Button.Primary"

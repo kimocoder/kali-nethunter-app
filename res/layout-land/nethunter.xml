@@ -13,7 +13,9 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:scrollbars="vertical">
+        android:scrollbars="vertical"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -28,9 +30,9 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/system_screen_pad"
                 android:layout_marginEnd="@dimen/system_screen_pad"
-                android:paddingStart="@dimen/system_space_sm"
-                android:paddingTop="@dimen/system_space_md"
-                android:paddingEnd="@dimen/system_space_sm"
+                android:paddingStart="@dimen/system_space_md"
+                android:paddingTop="@dimen/system_space_sm"
+                android:paddingEnd="@dimen/system_space_md"
                 android:paddingBottom="@dimen/system_space_md"
                 app:techTitle="@string/nh_home_section_system">
 
@@ -42,9 +44,9 @@
                     android:gravity="center_vertical"
                     android:minHeight="@dimen/system_touch_target"
                     android:orientation="horizontal"
-                    android:paddingStart="@dimen/system_space_md"
+                    android:paddingStart="0dp"
                     android:paddingTop="@dimen/system_space_xs"
-                    android:paddingEnd="@dimen/system_space_md"
+                    android:paddingEnd="0dp"
                     android:paddingBottom="@dimen/system_space_xs">
 
                     <com.google.android.material.textview.MaterialTextView
@@ -73,9 +75,9 @@
                     android:gravity="center_vertical"
                     android:minHeight="@dimen/system_touch_target"
                     android:orientation="horizontal"
-                    android:paddingStart="@dimen/system_space_md"
+                    android:paddingStart="0dp"
                     android:paddingTop="@dimen/system_space_xs"
-                    android:paddingEnd="@dimen/system_space_md"
+                    android:paddingEnd="0dp"
                     android:paddingBottom="@dimen/system_space_xs">
 
                     <com.google.android.material.textview.MaterialTextView
@@ -116,9 +118,9 @@
                 android:layout_marginStart="@dimen/system_screen_pad"
                 android:layout_marginTop="@dimen/system_space_md"
                 android:layout_marginEnd="@dimen/system_screen_pad"
-                android:paddingStart="@dimen/system_space_sm"
-                android:paddingTop="@dimen/system_space_md"
-                android:paddingEnd="@dimen/system_space_sm"
+                android:paddingStart="@dimen/system_space_md"
+                android:paddingTop="@dimen/system_space_sm"
+                android:paddingEnd="@dimen/system_space_md"
                 android:paddingBottom="@dimen/system_space_md"
                 app:techTitle="@string/nh_home_section_interfaces">
 
@@ -132,8 +134,8 @@
                     android:id="@+id/f_nethunter_hid_hint"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:paddingStart="@dimen/system_space_md"
-                    android:paddingEnd="@dimen/system_space_md"
+                    android:paddingStart="0dp"
+                    android:paddingEnd="0dp"
                     android:paddingBottom="@dimen/system_space_xs"
                     android:textAppearance="@style/Tech.Text.Caption"
                     android:visibility="gone" />
@@ -148,8 +150,8 @@
                     android:id="@+id/f_nethunter_can_hint"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:paddingStart="@dimen/system_space_md"
-                    android:paddingEnd="@dimen/system_space_md"
+                    android:paddingStart="0dp"
+                    android:paddingEnd="0dp"
                     android:paddingBottom="@dimen/system_space_xs"
                     android:textAppearance="@style/Tech.Text.Caption"
                     android:visibility="gone" />
@@ -208,7 +210,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/f_nethunter_refreshButton"
-            style="@style/Tech.Button.Outlined"
+            style="@style/Tech.Button.Tonal"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -249,7 +251,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/f_nethunter_moveItemButton"
-            style="@style/Tech.Button.Outlined"
+            style="@style/Tech.Button.Tonal"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/system_space_xs"

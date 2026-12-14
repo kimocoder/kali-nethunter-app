@@ -3,10 +3,13 @@
      (preset spinner, duckyscript editor, load/save). ScrollView is the
      outermost scroller so WatchUi.adapt() gives it the round treatment;
      the editor keeps focusableInTouchMode so it does not grab focus on open. -->
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView
+        android:scrollbars="vertical" xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -103,7 +106,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/duckyLoad"
-                style="@style/Tech.Button.Outlined"
+                style="@style/Tech.Button.Tonal"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:minHeight="@dimen/system_touch_target"

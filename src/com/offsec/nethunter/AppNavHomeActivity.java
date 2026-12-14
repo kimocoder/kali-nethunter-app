@@ -82,6 +82,7 @@ import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
+import com.offsec.nethunter.utils.TechToast;
 
 public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpdates.Provider {
     public final static String TAG = "AppNavHomeActivity";
@@ -1162,7 +1163,7 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
         // let the drawer finish closing before the full-screen list appears
         new Handler(Looper.getMainLooper()).postDelayed(() -> {
             if (!com.offsec.nethunter.utils.WatchUi.showMenu(this, m, getString(R.string.watch_section_settings, section))) {
-                Toast.makeText(this, getString(R.string.watch_no_settings, section), Toast.LENGTH_SHORT).show();
+                TechToast.show(this, getString(R.string.watch_no_settings, section));
             }
         }, 250);
     }

@@ -35,6 +35,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import com.offsec.nethunter.utils.TechToast;
 
 // Shared base of the CARsenal host and its tab fragments: the prefs handle,
 // toast + command helpers and the spinner / root file browser utilities every tab uses.
@@ -42,7 +43,6 @@ public abstract class CarsenalShared extends Fragment {
     protected static final String TAG = "CANFragment";
     protected static SharedPreferences sharedpreferences;
     protected Activity activity;
-    private Toast currentToast;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -51,13 +51,9 @@ public abstract class CarsenalShared extends Fragment {
         activity = getActivity();
     }
 
-    // Simplified Toast function
+    // Simplified message helper: TechToast already replaces the previous bar.
     public void showToast(String message) {
-        if (currentToast != null) {
-            currentToast.cancel();
-        }
-        currentToast = Toast.makeText(requireActivity().getApplicationContext(), message, Toast.LENGTH_LONG);
-        currentToast.show();
+        TechToast.show(requireActivity(), message, true);
     }
 
     ////
@@ -201,7 +197,7 @@ public abstract class CarsenalShared extends Fragment {
 
                     // Show last detected non-CAN device
                     if (detectedDevice != null && !detectedDevice.isEmpty() && !detectedDevice.matches("^(can|vcan|slcan)\\d+$")) {
-                        Toast.makeText(context, detectedDevice, Toast.LENGTH_SHORT).show();
+                        TechToast.show(context, detectedDevice);
                     }
                 });
             };
@@ -209,7 +205,7 @@ public abstract class CarsenalShared extends Fragment {
             // Refresh button reloads WebViews safely
             if (refreshButton != null) {
                 refreshButton.setOnClickListener(v -> {
-                    Toast.makeText(context, R.string.nh_cancar_refresh_devices, Toast.LENGTH_SHORT).show();
+                    TechToast.show(context, R.string.nh_cancar_refresh_devices);
                     executorService.submit(loadInterfaces);
                     refreshIcsimDisplays(context, executorService);
                 });
@@ -256,7 +252,7 @@ public abstract class CarsenalShared extends Fragment {
                     FrameLayout.LayoutParams.MATCH_PARENT
             ));
 
-            Toast.makeText(context, R.string.nh_cancar_refresh_icsim, Toast.LENGTH_SHORT).show();
+            TechToast.show(context, R.string.nh_cancar_refresh_icsim);
 
             // Reload only if ICSIM process is running; the ps check is root I/O,
             // so it runs on the caller's executor and posts the reloads back.

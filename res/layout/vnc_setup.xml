@@ -17,7 +17,9 @@
         android:layout_weight="1"
         android:clipToPadding="false"
         android:fillViewport="false"
-        android:scrollbars="none">
+        android:scrollbars="none"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -30,9 +32,9 @@
             <com.offsec.nethunter.components.TechCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingStart="@dimen/system_space_sm"
-                android:paddingTop="@dimen/system_space_md"
-                android:paddingEnd="@dimen/system_space_sm"
+                android:paddingStart="@dimen/system_space_md"
+                android:paddingTop="@dimen/system_space_sm"
+                android:paddingEnd="@dimen/system_space_md"
                 android:paddingBottom="@dimen/system_space_md">
 
                 <LinearLayout
@@ -107,9 +109,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/system_space_md"
-                android:paddingStart="@dimen/system_space_sm"
-                android:paddingTop="@dimen/system_space_md"
-                android:paddingEnd="@dimen/system_space_sm"
+                android:paddingStart="@dimen/system_space_md"
+                android:paddingTop="@dimen/system_space_sm"
+                android:paddingEnd="@dimen/system_space_md"
                 android:paddingBottom="@dimen/system_space_md"
                 app:techTitle="@string/nh_kex_form_title">
 
@@ -209,7 +211,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/audioButton"
-                    style="@style/Tech.Button.Outlined"
+                    style="@style/Tech.Button.Tonal"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:minHeight="@dimen/system_touch_target"
@@ -233,9 +235,9 @@
                 android:layout_marginTop="@dimen/system_space_sm"
                 android:saveEnabled="true"
                 android:visibility="gone"
-                android:paddingStart="@dimen/system_space_sm"
-                android:paddingTop="@dimen/system_space_md"
-                android:paddingEnd="@dimen/system_space_sm"
+                android:paddingStart="@dimen/system_space_md"
+                android:paddingTop="@dimen/system_space_sm"
+                android:paddingEnd="@dimen/system_space_md"
                 android:paddingBottom="@dimen/system_space_md"
                 app:techTitle="@string/nh_kex_advanced_title">
 
@@ -280,7 +282,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/delVncResButton"
-                        style="@style/Tech.Button.Outlined.Compact"
+                        style="@style/Tech.Button.Tonal.Compact"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="@dimen/system_space_sm"
@@ -379,7 +381,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/resetHdmiButton"
-                        style="@style/Tech.Button.Outlined.Compact"
+                        style="@style/Tech.Button.Tonal.Compact"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="@dimen/system_space_sm"
@@ -455,6 +457,7 @@
         android:layout_width="match_parent"
         android:layout_height="@dimen/nh_ui_gallery_console_height"
         android:layout_marginStart="@dimen/system_screen_pad"
+        android:layout_marginTop="@dimen/system_space_sm"
         android:layout_marginEnd="@dimen/system_screen_pad"
         android:layout_marginBottom="@dimen/system_space_sm">
 

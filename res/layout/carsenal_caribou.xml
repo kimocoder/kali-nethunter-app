@@ -17,7 +17,9 @@
         android:layout_weight="1"
         android:clipToPadding="false"
         android:paddingBottom="@dimen/system_space_md"
-        android:scrollbars="vertical">
+        android:scrollbars="vertical"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -26,13 +28,14 @@
             android:padding="@dimen/system_screen_pad">
 
             <!-- Status: probed interface + last action.
-                 row card: sm sides (rows self-pad md) -->
+                 row card: card-law padding (md sides align its title with every
+             other card; sm top), rows self-pad md for the one-step indent -->
             <com.offsec.nethunter.components.TechCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingStart="@dimen/system_space_sm"
-                android:paddingTop="@dimen/system_space_md"
-                android:paddingEnd="@dimen/system_space_sm"
+                android:paddingStart="@dimen/system_space_md"
+                android:paddingTop="@dimen/system_space_sm"
+                android:paddingEnd="@dimen/system_space_md"
                 android:paddingBottom="@dimen/system_space_md"
                 app:techTitle="@string/nh_cancar_section_status">
 
@@ -175,9 +178,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/system_space_md"
-                android:paddingStart="@dimen/system_space_sm"
-                android:paddingTop="@dimen/system_space_md"
-                android:paddingEnd="@dimen/system_space_sm"
+                android:paddingStart="@dimen/system_space_md"
+                android:paddingTop="@dimen/system_space_sm"
+                android:paddingEnd="@dimen/system_space_md"
                 android:paddingBottom="@dimen/system_space_md"
                 app:techTitle="@string/nh_cancar_section_params">
 
@@ -1239,6 +1242,7 @@
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/system_space_sm"
         android:paddingStart="@dimen/system_screen_pad"
         android:paddingEnd="@dimen/system_screen_pad"
         android:paddingBottom="@dimen/system_space_sm">

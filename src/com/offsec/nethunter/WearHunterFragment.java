@@ -45,6 +45,7 @@ import com.offsec.nethunter.components.TechStatus;
 import com.offsec.nethunter.databinding.WearhunterAboutDialogBinding;
 import com.offsec.nethunter.databinding.WearhunterBinding;
 import com.offsec.nethunter.databinding.WearhunterMainBinding;
+import com.offsec.nethunter.utils.TechToast;
 
 /**
  * WearHunter: phone-side ADB control of a paired NetHunter watch (issue #415
@@ -64,7 +65,6 @@ public class WearHunterFragment extends Fragment {
     private static final String KALI_BIN = "/data/data/com.offsec.nhterm/files/usr/bin/kali";
 
     protected SharedPreferences sharedpreferences;
-    private Toast currentToast;
 
     public static WearHunterFragment newInstance(int sectionNumber) {
         WearHunterFragment fragment = new WearHunterFragment();
@@ -246,13 +246,9 @@ public class WearHunterFragment extends Fragment {
         }
     }
 
-    // Simplified Toast function
+    // Simplified message helper: TechToast already replaces the previous bar.
     public void showToast(String message) {
-        if (currentToast != null) {
-            currentToast.cancel();
-        }
-        currentToast = Toast.makeText(requireActivity().getApplicationContext(), message, Toast.LENGTH_LONG);
-        currentToast.show();
+        TechToast.show(requireActivity(), message, true);
     }
 
     public static class TabsPagerAdapter extends FragmentStateAdapter {

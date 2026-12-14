@@ -83,6 +83,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import com.offsec.nethunter.utils.TechToast;
 
 public class TerminalFragment extends Fragment implements MenuProvider {
     private static final String TAG = "TerminalFragment";
@@ -766,7 +767,7 @@ public class TerminalFragment extends Fragment implements MenuProvider {
         builder.setPositiveButton(getString(R.string.nh_term_search), (dialog, which) -> {
             String term = input.getText() == null ? "" : input.getText().toString().trim();
             if (!term.isEmpty()) { searchAndScrollTo(term); if (terminalAdapter != null) terminalAdapter.setHighlightTerm(term); }
-            else { Toast.makeText(requireContext(), getString(R.string.nh_term_search_empty), Toast.LENGTH_SHORT).show(); }
+            else { TechToast.show(requireContext(), getString(R.string.nh_term_search_empty)); }
         });
         builder.setNegativeButton(getString(R.string.cancel), null); builder.show();
     }
@@ -775,7 +776,7 @@ public class TerminalFragment extends Fragment implements MenuProvider {
         if (terminalAdapter == null || binding == null) return;
         List<CharSequence> lines = terminalAdapter.getLines();
         for (int i = 0; i < lines.size(); i++) { if (lines.get(i).toString().toLowerCase().contains(term.toLowerCase())) { binding.terminalRecycler.scrollToPosition(i); return; } }
-        Toast.makeText(requireContext(), getString(R.string.nh_term_search_not_found), Toast.LENGTH_SHORT).show();
+        TechToast.show(requireContext(), getString(R.string.nh_term_search_not_found));
     }
 
     private void saveOutput() {
@@ -791,7 +792,7 @@ public class TerminalFragment extends Fragment implements MenuProvider {
             try (FileOutputStream fos = new FileOutputStream(staged)) {
                 fos.write(content.getBytes(StandardCharsets.UTF_8));
             } catch (IOException e) {
-                handler.post(() -> { if (isAdded()) Toast.makeText(appContext, getString(R.string.nh_term_save_failed, String.valueOf(e.getMessage())), Toast.LENGTH_SHORT).show(); });
+                handler.post(() -> { if (isAdded()) TechToast.show(appContext, getString(R.string.nh_term_save_failed, String.valueOf(e.getMessage()))); });
                 return;
             }
             final File dest = new File(NhPaths.APP_SD_FILES_PATH, "terminal_output.txt");
@@ -808,11 +809,11 @@ public class TerminalFragment extends Fragment implements MenuProvider {
     private void handleSaveState(CommandState state, File dest) {
         if (state.isRunning()) return;
         if (state instanceof CommandState.Succeeded) {
-            Toast.makeText(requireContext(), getString(R.string.nh_term_saved_to, dest.getAbsolutePath()), Toast.LENGTH_LONG).show();
+            TechToast.show(requireContext(), getString(R.string.nh_term_saved_to, dest.getAbsolutePath()), true);
         } else {
             CommandResult result = state.result();
             String failure = (result != null) ? result.describeFailure() : getString(R.string.nh_cmd_failed, -1);
-            Toast.makeText(requireContext(), getString(R.string.nh_term_save_failed, failure), Toast.LENGTH_LONG).show();
+            TechToast.show(requireContext(), getString(R.string.nh_term_save_failed, failure), true);
         }
     }
 
@@ -1313,7 +1314,7 @@ public class TerminalFragment extends Fragment implements MenuProvider {
                     .putString(KEY_PREF_INITIAL_CMD_TEXT, cmd)
                     .apply();
             dialog.dismiss();
-            Toast.makeText(requireContext(), getString(R.string.terminal_initial_command_saved), Toast.LENGTH_SHORT).show();
+            TechToast.show(requireContext(), getString(R.string.terminal_initial_command_saved));
         });
 
         dialog.show();
@@ -1334,7 +1335,7 @@ public class TerminalFragment extends Fragment implements MenuProvider {
     private void copySelectedLinesToClipboard() {
         Set<Integer> selected = terminalAdapter.getSelectedLines();
         if (selected == null || selected.isEmpty()) {
-            Toast.makeText(requireContext(), getString(R.string.nh_term_no_selection), Toast.LENGTH_SHORT).show();
+            TechToast.show(requireContext(), getString(R.string.nh_term_no_selection));
             return;
         }
         // Preserve original order by sorting the selected indices
@@ -1349,7 +1350,7 @@ public class TerminalFragment extends Fragment implements MenuProvider {
         ClipboardManager clipboard = (ClipboardManager) requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
         ClipData clip = ClipData.newPlainText(getString(R.string.nh_term_clip_label), sb.toString().trim());
         clipboard.setPrimaryClip(clip);
-        Toast.makeText(requireContext(), getResources().getQuantityString(R.plurals.nh_term_copied_lines, positions.size(), positions.size()), Toast.LENGTH_SHORT).show();
+        TechToast.show(requireContext(), getResources().getQuantityString(R.plurals.nh_term_copied_lines, positions.size(), positions.size()));
         // clear selection after copy
         terminalAdapter.clearSelection();
     }

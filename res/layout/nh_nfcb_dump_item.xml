@@ -16,8 +16,10 @@
         android:layout_height="wrap_content"
         android:ellipsize="end"
         android:maxLines="1"
+        android:paddingBottom="@dimen/system_space_sm"
         android:tag="watch_focus_title"
-        android:textAppearance="@style/Tech.Text.Title" />
+        android:textAllCaps="true"
+        android:textAppearance="@style/Tech.Text.SectionLabel" />
 
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/nh_nfcb_dump_meta"

@@ -111,11 +111,14 @@
     </com.offsec.nethunter.components.TechCardView>
 
     <ScrollView
+        android:scrollbars="vertical"
         android:id="@+id/bt_content_scroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:clipToPadding="false">
+        android:clipToPadding="false"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -168,12 +171,15 @@
                     android:layout_height="@dimen/nh_btmain_targets_height">
 
                     <ListView
+        android:scrollbars="vertical"
                         android:id="@+id/targets"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:choiceMode="singleChoice"
                         android:divider="@color/md_theme_dark_outlineVariant"
-                        android:dividerHeight="@dimen/system_stroke" />
+                        android:dividerHeight="@dimen/system_stroke" 
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp" />
 
                     <com.offsec.nethunter.components.TechEmptyView
                         android:id="@+id/targets_empty"

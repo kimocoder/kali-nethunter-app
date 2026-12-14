@@ -17,9 +17,9 @@
         android:layout_marginStart="@dimen/system_space_md"
         android:layout_marginEnd="@dimen/system_space_md"
         android:visibility="gone"
-        android:paddingStart="@dimen/system_space_sm"
-        android:paddingTop="@dimen/system_space_md"
-        android:paddingEnd="@dimen/system_space_sm"
+        android:paddingStart="@dimen/system_space_md"
+        android:paddingTop="@dimen/system_space_sm"
+        android:paddingEnd="@dimen/system_space_md"
         android:paddingBottom="@dimen/system_space_md"
         app:techTitle="@string/nh_home_section_system">
 
@@ -105,9 +105,9 @@
         android:layout_marginStart="@dimen/system_space_md"
         android:layout_marginEnd="@dimen/system_space_md"
         android:visibility="gone"
-        android:paddingStart="@dimen/system_space_sm"
-        android:paddingTop="@dimen/system_space_md"
-        android:paddingEnd="@dimen/system_space_sm"
+        android:paddingStart="@dimen/system_space_md"
+        android:paddingTop="@dimen/system_space_sm"
+        android:paddingEnd="@dimen/system_space_md"
         android:paddingBottom="@dimen/system_space_md"
         app:techTitle="@string/nh_home_section_interfaces">
 
@@ -196,7 +196,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/f_nethunter_refreshButton"
-            style="@style/Tech.Button.Outlined"
+            style="@style/Tech.Button.Tonal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:minHeight="@dimen/system_touch_target"
@@ -222,7 +222,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/f_nethunter_moveItemButton"
-            style="@style/Tech.Button.Outlined"
+            style="@style/Tech.Button.Tonal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/system_space_xs"

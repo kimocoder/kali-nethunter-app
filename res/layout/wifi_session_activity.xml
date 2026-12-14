@@ -18,7 +18,7 @@
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/system_space_sm" android:orientation="horizontal" android:baselineAligned="false">
             <com.google.android.material.button.MaterialButton android:id="@+id/wifi_session_back"
-                style="@style/Tech.Button.Outlined" android:layout_width="0dp" android:layout_weight="1"
+                style="@style/Tech.Button.Tonal" android:layout_width="0dp" android:layout_weight="1"
                 android:layout_height="wrap_content" android:layout_marginEnd="@dimen/system_space_sm" android:minHeight="@dimen/system_touch_target"
                 android:text="@string/wifi_session_background"
                 app:autoSizeMaxTextSize="14sp" app:autoSizeMinTextSize="10sp" app:autoSizeTextType="uniform" />

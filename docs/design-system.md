@@ -103,7 +103,7 @@ them.
 | Rank | Style | Look | Use |
 | --- | --- | --- | --- |
 | 1 | `Tech.Button.Primary` | filled accent, `system_accent_foreground` ink | the ONE action per view (run bar's run button) |
-| 2 | `Tech.Button.Outlined` | neutral hairline, onSurface ink | secondary actions, retry, pairs |
+| 2 | `Tech.Button.Outlined` | neutral hairline, onSurface ink | standalone secondary actions, retry (a row sharing fill goes Tonal — a transparent sibling reads smaller) |
 | 2f | `Tech.Button.Tonal` | neutral filled (card-button surface), hairline | utility groups (terminal keys, key rows) where outlines would stack |
 | — | `Tech.Button.Danger` | error stroke + ink on card-button fill | destructive ONLY |
 
@@ -134,7 +134,10 @@ API: `setTitle(CharSequence)` (null removes) · `setAccent(boolean)` (2dp
 accent-stroke variant) · `getTitleView()` (null without `techTitle`).
 
 Use for grouped content on every screen; padding defaults to
-`system_space_md` 16dp (explicit
+`system_space_md` 16dp sides/bottom + `system_space_sm` 8dp top — the card
+law: every card title lines up at the md inset (rows keep their own md
+self-padding for the one-step indent), and the header sits tight to the
+card's top edge (explicit
 `android:padding` on the tag wins). `app:techAccent` marks the ONE
 emphasized section per screen; everywhere else stays plain hairline. Not a
 form — that's `TechFormSection`.
@@ -222,7 +225,8 @@ API: `setOnRunListener(...)` / `setSecondaryListener(...)` ·
 `setStatusText(...)` · `setSecondaryLabel(...)` (null hides it).
 
 Sticky bottom bar: `system_card_bg`, 1dp top hairline, ladder buttons (run =
-Primary, secondary = Outlined), own
+Primary, secondary = Tonal — same fill as the run button, hierarchy by
+color), own
 bottom inset for edge-to-edge phones; restacks vertically on round screens.
 Never compare button text to infer state — keep the runner's state object
 and relabel from it. Actions live here so they never scroll away.

@@ -3,11 +3,14 @@
      files: description line, monospace multiline editor, save action. The
      read and save run through RootCommand in WifipumpkinFragment's
      SourceEditorFragment — off the UI thread. -->
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView
+        android:scrollbars="vertical" xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_tech_gradient">
+    android:background="@drawable/bg_tech_gradient"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
 
     <LinearLayout
         android:layout_width="match_parent"

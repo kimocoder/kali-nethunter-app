@@ -10,7 +10,8 @@
     android:background="@drawable/bg_tech_gradient"
     android:orientation="vertical">
 
-    <!-- row card: sm sides (rows self-pad md) -->
+    <!-- row card: card-law padding (md sides align its title with every
+             other card; sm top), rows self-pad md for the one-step indent -->
     <com.offsec.nethunter.components.TechCardView
         android:id="@+id/f_usbarsenal_card_status"
         android:layout_width="match_parent"
@@ -18,9 +19,9 @@
         android:layout_marginStart="@dimen/system_screen_pad"
         android:layout_marginEnd="@dimen/system_screen_pad"
         android:layout_marginTop="@dimen/system_space_md"
-        android:paddingStart="@dimen/system_space_sm"
-        android:paddingTop="@dimen/system_space_md"
-        android:paddingEnd="@dimen/system_space_sm"
+        android:paddingStart="@dimen/system_space_md"
+        android:paddingTop="@dimen/system_space_sm"
+        android:paddingEnd="@dimen/system_space_md"
         android:paddingBottom="@dimen/system_space_md">
 
         <com.offsec.nethunter.components.TechStatusRow
@@ -74,7 +75,9 @@
             android:paddingStart="@dimen/system_screen_pad"
             android:paddingEnd="@dimen/system_screen_pad"
             android:paddingBottom="@dimen/system_space_lg"
-            android:scrollbars="vertical">
+            android:scrollbars="vertical"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -86,9 +89,9 @@
                     android:id="@+id/f_usbarsenal_ll_usbswitch"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:paddingStart="@dimen/system_space_sm"
-                    android:paddingTop="@dimen/system_space_md"
-                    android:paddingEnd="@dimen/system_space_sm"
+                    android:paddingStart="@dimen/system_space_md"
+                    android:paddingTop="@dimen/system_space_sm"
+                    android:paddingEnd="@dimen/system_space_md"
                     android:paddingBottom="@dimen/system_space_md"
                     app:techTitle="@string/usbarsenal_header">
 
@@ -272,15 +275,16 @@
                         android:text="@string/nh_usb_save_config" />
                 </com.offsec.nethunter.components.TechFormSection>
 
-                <!-- Image mounter. row card: sm sides (rows self-pad md) -->
+                <!-- Image mounter. row card: card-law padding (md sides align its title with every
+             other card; sm top), rows self-pad md for the one-step indent -->
                 <com.offsec.nethunter.components.TechFormSection
                     android:id="@+id/f_usbarsenal_ll_imageMounter"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/system_space_md"
-                    android:paddingStart="@dimen/system_space_sm"
-                    android:paddingTop="@dimen/system_space_md"
-                    android:paddingEnd="@dimen/system_space_sm"
+                    android:paddingStart="@dimen/system_space_md"
+                    android:paddingTop="@dimen/system_space_sm"
+                    android:paddingEnd="@dimen/system_space_md"
                     android:paddingBottom="@dimen/system_space_md"
                     app:techTitle="@string/usbarsenal_imagemounter_header">
 
@@ -346,7 +350,7 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/f_usbarsenal_btn_unmountImage"
-                            style="@style/Tech.Button.Outlined"
+                            style="@style/Tech.Button.Tonal"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/system_space_sm"
@@ -387,7 +391,7 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/f_usbarsenal_btn_changeInquiryString"
-                            style="@style/Tech.Button.Outlined"
+                            style="@style/Tech.Button.Tonal"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/system_space_sm"
@@ -592,7 +596,7 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/f_usbarsenal_btn_saveusbnetworktethering"
-                            style="@style/Tech.Button.Outlined"
+                            style="@style/Tech.Button.Tonal"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/system_space_sm"
@@ -647,6 +651,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/system_screen_pad"
+        android:layout_marginTop="@dimen/system_space_sm"
         android:layout_marginEnd="@dimen/system_screen_pad"
         android:layout_marginBottom="@dimen/system_space_sm">
 

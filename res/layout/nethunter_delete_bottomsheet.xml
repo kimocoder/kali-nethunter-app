@@ -26,9 +26,12 @@
         android:textAppearance="@style/Tech.Text.Body" />
 
     <ScrollView
+        android:scrollbars="vertical"
         android:layout_width="match_parent"
         android:layout_height="@dimen/nh_home_sheet_list_height"
-        android:layout_marginTop="@dimen/system_space_sm">
+        android:layout_marginTop="@dimen/system_space_sm"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
 
         <LinearLayout
             android:id="@+id/delete_list_container"
@@ -46,7 +49,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/delete_cancel_btn"
-            style="@style/Tech.Button.Outlined"
+            style="@style/Tech.Button.Tonal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:minHeight="@dimen/system_touch_target"

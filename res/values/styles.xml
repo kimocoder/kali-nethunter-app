@@ -223,7 +223,12 @@
 
     <style name="Tech.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
         <!-- Rank two: neutral hairline + onSurface ink. An outline is
-             structure, not invitation — only the filled Primary wears accent. -->
+             structure, not invitation — only the filled Primary wears accent.
+             Sibling law: a transparent button in a row of filled ones reads
+             as a SMALLER button no matter how the boxes measure. So Outlined
+             is for standalone/stacked controls only; beside a Primary, Danger
+             or Tonal sibling in the same row it must become Tech.Button.Tonal
+             (same fill as its siblings, hierarchy by color, not by mass). -->
         <item name="strokeColor">@color/md_theme_dark_outlineVariant</item>
         <item name="strokeWidth">@dimen/system_stroke</item>
         <item name="android:textColor">@color/md_theme_dark_onSurface</item>

@@ -8,6 +8,7 @@ import android.view.Gravity;
 import android.widget.Toast;
 
 import com.offsec.nethunter.BuildConfig;
+import com.offsec.nethunter.utils.TechToast;
 
 import java.io.File;
 
@@ -124,18 +125,10 @@ public class NhPaths implements SharedPreferences.OnSharedPreferenceChangeListen
     }
 
     public static void showMessage(Context context, String msg) {
-        Toast toast = Toast.makeText(context, msg, Toast.LENGTH_SHORT);
-        if (Build.VERSION.SDK_INT < 30) {
-            toast.setGravity(Gravity.TOP | Gravity.CENTER_HORIZONTAL, 0, 0);
-        }
-        toast.show();
+        TechToast.show(context, msg);
     }
 
     public static void showMessage_long(Context context, String msg) {
-        Toast toast = Toast.makeText(context, msg, Toast.LENGTH_LONG);
-        if (Build.VERSION.SDK_INT < 30) {
-            toast.setGravity(Gravity.TOP | Gravity.CENTER_HORIZONTAL, 0, 0);
-        }
-        toast.show();
+        TechToast.show(context, msg, true);
     }
 }

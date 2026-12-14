@@ -48,7 +48,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/tech_runbar_secondary"
-        style="@style/Tech.Button.Outlined"
+        style="@style/Tech.Button.Tonal"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/system_space_xs"

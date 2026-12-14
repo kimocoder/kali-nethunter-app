@@ -12,8 +12,11 @@
             android:layout_width="@dimen/system_touch_target" android:layout_height="@dimen/system_touch_target" app:icon="@drawable/ic_wifi_close"
             android:contentDescription="@string/wifi_close" />
     </LinearLayout>
-    <ScrollView android:id="@+id/wifi_capture_scroll" android:layout_width="match_parent"
-        android:layout_height="0dp" android:layout_weight="1">
+    <ScrollView
+        android:scrollbars="vertical" android:id="@+id/wifi_capture_scroll" android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:padding="@dimen/system_space_lg" android:orientation="vertical">
             <FrameLayout android:layout_width="64dp" android:layout_height="64dp"

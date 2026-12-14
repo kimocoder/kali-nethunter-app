@@ -43,7 +43,9 @@ void setAccent(boolean)          // swap to the 2dp accent-stroke variant
 TextView getTitleView()          // null when built without a title
 ```
 
-Use for any grouped content. Padding defaults to 12dp; `android:padding` on
+Use for any grouped content. Padding defaults to 16dp sides/bottom + 8dp top
+(the card law: titles line up at one inset, the header hugs the top);
+`android:padding` on
 the tag overrides. `app:techAccent` is the ONE emphasized section per screen
 (kernel.xml pattern) — plain hairline everywhere else.
 
@@ -163,7 +165,8 @@ void setSecondaryLabel(CharSequence) // null hides it
 ```
 
 Sticky bottom bar: `system_card_bg`, 1dp top hairline, ladder buttons (run =
-`Primary`, secondary = `Outlined`). Applies
+`Primary`, secondary = `Tonal` — same fill as its row siblings, hierarchy by
+color). Applies
 its own bottom inset for edge-to-edge phones; restacks vertically on the
 round screen. Never compare button text to infer state — keep a `running`
 boolean (or the runner's state object) and relabel from it.

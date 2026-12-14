@@ -10,9 +10,12 @@
     android:orientation="vertical">
 
     <ScrollView
+        android:scrollbars="vertical"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_weight="1"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -21,13 +24,14 @@
             android:padding="@dimen/system_screen_pad">
 
             <!-- Hardware: real capability state, refreshed off the main thread.
-                 row card: sm sides (rows self-pad md) -->
+                 row card: card-law padding (md sides align its title with every
+             other card; sm top), rows self-pad md for the one-step indent -->
             <com.offsec.nethunter.components.TechCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingStart="@dimen/system_space_sm"
-                android:paddingTop="@dimen/system_space_md"
-                android:paddingEnd="@dimen/system_space_sm"
+                android:paddingStart="@dimen/system_space_md"
+                android:paddingTop="@dimen/system_space_sm"
+                android:paddingEnd="@dimen/system_space_md"
                 android:paddingBottom="@dimen/system_space_md"
                 app:techTitle="@string/nh_nfcb_adv_section_hw">
 
@@ -101,7 +105,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/hfSearch"
-                    style="@style/Tech.Button.Outlined"
+                    style="@style/Tech.Button.Tonal"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:minHeight="@dimen/system_touch_target"
@@ -172,7 +176,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/replayAttack"
-                    style="@style/Tech.Button.Outlined"
+                    style="@style/Tech.Button.Tonal"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:minHeight="@dimen/system_touch_target"
@@ -180,7 +184,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/relayAttack"
-                    style="@style/Tech.Button.Outlined"
+                    style="@style/Tech.Button.Tonal"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:minHeight="@dimen/system_touch_target"
@@ -189,10 +193,16 @@
         </LinearLayout>
     </ScrollView>
 
-    <!-- Console + its empty state, then the sticky bar: actions never scroll away -->
+    <!-- Console + its empty state, then the sticky bar: actions never scroll away.
+         Slot joins the screen gutter and keeps the sm gap the other console
+         slots hold against the scroller above. -->
     <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/system_screen_pad"
+        android:layout_marginTop="@dimen/system_space_sm"
+        android:layout_marginEnd="@dimen/system_screen_pad"
+        android:layout_marginBottom="@dimen/system_space_sm">
 
         <com.offsec.nethunter.components.TechConsoleView
             android:id="@+id/advConsole"

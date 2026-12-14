@@ -3,10 +3,13 @@
      the editors and readouts are monospace; writes are confirmed in a dialog.
      ScrollView is the outermost scroller so WatchUi gives it the crown
      treatment on the round screen. -->
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView
+        android:scrollbars="vertical" xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -15,13 +18,14 @@
         android:padding="@dimen/system_screen_pad">
 
         <!-- Tag state: rows read the real tag/adapter state, never button text.
-             row card: sm sides (rows self-pad md) -->
+             row card: card-law padding (md sides align its title with every
+             other card; sm top), rows self-pad md for the one-step indent -->
         <com.offsec.nethunter.components.TechCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingStart="@dimen/system_space_sm"
-            android:paddingTop="@dimen/system_space_md"
-            android:paddingEnd="@dimen/system_space_sm"
+            android:paddingStart="@dimen/system_space_md"
+            android:paddingTop="@dimen/system_space_sm"
+            android:paddingEnd="@dimen/system_space_md"
             android:paddingBottom="@dimen/system_space_md"
             app:techTitle="@string/nh_nfcb_section_tag">
 
@@ -190,7 +194,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/readBtn"
-                style="@style/Tech.Button.Outlined"
+                style="@style/Tech.Button.Tonal"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:minHeight="@dimen/system_touch_target"

@@ -25,7 +25,8 @@
             android:orientation="vertical">
 
             <!-- Status: target summary + attack state from the pid liveness
-                 probe. row card: sm sides (rows self-pad md) -->
+                 probe. row card: card-law padding (md sides align its title with every
+             other card; sm top), rows self-pad md for the one-step indent -->
             <com.offsec.nethunter.components.TechCardView
                 android:id="@+id/eviltwin_status_card"
                 android:layout_width="match_parent"
@@ -33,9 +34,9 @@
                 android:layout_marginStart="@dimen/system_screen_pad"
                 android:layout_marginTop="@dimen/system_space_md"
                 android:layout_marginEnd="@dimen/system_space_md"
-                android:paddingStart="@dimen/system_space_sm"
-                android:paddingTop="@dimen/system_space_md"
-                android:paddingEnd="@dimen/system_space_sm"
+                android:paddingStart="@dimen/system_space_md"
+                android:paddingTop="@dimen/system_space_sm"
+                android:paddingEnd="@dimen/system_space_md"
                 android:paddingBottom="@dimen/system_space_md"
                 app:techTitle="@string/nh_et_status_title">
 
@@ -56,10 +57,13 @@
 
             <!-- Configuration -->
             <ScrollView
+        android:scrollbars="vertical"
                 android:id="@+id/eviltwin_scroll"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_weight="1">
+                android:layout_weight="1"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"

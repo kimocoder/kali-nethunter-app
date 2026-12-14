@@ -34,9 +34,9 @@
                 android:layout_marginStart="@dimen/system_screen_pad"
                 android:layout_marginEnd="@dimen/system_space_md"
                 android:layout_marginTop="@dimen/system_screen_pad"
-                android:paddingStart="@dimen/system_space_sm"
-                android:paddingTop="@dimen/system_space_md"
-                android:paddingEnd="@dimen/system_space_sm"
+                android:paddingStart="@dimen/system_space_md"
+                android:paddingTop="@dimen/system_space_sm"
+                android:paddingEnd="@dimen/system_space_md"
                 android:paddingBottom="@dimen/system_space_md">
 
                 <com.offsec.nethunter.components.TechStatusRow
@@ -188,7 +188,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/f_chrootmanager_addmetapkg_btn"
-                style="@style/Tech.Button.Outlined.Compact"
+                style="@style/Tech.Button.Tonal.Compact"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/system_space_xs"
@@ -198,7 +198,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/f_chrootmanager_backupchroot_btn"
-                style="@style/Tech.Button.Outlined.Compact"
+                style="@style/Tech.Button.Tonal.Compact"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/system_space_xs"
@@ -208,7 +208,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/f_chrootmanager_restorechroot_btn"
-                style="@style/Tech.Button.Outlined.Compact"
+                style="@style/Tech.Button.Tonal.Compact"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/system_space_xs"

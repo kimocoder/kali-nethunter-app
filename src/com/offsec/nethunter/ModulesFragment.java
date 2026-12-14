@@ -54,6 +54,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
+import com.offsec.nethunter.utils.TechToast;
 
 /**
  * Kernel module manager: scan a directory tree for .ko files, show real
@@ -548,8 +549,8 @@ public class ModulesFragment extends Fragment implements MenuProvider {
         }
         // pre-33 the system shows nothing, so say it ourselves (TechConsoleView law)
         if (Build.VERSION.SDK_INT < 33 && !path.isEmpty()) {
-            Toast.makeText(requireContext(),
-                    getString(R.string.nh_home_copied_to_clipboard, path), Toast.LENGTH_SHORT).show();
+            TechToast.show(requireContext(),
+                    getString(R.string.nh_home_copied_to_clipboard, path));
         }
     }
 

@@ -26,7 +26,7 @@ From the repository root:
 ./gradlew assembleDebug --console=plain
 ```
 
-The APK is generated at `build/outputs/apk/debug/` (named after your checkout directory, e.g. `kali-nethunter-app-debug.apk`). In Android Studio the same thing is Build > Build APK(s). The build compiles with `-Werror` — the tree is warning-free, keep it that way. Lint and the Robolectric unit tests (they run on the JVM with a stubbed `su`, no device needed):
+The APK is generated at `build/outputs/apk/debug/` (named after your checkout directory, e.g. `kali-nethunter-app-debug.apk`). In Android Studio the same thing is Build > Build APK(s). The build compiles with `-Werror` — the tree is warning-free, keep it that way. Lint and the unit tests (plain JUnit on the JVM, no device needed):
 
 ```sh
 ./gradlew lintDebug --console=plain
@@ -54,7 +54,7 @@ A brief rundown of the files and folders:
 
 ```plaintext
 AndroidManifest.xml     <-- Permissions, activities, services
-build.gradle            <-- Gradle build (viewBinding on, Robolectric tests)
+build.gradle            <-- Gradle build (viewBinding on, plain JUnit tests)
 CMakeLists.txt          <-- Native library (libnative-lib.so)
 src
   com.offsec.nethunter  <-- Application source
@@ -62,7 +62,7 @@ src
     command             <-- RootCommand, ServiceProbe, CommandConsoleBuffer
     service, utils      <-- Boot services, paths, shell execution, WatchUi
     wifi                <-- DeAuth/Wi-Fi module (see docs/wifi-module.md)
-  test                  <-- Robolectric unit tests (JVM, stubbed su)
+  test                  <-- JVM unit tests (plain JUnit)
 res
   layout, layout-watch  <-- Phone layouts + round-screen twins (same ids!)
   values, values-night  <-- Light/dark color tokens (same names)

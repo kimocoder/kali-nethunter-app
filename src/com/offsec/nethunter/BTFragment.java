@@ -24,6 +24,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 import com.offsec.nethunter.utils.ShellExecuter;
+import com.offsec.nethunter.utils.TechToast;
 
 public class BTFragment extends BTShared {
     private SharedPreferences sharedpreferences;
@@ -94,7 +95,7 @@ public class BTFragment extends BTShared {
                         return true;
                     } else if (id == R.id.update) {
                         if (iswatch) {
-                            Toast.makeText(requireActivity().getApplicationContext(), "Updates have to be done manually through adb shell. If anything gone wrong at first run, please run Setup again.", Toast.LENGTH_LONG).show();
+                            TechToast.show(requireActivity(), "Updates have to be done manually through adb shell. If anything gone wrong at first run, please run Setup again.", true);
                         } else {
                             RunUpdate();
                         }

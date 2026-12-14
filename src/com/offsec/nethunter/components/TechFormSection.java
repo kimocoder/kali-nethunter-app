@@ -58,8 +58,10 @@ public class TechFormSection extends LinearLayout {
         }
         setBackgroundResource(R.drawable.bg_card_tech);
         if (!TechCardView.paddingFromXml(context, attrs)) {
+            // Same card law as TechCardView: md sides/bottom, sm top.
             int pad = context.getResources().getDimensionPixelSize(R.dimen.system_space_md);
-            setPadding(pad, pad, pad, pad);
+            int top = context.getResources().getDimensionPixelSize(R.dimen.system_space_sm);
+            setPadding(pad, top, pad, pad);
         }
         if (title != null) setTitle(title);
     }

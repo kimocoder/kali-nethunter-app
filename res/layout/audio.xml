@@ -10,7 +10,8 @@
     android:background="@color/system_bg"
     android:orientation="vertical">
 
-    <!-- row card: sm sides (rows self-pad md) -->
+    <!-- row card: card-law padding (md sides align its title with every
+             other card; sm top), rows self-pad md for the one-step indent -->
     <com.offsec.nethunter.components.TechCardView
         android:id="@+id/statusCard"
         android:layout_width="match_parent"
@@ -18,9 +19,9 @@
         android:layout_marginStart="@dimen/system_screen_pad"
         android:layout_marginEnd="@dimen/system_screen_pad"
         android:layout_marginTop="@dimen/system_screen_pad"
-        android:paddingStart="@dimen/system_space_sm"
-        android:paddingTop="@dimen/system_space_md"
-        android:paddingEnd="@dimen/system_space_sm"
+        android:paddingStart="@dimen/system_space_md"
+        android:paddingTop="@dimen/system_space_sm"
+        android:paddingEnd="@dimen/system_space_md"
         android:paddingBottom="@dimen/system_space_md"
         app:techTitle="@string/nh_audio_status_title">
 
@@ -38,12 +39,15 @@
     </com.offsec.nethunter.components.TechCardView>
 
     <ScrollView
+        android:scrollbars="vertical"
         android:id="@+id/fullScrollView"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:clipToPadding="false"
-        android:fillViewport="false">
+        android:fillViewport="false"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -111,9 +115,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/system_space_md"
-                android:paddingStart="@dimen/system_space_sm"
-                android:paddingTop="@dimen/system_space_md"
-                android:paddingEnd="@dimen/system_space_sm"
+                android:paddingStart="@dimen/system_space_md"
+                android:paddingTop="@dimen/system_space_sm"
+                android:paddingEnd="@dimen/system_space_md"
                 android:paddingBottom="@dimen/system_space_md"
                 app:techTitle="@string/audio_settings">
 
@@ -212,6 +216,7 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_marginStart="@dimen/system_screen_pad"
+        android:layout_marginTop="@dimen/system_space_sm"
         android:layout_marginEnd="@dimen/system_screen_pad"
         android:layout_marginBottom="@dimen/system_space_sm"
         android:layout_weight="1">

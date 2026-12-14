@@ -10,7 +10,8 @@
     android:orientation="vertical">
 
     <!-- Status card: target summary + scan state read from the command runner.
-         row card: sm sides (rows self-pad md) -->
+         row card: card-law padding (md sides align its title with every
+             other card; sm top), rows self-pad md for the one-step indent -->
     <com.offsec.nethunter.components.TechCardView
         android:id="@+id/nmap_status_card"
         android:layout_width="match_parent"
@@ -18,9 +19,9 @@
         android:layout_marginStart="@dimen/system_space_md"
         android:layout_marginTop="@dimen/system_space_md"
         android:layout_marginEnd="@dimen/system_space_md"
-        android:paddingStart="@dimen/system_space_sm"
-        android:paddingTop="@dimen/system_space_md"
-        android:paddingEnd="@dimen/system_space_sm"
+        android:paddingStart="@dimen/system_space_md"
+        android:paddingTop="@dimen/system_space_sm"
+        android:paddingEnd="@dimen/system_space_md"
         android:paddingBottom="@dimen/system_space_md"
         app:techTitle="@string/nh_nmap_status_title">
 
@@ -40,11 +41,14 @@
     <!-- Builder: target and ports, the three pickers, option switches and the
          composed command preview -->
     <ScrollView
+        android:scrollbars="vertical"
         android:id="@+id/nmap_form_scroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:fillViewport="true">
+        android:fillViewport="true"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -178,9 +182,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/system_space_md"
-                android:paddingStart="@dimen/system_space_sm"
-                android:paddingTop="@dimen/system_space_md"
-                android:paddingEnd="@dimen/system_space_sm"
+                android:paddingStart="@dimen/system_space_md"
+                android:paddingTop="@dimen/system_space_sm"
+                android:paddingEnd="@dimen/system_space_md"
                 android:paddingBottom="@dimen/system_space_md"
                 app:techTitle="@string/nh_nmap_section_options">
 
@@ -265,6 +269,10 @@
         android:id="@+id/nmap_console_area"
         android:layout_width="match_parent"
         android:layout_height="0dp"
+        android:layout_marginStart="@dimen/system_screen_pad"
+        android:layout_marginTop="@dimen/system_space_sm"
+        android:layout_marginEnd="@dimen/system_screen_pad"
+        android:layout_marginBottom="@dimen/system_space_sm"
         android:layout_weight="1">
 
         <com.offsec.nethunter.components.TechConsoleView

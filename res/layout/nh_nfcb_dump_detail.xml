@@ -7,7 +7,9 @@
     android:id="@+id/nh_nfcb_dump_detail_scroll"
     android:layout_width="match_parent"
     android:layout_height="@dimen/nh_nfcb_detail_height"
-    android:scrollbars="vertical">
+    android:scrollbars="vertical"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
 
     <LinearLayout
         android:layout_width="match_parent"

@@ -59,6 +59,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 
 import static com.offsec.nethunter.R.id.f_nethunter_action_search;
 import static com.offsec.nethunter.R.id.f_nethunter_action_snowfall;
+import com.offsec.nethunter.utils.TechToast;
 
 public class NetHunterFragment extends Fragment {
     private static final String ARG_SECTION_NUMBER = "section_number";
@@ -830,13 +831,13 @@ public class NetHunterFragment extends Fragment {
             // animator scale 0: the snow stays parked, pref untouched (HO HO HO
             // resumes on its own once animations are allowed again)
             syncSnowfallMenuItem();
-            android.widget.Toast.makeText(activity, R.string.nh_x5_snowfall_reduced_motion_toast, android.widget.Toast.LENGTH_SHORT).show();
+            TechToast.show(activity, R.string.nh_x5_snowfall_reduced_motion_toast);
             return;
         }
         activity.setSnowfallPref(!activity.isSnowfallPrefOn());
         boolean on = activity.applySnowfall();
         syncSnowfallMenuItem();
-        android.widget.Toast.makeText(activity, on ? R.string.nh_x5_snowfall_on_toast : R.string.nh_x5_snowfall_off_toast, android.widget.Toast.LENGTH_SHORT).show();
+        TechToast.show(activity, on ? R.string.nh_x5_snowfall_on_toast : R.string.nh_x5_snowfall_off_toast);
     }
 
     /** Keep the menu item saying what the window actually shows, not just the pref. */

@@ -19,7 +19,9 @@
         android:layout_weight="1"
         android:clipToPadding="false"
         android:paddingBottom="@dimen/system_space_sm"
-        android:scrollbars="vertical">
+        android:scrollbars="vertical"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -35,14 +37,15 @@
                 android:textAppearance="@style/Tech.Text.Caption" />
 
             <!-- Status: real state — adbd via ServiceProbe, watch via adb
-                 devices. row card: sm sides (rows self-pad md) -->
+                 devices. row card: card-law padding (md sides align its title with every
+             other card; sm top), rows self-pad md for the one-step indent -->
             <com.offsec.nethunter.components.TechCardView
                 android:id="@+id/status_card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingStart="@dimen/system_space_sm"
-                android:paddingTop="@dimen/system_space_md"
-                android:paddingEnd="@dimen/system_space_sm"
+                android:paddingStart="@dimen/system_space_md"
+                android:paddingTop="@dimen/system_space_sm"
+                android:paddingEnd="@dimen/system_space_md"
                 android:paddingBottom="@dimen/system_space_md"
                 app:techTitle="@string/nh_wh_section_status">
 
@@ -129,7 +132,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/button_adb_disconnect"
-                        style="@style/Tech.Button.Outlined"
+                        style="@style/Tech.Button.Tonal"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_columnWeight="1"
@@ -358,6 +361,7 @@
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/system_space_sm"
         android:paddingStart="@dimen/system_screen_pad"
         android:paddingEnd="@dimen/system_screen_pad"
         android:paddingBottom="@dimen/system_space_sm">

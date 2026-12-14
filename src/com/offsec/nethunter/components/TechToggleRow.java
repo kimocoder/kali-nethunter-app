@@ -64,9 +64,10 @@ public class TechToggleRow extends LinearLayout {
         setBackgroundResource(R.drawable.ripple_tech);
         setClickable(true);
         setFocusable(true);
-        int padH = context.getResources().getDimensionPixelSize(R.dimen.system_space_md);
+        // Rows live inside cards: the card's md padding already places them
+        // flush with the header; side padding here would double the inset.
         int padV = context.getResources().getDimensionPixelSize(R.dimen.system_space_xs);
-        setPadding(padH, padV, padH, padV);
+        setPadding(0, padV, 0, padV);
         setMinimumHeight(context.getResources().getDimensionPixelSize(R.dimen.system_touch_target));
 
         if (attrs != null) {

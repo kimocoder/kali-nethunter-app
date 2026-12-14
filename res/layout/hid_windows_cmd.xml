@@ -2,10 +2,13 @@
 <!-- Windows CMD payload tab: description + monospace script editor. Script
      text is machine text, so the editor runs Tech.Text.Mono. Buttons stack
      vertically so the round screen never has to rely on a button row. -->
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView
+        android:scrollbars="vertical" xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -68,7 +71,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/windowsCmdLoad"
-            style="@style/Tech.Button.Outlined"
+            style="@style/Tech.Button.Tonal"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/system_space_sm"
@@ -77,7 +80,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/windowsCmdSave"
-            style="@style/Tech.Button.Outlined"
+            style="@style/Tech.Button.Tonal"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/system_space_sm"

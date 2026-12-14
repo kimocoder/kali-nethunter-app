@@ -21,6 +21,7 @@ import com.offsec.nethunter.utils.WatchUi;
 
 import java.util.ArrayDeque;
 import java.util.List;
+import com.offsec.nethunter.utils.TechToast;
 
 /**
  * The output console, componentized from xev's chroot viewlogger pattern.
@@ -167,7 +168,7 @@ public class TechConsoleView extends AppCompatTextView {
         }
         // pre-33 the system shows nothing, so say it ourselves
         if (android.os.Build.VERSION.SDK_INT < 33) {
-            Toast.makeText(context, context.getString(R.string.nh_ui_console_copied), Toast.LENGTH_SHORT).show();
+            TechToast.show(context, context.getString(R.string.nh_ui_console_copied));
         }
     }
 

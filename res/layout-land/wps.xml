@@ -17,12 +17,15 @@
         android:orientation="horizontal">
 
         <ScrollView
+        android:scrollbars="vertical"
             android:id="@+id/wps_scroll"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="3"
             android:clipToPadding="false"
-            android:paddingBottom="@dimen/system_space_lg">
+            android:paddingBottom="@dimen/system_space_lg"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -32,14 +35,15 @@
 
                 <!-- Status: what the radio actually is, plus the controls that
                      change it. Opening this screen no longer enables Wi-Fi.
-                     row card: sm sides (rows self-pad md) -->
+                     row card: card-law padding (md sides align its title with every
+             other card; sm top), rows self-pad md for the one-step indent -->
                 <com.offsec.nethunter.components.TechCardView
                     android:id="@+id/wps_status_card"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:paddingStart="@dimen/system_space_sm"
-                    android:paddingTop="@dimen/system_space_md"
-                    android:paddingEnd="@dimen/system_space_sm"
+                    android:paddingStart="@dimen/system_space_md"
+                    android:paddingTop="@dimen/system_space_sm"
+                    android:paddingEnd="@dimen/system_space_md"
                     android:paddingBottom="@dimen/system_space_md"
                     app:techTitle="@string/nh_wps_status_title">
 
@@ -83,9 +87,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/system_space_md"
-                    android:paddingStart="@dimen/system_space_sm"
-                    android:paddingTop="@dimen/system_space_md"
-                    android:paddingEnd="@dimen/system_space_sm"
+                    android:paddingStart="@dimen/system_space_md"
+                    android:paddingTop="@dimen/system_space_sm"
+                    android:paddingEnd="@dimen/system_space_md"
                     android:paddingBottom="@dimen/system_space_md"
                     app:techTitle="@string/nh_wps_setup_title">
 

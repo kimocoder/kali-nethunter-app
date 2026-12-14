@@ -8,14 +8,15 @@
     android:background="@drawable/bg_tech_gradient"
     android:orientation="vertical">
 
-    <!-- row card: sm sides (rows self-pad md) -->
+    <!-- row card: card-law padding (md sides align its title with every
+             other card; sm top), rows self-pad md for the one-step indent -->
     <com.offsec.nethunter.components.TechCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_margin="@dimen/system_space_md"
-        android:paddingStart="@dimen/system_space_sm"
-        android:paddingTop="@dimen/system_space_md"
-        android:paddingEnd="@dimen/system_space_sm"
+        android:paddingStart="@dimen/system_space_md"
+        android:paddingTop="@dimen/system_space_sm"
+        android:paddingEnd="@dimen/system_space_md"
         android:paddingBottom="@dimen/system_space_md">
 
         <com.offsec.nethunter.components.TechStatusRow
@@ -52,6 +53,7 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_marginStart="@dimen/system_space_md"
+        android:layout_marginTop="@dimen/system_space_sm"
         android:layout_marginEnd="@dimen/system_space_md"
         android:layout_marginBottom="@dimen/system_space_sm"
         android:layout_weight="1">

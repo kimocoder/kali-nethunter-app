@@ -14,7 +14,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:tag="watch_focus_title"
-        android:textAppearance="@style/Tech.Text.Title"
+        android:textAppearance="@style/Tech.Text.SectionLabel"
+        android:textAllCaps="true"
+        android:paddingBottom="@dimen/system_space_sm"
         android:maxLines="1"
         android:ellipsize="end" />
 

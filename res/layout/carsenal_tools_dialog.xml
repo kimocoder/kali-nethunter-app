@@ -3,10 +3,13 @@
      can-utils toggles and the Cannelloni endpoint. Tech form law throughout —
      sharp inputs on system_card_button_bg, TechToggleRow switches, browse
      buttons keep the root file browser. -->
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView
+        android:scrollbars="vertical" xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -18,9 +21,9 @@
         <com.offsec.nethunter.components.TechFormSection
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingStart="@dimen/system_space_sm"
-            android:paddingTop="@dimen/system_space_md"
-            android:paddingEnd="@dimen/system_space_sm"
+            android:paddingStart="@dimen/system_space_md"
+            android:paddingTop="@dimen/system_space_sm"
+            android:paddingEnd="@dimen/system_space_md"
             android:paddingBottom="@dimen/system_space_md"
             app:techTitle="@string/nh_canmain_cfg_canutils">
 

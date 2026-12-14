@@ -23,7 +23,7 @@
     <item name="system_accent_foreground" type="color">#0B0E14</item>
     <item name="system_card_bg" type="color">#161C26</item>
     <item name="system_tab_ripple" type="color">#33B0BEC5</item>
-    <item name="system_card_button_bg" type="color">#1E2A3E</item>
+    <item name="system_card_button_bg" type="color">#2E405E</item>
     <item name="system_bg_gradient_center" type="color">#0F141D</item>
     <item name="system_accent_tint" type="color">#3318FFFF</item>
 </resources>

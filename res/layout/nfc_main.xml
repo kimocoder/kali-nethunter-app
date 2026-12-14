@@ -3,12 +3,15 @@
      from NfcCapabilityEngine), monospace hardware readouts, features and
      limitations, module info. ScrollView is the outermost scroller so
      WatchUi.adapt() gives it the round-screen treatment. -->
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView
+        android:scrollbars="vertical" xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:clipToPadding="false"
-    android:paddingBottom="@dimen/system_space_xl">
+    android:paddingBottom="@dimen/system_space_xl"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -25,13 +28,14 @@
             android:textAppearance="@style/Tech.Text.Body" />
 
         <!-- Capability summary: the one emphasized card on this screen.
-             row card: sm sides (rows self-pad md) -->
+             row card: card-law padding (md sides align its title with every
+             other card; sm top), rows self-pad md for the one-step indent -->
         <com.offsec.nethunter.components.TechCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingStart="@dimen/system_space_sm"
-            android:paddingTop="@dimen/system_space_md"
-            android:paddingEnd="@dimen/system_space_sm"
+            android:paddingStart="@dimen/system_space_md"
+            android:paddingTop="@dimen/system_space_sm"
+            android:paddingEnd="@dimen/system_space_md"
             android:paddingBottom="@dimen/system_space_md"
             app:techTitle="@string/nh_nfc_title_status">
 

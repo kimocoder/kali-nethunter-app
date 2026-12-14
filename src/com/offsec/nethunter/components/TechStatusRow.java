@@ -54,9 +54,10 @@ public class TechStatusRow extends LinearLayout {
         dotView = findViewById(R.id.tech_status_dot);
         wordView = findViewById(R.id.tech_status_word);
 
-        int padH = context.getResources().getDimensionPixelSize(R.dimen.system_space_md);
+        // Rows live inside cards: the card's md padding already places them
+        // flush with the header; side padding here would double the inset.
         int padV = context.getResources().getDimensionPixelSize(R.dimen.system_space_xs);
-        setPadding(padH, padV, padH, padV);
+        setPadding(0, padV, 0, padV);
         setMinimumHeight(context.getResources().getDimensionPixelSize(R.dimen.system_touch_target));
         // status rows change off the UI thread's probes; speak the change, not
         // just the focused read (same contract as TechConsoleView)

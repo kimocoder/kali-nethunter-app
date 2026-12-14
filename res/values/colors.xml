@@ -26,7 +26,7 @@
     <item name="system_accent_foreground" type="color">#FFFFFF</item>
     <item name="system_card_bg" type="color">#EAEEF2</item>
     <item name="system_tab_ripple" type="color">#3347505A</item>
-    <item name="system_card_button_bg" type="color">#FFFFFF</item>
+    <item name="system_card_button_bg" type="color">#D7DFE9</item>
     <item name="system_bg_gradient_center" type="color">#E8EDF2</item>
     <item name="system_accent_tint" type="color">#1F00838F</item>
     <!-- Drawer header brand block (res/layout*/sidenav_header.xml). Mode-blind like the

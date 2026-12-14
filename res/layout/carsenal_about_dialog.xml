@@ -33,7 +33,9 @@
             android:layout_height="wrap_content"
             android:scrollbars="vertical"
             android:fadeScrollbars="false"
-            android:paddingEnd="@dimen/system_space_xs">
+            android:paddingEnd="@dimen/system_space_xs"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
 
             <TextView
                 android:id="@+id/about_text"
@@ -63,7 +65,9 @@
             android:layout_height="match_parent"
             android:scrollbars="vertical"
             android:fadeScrollbars="false"
-            android:paddingEnd="@dimen/system_space_xs">
+            android:paddingEnd="@dimen/system_space_xs"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
 
             <TextView
                 android:id="@+id/credits_text"

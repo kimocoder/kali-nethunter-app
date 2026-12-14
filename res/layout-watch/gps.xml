@@ -3,11 +3,14 @@
       layout/gps.xml (KaliGpsServiceFragment); no card, the rows scroll under the section
       title like the other sections: satellites and signal on top, the two switches, both
       interfaces in one row, the Kismet button, then the GPS log and the permission hint. -->
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView
+        android:scrollbars="vertical" xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true">
+    android:fillViewport="true"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -177,7 +180,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:scrollbars="none">
+            android:scrollbars="none"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
 
             <com.offsec.nethunter.components.TechConsoleView
                 android:id="@+id/gps_textview"

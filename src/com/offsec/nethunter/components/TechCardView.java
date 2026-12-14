@@ -28,7 +28,8 @@ import com.offsec.nethunter.R;
  * &lt;/com.offsec.nethunter.components.TechCardView&gt;
  * </pre>
  *
- * Padding defaults to system_space_md (16dp); android:padding on the tag
+ * Padding defaults to system_space_md (16dp) on the sides and bottom with
+ * system_space_sm (8dp) on top; android:padding on the tag
  * overrides it. Children
  * stack vertically. See components/README.md for when to reach for which variant.
  */
@@ -56,11 +57,14 @@ public class TechCardView extends LinearLayout {
             accent = a.getBoolean(R.styleable.TechCardView_techAccent, false);
             a.recycle();
         }
-        // The card law: system_space_md around the content. android:padding on
-        // the tag still wins.
+        // The card law: system_space_md on the sides and bottom (so every card
+        // title lines up at the same inset, whatever the row indent inside),
+        // system_space_sm on top (the header hugs the card edge; md above it
+        // read as a gap, not as air). android:padding on the tag still wins.
         if (!paddingFromXml(context, attrs)) {
             int pad = context.getResources().getDimensionPixelSize(R.dimen.system_space_md);
-            setPadding(pad, pad, pad, pad);
+            int top = context.getResources().getDimensionPixelSize(R.dimen.system_space_sm);
+            setPadding(pad, top, pad, pad);
         }
         setAccent(accent);
         if (title != null) setTitle(title);
