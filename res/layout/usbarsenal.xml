@@ -1,66 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- USB Arsenal (issue #415 rebuild): status card on top, form sections in a
-     scroller, fixed console, sticky action bar. The screen's primary verb
-     (Set USB function) lives on the run bar; every action's result lands in
-     the status card's Last action row and the console — no blind toasts. -->
+<!-- USB Arsenal (issue #415 rebuild): everything above the console scrolls,
+     the way the original single-ScrollView screen did — a pinned status card
+     left the form a quarter of the screen. The screen's primary verb (Set USB
+     function) lives on the run bar; every action's result lands in the status
+     card's Last action row and the console — no blind toasts. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/bg_tech_gradient"
     android:orientation="vertical">
-
-    <!-- row card: card-law padding (md sides align its title with every
-             other card; sm top), rows self-pad md for the one-step indent -->
-    <com.offsec.nethunter.components.TechCardView
-        android:id="@+id/f_usbarsenal_card_status"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/system_screen_pad"
-        android:layout_marginEnd="@dimen/system_screen_pad"
-        android:layout_marginTop="@dimen/system_space_md"
-        android:paddingStart="@dimen/system_space_md"
-        android:paddingTop="@dimen/system_space_sm"
-        android:paddingEnd="@dimen/system_space_md"
-        android:paddingBottom="@dimen/system_space_md">
-
-        <com.offsec.nethunter.components.TechStatusRow
-            android:id="@+id/f_usbarsenal_status_gadget"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/nh_usb_status_gadget" />
-
-        <com.offsec.nethunter.components.TechStatusRow
-            android:id="@+id/f_usbarsenal_status_init"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/nh_usb_status_init" />
-
-        <com.offsec.nethunter.components.TechStatusRow
-            android:id="@+id/f_usbarsenal_status_action"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/nh_usb_status_action" />
-
-        <!-- One typeface per block: the state line is human prose (the function
-             tokens it lists also reach the console below, which carries
-             machine text). Same token gap under the rows as in the block. -->
-        <com.google.android.material.textview.MaterialTextView
-            android:id="@+id/f_usbarsenal_tv_current_usb_state"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/system_space_sm"
-            android:accessibilityLiveRegion="polite"
-            android:textAppearance="@style/Tech.Text.Body" />
-
-        <com.google.android.material.textview.MaterialTextView
-            android:id="@+id/f_usbarsenal_desc"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/system_space_sm"
-            android:text="@string/usbarsenal_description"
-            android:textAppearance="@style/Tech.Text.Caption" />
-    </com.offsec.nethunter.components.TechCardView>
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -84,11 +33,64 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
+            <!-- The original screen scrolled everything from the top; the
+                 status card joins that scroll instead of pinning the form
+                 under it (card law: md sides come from the scroller here,
+                 sm top, rows self-pad md for the one-step indent). -->
+            <com.offsec.nethunter.components.TechCardView
+                android:id="@+id/f_usbarsenal_card_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/system_space_md"
+                android:paddingStart="@dimen/system_space_md"
+                android:paddingTop="@dimen/system_space_sm"
+                android:paddingEnd="@dimen/system_space_md"
+                android:paddingBottom="@dimen/system_space_md">
+
+                <com.offsec.nethunter.components.TechStatusRow
+                    android:id="@+id/f_usbarsenal_status_gadget"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nh_usb_status_gadget" />
+
+                <com.offsec.nethunter.components.TechStatusRow
+                    android:id="@+id/f_usbarsenal_status_init"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nh_usb_status_init" />
+
+                <com.offsec.nethunter.components.TechStatusRow
+                    android:id="@+id/f_usbarsenal_status_action"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nh_usb_status_action" />
+
+                <!-- One typeface per block: the state line is human prose (the function
+                     tokens it lists also reach the console below, which carries
+                     machine text). Same token gap under the rows as in the block. -->
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/f_usbarsenal_tv_current_usb_state"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/system_space_sm"
+                    android:accessibilityLiveRegion="polite"
+                    android:textAppearance="@style/Tech.Text.Body" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/f_usbarsenal_desc"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/system_space_sm"
+                    android:text="@string/usbarsenal_description"
+                    android:textAppearance="@style/Tech.Text.Caption" />
+            </com.offsec.nethunter.components.TechCardView>
+
                 <!-- USB function switch. row card: sm sides (toggle row self-pads md) -->
                 <com.offsec.nethunter.components.TechFormSection
                     android:id="@+id/f_usbarsenal_ll_usbswitch"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/system_space_md"
                     android:paddingStart="@dimen/system_space_md"
                     android:paddingTop="@dimen/system_space_sm"
                     android:paddingEnd="@dimen/system_space_md"
