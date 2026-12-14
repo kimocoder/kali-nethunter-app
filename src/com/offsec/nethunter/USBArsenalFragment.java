@@ -285,6 +285,11 @@ public class USBArsenalFragment extends Fragment {
         diagnosticsRunning = false;
         binding.fUsbarsenalRunbar.setBusy(false);
         binding.fUsbarsenalRunbar.setRunEnabled(false);
+        // The status card rides inside the scroll now (one-page layout), so
+        // hiding the scroll hides its gadget row too: the run bar is the state
+        // line left on screen, and it must not keep saying "Checking" next to
+        // the unsupported pane (loading and error never show together).
+        binding.fUsbarsenalRunbar.setStatus(TechStatus.ERROR, getString(R.string.nh_usb_gadget_unsupported));
         binding.fUsbarsenalStatusGadget.setStatus(TechStatus.ERROR, getString(R.string.nh_usb_gadget_unsupported));
         binding.fUsbarsenalScroll.setVisibility(View.GONE);
         binding.fUsbarsenalEmpty.setDetail(getString(R.string.nh_usb_unsupported_detail));
