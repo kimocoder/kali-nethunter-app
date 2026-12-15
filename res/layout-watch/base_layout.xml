@@ -16,6 +16,24 @@
         android:src="@drawable/kali_newnh"
         android:scaleType="fitCenter" />
 
+    <!--//Snowfall: same view as the phone layout, behind the content. Fewer and smaller
+        flakes for the small round screen (about the phone's density per dp) -->
+    <com.jetradarmobile.snowfall.SnowfallView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:id="@+id/snowfall"
+        app:snowflakesNum="60"
+        app:snowflakeAlphaMin="150"
+        app:snowflakeAlphaMax="255"
+        app:snowflakeAngleMax="10"
+        app:snowflakeSizeMin="2dp"
+        app:snowflakeSizeMax="6dp"
+        app:snowflakeSpeedMin="1"
+        app:snowflakeSpeedMax="3"
+        app:snowflakesFadingEnabled="true"
+        app:snowflakesAlreadyFalling="false"
+        app:snowflakeImage="@drawable/snowflake" />
+
     <!-- Watch: content inset for the round screen, top controls on the arc -->
     <FrameLayout
         android:layout_width="match_parent"
