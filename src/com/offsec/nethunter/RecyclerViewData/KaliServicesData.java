@@ -32,7 +32,6 @@ public class KaliServicesData {
 	private final MutableLiveData<Boolean> probing = new MutableLiveData<>(false);
 	private final MutableLiveData<CommandState> lastToggle = new MutableLiveData<>();
 	public List<KaliServicesModel> kaliServicesModelListFull;
-	private final List<KaliServicesModel> copyOfKaliServicesModelListFull = new ArrayList<>();
 
 	public static synchronized KaliServicesData getInstance(){
 		if (instance == null) {
@@ -67,8 +66,11 @@ public class KaliServicesData {
 	public void refreshData() {
 		probing.postValue(true);
 		KaliServicesExecutor kaliServicesExecutor = new KaliServicesExecutor(KaliServicesExecutor.GETITEMSTATUS);
+		// Probes only set status on the shared model objects; publish the live
+		// list, not the stale snapshot, so an add/delete/move made during the
+		// (slow) recheck isn't reverted on screen.
 		kaliServicesExecutor.setListener(kaliServicesModelList -> {
-			publishList(kaliServicesModelList);
+			publishList(kaliServicesModelListFull);
 			probing.postValue(false);
 		});
 		kaliServicesExecutor.execute(getInitCopyOfKaliServicesModelListFull());
@@ -109,7 +111,7 @@ public class KaliServicesData {
 
 	private void probeServiceAt(int position) {
 		KaliServicesExecutor kaliServicesExecutor = new KaliServicesExecutor(KaliServicesExecutor.PROBE_SERVICE_FOR_ITEM, position);
-		kaliServicesExecutor.setListener(this::publishList);
+		kaliServicesExecutor.setListener(kaliServicesModelList -> publishList(kaliServicesModelListFull));
 		kaliServicesExecutor.execute(getInitCopyOfKaliServicesModelListFull());
 	}
 
@@ -223,9 +225,10 @@ public class KaliServicesData {
 		getKaliServicesModels().postValue(getKaliServicesModels().getValue());
 	}
 
+	// A fresh snapshot per executor: one shared copy was cleared and refilled on
+	// the main thread while a status recheck still iterated it on its worker
+	// thread (ConcurrentModificationException).
 	private List<KaliServicesModel> getInitCopyOfKaliServicesModelListFull(){
-		copyOfKaliServicesModelListFull.clear();
-		copyOfKaliServicesModelListFull.addAll(kaliServicesModelListFull);
-		return copyOfKaliServicesModelListFull;
+		return new ArrayList<>(kaliServicesModelListFull);
 	}
 }

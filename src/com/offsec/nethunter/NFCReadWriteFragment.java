@@ -94,7 +94,10 @@ public class NFCReadWriteFragment extends Fragment {
         binding.externalScan.setOnClickListener(x -> runExternalScan());
         binding.externalDump.setOnClickListener(x -> runExternalDump());
 
-        refreshCapabilities(false);
+        // Follow every fresh probe (Main forces one per view, so a newly plugged
+        // reader shows up here too); the sticky value covers the cached case.
+        NfcCapabilityEngine.updates().observe(getViewLifecycleOwner(), this::applyCapability);
+        if (!NfcCapabilityEngine.hasCached()) refreshCapabilities(false);
     }
 
     @Override
@@ -143,13 +146,14 @@ public class NFCReadWriteFragment extends Fragment {
             binding.rwRowExternal.setStatus(TechStatus.OFF);
         }
 
-        // Onboard read/write controls
+        // Onboard read/write controls. Capability goes in the layout's helper line:
+        // a hint on the inner edit text draws on top of the layout's floating label.
         if (cap.internalAvailable) {
-            binding.writeData.setHint(R.string.nh_nfc_rw_hint_internal);
+            binding.writeDataLayout.setHelperText(getString(R.string.nh_nfc_rw_hint_internal));
             binding.nfcRunBar.setRunEnabled(true);
             binding.nfcRunBar.getSecondaryButton().setEnabled(true);
         } else {
-            binding.writeData.setHint(R.string.nh_nfc_rw_hint_none);
+            binding.writeDataLayout.setHelperText(getString(R.string.nh_nfc_rw_hint_none));
         }
 
         // External adapter actions
@@ -286,6 +290,11 @@ public class NFCReadWriteFragment extends Fragment {
     }
 
     /* ================= Entry point from tag dispatch ================= */
+
+    /** True while Read or Write waits for a tag; NFCFragment routes tags by it. */
+    public boolean isArmed() {
+        return currentOp != NfcOperation.IDLE;
+    }
 
     public void handleTag(Intent intent) {
         if (currentOp == NfcOperation.IDLE) return;

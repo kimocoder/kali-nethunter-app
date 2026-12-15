@@ -1292,6 +1292,7 @@
     <string name="nh_ui_dlg_move_same">Элемент уже находится на этой позиции.</string>
     <string name="nh_ui_dlg_backup_title">Резервное копирование и восстановление</string>
     <string name="nh_ui_dlg_backup_current">Текущее расположение резервной копии:</string>
+    <string name="nh_ui_dlg_backup_path">Путь резервной копии</string>
     <string name="nh_ui_backup">Резервная копия</string>
     <string name="nh_ui_restore">Восстановить</string>
     <!-- Component gallery (reference screen for issue #415) -->
@@ -2606,7 +2607,7 @@
     <string name="nh_mpc_stager">Стейджер</string>
     <string name="nh_mpc_callback_type">Тип обратного подключения</string>
     <string name="nh_mpc_ip_required">Введите IP-адрес, на который полезная нагрузка будет подключаться обратно.</string>
-    <string name="nh_mpc_ip_invalid">Введите корректный IPv4-адрес.</string>
+    <string name="nh_mpc_ip_invalid">Введите корректный IP-адрес или имя хоста.</string>
     <string name="nh_mpc_port_invalid">Порт должен быть от 1 до 65535.</string>
     <string name="nh_mpc_bind_tcp_only">Bind-нагрузки поддерживают только транспорт TCP.</string>
     <string name="nh_mpc_handed_inapp">Команда передана встроенному терминалу; вернитесь сюда, чтобы проверить полезную нагрузку.</string>

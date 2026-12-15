@@ -1294,6 +1294,7 @@
     <string name="nh_ui_dlg_move_same">Das Element ist bereits an dieser Position.</string>
     <string name="nh_ui_dlg_backup_title">Backup und Wiederherstellung</string>
     <string name="nh_ui_dlg_backup_current">Aktuelle Backup-Position:</string>
+    <string name="nh_ui_dlg_backup_path">Backup-Pfad</string>
     <string name="nh_ui_backup">Backup</string>
     <string name="nh_ui_restore">Wiederherstellen</string>
     <!-- Component gallery (reference screen for issue #415) -->
@@ -2602,7 +2603,7 @@
     <string name="nh_mpc_stager">Stager</string>
     <string name="nh_mpc_callback_type">Callback-Typ</string>
     <string name="nh_mpc_ip_required">Geben Sie die IP-Adresse ein, zu der der Payload zurückruft.</string>
-    <string name="nh_mpc_ip_invalid">Geben Sie eine gültige IPv4-Adresse ein.</string>
+    <string name="nh_mpc_ip_invalid">Geben Sie eine gültige IP-Adresse oder einen Hostnamen ein.</string>
     <string name="nh_mpc_port_invalid">Der Port muss zwischen 1 und 65535 liegen.</string>
     <string name="nh_mpc_bind_tcp_only">Bind-Payloads unterstützen nur den TCP-Transport.</string>
     <string name="nh_mpc_handed_inapp">Befehl an das In-App-Terminal übergeben; kehren Sie hierher zurück, um den Payload zu prüfen.</string>

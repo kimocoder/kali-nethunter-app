@@ -473,11 +473,14 @@ public class WearHunterFragment extends Fragment {
             CommandConsoleBuffer consoleBuffer = buffer;
             if (binding == null || consoleBuffer == null) return;
             consoleBuffer.append(getString(R.string.nh_wh_console_cmd, cmd));
+            // Page commands (apt install/upgrade of adb, sideloads) used to run in a terminal
+            // with no deadline; give them the runner's longest — the run bar can cancel.
+            int t = RootCommand.MAX_SECONDS;
             LiveData<CommandState> run = chroot
-                    ? (supervised ? RootCommand.runChroot(consoleBuffer, cmd)
-                            : RootCommand.runChrootDetached(consoleBuffer, cmd))
-                    : (supervised ? RootCommand.run(consoleBuffer, cmd)
-                            : RootCommand.runDetached(consoleBuffer, cmd));
+                    ? (supervised ? RootCommand.runChroot(t, consoleBuffer, cmd)
+                            : RootCommand.runChrootDetached(t, consoleBuffer, cmd))
+                    : (supervised ? RootCommand.run(t, consoleBuffer, cmd)
+                            : RootCommand.runDetached(t, consoleBuffer, cmd));
             currentRun = run;
             run.observe(getViewLifecycleOwner(), state -> onCommandState(state, onSuccess));
         }

@@ -59,6 +59,25 @@ public final class ServiceProbe {
     }
 
     /**
+     * The kaliservices check contract, verbatim from the legacy executor: the user's
+     * check string is grepped (-w) against the process list whatever its shape, so
+     * "/usr/sbin/sshd" or "nginx: master" match a process line and are never executed.
+     */
+    public static ServiceStatus probeProcess(String processPattern) {
+        RootCommand.context();
+        String check = processPattern == null ? "" : processPattern.trim();
+        if (check.isEmpty()) return ServiceStatus.UNKNOWN;
+        String busybox = RootCommand.busybox();
+        String ps = busybox.isEmpty() ? "ps -A" : OwnedProcess.quote(busybox) + " ps";
+        CommandResult result = RootCommand.runSync(DEFAULT_TIMEOUT,
+                ps + " | grep -v grep | grep -w -- " + OwnedProcess.quote(check));
+        if (result.timedOut || result.wasCancelled) return ServiceStatus.UNKNOWN;
+        if (result.exitCode == 0) return ServiceStatus.ON;
+        if (result.exitCode == 1) return ServiceStatus.OFF;
+        return ServiceStatus.ERROR;
+    }
+
+    /**
      * Whether anything is listening on the port; works with or without busybox because it
      * reads the kernel's own socket table. Optional — process checks are the default.
      */

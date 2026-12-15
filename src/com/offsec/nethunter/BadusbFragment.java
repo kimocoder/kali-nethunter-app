@@ -11,6 +11,7 @@ import android.view.ViewGroup;
 
 import com.offsec.nethunter.command.CommandConsoleBuffer;
 import com.offsec.nethunter.command.CommandResult;
+import com.offsec.nethunter.command.CommandState;
 import com.offsec.nethunter.command.OwnedProcess;
 import com.offsec.nethunter.command.RootCommand;
 import com.offsec.nethunter.command.ServiceProbe;
@@ -30,6 +31,8 @@ import androidx.core.view.MenuHost;
 import androidx.core.view.MenuProvider;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.Lifecycle;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.Observer;
 
 /**
  * BadUSB MITM attack: RNDIS gadget + NAT + dnsmasq from the NetHunter scripts.
@@ -61,6 +64,12 @@ public class BadusbFragment extends Fragment {
     private final CommandConsoleBuffer consoleBuffer = new CommandConsoleBuffer();
     private ServiceProbe.Monitor attackProbe;
     private boolean flowInProgress;
+    // The in-flight start/stop step outlives the view (replace()+addToBackStack
+    // keeps this instance), so it is held here and re-observed in onViewCreated;
+    // otherwise endFlow never runs and flowInProgress sticks forever.
+    @Nullable private LiveData<CommandState> flowRun;
+    @Nullable private Observer<CommandState> flowStepDone;
+    private int flowStatusRes;
 
     public static BadusbFragment newInstance(int sectionNumber) {
         BadusbFragment fragment = new BadusbFragment();
@@ -98,6 +107,13 @@ public class BadusbFragment extends Fragment {
 
         binding.badusbRunbar.setOnRunListener(this::onRunTapped);
         binding.badusbRunbar.setSecondaryListener(this::refreshLog);
+
+        // Came back mid-flow: show it busy and pick the running step back up
+        // (LiveData replays its final state if it finished while we were away).
+        if (flowInProgress) {
+            renderBusy();
+            if (flowRun != null && flowStepDone != null) observeFlowStep(flowRun, flowStepDone);
+        }
 
         MenuHost menuHost = requireActivity();
         menuHost.addMenuProvider(new MenuProvider() {
@@ -197,45 +213,63 @@ public class BadusbFragment extends Fragment {
     private void runStopFlow() {
         if (binding == null || flowInProgress) return;
         beginFlow(R.string.nh_badusb_stopping);
-        RootCommand.run(STOP_SECONDS, consoleBuffer, stopCommand())
-                .observe(getViewLifecycleOwner(), state -> {
-                    if (state.isRunning()) return;
-                    CommandResult result = state.result();
-                    if (result != null && result.isSuccess()) {
-                        consoleBuffer.append(getString(R.string.nh_badusb_stopped));
-                    } else {
-                        appendFailure(R.string.nh_badusb_stop_failed, result);
-                    }
-                    endFlow();
-                });
+        observeFlowStep(RootCommand.run(STOP_SECONDS, consoleBuffer, stopCommand()), state -> {
+            CommandResult result = state.result();
+            if (result != null && result.isSuccess()) {
+                consoleBuffer.append(getString(R.string.nh_badusb_stopped));
+            } else {
+                appendFailure(R.string.nh_badusb_stop_failed, result);
+            }
+            endFlow();
+        });
     }
 
     private void startAttack() {
         consoleBuffer.append(getString(R.string.nh_badusb_starting));
         // Output keeps landing in the classic badusb.log; the console shows
         // its tail once the script is done, success or failure.
-        RootCommand.runDetached(START_SECONDS, consoleBuffer, startCommand())
-                .observe(getViewLifecycleOwner(), state -> {
-                    if (state.isRunning()) return;
-                    CommandResult result = state.result();
-                    if (result != null && result.isSuccess()) {
-                        consoleBuffer.append(getString(R.string.nh_badusb_started));
-                    } else {
-                        appendFailure(R.string.nh_badusb_start_failed, result);
-                    }
-                    endFlow();
-                    refreshLog();
-                });
+        observeFlowStep(RootCommand.runDetached(START_SECONDS, consoleBuffer, startCommand()), state -> {
+            CommandResult result = state.result();
+            if (result != null && result.isSuccess()) {
+                consoleBuffer.append(getString(R.string.nh_badusb_started));
+            } else {
+                appendFailure(R.string.nh_badusb_start_failed, result);
+            }
+            endFlow();
+            refreshLog();
+        });
     }
 
     private void beginFlow(int statusRes) {
         flowInProgress = true;
+        flowStatusRes = statusRes;
         attackProbe.override(ServiceStatus.RUNNING);
+        renderBusy();
+    }
+
+    private void renderBusy() {
+        if (binding == null) return;
         binding.badusbStatus.setStatus(TechStatus.RUNNING);
         binding.badusbRunbar.setBusy(true);
         binding.badusbRunbar.setRunEnabled(false);
-        binding.badusbRunbar.setStatusText(statusRes);
+        binding.badusbRunbar.setStatusText(flowStatusRes);
         requireActivity().invalidateOptionsMenu();
+    }
+
+    /**
+     * Observes one step of the start/stop flow and remembers it, so a view
+     * recreated mid-flow re-attaches instead of leaving the flow stuck.
+     * onDone runs once, with the finished state.
+     */
+    private void observeFlowStep(LiveData<CommandState> run, Observer<CommandState> onDone) {
+        flowRun = run;
+        flowStepDone = onDone;
+        run.observe(getViewLifecycleOwner(), state -> {
+            if (state == null || state.isRunning() || flowRun != run) return;
+            flowRun = null;
+            flowStepDone = null;
+            onDone.onChanged(state);
+        });
     }
 
     private void endFlow() {
@@ -256,34 +290,30 @@ public class BadusbFragment extends Fragment {
 
     /** Reads the config, swaps the INTERFACE line, writes it back — all off the main thread. */
     private void persistInterfaceOption(String iface, Runnable andThen) {
-        RootCommand.run(QUICK_SECONDS, null, "cat " + OwnedProcess.quote(configPath()))
-                .observe(getViewLifecycleOwner(), state -> {
-                    if (state.isRunning()) return;
-                    CommandResult result = state.result();
-                    if (result != null && result.isSuccess()) {
-                        writeInterfaceOption(replaceInterface(result.stdout, iface), andThen);
-                    } else {
-                        appendFailure(R.string.nh_badusb_config_read_failed, result);
-                        endFlow();
-                    }
-                });
+        observeFlowStep(RootCommand.run(QUICK_SECONDS, null, "cat " + OwnedProcess.quote(configPath())), state -> {
+            CommandResult result = state.result();
+            if (result != null && result.isSuccess()) {
+                writeInterfaceOption(replaceInterface(result.stdout, iface), andThen);
+            } else {
+                appendFailure(R.string.nh_badusb_config_read_failed, result);
+                endFlow();
+            }
+        });
     }
 
     private void writeInterfaceOption(String content, Runnable andThen) {
         // Quoted heredoc, like ShellExecuter.SaveFileContents always did.
         String command = "cat > " + OwnedProcess.quote(configPath())
                 + " <<'" + CONFIG_MARKER + "'\n" + content + "\n" + CONFIG_MARKER;
-        RootCommand.run(QUICK_SECONDS, null, command)
-                .observe(getViewLifecycleOwner(), state -> {
-                    if (state.isRunning()) return;
-                    CommandResult result = state.result();
-                    if (result != null && result.isSuccess()) {
-                        andThen.run();
-                    } else {
-                        appendFailure(R.string.nh_badusb_config_write_failed, result);
-                        endFlow();
-                    }
-                });
+        observeFlowStep(RootCommand.run(QUICK_SECONDS, null, command), state -> {
+            CommandResult result = state.result();
+            if (result != null && result.isSuccess()) {
+                andThen.run();
+            } else {
+                appendFailure(R.string.nh_badusb_config_write_failed, result);
+                endFlow();
+            }
+        });
     }
 
     private static String replaceInterface(String content, String iface) {
@@ -340,7 +370,10 @@ public class BadusbFragment extends Fragment {
      * hinges on, so the process check is the live half of the pair.
      */
     private static String checkCommand() {
-        return "ps | grep -v grep | grep -q dnsmasq && [ -f "
+        // toybox ps lists only the caller's own processes without -A, which hides
+        // the dnsmasq daemon (and with it the Stop action); busybox ps lists all
+        // and may reject -A, hence the fallback.
+        return "{ ps -A 2>/dev/null || ps; } | grep -v grep | grep -q dnsmasq && [ -f "
                 + OwnedProcess.quote(logPath()) + " ] && echo 1 || echo 0";
     }
 

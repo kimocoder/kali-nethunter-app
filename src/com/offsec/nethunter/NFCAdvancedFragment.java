@@ -211,16 +211,18 @@ public class NFCAdvancedFragment extends Fragment {
         }
 
         String uid = binding.uidInput.getText().toString().replaceAll("\\s+", "");
+        // Current Iceman firmware rejects 'hf 14a sim' without -t; 1 = MIFARE Classic 1k.
+        String sim = "hf 14a sim -t 1";
         String command;
         if (uid.isEmpty()) {
-            command = "proxmark3" + cap.proxmarkDeviceArg() + " -c 'hf 14a sim'";
+            command = "proxmark3" + cap.proxmarkDeviceArg() + " -c '" + sim + "'";
         } else {
             if (!isValidUid(uid)) {
                 binding.uidLayout.setError(getString(R.string.nh_nfcb_adv_invalid_uid));
                 return;
             }
             binding.uidLayout.setError(null);
-            command = "proxmark3" + cap.proxmarkDeviceArg() + " -c 'hf 14a sim --uid " + uid + "'";
+            command = "proxmark3" + cap.proxmarkDeviceArg() + " -c '" + sim + " --uid " + uid + "'";
         }
         run(getString(R.string.nh_nfcb_adv_btn_spoof), command);
     }

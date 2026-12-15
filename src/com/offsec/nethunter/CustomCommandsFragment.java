@@ -244,8 +244,11 @@ public class CustomCommandsFragment extends Fragment {
      */
     private void launchInteractive(CustomCommandsModel model, String command) {
         SharedPreferences sp = requireContext().getSharedPreferences(PREF_FILE, Context.MODE_PRIVATE);
-        if (sp.getBoolean(PREF_INAPP_TERMINAL, false) && runInAppTerminal(command)) return;
-        Intent intent = CustomCommandsData.ENV_KALI.equals(model.getRuntimeEnv())
+        boolean kali = CustomCommandsData.ENV_KALI.equals(model.getRuntimeEnv());
+        // The in-app terminal is always a Kali chroot shell; Android-env commands
+        // keep going to the android-su bridge so they run on the host.
+        if (kali && sp.getBoolean(PREF_INAPP_TERMINAL, false) && runInAppTerminal(command)) return;
+        Intent intent = kali
                 ? Bridge.createExecuteNHIntent(command)
                 : Bridge.createExecuteSuIntent(command);
         startActivity(intent);
@@ -373,18 +376,18 @@ public class CustomCommandsFragment extends Fragment {
         if (context == null) return;
         String backupPath = String.format(DEFAULT_BACKUP_PATH, NhPaths.APP_SD_SQLBACKUP_PATH);
         TechListDialogs.backupRestore(context, backupPath,
-                () -> {
-                    String res = CustomCommandsData.getInstance().backupData(CustomCommandsSQL.getInstance(context), backupPath);
+                path -> {
+                    String res = CustomCommandsData.getInstance().backupData(CustomCommandsSQL.getInstance(context), path);
                     if (res == null) {
-                        NhPaths.showMessage(context, getString(R.string.nh_ccmd_backup_done, backupPath));
+                        NhPaths.showMessage(context, getString(R.string.nh_ccmd_backup_done, path));
                     } else {
                         showFailureDialog(context, R.string.nh_ccmd_backup_failed_title, res);
                     }
                 },
-                () -> {
-                    String res = CustomCommandsData.getInstance().restoreData(CustomCommandsSQL.getInstance(context), backupPath);
+                path -> {
+                    String res = CustomCommandsData.getInstance().restoreData(CustomCommandsSQL.getInstance(context), path);
                     if (res == null) {
-                        NhPaths.showMessage(context, getString(R.string.nh_ccmd_restore_done, backupPath));
+                        NhPaths.showMessage(context, getString(R.string.nh_ccmd_restore_done, path));
                     } else {
                         showFailureDialog(context, R.string.nh_ccmd_restore_failed_title, res);
                     }

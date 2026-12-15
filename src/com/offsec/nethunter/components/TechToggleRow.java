@@ -2,7 +2,10 @@ package com.offsec.nethunter.components;
 
 import android.content.Context;
 import android.content.res.TypedArray;
+import android.os.Parcel;
+import android.os.Parcelable;
 import android.util.AttributeSet;
+import android.util.SparseArray;
 import android.view.LayoutInflater;
 import android.view.Gravity;
 import android.widget.LinearLayout;
@@ -125,5 +128,62 @@ public class TechToggleRow extends LinearLayout {
 
     public void setOnCheckedChangeListener(@Nullable OnCheckedChangeListener l) {
         listener = l;
+    }
+
+    // ---- state: every row inflates the same child id (tech_toggle_switch), so
+    // letting children save would collapse all rows on a screen into one saved
+    // value. The row saves its own checked state under its own id instead, and
+    // restores it quietly (a restore is not a user tap).
+
+    @Override
+    protected void dispatchSaveInstanceState(SparseArray<Parcelable> container) {
+        dispatchFreezeSelfOnly(container);
+    }
+
+    @Override
+    protected void dispatchRestoreInstanceState(SparseArray<Parcelable> container) {
+        dispatchThawSelfOnly(container);
+    }
+
+    @Override
+    protected Parcelable onSaveInstanceState() {
+        SavedState state = new SavedState(super.onSaveInstanceState());
+        state.checked = switchView.isChecked();
+        return state;
+    }
+
+    @Override
+    protected void onRestoreInstanceState(Parcelable state) {
+        if (!(state instanceof SavedState)) {
+            super.onRestoreInstanceState(state);
+            return;
+        }
+        SavedState saved = (SavedState) state;
+        super.onRestoreInstanceState(saved.getSuperState());
+        setCheckedQuietly(saved.checked);
+    }
+
+    static class SavedState extends BaseSavedState {
+        boolean checked;
+
+        SavedState(Parcelable superState) {
+            super(superState);
+        }
+
+        private SavedState(Parcel in) {
+            super(in);
+            checked = in.readInt() != 0;
+        }
+
+        @Override
+        public void writeToParcel(Parcel out, int flags) {
+            super.writeToParcel(out, flags);
+            out.writeInt(checked ? 1 : 0);
+        }
+
+        public static final Parcelable.Creator<SavedState> CREATOR = new Parcelable.Creator<SavedState>() {
+            @Override public SavedState createFromParcel(Parcel in) { return new SavedState(in); }
+            @Override public SavedState[] newArray(int size) { return new SavedState[size]; }
+        };
     }
 }

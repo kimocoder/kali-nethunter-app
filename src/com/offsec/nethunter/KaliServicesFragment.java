@@ -352,18 +352,18 @@ public class KaliServicesFragment extends Fragment {
         if (context == null) return;
         String backupPath = String.format(DEFAULT_BACKUP_PATH, NhPaths.APP_SD_SQLBACKUP_PATH);
         TechListDialogs.backupRestore(context, backupPath,
-                () -> {
-                    String res = KaliServicesData.getInstance().backupData(KaliServicesSQL.getInstance(context), backupPath);
+                path -> {
+                    String res = KaliServicesData.getInstance().backupData(KaliServicesSQL.getInstance(context), path);
                     if (res == null) {
-                        NhPaths.showMessage(context, getString(R.string.nh_ksvc_backup_done, backupPath));
+                        NhPaths.showMessage(context, getString(R.string.nh_ksvc_backup_done, path));
                     } else {
                         showFailureDialog(context, R.string.nh_ksvc_backup_failed_title, res);
                     }
                 },
-                () -> {
-                    String res = KaliServicesData.getInstance().restoreData(KaliServicesSQL.getInstance(context), backupPath);
+                path -> {
+                    String res = KaliServicesData.getInstance().restoreData(KaliServicesSQL.getInstance(context), path);
                     if (res == null) {
-                        NhPaths.showMessage(context, getString(R.string.nh_ksvc_restore_done, backupPath));
+                        NhPaths.showMessage(context, getString(R.string.nh_ksvc_restore_done, path));
                     } else {
                         showFailureDialog(context, R.string.nh_ksvc_restore_failed_title, res);
                     }

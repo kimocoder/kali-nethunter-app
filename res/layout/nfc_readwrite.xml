@@ -55,6 +55,7 @@
                 app:techTitle="@string/nh_nfc_rw_card_write">
 
                 <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/writeDataLayout"
                     style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

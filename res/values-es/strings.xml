@@ -1226,6 +1226,7 @@
     <string name="nh_ui_dlg_move_same">El elemento ya está en esa posición.</string>
     <string name="nh_ui_dlg_backup_title">Copia de seguridad y restauración</string>
     <string name="nh_ui_dlg_backup_current">Ubicación actual de la copia de seguridad:</string>
+    <string name="nh_ui_dlg_backup_path">Ruta de la copia de seguridad</string>
     <string name="nh_ui_backup">Copia de seguridad</string>
     <string name="nh_ui_restore">Restaurar</string>
     <!-- Component gallery (reference screen for issue #415) -->
@@ -2502,7 +2503,7 @@
     <string name="nh_mpc_stager">Stager</string>
     <string name="nh_mpc_callback_type">Tipo de callback</string>
     <string name="nh_mpc_ip_required">Introduce la dirección IP a la que el payload debe conectarse de vuelta.</string>
-    <string name="nh_mpc_ip_invalid">Introduce una dirección IPv4 válida.</string>
+    <string name="nh_mpc_ip_invalid">Introduce una dirección IP o un nombre de host válidos.</string>
     <string name="nh_mpc_port_invalid">El puerto debe estar entre 1 y 65535.</string>
     <string name="nh_mpc_bind_tcp_only">Los payloads bind solo admiten el transporte TCP.</string>
     <string name="nh_mpc_handed_inapp">Comando entregado a la terminal integrada; vuelve aquí para verificar el payload.</string>

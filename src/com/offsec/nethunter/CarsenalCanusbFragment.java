@@ -3,6 +3,8 @@ package com.offsec.nethunter;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -71,6 +73,15 @@ public class CarsenalCanusbFragment extends CarsenalShared {
 
         // Start USB-CAN (sticky run bar)
         binding.runbar.setOnRunListener(this::runCanUsb);
+        // Readiness depends on these fields; without a watcher Start stays
+        // disabled after the user fixes a field that failed validation.
+        TextWatcher readinessWatcher = new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) { }
+            @Override public void afterTextChanged(Editable s) { renderRunBar(); }
+        };
+        binding.baudrateUsb.addTextChangedListener(readinessWatcher);
+        binding.canspeedUsb.addTextChangedListener(readinessWatcher);
         renderRunBar();
 
         return binding.getRoot();

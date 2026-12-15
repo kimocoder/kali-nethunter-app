@@ -5,6 +5,9 @@ import android.hardware.usb.UsbDevice;
 import android.hardware.usb.UsbManager;
 import android.nfc.NfcAdapter;
 
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
+
 import com.offsec.nethunter.utils.ShellExecuter;
 
 import java.util.ArrayList;
@@ -115,6 +118,18 @@ class NfcCapabilityEngine {
 
     private static Capability cached;
 
+    /* Every fresh detection lands here, so a probe forced by one tab updates
+       the others that are already showing. */
+    private static final MutableLiveData<Capability> UPDATES = new MutableLiveData<>();
+
+    static LiveData<Capability> updates() {
+        return UPDATES;
+    }
+
+    static synchronized boolean hasCached() {
+        return cached != null;
+    }
+
     static synchronized Capability get(Context ctx) {
         return get(ctx, false);
     }
@@ -122,6 +137,7 @@ class NfcCapabilityEngine {
     static synchronized Capability get(Context ctx, boolean forceRefresh) {
         if (!forceRefresh && cached != null) return cached;
         cached = detect(ctx.getApplicationContext());
+        UPDATES.postValue(cached);
         return cached;
     }
 

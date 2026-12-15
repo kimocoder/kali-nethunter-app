@@ -26,6 +26,8 @@ import java.util.concurrent.Executors;
 public class CarsenalToolsFragment extends CarsenalShared {
 
     private static final String IFACE_HINT = "Interfaces";   // SpinnerUtils sentinel row
+    // Legacy @string/SequenceValue: CanSend works out of the box before settings are saved
+    private static final String DEFAULT_CANSEND_SEQUENCE = "01a#11223344AABBCCDD";
     private static final String IP_PATTERN =
             "^((25[0-5]|2[0-4]\\d|1\\d{2}|[1-9]?\\d)\\.){3}(25[0-5]|2[0-4]\\d|1\\d{2}|[1-9]?\\d)$";
 
@@ -347,7 +349,7 @@ public class CarsenalToolsFragment extends CarsenalShared {
     }
 
     private String sequence() {
-        return prefs.getString("cansend_sequence", "");
+        return prefs.getString("cansend_sequence", DEFAULT_CANSEND_SEQUENCE);
     }
 
     private String rhost() {

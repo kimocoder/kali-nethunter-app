@@ -69,6 +69,13 @@
          Kept so any Theme.Nethunter.Light reference stays valid. -->
     <style name="Theme.Nethunter.Light" parent="@style/Theme.Nethunter" />
 
+    <!-- Secondary activities (Edit Source, Wi-Fi session) have no in-layout Toolbar and
+         don't draw edge-to-edge, so they keep the window action bar for title + up. -->
+    <style name="Theme.Nethunter.ActionBar" parent="@style/Theme.Nethunter">
+        <item name="windowActionBar">true</item>
+        <item name="windowNoTitle">false</item>
+    </style>
+
     <style name="PopupMenuDark" parent="Widget.AppCompat.PopupMenu.Overflow">
         <item name="android:popupBackground">@color/system_card_bg</item>
         <item name="android:textColor">@color/system_tab_text</item>

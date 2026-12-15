@@ -31,7 +31,6 @@ public class CustomCommandsData {
 	private final MutableLiveData<List<CustomCommandsModel>> data = new MutableLiveData<>();
 	private final MutableLiveData<RunInfo> lastRun = new MutableLiveData<>();
 	public List<CustomCommandsModel> customCommandsModelListFull;
-	private final List<CustomCommandsModel> copyOfCustomCommandsModelListFull = new ArrayList<>();
 
 	/** One background run: the model that ran plus the command's real state. */
 	public static final class RunInfo {
@@ -91,7 +90,12 @@ public class CustomCommandsData {
 				.putExtra("ENV", model.getRuntimeEnv())
 				.putExtra("CMD", command));
 
-		final LiveData<CommandState> run = inKali ? RootCommand.runChroot(command) : RootCommand.run(command);
+		// Detached, like the legacy ShellExecuter path: a background command may start
+		// daemons (`nohup x &`) that must outlive it, which the supervised runner's
+		// group kill on exit would take down. Longest deadline the runner allows.
+		final LiveData<CommandState> run = inKali
+				? RootCommand.runChrootDetached(RootCommand.MAX_SECONDS, null, command)
+				: RootCommand.runDetached(RootCommand.MAX_SECONDS, null, command);
 		run.observeForever(new Observer<CommandState>() {
 			@Override
 			public void onChanged(CommandState state) {
@@ -177,9 +181,9 @@ public class CustomCommandsData {
 		getCustomCommandsModels().postValue(getCustomCommandsModels().getValue());
 	}
 
+	// A fresh snapshot per executor: each executor runs on its own thread, so one
+	// shared copy could be cleared/refilled by the next action mid-iteration.
 	private List<CustomCommandsModel> getInitCopyOfCustomCommandsModelListFull() {
-		copyOfCustomCommandsModelListFull.clear();
-		copyOfCustomCommandsModelListFull.addAll(customCommandsModelListFull);
-		return copyOfCustomCommandsModelListFull;
+		return new ArrayList<>(customCommandsModelListFull);
 	}
 }

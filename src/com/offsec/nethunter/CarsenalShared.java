@@ -300,9 +300,13 @@ public abstract class CarsenalShared extends Fragment {
             dialog = new MaterialAlertDialogBuilder(context, R.style.DialogStyleCompat)
                     .setTitle(R.string.nh_cancar_browse_title)
                     .setNegativeButton(R.string.cancel, (d, which) -> d.dismiss())
-                    .setAdapter(adapter, (d, which) -> onItemSelected(which))
+                    // No builder click listener: AlertController dismisses after any
+                    // non-single-choice item tap, which closed the browser on the first
+                    // folder. Our own listener on the list keeps it open while navigating.
+                    .setAdapter(adapter, null)
                     .create();
             dialog.show();
+            dialog.getListView().setOnItemClickListener((parent, view, position, id) -> onItemSelected(position));
             loadDirectory("/");
         }
 

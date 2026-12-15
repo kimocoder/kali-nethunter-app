@@ -113,7 +113,8 @@ public class NFCDumpViewerFragment extends Fragment {
         binding.dumpRefresh.setOnClickListener(x -> refresh());
 
         dumpsLive.observe(getViewLifecycleOwner(), this::render);
-        if (dumpsLive.getValue() == null) refresh();
+        // Reload on every view: dumps may have been written while we were away.
+        refresh();
     }
 
     @Override

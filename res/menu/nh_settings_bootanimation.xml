@@ -1,0 +1,13 @@
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <!-- Bootanimation builder dependencies (imagemagick, make, the builder repo):
+         re-run the first-run setup, or refresh it with apt + git pull. -->
+    <item
+        android:id="@+id/nh_set_menu_setup"
+        android:title="@string/action_setup"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/nh_set_menu_update"
+        android:title="@string/action_update"
+        app:showAsAction="never" />
+</menu>

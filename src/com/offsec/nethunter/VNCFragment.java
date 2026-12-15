@@ -1053,7 +1053,9 @@ public class VNCFragment extends Fragment {
         final CountDownTimer resetResolution = new CountDownTimer(15000, 1000) {
             @Override
             public void onTick(long ms) {
-                alert.setMessage(getString(R.string.nh_kex_confirm_res_msg, (int) (ms / 1000)));
+                // The dialog outlives this fragment (leave/rotate mid-countdown):
+                // resolve through the dialog's context, never the fragment's.
+                alert.setMessage(alert.getContext().getString(R.string.nh_kex_confirm_res_msg, (int) (ms / 1000)));
             }
 
             @Override

@@ -213,6 +213,42 @@ public final class TechListDialogs {
                 .show();
     }
 
+    /** Path-taking backup/restore action: gets the path as typed (trimmed). */
+    public interface OnPathResult {
+        void onResult(String path);
+    }
+
+    /**
+     * Backup/restore dialog with an editable path field prefilled with
+     * defaultPath — the SQL-backed screens let the user pick where the DB copy
+     * goes (upstream behavior); both actions get the field's current value.
+     */
+    public static AlertDialog backupRestore(Context context, String defaultPath,
+                                            OnPathResult onBackup, OnPathResult onRestore) {
+        LinearLayout body = dialogBody(context);
+        LinearLayout row = inflateField(context, body, 0);
+        TextInputLayout layout = row.findViewById(R.id.tech_dialog_text_layout);
+        TextInputEditText edit = row.findViewById(R.id.tech_dialog_text);
+        layout.setVisibility(View.VISIBLE);
+        layout.setHint(context.getString(R.string.nh_ui_dlg_backup_path));
+        edit.setSingleLine(true);
+        edit.setText(defaultPath);
+
+        return new MaterialAlertDialogBuilder(context, R.style.DialogStyleCompat)
+                .setTitle(R.string.nh_ui_dlg_backup_title)
+                .setView(body)
+                .setNegativeButton(R.string.cancel, null)
+                .setNeutralButton(R.string.nh_ui_restore, (dialog, which) -> onRestore.onResult(pathOf(edit, defaultPath)))
+                .setPositiveButton(R.string.nh_ui_backup, (dialog, which) -> onBackup.onResult(pathOf(edit, defaultPath)))
+                .show();
+    }
+
+    // an emptied field falls back to the default rather than writing to ""
+    private static String pathOf(TextInputEditText edit, String defaultPath) {
+        String path = edit.getText() == null ? "" : edit.getText().toString().trim();
+        return path.isEmpty() ? defaultPath : path;
+    }
+
     // ---- shared plumbing ----------------------------------------------------
 
     private static AlertDialog fieldsDialog(Context context, String title, DialogField[] fields,
@@ -238,7 +274,9 @@ public final class TechListDialogs {
                 TextInputLayout layout = row.findViewById(R.id.tech_dialog_text_layout);
                 layout.setVisibility(View.VISIBLE);
                 layout.setHint(field.label);
-                if (field.hint != null) edit.setHint(field.hint);
+                // Example text as the layout's placeholder: an edit-text hint would draw
+                // over the floating label (both sit in the same spot while empty).
+                if (field.hint != null) layout.setPlaceholderText(field.hint);
                 if (field.inputType != 0) edit.setInputType(field.inputType);
                 if (current != null) edit.setText(current);
                 inputs.add(edit);

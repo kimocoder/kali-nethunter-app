@@ -195,6 +195,23 @@ public class SettingsFragment extends Fragment {
         });
         binding.fSettingsRunbar.setSecondaryListener(this::startInstall);
 
+        // Setup / Update: the only way to re-run (or refresh) the build dependencies
+        // after the first-run dialog, as the legacy screen offered.
+        requireActivity().addMenuProvider(new androidx.core.view.MenuProvider() {
+            @Override
+            public void onCreateMenu(@NonNull android.view.Menu menu, @NonNull android.view.MenuInflater inflater) {
+                inflater.inflate(R.menu.nh_settings_bootanimation, menu);
+            }
+
+            @Override
+            public boolean onMenuItemSelected(@NonNull android.view.MenuItem item) {
+                int id = item.getItemId();
+                if (id == R.id.nh_set_menu_setup) { runSetup(); return true; }
+                if (id == R.id.nh_set_menu_update) { runUpdate(); return true; }
+                return false;
+            }
+        }, getViewLifecycleOwner());
+
         if (WatchUi.isWatch(requireContext())) {
             // round screen: cap the console to the watch height law (WATCH.md)
             ViewGroup consoleArea = (ViewGroup) binding.fSettingsConsole.getParent();
@@ -375,7 +392,8 @@ public class SettingsFragment extends Fragment {
         String finalRES = fieldText(binding.fSettingsFinalStepper.nhSetStepperWidth)
                 + "x" + fieldText(binding.fSettingsFinalStepper.nhSetStepperHeight);
         String finalFPS = fieldText(binding.fSettingsFps);
-        runCommand(true, getString(R.string.nh_set_make), true, null,
+        // ~400 ImageMagick conversions can outlast the default deadline on slow devices
+        runCommand(true, RootCommand.MAX_SECONDS, getString(R.string.nh_set_make), true, null,
                 "echo -ne \"\\033]0;Building animation\\007\" && clear;cd /root/nethunter-bootanimation &&" + imagesCMD + " && cp " + currentAnimation.dir +
                         "/desc.txt new/ && sed -i '1s/.*/" + finalRES + " " + finalFPS + "/' new/desc.txt && sed -i 's/x/ /g' new/desc.txt && cd new && zip -0 -FSr -q /sdcard/bootanimation.zip * && cd .. && rm -r new && echo 'Done. Head back to NetHunter to install the bootanimation!'");
     }
@@ -714,18 +732,32 @@ public class SettingsFragment extends Fragment {
         new MaterialAlertDialogBuilder(requireContext(), R.style.DialogStyleCompat)
                 .setTitle(R.string.nh_set_setup_title)
                 .setMessage(R.string.nh_set_setup_message)
-                .setPositiveButton(R.string.nh_set_setup_button, (dialog, which) -> {
-                    sharedpreferences.edit().putBoolean(PREF_ANIMATION_SETUP_DONE, true).apply();
-                    runSetup();
-                })
+                .setPositiveButton(R.string.nh_set_setup_button, (dialog, which) -> runSetup())
                 .show();
     }
 
+    /** apt + git clone in the chroot; only a successful run marks setup done. */
     private void runSetup() {
-        runCommand(true, getString(R.string.nh_set_setup_button), false, null,
+        runCommand(true, RootCommand.MAX_SECONDS, getString(R.string.nh_set_setup_button), false,
+                markSetupDoneOnSuccess(),
                 "if [ -f /usr/bin/convert ];then echo 'Imagemagick is installed!'; else " +
                         "apt update && apt install make imagemagick -y;fi; if [ -f /root/nethunter-bootanimation ];then echo 'nethunter-bootanimation is installed!'; else " +
                         "git clone https://gitlab.com/kalilinux/nethunter/build-scripts/kali-nethunter-bootanimation /root/nethunter-bootanimation;fi; echo 'Everything is ready!'");
+    }
+
+    /** Legacy Update menu action: refresh the build deps and pull the builder repo. */
+    private void runUpdate() {
+        runCommand(true, RootCommand.MAX_SECONDS, getString(R.string.action_update), false,
+                markSetupDoneOnSuccess(),
+                "apt update && apt install make imagemagick -y;if [ -d /root/nethunter-bootanimation ];then cd /root/nethunter-bootanimation;git pull;fi;");
+    }
+
+    private OnCommandFinished markSetupDoneOnSuccess() {
+        return (state, result) -> {
+            if (state instanceof CommandState.Succeeded) {
+                sharedpreferences.edit().putBoolean(PREF_ANIMATION_SETUP_DONE, true).apply();
+            }
+        };
     }
 
     ////
@@ -734,9 +766,22 @@ public class SettingsFragment extends Fragment {
 
     private void runCommand(boolean chroot, String opLabel, boolean makeBuild,
                             @Nullable OnCommandFinished onFinished, String... command) {
-        LiveData<CommandState> live = chroot
-                ? RootCommand.runChroot(consoleBuffer, command)
-                : RootCommand.run(consoleBuffer, command);
+        runCommand(chroot, 0, opLabel, makeBuild, onFinished, command);
+    }
+
+    /** timeoutSeconds 0 = the runner's default deadline. */
+    private void runCommand(boolean chroot, int timeoutSeconds, String opLabel, boolean makeBuild,
+                            @Nullable OnCommandFinished onFinished, String... command) {
+        LiveData<CommandState> live;
+        if (timeoutSeconds > 0) {
+            live = chroot
+                    ? RootCommand.runChroot(timeoutSeconds, consoleBuffer, command)
+                    : RootCommand.run(timeoutSeconds, consoleBuffer, command);
+        } else {
+            live = chroot
+                    ? RootCommand.runChroot(consoleBuffer, command)
+                    : RootCommand.run(consoleBuffer, command);
+        }
         ActiveRun run = new ActiveRun(live, opLabel, makeBuild, onFinished);
         activeRuns.add(run);
         activeOps++;

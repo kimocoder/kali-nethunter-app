@@ -21,6 +21,8 @@ import androidx.core.view.MenuHost;
 import androidx.core.view.MenuProvider;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.Lifecycle;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.Observer;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 import androidx.viewpager2.widget.ViewPager2;
 
@@ -63,6 +65,14 @@ public class DuckHunterFragment extends Fragment {
     /** Real state of whatever command is in flight; null when idle. */
     @Nullable
     private CommandState.Running activeRun;
+
+    // The in-flight attack step outlives the view (replace()+addToBackStack keeps
+    // this instance), so it is held here and re-observed in onCreateView;
+    // otherwise activeRun never clears and the run bar stays dead.
+    @Nullable
+    private LiveData<CommandState> pipelineRun;
+    @Nullable
+    private Observer<CommandState> pipelineStep;
 
     private final DuckHuntBroadcastReceiver duckHuntBroadcastReceiver = new DuckHuntBroadcastReceiver();
 
@@ -168,6 +178,12 @@ public class DuckHunterFragment extends Fragment {
                 }
             }
         }
+
+        // Came back mid-attack: pick the step back up (LiveData replays its
+        // latest state, including a finish that happened while we were away).
+        if (pipelineRun != null && pipelineStep != null) {
+            observePipelineStep(pipelineRun, pipelineStep);
+        }
         return binding.getRoot();
     }
 
@@ -242,23 +258,40 @@ public class DuckHunterFragment extends Fragment {
      */
     private void startAttack(boolean allowFixup) {
         consoleBuffer.append("$ sh " + duckyOutputFile);
-        RootCommand.run(consoleBuffer, "sh " + duckyOutputFile)
-                .observe(getViewLifecycleOwner(), state -> {
-                    if (binding == null) return;
-                    if (state.isRunning()) {
-                        activeRun = (CommandState.Running) state;
-                        renderAttackRunning((CommandState.Running) state);
-                        return;
-                    }
-                    activeRun = null;
-                    if (state instanceof CommandState.Succeeded) {
-                        renderAttackFinished();
-                    } else if (allowFixup && new File(HID_GADGET).exists()) {
-                        fixHidPermissionsAndRetry();
-                    } else {
-                        renderAttackFailed(state.result());
-                    }
-                });
+        // No binding gate here: activeRun must track the command even when the
+        // render calls (which guard binding themselves) have nothing to draw.
+        observePipelineStep(RootCommand.run(consoleBuffer, "sh " + duckyOutputFile), state -> {
+            if (state.isRunning()) {
+                activeRun = (CommandState.Running) state;
+                renderAttackRunning((CommandState.Running) state);
+                return;
+            }
+            activeRun = null;
+            if (state instanceof CommandState.Succeeded) {
+                renderAttackFinished();
+            } else if (allowFixup && new File(HID_GADGET).exists()) {
+                fixHidPermissionsAndRetry();
+            } else {
+                renderAttackFailed(state.result());
+            }
+        });
+    }
+
+    /**
+     * Observes one pipeline step and remembers it until it finishes, so a view
+     * recreated mid-attack re-attaches instead of leaving activeRun stuck.
+     */
+    private void observePipelineStep(LiveData<CommandState> run, Observer<CommandState> step) {
+        pipelineRun = run;
+        pipelineStep = step;
+        run.observe(getViewLifecycleOwner(), state -> {
+            if (state == null || pipelineRun != run) return;
+            if (!state.isRunning()) {
+                pipelineRun = null;
+                pipelineStep = null;
+            }
+            step.onChanged(state);
+        });
     }
 
     private void fixHidPermissionsAndRetry() {
@@ -267,16 +300,15 @@ public class DuckHunterFragment extends Fragment {
         binding.duckRunBar.setBusy(true);
         binding.duckRunBar.setRunEnabled(false);
         binding.duckRunBar.setStatus(TechStatus.RUNNING, getString(R.string.nh_duck_attack_fix_perms));
-        RootCommand.run(consoleBuffer, "chmod 666 /dev/hidg*")
-                .observe(getViewLifecycleOwner(), state -> {
-                    if (binding == null || state.isRunning()) return;
-                    if (state instanceof CommandState.Succeeded) {
-                        consoleBuffer.append(getString(R.string.nh_duck_attack_retry));
-                        startAttack(false);
-                    } else {
-                        renderAttackFailed(state.result());
-                    }
-                });
+        observePipelineStep(RootCommand.run(consoleBuffer, "chmod 666 /dev/hidg*"), state -> {
+            if (state.isRunning()) return;
+            if (state instanceof CommandState.Succeeded) {
+                consoleBuffer.append(getString(R.string.nh_duck_attack_retry));
+                startAttack(false);
+            } else {
+                renderAttackFailed(state.result());
+            }
+        });
     }
 
     private void renderAttackRunning(CommandState.Running running) {

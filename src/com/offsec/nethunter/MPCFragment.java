@@ -48,6 +48,12 @@ public class MPCFragment extends Fragment {
 
     private static final Pattern IPV4 = Pattern.compile(
             "^((25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\.){3}(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)$");
+    // msfpc's first positional accepts a DOMAIN or IP; allow RFC-1123-ish hostnames
+    // too (labels of letters/digits/hyphens, dot-separated, no leading/trailing
+    // hyphen). The charset keeps out spaces and shell metacharacters by construction.
+    private static final Pattern HOSTNAME = Pattern.compile(
+            "^(?=.{1,253}$)([A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?)"
+                    + "(\\.[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*$");
     private static final Pattern PORT = Pattern.compile("^\\d{1,5}$");
 
     // Selection state as msfpc tokens; defaults mirror the first entry of each
@@ -57,6 +63,16 @@ public class MPCFragment extends Fragment {
     private String callbackVar = "reverse";
     private String stagerVar = "staged";
     private String callbackTypeVar = "tcp";
+
+    // Position-aligned with the R.array.* string-arrays below; resolving by index
+    // (not by label) keeps the mapping correct when the labels are translated.
+    private static final String[] TYPE_TOKENS = {
+            "asp", "aspx", "bash", "java", "linux", "osx", "perl", "php",
+            "powershell", "python", "tomcat", "windows", "apk"};
+    private static final String[] PAYLOAD_TOKENS = {"msf", "cmd"};
+    private static final String[] CALLBACK_TOKENS = {"reverse", "bind"};
+    private static final String[] STAGE_TOKENS = {"staged", "stageless"};
+    private static final String[] METHOD_TOKENS = {"tcp", "http", "https", "find_port"};
 
     @Nullable
     private PayloadMakerBinding binding;
@@ -92,31 +108,31 @@ public class MPCFragment extends Fragment {
 
         bindPicker(binding.mpcTypeSpinner, R.array.mpc_type_array);
         binding.mpcTypeSpinner.setOnItemClickListener((parent, view, position, id) -> {
-            typeVar = typeToken(String.valueOf(parent.getItemAtPosition(position)));
+            typeVar = tokenAt(TYPE_TOKENS, position, typeVar);
             refreshStatus();
         });
 
         bindPicker(binding.mpcPayloadSpinner, R.array.mpc_payload_array);
         binding.mpcPayloadSpinner.setOnItemClickListener((parent, view, position, id) -> {
-            payloadVar = payloadToken(String.valueOf(parent.getItemAtPosition(position)));
+            payloadVar = tokenAt(PAYLOAD_TOKENS, position, payloadVar);
             refreshStatus();
         });
 
         bindPicker(binding.mpcCallbackSpinner, R.array.mpc_callback_array);
         binding.mpcCallbackSpinner.setOnItemClickListener((parent, view, position, id) -> {
-            callbackVar = callbackToken(String.valueOf(parent.getItemAtPosition(position)));
+            callbackVar = tokenAt(CALLBACK_TOKENS, position, callbackVar);
             refreshStatus();
         });
 
         bindPicker(binding.mpcStageSpinner, R.array.mpc_stage_array);
         binding.mpcStageSpinner.setOnItemClickListener((parent, view, position, id) -> {
-            stagerVar = stagerToken(String.valueOf(parent.getItemAtPosition(position)));
+            stagerVar = tokenAt(STAGE_TOKENS, position, stagerVar);
             refreshStatus();
         });
 
         bindPicker(binding.mpcCallbacktypeSpinner, R.array.mpc_callbacktype_array);
         binding.mpcCallbacktypeSpinner.setOnItemClickListener((parent, view, position, id) -> {
-            callbackTypeVar = methodToken(String.valueOf(parent.getItemAtPosition(position)));
+            callbackTypeVar = tokenAt(METHOD_TOKENS, position, callbackTypeVar);
             refreshStatus();
         });
 
@@ -164,43 +180,9 @@ public class MPCFragment extends Fragment {
         picker.setText(options[0], false);
     }
 
-    private static String typeToken(String label) {
-        switch (label) {
-            case "ASPX": return "aspx";
-            case "Bash [.sh]": return "bash";
-            case "Java [.jsp]": return "java";
-            case "Linux [.elf]": return "linux";
-            case "OSX [.macho]": return "osx";
-            case "Perl [.pl]": return "perl";
-            case "PHP": return "php";
-            case "Powershell [.ps1]": return "powershell";
-            case "Python [.py]": return "python";
-            case "Tomcat [.war]": return "tomcat";
-            case "Windows [.exe/.dll]": return "windows";
-            case "Android [.apk]": return "apk";
-            default: return "asp";   // "ASP"
-        }
-    }
-
-    private static String payloadToken(String label) {
-        return "CMD".equals(label) ? "cmd" : "msf";
-    }
-
-    private static String callbackToken(String label) {
-        return "Bind".equals(label) ? "bind" : "reverse";
-    }
-
-    private static String stagerToken(String label) {
-        return "Stageless".equals(label) ? "stageless" : "staged";
-    }
-
-    private static String methodToken(String label) {
-        switch (label) {
-            case "HTTP": return "http";
-            case "HTTPS": return "https";
-            case "Find port": return "find_port";
-            default: return "tcp";
-        }
+    /** Maps a picker position to its msfpc token; labels may be localized, tokens are not. */
+    private static String tokenAt(String[] tokens, int position, String fallback) {
+        return position >= 0 && position < tokens.length ? tokens[position] : fallback;
     }
 
     ////
@@ -353,7 +335,7 @@ public class MPCFragment extends Fragment {
         if (ip.isEmpty()) {
             b.mpcIpLayout.setError(getString(R.string.nh_mpc_ip_required));
             ok = false;
-        } else if (!IPV4.matcher(ip).matches()) {
+        } else if (!IPV4.matcher(ip).matches() && !HOSTNAME.matcher(ip).matches()) {
             b.mpcIpLayout.setError(getString(R.string.nh_mpc_ip_invalid));
             ok = false;
         } else {

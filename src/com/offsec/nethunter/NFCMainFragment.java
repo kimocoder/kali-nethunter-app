@@ -63,7 +63,16 @@ public class NFCMainFragment extends Fragment {
         binding.nfcModuleInfo.setOnClickListener(x -> showInfoDialog());
         renderCredit();
 
-        refresh(false);
+        // Re-probe on every view so a reader plugged in since last time shows up
+        // (Read/Write follows via NfcCapabilityEngine.updates()). A probe still
+        // running from a previous view will render into this one instead.
+        if (probing) {
+            showChecking();
+        } else {
+            // With no cache yet a plain get() already probes, and it reuses a
+            // probe another tab might be finishing instead of running a second.
+            refresh(NfcCapabilityEngine.hasCached());
+        }
     }
 
     @Override
@@ -80,7 +89,38 @@ public class NFCMainFragment extends Fragment {
 
         RootCommand.init(requireContext());
         Context appContext = requireContext().getApplicationContext();
+        showChecking();
 
+        PROBE.execute(() -> {
+            NfcCapabilityEngine.Capability cap = null;
+            NfcHwSummary hw = null;
+            try {
+                cap = NfcCapabilityEngine.get(appContext, force);
+                // Chipset signals only make sense with an onboard adapter.
+                if (cap.internalAvailable) hw = analyzeNfcHardware(collectNfcSignals());
+            } catch (Exception ignored) {
+                // Fragment detached mid-probe (getString) or detection failed.
+            }
+            final NfcCapabilityEngine.Capability result = cap;
+            final NfcHwSummary summary = hw;
+            // Clear the flag whether or not a view is left to render into; a
+            // stuck flag would make every later refresh() a no-op.
+            mainHandler.post(() -> {
+                probing = false;
+                if (binding == null) return;
+                binding.nfcRefresh.setEnabled(true);
+                if (result != null && (summary != null || !result.internalAvailable)) {
+                    renderCapability(result, summary);
+                } else {
+                    // Don't leave "Checking…" up; Refresh is live again to retry.
+                    binding.nfcHardware.setText(R.string.nh_ui_error_title);
+                    binding.nfcExtHardware.setText(R.string.nh_ui_error_title);
+                }
+            });
+        });
+    }
+
+    private void showChecking() {
         binding.nfcRefresh.setEnabled(false);
         binding.nfcRowOnboard.setStatus(TechStatus.UNKNOWN);
         binding.nfcRowExternal.setStatus(TechStatus.UNKNOWN);
@@ -89,27 +129,10 @@ public class NFCMainFragment extends Fragment {
         binding.nfcRowProxmark.setStatus(TechStatus.UNKNOWN);
         binding.nfcHardware.setText(R.string.nh_nfc_checking);
         binding.nfcExtHardware.setText(R.string.nh_nfc_checking);
-
-        PROBE.execute(() -> {
-            try {
-                NfcCapabilityEngine.Capability cap =
-                        NfcCapabilityEngine.get(appContext, force);
-                // Chipset signals only make sense with an onboard adapter.
-                NfcHwSummary hw = cap.internalAvailable
-                        ? analyzeNfcHardware(collectNfcSignals())
-                        : null;
-                mainHandler.post(() -> renderCapability(cap, hw));
-            } catch (Exception ignored) {
-                // Fragment went away mid-probe; nothing left to render.
-                probing = false;
-            }
-        });
     }
 
     private void renderCapability(NfcCapabilityEngine.Capability cap, NfcHwSummary hw) {
         if (binding == null) return;
-        probing = false;
-        binding.nfcRefresh.setEnabled(true);
 
         if (cap.internalAvailable && cap.internalEnabled) {
             binding.nfcRowOnboard.setStatus(TechStatus.ON);

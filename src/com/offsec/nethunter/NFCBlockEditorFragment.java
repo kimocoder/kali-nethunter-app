@@ -376,6 +376,15 @@ public class NFCBlockEditorFragment extends Fragment {
         try {
             if (!ensureAuthenticatedForSelectedSector()) return;
             mfc.writeBlock(block, data);
+            int sector = mfc.blockToSector(block);
+            boolean trailer = block == mfc.sectorToBlock(sector) + mfc.getBlockCountInSector(sector) - 1;
+            if (trailer) {
+                // A trailer never reads back as written (Key A reads as zeros, Key B may
+                // be masked, new access bits can forbid the read), so a compare would
+                // always "fail" — and re-writing with keys just changed is dangerous.
+                setStatus(getString(R.string.nh_nfcb_write_ok, block, authenticatedKeyType));
+                return;
+            }
             byte[] readBack = mfc.readBlock(block);
             if (Arrays.equals(data, readBack)) {
                 setStatus(getString(R.string.nh_nfcb_write_ok, block, authenticatedKeyType));

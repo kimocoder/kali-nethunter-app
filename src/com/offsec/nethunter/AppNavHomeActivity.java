@@ -270,7 +270,11 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
         // probe runs in the background; the root dialog waits for its result instead of
         // stalling onCreate, and the app keeps waiting for root to be granted late.
         rootCheckThread = new Thread(() -> {
-            if (CheckForRoot.isRoot()) return;
+            boolean rooted = CheckForRoot.isRoot();
+            // First answer is in (granted or not): release the startup su work queued
+            // behind it, so its prompts never stack on top of this one.
+            runOnUiThread(this::releaseRootGate);
+            if (rooted) return;
             runOnUiThread(() -> {
                 if (!isFinishing() && !isDestroyed()) {
                     showWarningDialog(getString(R.string.nh_nav_cannot_run), getString(R.string.nh_nav_root_required), true);
@@ -311,7 +315,7 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
         // Changelog first run
         int versionCode = BuildConfig.VERSION_CODE;
         int lastChangelog = prefs.getInt("last_changelog", 0);
-        if (lastChangelog != versionCode && !iswatch) showChangelog();
+        if (lastChangelog != versionCode && !iswatch) afterRootGate(this::showChangelog);
 
         // Start copying the app files to the corresponding path.
         copyBootFilesExecutor = new CopyBootFilesExecutor(context, this);
@@ -397,7 +401,7 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
 
         // We must not attempt to copy files unless we have storage permissions
         if (isAllRequiredPermissionsGranted()) {
-            copyBootFilesExecutor.execute();
+            afterRootGate(copyBootFilesExecutor::execute);
         } else {
             // Wait for permissions on a background thread to avoid ANR
             permissionWaitThread = new Thread(() -> {
@@ -417,7 +421,7 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
                 }
                 runOnUiThread(() -> {
                     if (permissionCheck.isAllPermitted(PermissionCheck.DEFAULT_PERMISSIONS)) {
-                        copyBootFilesExecutor.execute();
+                        afterRootGate(copyBootFilesExecutor::execute);
                     } else {
                         showWarningDialog(getString(R.string.nh_nav_permissions_title), getString(R.string.nh_nav_permissions_restart), true);
                     }
@@ -743,7 +747,7 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
         if (!new File("/config/usb_gadget/g1").exists()) {
             hideMenuItemById(R.id.usbarsenal_item);
         }
-        probeUsbArsenalConfigfs();
+        afterRootGate(this::probeUsbArsenalConfigfs);
 
         // Edge-to-edge (Foundation A): AppCompat's ActionBarOverlayLayout pads the window
         // action bar below the status bar by itself, but nothing keeps the drawer content
@@ -779,7 +783,8 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
         String aboutHint = getString(R.string.nh_nav_info_fab_cd);
         for (TextView stamp : new TextView[] {buildInfo1, buildInfo2}) {
             stamp.setOnClickListener(aboutListener);
-            stamp.setTooltipText(aboutHint);
+            // View#setTooltipText is API 26; minSdk is 21 (NoSuchMethodError at startup)
+            androidx.appcompat.widget.TooltipCompat.setTooltipText(stamp, aboutHint);
         }
 
         setupDrawerContent(navigationView);
@@ -940,6 +945,11 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
     }
 
     private void setupDrawerContent(NavigationView navigationView) {
+        // Component gallery is a developer reference for the design system, not a tool.
+        if (!BuildConfig.DEBUG) {
+            MenuItem gallery = navigationView.getMenu().findItem(R.id.component_gallery_item);
+            if (gallery != null) gallery.setVisible(false);
+        }
         navigationView.setNavigationItemSelectedListener(
                 menuItem -> {
                     if (menuItem.getItemId() == R.id.watch_settings_item) {
@@ -1010,6 +1020,24 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
         else ((WifiFragment) getSupportFragmentManager().findFragmentById(R.id.container)).showRequestedTab();
         mDrawerLayout.closeDrawers();
         restoreActionBar();
+    }
+
+    // ---- startup root gate: su work waits for the first root answer (main thread only) ----
+    private boolean rootGateOpen;
+    private final java.util.List<Runnable> rootGateQueue = new java.util.ArrayList<>();
+
+    private void afterRootGate(Runnable work) {
+        if (rootGateOpen) work.run();
+        else rootGateQueue.add(work);
+    }
+
+    private void releaseRootGate() {
+        if (rootGateOpen) return;
+        rootGateOpen = true;
+        if (isFinishing() || isDestroyed()) { rootGateQueue.clear(); return; }
+        java.util.List<Runnable> queued = new java.util.ArrayList<>(rootGateQueue);
+        rootGateQueue.clear();
+        for (Runnable work : queued) work.run();
     }
 
     private void probeUsbArsenalConfigfs() {

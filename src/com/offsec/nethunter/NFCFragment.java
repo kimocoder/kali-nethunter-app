@@ -153,22 +153,16 @@ public class NFCFragment extends Fragment {
 
         NFCFragment nfc = (NFCFragment) f;
 
-        /* ================= READ/WRITE FRAGMENT ================= */
-
-        Fragment rw =
-                nfc.getChildFragmentManager()
-                        .findFragmentByTag("f1");
-
-        if (rw instanceof NFCReadWriteFragment) {
+        /* One tag, one owner: both tabs connecting the same tag collide
+           ("Close other technology first"). An armed Read/Write asked for the
+           next tag, so it wins; otherwise the Block Editor takes it. */
+        Fragment rw = nfc.getChildFragmentManager().findFragmentByTag("f1");
+        if (rw instanceof NFCReadWriteFragment && ((NFCReadWriteFragment) rw).isArmed()) {
             ((NFCReadWriteFragment) rw).handleTag(intent);
+            return;
         }
 
-        /* ================= BLOCK EDITOR FRAGMENT ================= */
-
-        Fragment block =
-                nfc.getChildFragmentManager()
-                        .findFragmentByTag("f2");
-
+        Fragment block = nfc.getChildFragmentManager().findFragmentByTag("f2");
         if (block instanceof NFCBlockEditorFragment) {
             ((NFCBlockEditorFragment) block).handleTag(intent);
         }

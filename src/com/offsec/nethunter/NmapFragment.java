@@ -89,6 +89,7 @@ public class NmapFragment extends Fragment {
         // Idempotent; the shared runner only needs an app context once.
         RootCommand.init(requireContext());
 
+        resyncers.clear();
         wireInsets();
         wireForm();
         wireOptions();
@@ -164,6 +165,28 @@ public class NmapFragment extends Fragment {
             if (!current[0].isEmpty()) addToCmd(current[0]);
             updatePreview();
         });
+        resyncers.add(() -> {
+            removeFromCmd(current[0]);
+            int pos = java.util.Arrays.asList(options).indexOf(dropdown.getText().toString());
+            current[0] = pos >= 0 && pos < flags.length ? flags[pos] : "";
+            if (!current[0].isEmpty()) addToCmd(current[0]);
+        });
+    }
+
+    /** Every flag-bearing control, so a restored view can re-derive the command from what it shows. */
+    private final java.util.List<Runnable> resyncers = new ArrayList<>();
+
+    /**
+     * Restored rows/dropdowns are set quietly (no listener), and a recreated
+     * instance starts from an empty command; rebuild each control's flag from
+     * the state actually on screen so Run always matches the UI.
+     */
+    @Override
+    public void onViewStateRestored(@Nullable Bundle savedInstanceState) {
+        super.onViewStateRestored(savedInstanceState);
+        if (binding == null) return;
+        for (Runnable r : resyncers) r.run();
+        updatePreview();
     }
 
     private void wireOptions() {
@@ -183,6 +206,10 @@ public class NmapFragment extends Fragment {
             if (isChecked) addToCmd(flag);
             else removeFromCmd(flag);
             updatePreview();
+        });
+        resyncers.add(() -> {
+            removeFromCmd(flag);
+            if (row.isChecked()) addToCmd(flag);
         });
     }
 

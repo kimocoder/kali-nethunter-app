@@ -1287,6 +1287,7 @@
     <string name="nh_ui_dlg_move_same">L\'élément est déjà à cette position.</string>
     <string name="nh_ui_dlg_backup_title">Sauvegarder et restaurer</string>
     <string name="nh_ui_dlg_backup_current">Emplacement de sauvegarde actuel :</string>
+    <string name="nh_ui_dlg_backup_path">Chemin de sauvegarde</string>
     <string name="nh_ui_backup">Sauvegarder</string>
     <string name="nh_ui_restore">Restaurer</string>
     <!-- Component gallery (reference screen for issue #415) -->
@@ -2598,7 +2599,7 @@
     <string name="nh_mpc_stager">Stager</string>
     <string name="nh_mpc_callback_type">Type de callback</string>
     <string name="nh_mpc_ip_required">Saisissez l\'adresse IP vers laquelle le payload rappellera.</string>
-    <string name="nh_mpc_ip_invalid">Saisissez une adresse IPv4 valide.</string>
+    <string name="nh_mpc_ip_invalid">Saisissez une adresse IP ou un nom d’hôte valide.</string>
     <string name="nh_mpc_port_invalid">Le port doit être entre 1 et 65535.</string>
     <string name="nh_mpc_bind_tcp_only">Les payloads bind ne prennent en charge que le transport TCP.</string>
     <string name="nh_mpc_handed_inapp">Commande confiée au terminal intégré ; revenez ici pour vérifier le payload.</string>

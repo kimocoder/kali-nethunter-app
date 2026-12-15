@@ -5,8 +5,8 @@ import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
+import android.database.sqlite.SQLiteStatement;
 import android.os.Environment;
-import android.text.TextUtils;
 import android.util.Log;
 
 import com.offsec.nethunter.BuildConfig;
@@ -108,8 +108,10 @@ public class KaliServicesSQL extends SQLiteOpenHelper {
 	}
 
 	public List<KaliServicesModel> bindData(List<KaliServicesModel> kaliServicesModelArrayList) {
+		// Heal tables left gapped/duplicated by the old move/delete before positions are handed out.
+		healIds(getWritableDatabase());
 		try (SQLiteDatabase db = getWritableDatabase();
-			 Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_NAME + " ORDER BY " + COLUMNS.get(0) + ";", null)) {
+			 Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_NAME + " ORDER BY " + COLUMNS.get(0) + ", rowid;", null)) {
 			while (cursor.moveToNext()) {
 				int columnIndex1 = cursor.getColumnIndex(COLUMNS.get(1));
 				int columnIndex2 = cursor.getColumnIndex(COLUMNS.get(2));
@@ -153,30 +155,89 @@ public class KaliServicesSQL extends SQLiteOpenHelper {
 		db.close();
 	}
 
+	// selectedTargetIds are display positions + 1 (see KaliServicesData.deleteData);
+	// resolve them against the display order so a stray id can't miss its row.
 	public void deleteData(List<Integer> selectedTargetIds){
-		try (SQLiteDatabase db = this.getWritableDatabase()) {
-			db.execSQL("DELETE FROM " + TABLE_NAME + " WHERE " + COLUMNS.get(0) + " in (" + TextUtils.join(",", selectedTargetIds) + ");");
-			try (Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_NAME + " ORDER BY " + COLUMNS.get(0) + ";", null)) {
-				while (cursor.moveToNext()) {
-					db.execSQL("UPDATE " + TABLE_NAME + " SET " + COLUMNS.get(0) + " = " + cursor.getPosition() + " + 1 WHERE " + COLUMNS.get(0) + " = " + cursor.getInt(0) + ";");
+		SQLiteDatabase db = this.getWritableDatabase();
+		db.beginTransaction();
+		try {
+			List<Long> rowIds = rowIdsInDisplayOrder(db);
+			List<Long> kept = new ArrayList<>();
+			for (int i = 0; i < rowIds.size(); i++) {
+				if (selectedTargetIds.contains(i + 1)) {
+					db.execSQL("DELETE FROM " + TABLE_NAME + " WHERE rowid = " + rowIds.get(i) + ";");
+				} else {
+					kept.add(rowIds.get(i));
 				}
 			}
+			renumberIds(db, kept);
+			db.setTransactionSuccessful();
+		} finally {
+			db.endTransaction();
+			db.close();
 		}
 	}
 
+	// Reorders by display position and rewrites every id, in one transaction:
+	// the old shift-by-range updates left duplicate or gapped ids whenever the
+	// table wasn't already a clean 1..N.
 	public void moveData(Integer originalPosition, Integer targetPosition) {
 		SQLiteDatabase db = this.getWritableDatabase();
-		db.execSQL("UPDATE " + TABLE_NAME + " SET " + COLUMNS.get(0) + " = 0 - 1 WHERE " + COLUMNS.get(0) + " = " + (originalPosition + 1) + ";");
-		if (originalPosition < targetPosition){
-			db.execSQL("UPDATE " + TABLE_NAME + " SET " + COLUMNS.get(0) + " = " + COLUMNS.get(0) + " - 1 WHERE " + COLUMNS.get(0) + " > " +
-					(originalPosition + 1)  + " AND " + COLUMNS.get(0) + " < " + (targetPosition + 2) + ";");
-			db.execSQL("UPDATE " + TABLE_NAME + " SET " + COLUMNS.get(0) + " = " + (targetPosition + 1) + " WHERE " + COLUMNS.get(0) + " = -1;");
-		} else {
-			db.execSQL("UPDATE " + TABLE_NAME + " SET " + COLUMNS.get(0) + " = " + COLUMNS.get(0) + " + 1 WHERE " + COLUMNS.get(0) + " > " +
-					targetPosition  + " AND " + COLUMNS.get(0) + " < " + (originalPosition + 1) + ";");
-			db.execSQL("UPDATE " + TABLE_NAME + " SET " + COLUMNS.get(0) + " = " + (targetPosition + 1) + " WHERE " + COLUMNS.get(0) + " = -1;");
+		db.beginTransaction();
+		try {
+			List<Long> rowIds = rowIdsInDisplayOrder(db);
+			if (originalPosition >= 0 && originalPosition < rowIds.size()) {
+				Long moved = rowIds.remove((int) originalPosition);
+				rowIds.add(Math.max(0, Math.min(targetPosition, rowIds.size())), moved);
+			}
+			renumberIds(db, rowIds);
+			db.setTransactionSuccessful();
+		} finally {
+			db.endTransaction();
+			db.close();
 		}
-		db.close();
+	}
+
+	// Ids double as display positions (edit/delete address rows by position + 1),
+	// so they must be exactly 1..N in display order. Rows are addressed by rowid
+	// (stable: id is a plain column, not the rowid alias) and parked above every
+	// existing id first, so even a restored table with a unique id never collides.
+	private static List<Long> rowIdsInDisplayOrder(SQLiteDatabase db) {
+		List<Long> rowIds = new ArrayList<>();
+		try (Cursor c = db.rawQuery("SELECT rowid FROM " + TABLE_NAME + " ORDER BY " + COLUMNS.get(0) + ", rowid;", null)) {
+			while (c.moveToNext()) rowIds.add(c.getLong(0));
+		}
+		return rowIds;
+	}
+
+	private static void healIds(SQLiteDatabase db) {
+		try (Cursor c = db.rawQuery("SELECT COUNT(*), COUNT(DISTINCT " + COLUMNS.get(0) + "), MIN(" + COLUMNS.get(0) + "), MAX(" + COLUMNS.get(0) + ") FROM " + TABLE_NAME + ";", null)) {
+			if (!c.moveToFirst() || c.getLong(0) == 0) return;
+			long n = c.getLong(0);
+			if (c.getLong(1) == n && !c.isNull(2) && c.getLong(2) == 1 && c.getLong(3) == n) return;
+		}
+		db.beginTransaction();
+		try {
+			renumberIds(db, rowIdsInDisplayOrder(db));
+			db.setTransactionSuccessful();
+		} finally {
+			db.endTransaction();
+		}
+	}
+
+	private static void renumberIds(SQLiteDatabase db, List<Long> rowIdsInOrder) {
+		long offset;
+		try (Cursor c = db.rawQuery("SELECT COALESCE(MAX(ABS(" + COLUMNS.get(0) + ")), 0) + COUNT(*) + 1 FROM " + TABLE_NAME + ";", null)) {
+			offset = c.moveToFirst() ? c.getLong(0) : rowIdsInOrder.size() + 1;
+		}
+		try (SQLiteStatement park = db.compileStatement("UPDATE " + TABLE_NAME + " SET " + COLUMNS.get(0) + " = ? WHERE rowid = ?;")) {
+			for (int i = 0; i < rowIdsInOrder.size(); i++) {
+				park.bindLong(1, offset + i + 1);
+				park.bindLong(2, rowIdsInOrder.get(i));
+				park.executeUpdateDelete();
+			}
+		}
+		db.execSQL("UPDATE " + TABLE_NAME + " SET " + COLUMNS.get(0) + " = " + COLUMNS.get(0) + " - " + offset + " WHERE " + COLUMNS.get(0) + " > " + offset + ";");
 	}
 
 	public void editData(Integer targetPosition, List<String> editData) {

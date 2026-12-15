@@ -54,7 +54,9 @@ public class BTCarwhispererFragment extends BTShared {
 
     private static final String TTS_DIRECTORY = NhPaths.SD_PATH + "/nh_files/CarWhisperer/TTS";
     private static final String TTS_TEMP_FILE = "/root/tts_output.wav";
-    private static final String RECORDED_FILE = NhPaths.SD_PATH + "/nh_files/CarWhisperer/rec.raw";
+    // Where the listen command below has carwhisperer write (/sdcard/rec.raw); live
+    // playback read nh_files/CarWhisperer/rec.raw, which nothing ever wrote.
+    private static final String RECORDED_FILE = NhPaths.SD_PATH + "/rec.raw";
     private static final int SAMPLE_RATE = 22000;
     private static final int MODE_LISTEN = 0;
     private static final int MODE_INJECT = 1;

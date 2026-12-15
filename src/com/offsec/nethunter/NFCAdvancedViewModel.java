@@ -71,7 +71,9 @@ public class NFCAdvancedViewModel extends AndroidViewModel {
     LiveData<CommandState> run(String label, String command) {
         consoleBuffer.append("$ " + command);
         activeLabel = label;
-        activeRun = RootCommand.runChroot(consoleBuffer, command);
+        // autopwn/mfoc/sim wait on the card indefinitely; take the runner's
+        // longest deadline (the run bar's Stop still cancels at any time).
+        activeRun = RootCommand.runChroot(RootCommand.MAX_SECONDS, consoleBuffer, command);
         return activeRun;
     }
 

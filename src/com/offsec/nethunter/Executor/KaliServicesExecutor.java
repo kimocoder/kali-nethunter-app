@@ -180,12 +180,12 @@ public class KaliServicesExecutor {
 	}
 
 	/**
-	 * Real state from the system (#372): the check contract is a bare process name
-	 * (ps + grep idiom) or a shell-shaped command printing 1/0, exactly what
-	 * ServiceProbe understands. Never inferred from a start/stop exit code.
+	 * Real state from the system (#372), never inferred from a start/stop exit code.
+	 * The check column is a process pattern grepped against ps (the contract the
+	 * in-app help documents), whatever characters it contains.
 	 */
 	private static String probeStatus(KaliServicesModel model) {
-		return ServiceProbe.probe(model.getCommandforCheckServiceStatus()).name();
+		return ServiceProbe.probeProcess(model.getCommandforCheckServiceStatus()).name();
 	}
 
 	private void updateRunOnChrootStartScripts(List<KaliServicesModel> kaliServicesModelList) {

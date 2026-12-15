@@ -39,7 +39,8 @@ public final class RootCommand {
     private static final String TOKEN_PREFIX = "nethunter-cmd-";
     private static final int DEFAULT_SECONDS = 600;
     private static final int SYNC_DEFAULT_SECONDS = 240;
-    private static final int MAX_SECONDS = 3600;
+    /** Longest deadline any run accepts. */
+    public static final int MAX_SECONDS = 3600;
 
     private static volatile Context appContext;
 
