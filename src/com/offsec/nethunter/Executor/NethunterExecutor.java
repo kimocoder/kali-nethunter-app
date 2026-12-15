@@ -7,6 +7,7 @@ import com.offsec.nethunter.NetHunterFragment;
 import com.offsec.nethunter.SQL.NethunterSQL;
 import com.offsec.nethunter.models.NethunterModel;
 import com.offsec.nethunter.utils.ShellExecuter;
+import com.offsec.nethunter.utils.NhPaths;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -87,6 +88,13 @@ public class NethunterExecutor {
         });
     }
 
+    private String runInfoCommand(String command) {
+        String scripts = NhPaths.APP_SCRIPTS_PATH;
+        return new ShellExecuter().RunAsRootOutput("if nh_path=$(/system/bin/sh '"
+                + scripts + "/nh-shell-links' --path '" + scripts + "'); then "
+                + "export PATH=\"$nh_path\"; fi\n" + command);
+    }
+
     private List<NethunterModel> performTask(List<NethunterModel> nethunterModelList) {
         switch (actionCode) {
             case GETITEMRESULTS:
@@ -94,7 +102,7 @@ public class NethunterExecutor {
                     List<NethunterModel> snapshot = new ArrayList<>(nethunterModelList);
                     for (NethunterModel model : snapshot) {
                         model.setResult(model.getRunOnCreate().equals("1")
-                                ? new ShellExecuter().RunAsRootOutput(model.getCommand()).split("\\n")
+                                ? runInfoCommand(model.getCommand()).split("\\n")
                                 : "Please tap title to run manually.".split("\\n"));
                     }
                 }
@@ -106,7 +114,7 @@ public class NethunterExecutor {
                     if ("vulkan_check".equals(model.getCommand())) {
                         model.setResult(new String[]{"Vulkan check is not a shell command."});
                     } else {
-                        model.setResult(new ShellExecuter().RunAsRootOutput(model.getCommand()).split("\\n"));
+                        model.setResult(runInfoCommand(model.getCommand()).split("\\n"));
                     }
                 }
                 break;
@@ -118,7 +126,7 @@ public class NethunterExecutor {
                     model.setDelimiter(dataArrayList.get(2));
                     model.setRunOnCreate(dataArrayList.get(3));
                     if (dataArrayList.get(3).equals("1")) {
-                        model.setResult(new ShellExecuter().RunAsRootOutput(dataArrayList.get(1)).split(dataArrayList.get(2)));
+                        model.setResult(runInfoCommand(dataArrayList.get(1)).split(dataArrayList.get(2)));
                     }
                     nethunterSQL.editData(position, dataArrayList);
                 }
@@ -132,7 +140,7 @@ public class NethunterExecutor {
                             dataArrayList.get(3),
                             "".split(dataArrayList.get(2))));
                     if (dataArrayList.get(3).equals("1")) {
-                        nethunterModelList.get(position - 1).setResult(new ShellExecuter().RunAsRootOutput(dataArrayList.get(1)).split(dataArrayList.get(2)));
+                        nethunterModelList.get(position - 1).setResult(runInfoCommand(dataArrayList.get(1)).split(dataArrayList.get(2)));
                     }
                     nethunterSQL.addData(position, dataArrayList);
                 }

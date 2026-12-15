@@ -33,6 +33,9 @@ public final class WifiNetwork {
     }
 
     public boolean supportsPmkidCapture() {
+        // A multicast first octet is never a real AP address (crafted beacons present them);
+        // WifiSessionRequest rejects it, so never offer the option for such a row.
+        if ((Integer.parseInt(bssid.substring(0, 2), 16) & 1) != 0) return false;
         String modes = security.toUpperCase(Locale.ROOT);
         return (modes.contains("WPA2") || modes.contains("WPA3")) && modes.contains("PSK");
     }

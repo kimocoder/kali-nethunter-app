@@ -174,7 +174,12 @@ public final class TechListDialogs {
                 .create();
         dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             int from = indexOf(items, itemField.getText().toString());
-            int to = posField.getText().toString().isEmpty() ? -1 : Integer.parseInt(posField.getText().toString()) - 1;
+            int to = -1;
+            String posText = posField.getText().toString().trim();
+            if (!posText.isEmpty()) {
+                try { to = Integer.parseInt(posText) - 1; }
+                catch (NumberFormatException typed) { to = -1; }   // free text: keep the dialog open
+            }
             if (from < 0 || to < 0) return;
             if (from == to) {
                 NhPaths.showMessage(context, context.getString(R.string.nh_ui_dlg_move_same));

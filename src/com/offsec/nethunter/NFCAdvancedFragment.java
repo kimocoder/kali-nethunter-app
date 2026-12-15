@@ -16,7 +16,10 @@ import com.offsec.nethunter.command.CommandState;
 import com.offsec.nethunter.components.TechStatus;
 import com.offsec.nethunter.databinding.NfcAdvancedBinding;
 
+import java.io.File;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /* ========================================================= */
 /* Advanced Attacks Fragment                                 */
@@ -31,6 +34,13 @@ public class NFCAdvancedFragment extends Fragment {
     /* The command in flight, straight from the CommandState stream */
     @Nullable
     private CommandState.Running activeRun;
+
+    /* Storage-arrival checks are rare and tiny; one shared daemon-safe thread. */
+    private static final ExecutorService storageChecks = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "nfc-adv-storage-check");
+        t.setDaemon(true);
+        return t;
+    });
 
     @Nullable
     @Override
@@ -273,16 +283,23 @@ public class NFCAdvancedFragment extends Fragment {
 
     /* Commands run under RootCommand inside the Kali chroot; the console
        mirrors the buffer and the run bar follows the CommandState stream. */
+    private boolean activeCommandStorageBound;
+
     private void run(String label, String command) {
         if (model == null || activeRun != null) return;
-        observeRun(label, model.run(label, command));
+        activeCommandStorageBound = command.contains("/sdcard/");
+        observeRun(label, model.run(label, command), activeCommandStorageBound);
     }
 
     private void observeRun(@Nullable String label, LiveData<CommandState> state) {
-        state.observe(getViewLifecycleOwner(), s -> renderRunState(label, s));
+        observeRun(label, state, false);
     }
 
-    private void renderRunState(@Nullable String label, CommandState state) {
+    private void observeRun(@Nullable String label, LiveData<CommandState> state, boolean storageBound) {
+        state.observe(getViewLifecycleOwner(), s -> renderRunState(label, s, storageBound));
+    }
+
+    private void renderRunState(@Nullable String label, CommandState state, boolean storageBound) {
         if (binding == null || model == null) return;
         String name = label == null ? "" : label;
 
@@ -304,6 +321,7 @@ public class NFCAdvancedFragment extends Fragment {
         if (state.result() != null && state.result().isSuccess()) {
             binding.advRunBar.setStatus(TechStatus.ON,
                     getString(R.string.nh_nfcb_adv_status_done, state.result().exitCode));
+            if (storageBound && model.firstTerminalDelivery(state)) verifyDumpReachedStorage();
         } else {
             String failure = state.result() != null ? state.result().describeFailure() : name;
             binding.advRunBar.setStatus(TechStatus.ERROR, failure);
@@ -334,5 +352,19 @@ public class NFCAdvancedFragment extends Fragment {
         if (binding != null) {
             binding.advRunBar.setStatus(TechStatus.ERROR, message);
         }
+    }
+
+    /* RootCommand's chroot wrapper sets no mounts itself: without bootkali's bind
+       mounts the dump lands inside the chroot and the success is a lie. Verify the
+       folder the Dump Viewer reads and warn (never fail) when nothing arrived. */
+    private void verifyDumpReachedStorage() {
+        storageChecks.execute(() -> {
+            File dir = new File(android.os.Environment.getExternalStorageDirectory(), "nh_files/NFC");
+            String[] files = dir.list();
+            if (files != null && files.length > 0) return;
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                if (binding != null) consoleError(getString(R.string.nh_nfcb_adv_storage_warn));
+            });
+        });
     }
 }

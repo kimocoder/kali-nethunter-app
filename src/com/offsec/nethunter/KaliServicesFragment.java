@@ -340,9 +340,9 @@ public class KaliServicesFragment extends Fragment {
         List<KaliServicesModel> full = KaliServicesData.getInstance().kaliServicesModelListFull;
         if (full == null || full.size() < 2) return;
         TechListDialogs.move(context, serviceNames(full), (from, to) -> {
-            // The dialog reports the item's final index (add(to, remove(from)));
-            // the executor takes the legacy pre-removal before/after index.
-            int target = from < to ? to + 1 : to;
+            // The dialog reports the item's final index; moveData removes first and then
+            // inserts into the shortened list, so the final index is the insertion index.
+            int target = to;
             KaliServicesData.getInstance().moveData(from, target, KaliServicesSQL.getInstance(context));
         });
     }

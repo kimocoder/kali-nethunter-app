@@ -286,6 +286,13 @@ public class UsbExfiltrationFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
+        // A start/stop that finished while the view was away lost its main-thread post
+        // (onDestroyView clears the handler); the static flag is the truth to re-derive from.
+        if (!ATTACK_OP.get() && (attackCommandActive || injectActive)) {
+            attackCommandActive = false;
+            injectActive = false;
+        }
+        syncRunbar();
         startLogMonitor();
         listenerMonitor.refresh();
         tetherMonitor.refresh();

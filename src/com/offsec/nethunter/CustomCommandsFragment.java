@@ -364,9 +364,9 @@ public class CustomCommandsFragment extends Fragment {
         List<CustomCommandsModel> full = CustomCommandsData.getInstance().customCommandsModelListFull;
         if (full == null || full.size() < 2) return;
         TechListDialogs.move(context, commandLabels(full), (from, to) -> {
-            // The dialog reports the item's final index (add(to, remove(from)));
-            // the executor takes the legacy pre-removal before/after index.
-            int target = from < to ? to + 1 : to;
+            // The dialog reports the item's final index; moveData removes first and then
+            // inserts into the shortened list, so the final index is the insertion index.
+            int target = to;
             CustomCommandsData.getInstance().moveData(from, target, CustomCommandsSQL.getInstance(context));
         });
     }

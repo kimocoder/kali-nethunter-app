@@ -135,7 +135,9 @@ public final class RootCommand {
                                                boolean chroot, boolean supervised, String... command) {
         ensureValid(timeoutSeconds, command);
         Run run = new Run(join(command), timeoutSeconds, lines, chroot, supervised);
-        (supervised ? EXECUTOR : DETACHED_EXECUTOR).execute(run::begin);
+        // Once the su supervisor is known-broken, runs go unsupervised and poll to completion;
+        // keep them off the shared single-thread EXECUTOR so probes and other screens still run.
+        (supervised && !supervisorBroken ? EXECUTOR : DETACHED_EXECUTOR).execute(run::begin);
         return run.live;
     }
 
@@ -476,7 +478,7 @@ public final class RootCommand {
                 // process's commands the same way.
                 supervisorBroken = true;
                 owned = null;
-                EXECUTOR.execute(() -> {
+                DETACHED_EXECUTOR.execute(() -> {
                     try {
                         beginUnsupervised();
                     } catch (IOException e) {

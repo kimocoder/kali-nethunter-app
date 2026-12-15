@@ -106,28 +106,22 @@ public class CopyBootFilesExecutor {
     public void execute() {
         mainHandler.post(() -> {
             onPreExecute();
-            // All root work runs off the main thread. Every su call costs a
-            // process start (more with Magisk logging on, or on a slow device
-            // such as a watch), and the symlink checks alone are ~15 of them:
-            // on the main thread that froze the UI long enough for an ANR.
+            // Keep root operations off the main thread to avoid an ANR.
             executor.execute(() -> {
-                String res = shouldRun ? doInBackground() : refreshSymlinks();
+                String res = shouldRun ? doInBackground() : refreshShellTools();
                 mainHandler.post(() -> onPostExecute(res));
             });
         });
     }
 
-    // Symlink anyway, as some phones remove symlinks after reboot
-    private String refreshSymlinks() {
-        SymlinkScriptsToSystemBin();
-        Symlink("bootkali");
-        Symlink("bootkali_bash");
-        Symlink("bootkali_init");
-        Symlink("bootkali_login");
-        Symlink("killkali");
-        Symlink("busybox_nh");
-        Symlink("curl");
-        Symlink("iw");
+    // Refresh the app-owned shell links on each launch.
+    private String refreshShellTools() {
+        if (!CheckForRoot.isRoot()) {
+            return "Root permission is required!!";
+        }
+        ensureBusyboxNh();
+        copyAssetFile("scripts/nh-shell-links", NhPaths.APP_SCRIPTS_PATH + "/nh-shell-links");
+        refreshShellLinks();
         return "";
     }
 
@@ -157,7 +151,7 @@ public class CopyBootFilesExecutor {
             setProgressDialog(dialog);
         } else {
             logDebug(TAG, "NO NEW FILES TO COPY. Skipping file copy.", null);
-            // The symlinks are still refreshed, in the background (refreshSymlinks)
+            // Refresh the shell tools in the background even without a full copy.
             shouldRun = false;
         }
         if (listener != null) {
@@ -193,22 +187,14 @@ public class CopyBootFilesExecutor {
         publishProgress("Fixing permissions for new files");
         setPermissions(NhPaths.APP_SCRIPTS_PATH, NhPaths.APP_INITD_PATH, NhPaths.APP_NHFILES_PATH);
 
-        // Ensure busybox_nh exists and is executable before any subsequent usage
+        // Resolve the bundled binary before any chroot maintenance uses it.
         ensureBusyboxNh();
 
         publishProgress("Checking for encrypted /data....");
         checkEncrypted();
 
-        publishProgress("Checking for bootkali symlinks....");
-        SymlinkScriptsToSystemBin();
-        Symlink("bootkali");
-        Symlink("bootkali_bash");
-        Symlink("bootkali_init");
-        Symlink("bootkali_login");
-        Symlink("killkali");
-        Symlink("busybox_nh");
-        Symlink("curl");
-        Symlink("iw");
+        publishProgress("Preparing NetHunter shell tools....");
+        refreshShellLinks();
 
         disableMagiskNotification();
 
@@ -253,33 +239,35 @@ public class CopyBootFilesExecutor {
     }
 
     private void ensureBusyboxNh() {
-        try {
-            if (!CheckForRoot.isRoot()) {
-                logDebug(TAG, "Root not available; skipping busybox_nh ensure.");
-                return;
-            }
-            final String source = NhPaths.APP_SCRIPTS_BIN_PATH + "/busybox_nh";
-            final String target = "/system/bin/busybox_nh";
+        String source = NhPaths.APP_SCRIPTS_BIN_PATH + "/busybox_nh";
+        if (!new File(source).isFile()) {
+            String suffix = "arm64-v8a".equals(getPrimaryAbi()) ? "-arm64" : "-armeabi";
+            copyAssetFile("scripts/bin/busybox_nh" + suffix, source);
+        }
+        // Resolve and exercise the binary in the same root namespace as its callers.
+        String result = exe.RunAsRootOutput("chmod 755 '" + source + "' 2>/dev/null; "
+                + "for bb in /system/xbin/busybox_nh /system/bin/busybox_nh '" + source + "'; do "
+                + "if [ -x \"$bb\" ] && \"$bb\" true >/dev/null 2>&1; then echo \"$bb\"; break; fi; done");
+        String path = result.trim();
+        NhPaths.BUSYBOX = (path.equals(source) || path.equals("/system/bin/busybox_nh")
+                || path.equals("/system/xbin/busybox_nh")) ? path : "";
+        if (NhPaths.BUSYBOX.isEmpty()) {
+            Log.w(TAG, "No executable NetHunter BusyBox found");
+        }
+    }
 
-            // Ensure source exists and is executable (0755)
-            exe.RunAsRootReturnValue("chmod 755 " + source);
-
-            // Best-effort remount (may fail on modern Android; ignore errors)
-            exe.RunAsRoot(new String[]{
-                    "mount -o remount,rw /",
-                    "mount -o remount,rw /system",
-                    "mount -o remount,rw /system/bin"
-            });
-
-            // Recreate symlink if missing or wrong
-            String checkCmd = "[ -L " + target + " ] && [ \"$(readlink " + target + ")\" = \"" + source + "\" ]";
-            if (exe.RunAsRootReturnValue(checkCmd) != 0) {
-                exe.RunAsRootReturnValue("rm -f " + target);
-                Symlink("busybox_nh");
-            }
-            logDebug(TAG, "busybox_nh symlink ensured at: " + target);
-        } catch (Exception e) {
-            logDebug(TAG, "ensureBusyboxNh() failed: " + e.getMessage(), e);
+    private void refreshShellLinks() {
+        String helper = NhPaths.APP_SCRIPTS_PATH + "/nh-shell-links";
+        // Keep the links inside the app's data directory so uninstall removes them.
+        File links = new File(NhPaths.APP_SCRIPTS_PATH, "shell-bin");
+        if (!links.isDirectory() && !links.mkdir()) {
+            Log.w(TAG, "Cannot create private NetHunter shell directory");
+            return;
+        }
+        String result = exe.RunAsRootOutput("/system/bin/sh '" + helper + "' --setup '"
+                + NhPaths.APP_SCRIPTS_PATH + "' || echo 'NetHunter shell link setup failed'");
+        if (!result.isEmpty()) {
+            Log.w(TAG, result);
         }
     }
 
@@ -555,105 +543,6 @@ public class CopyBootFilesExecutor {
         }
     }
 
-    private void Symlink(String filename) {
-        if (!(filename.startsWith("bootkali") || filename.equals("killkali") || filename.equals("busybox_nh") || filename.equals("curl") || filename.equals("iw"))) {
-            logDebug("Skipping symlink/copy for: " + filename);
-            return;
-        }
-        File target = new File("/system/bin/" + filename);
-        logDebug("Checking for " + filename + " presence....");
-        if (target.exists()) return;
-
-        // Skip early if /system is read-only
-        String mountInfo = exe.RunAsRootOutput("mount | grep ' /system ' || true");
-        if (mountInfo != null && mountInfo.contains(" ro,")) {
-            logDebug("/system is mounted read-only. Cannot create symlink for: " + filename);
-            return;
-        }
-
-        String targetPath = "/system/bin/" + filename;
-        int rc;
-        switch (filename) {
-            case "busybox_nh": {
-                String sourcePath = NhPaths.APP_SCRIPTS_BIN_PATH + "/busybox_nh";
-                logDebug("command output: ln -s " + sourcePath + " " + targetPath);
-                rc = exe.RunAsRootReturnValue("ln -s " + sourcePath + " " + targetPath);
-                break;
-            }
-            case "iw": {
-                String sourcePath = NhPaths.APP_SCRIPTS_BIN_PATH + "/iw";
-                logDebug("command output: ln -s " + sourcePath + " " + targetPath);
-                rc = exe.RunAsRootReturnValue("ln -s " + sourcePath + " " + targetPath);
-                break;
-            }
-            case "curl": {
-                String sourcePath = NhPaths.APP_SCRIPTS_BIN_PATH + "/curl";
-                logDebug("command output: ln -s " + sourcePath + " " + targetPath);
-                rc = exe.RunAsRootReturnValue("ln -s " + sourcePath + " " + targetPath);
-                break;
-            }
-            default: {
-                String sourcePath = NhPaths.APP_SCRIPTS_PATH + "/" + filename;
-                logDebug("command output: ln -s " + sourcePath + " " + targetPath);
-                rc = exe.RunAsRootReturnValue("ln -s " + sourcePath + " " + targetPath);
-                break;
-            }
-        }
-        if (rc != 0) {
-            logDebug("Failed to create symlink for: " + filename);
-        }
-    }
-
-    private void SymlinkScriptsToSystemBin() {
-        exe.RunAsRoot(new String[]{
-                "mount -o remount,rw /",
-                "mount -o remount,rw /system",
-                "mount -o remount,rw /system/bin",
-                "mount -o remount,rw /system/xbin"
-        });
-
-        File scriptsDir = new File(NhPaths.APP_SCRIPTS_PATH);
-        File[] scripts = scriptsDir.listFiles();
-        if (scripts != null) {
-            for (File script : scripts) {
-                if (script.isFile()) {
-                    String scriptName = script.getName();
-                    if (!(scriptName.startsWith("bootkali") || scriptName.equals("killkali"))) {
-                        logDebug("Skipping symlink for: " + scriptName);
-                        continue;
-                    }
-                    String targetPath = "/system/bin/" + scriptName;
-                    String sourcePath = script.getAbsolutePath();
-
-                    String mountInfo = exe.RunAsRootOutput("mount | grep ' /system ' || true");
-                    if (mountInfo != null && mountInfo.contains("ro,")) {
-                        logDebug("/system is mounted read-only. Cannot create symlink for: " + scriptName);
-                        continue;
-                    }
-
-                    String linkCheck = exe.RunAsRootOutput("ls -l " + targetPath + " | grep '" + sourcePath + "' || true");
-                    if (linkCheck != null && linkCheck.contains(sourcePath)) {
-                        logDebug("Symlink already exists for: " + scriptName);
-                        continue;
-                    }
-
-                    int rmResult = exe.RunAsRootReturnValue("rm -f " + targetPath);
-                    if (rmResult != 0) {
-                        logDebug("Failed to remove existing file at " + targetPath + ". rmResult=" + rmResult);
-                        continue;
-                    }
-
-                    int lnResult = exe.RunAsRootReturnValue("ln -s " + sourcePath + " " + targetPath);
-                    if (lnResult == 0) {
-                        logDebug("Symlinked " + sourcePath + " to " + targetPath);
-                    } else {
-                        logDebug("Failed to symlink " + sourcePath + " to " + targetPath + ". lnResult=" + lnResult);
-                    }
-                }
-            }
-        }
-    }
-
     // Helper to get the device's primary ABI without using deprecated fields on modern SDKs
     private String getPrimaryAbi() {
         if (Build.SUPPORTED_ABIS != null && Build.SUPPORTED_ABIS.length > 0) {
@@ -774,9 +663,14 @@ public class CopyBootFilesExecutor {
 
     // Helper to run and log a command inside the chroot, capturing exit code/stdout/stderr
     private void chrootExec(String cmd, String description) {
-        ShellExecuter.ShellResult res = exe.RunAsChrootWithResult(cmd);
+        // Bounded: a stalled nested shell or a full stderr pipe must not wedge the
+        // new-build progress dialog (upstream ff525519).
+        ShellExecuter.ShellResult res = exe.RunAsChrootWithTimeout(cmd, 15);
         String prefix = (description == null || description.isEmpty()) ? "ChrootExec" : description;
         logDebug(prefix + " => exit=" + res.exitCode);
+        if (res.exitCode != 0) {
+            Log.w(TAG, prefix + " failed: exit=" + res.exitCode + " stderr: " + res.stderr);
+        }
         if (!res.stdout.isEmpty()) {
             logDebug(prefix + " stdout: " + res.stdout);
         }

@@ -52,6 +52,7 @@ import com.offsec.nethunter.databinding.WifiUploadsBinding;
 import com.offsec.nethunter.databinding.WifiUploadsHeaderBinding;
 import com.offsec.nethunter.service.WifiSessionService;
 import com.offsec.nethunter.utils.NhPaths;
+import com.offsec.nethunter.wifi.InterfaceController;
 import com.offsec.nethunter.wifi.OnlineHashCrackClient;
 import com.offsec.nethunter.wifi.WifiNetwork;
 import com.offsec.nethunter.wifi.WifiSessionRequest;
@@ -130,11 +131,22 @@ public class WifiFragment extends Fragment {
         requireActivity().addMenuProvider(new MenuProvider() {
             @Override public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
                 inflater.inflate(R.menu.wifi, menu);
+                MenuItem discard = menu.findItem(R.id.wifi_menu_discard);
+                if (discard != null) discard.setVisible(model.hasSavedRadioState());
             }
 
             @Override public boolean onMenuItemSelected(@NonNull MenuItem item) {
                 if (item.getItemId() == R.id.wifi_menu_refresh) { model.refresh(); model.discover(); return true; }
                 if (item.getItemId() == R.id.wifi_menu_restore) { model.restoreRadio(); return true; }
+                if (item.getItemId() == R.id.wifi_menu_discard) {
+                    show(WifiFragment.this, new MaterialAlertDialogBuilder(requireContext())
+                            .setTitle(R.string.wifi_menu_discard)
+                            .setMessage(R.string.wifi_discard_confirm)
+                            .setNegativeButton(R.string.cancel, null)
+                            .setPositiveButton(R.string.wifi_menu_discard, (d, which) -> model.discardRadio())
+                            .create());
+                    return true;
+                }
                 if (item.getItemId() == R.id.wifi_menu_setup) {
                     if (busy(requireContext())) return true;
                     Fragment terminal = TerminalFragment.newInstanceWithCommand(R.id.terminal_item,
@@ -252,7 +264,13 @@ public class WifiFragment extends Fragment {
             String status = session.status.isEmpty()
                     ? getString(active ? R.string.wifi_stage_preparing : R.string.wifi_idle)
                     : getString(R.string.wifi_session_status, session.iface, session.elapsed, session.status);
-            view.wifiSessionStatus.setStatus(active ? TechStatus.RUNNING : TechStatus.OFF, status);
+            if (!active && InterfaceController.hasSavedState(requireContext())) {
+                // Process death can leave Android Wi-Fi off or the adapter in monitor mode;
+                // the record is the proof — surface it until restore or discard clears it.
+                view.wifiSessionStatus.setStatus(TechStatus.ERROR, getString(R.string.wifi_radio_stale_warning));
+            } else {
+                view.wifiSessionStatus.setStatus(active ? TechStatus.RUNNING : TechStatus.OFF, status);
+            }
             view.wifiRefreshAdapters.setEnabled(!active && !working);
             view.wifiAdapter.setEnabled(!active && !working && !radios.isEmpty());
             view.wifiNetworkBusy.setVisibility(active || working ? View.VISIBLE : View.GONE);

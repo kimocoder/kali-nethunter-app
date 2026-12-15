@@ -22,7 +22,7 @@ import java.util.List;
 /**
  * Reference screen for the shared Tech components (issue #415): every
  * component with its variants, wired to real state changes so screens can be
- * checked against it. Reached from the drawer's "Component gallery" item.
+ * checked against it. Reached from the drawer's "Component Gallery" item.
  */
 public class ComponentGalleryFragment extends Fragment {
 

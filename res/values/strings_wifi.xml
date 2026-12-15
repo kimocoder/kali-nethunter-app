@@ -132,6 +132,11 @@
     <string name="wifi_recovered_files" translatable="false">Captures recovered: %1$d. Files retained for inspection: %2$d.</string>
     <string name="wifi_no_capture" translatable="false">No capture file was produced. Check the adapter and session log.</string>
     <string name="wifi_injection_failed" translatable="false">No deauth transmission was reported. Check the target channel and adapter injection support.</string>
+    <string name="wifi_assist_burst_failed" translatable="false">Deauth burst failed; capture continues</string>
+    <string name="wifi_menu_discard">Forget saved radio state</string>
+    <string name="wifi_discard_confirm">The saved radio state will be forgotten without restoring the adapter. Use this when the adapter from the interrupted session is gone for good. Any adapter still in monitor mode will need to be changed back manually.</string>
+    <string name="wifi_radio_forgotten">Saved radio state forgotten</string>
+    <string name="wifi_radio_stale_warning">Interrupted session: restore or forget the radio state from the menu</string>
     <string name="wifi_channel_changed" translatable="false">Retuned to the target channel: %1$d</string>
     <string name="wifi_session_failed" translatable="false">Wi-Fi session failed.</string>
     <string name="wifi_operation_failed" translatable="false">The operation could not be completed.</string>

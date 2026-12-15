@@ -156,9 +156,17 @@ public class WifiTargetDialog extends DialogFragment {
         catch (IllegalArgumentException e) { binding.wifiTargetChannel.setError(getString(R.string.wifi_invalid_channel)); binding.wifiTargetChannel.requestFocus(); return; }
         try { seconds = WifiCommands.duration(Integer.parseInt(binding.wifiTargetDuration.getText().toString())); }
         catch (IllegalArgumentException e) { binding.wifiTargetDuration.setError(getString(R.string.wifi_invalid_duration)); binding.wifiTargetDuration.requestFocus(); return; }
-        if (model.start(new WifiSessionRequest(actionMode, iface, network.bssid,
-                actionMode == WifiSessionRequest.Mode.PMKID_CAPTURE ? "" : selectedClient, network.ssid, ch, seconds,
-                actionMode == WifiSessionRequest.Mode.CAPTURE && binding.wifiTargetAssist.isChecked()))) {
+        WifiSessionRequest request;
+        try {
+            request = new WifiSessionRequest(actionMode, iface, network.bssid,
+                    actionMode == WifiSessionRequest.Mode.PMKID_CAPTURE ? "" : selectedClient, network.ssid, ch, seconds,
+                    actionMode == WifiSessionRequest.Mode.CAPTURE && binding.wifiTargetAssist.isChecked());
+        } catch (IllegalArgumentException e) {
+            // Scan data is untrusted (crafted frames); refuse the row instead of crashing.
+            com.offsec.nethunter.utils.TechToast.show(requireContext(), String.valueOf(e.getMessage()));
+            return;
+        }
+        if (model.start(request)) {
             startActivity(WifiSessionActivity.intent(requireContext()));
             dismiss();
         }

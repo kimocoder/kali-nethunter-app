@@ -114,6 +114,29 @@ public class NethunterSQL extends SQLiteOpenHelper {
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         DbMigrations.safeRecreate(db, TABLE_NAME, createTableSql(), COLUMNS);
+        // Upstream's v2 bump re-seeded defaults by wiping the table; this fork keeps user
+        // rows, so repair the known-obsolete seeded probe commands in place instead.
+        repairLegacyDefaults(db);
+    }
+
+    /*
+     * v1-era installs kept the absolute-path probe commands of old seeds ("./system/xbin/...",
+     * "/data/data/com.offsec.nethunter/scripts/bin/...") and the fallback-less "External IP"
+     * seeds; those paths are exactly what upstream declared broken (they only exist when the
+     * legacy /system symlink succeeded). The patterns are seed-only shapes, so a row a user
+     * actually typed is not rewritten to something else.
+     */
+    private void repairLegacyDefaults(SQLiteDatabase db) {
+        final String legacyPaths = "CommandforResult LIKE '%system/xbin/busybox_nh%' OR "
+                + "CommandforResult LIKE '%/scripts/bin/busybox_nh%'";
+        db.execSQL("UPDATE " + TABLE_NAME + " SET CommandforResult = ? WHERE TitleName = ? AND (" + legacyPaths + ")",
+                new Object[]{nethunterData[1][2], TITLE_BUSYBOX_VERSION});
+        db.execSQL("UPDATE " + TABLE_NAME + " SET CommandforResult = ? WHERE TitleName = 'Network Interface Status' AND (" + legacyPaths + ")",
+                new Object[]{nethunterData[6][2]});
+        db.execSQL("UPDATE " + TABLE_NAME + " SET CommandforResult = ? WHERE TitleName = 'External IP' AND ("
+                        + legacyPaths + " OR CommandforResult = 'curl ifconfig.co'"
+                        + " OR (CommandforResult LIKE '%wget -qO - icanhazip.com' AND CommandforResult NOT LIKE '%ipv4.icanhazip.com%'))",
+                new Object[]{nethunterData[7][2]});
     }
 
     @Override

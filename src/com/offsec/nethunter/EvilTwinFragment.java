@@ -359,9 +359,12 @@ public class EvilTwinFragment extends Fragment {
 
     private void startScanCapture() {
         scanStep = SCAN_CAPTURE;
+        // airodump-ng never exits by itself; the timeout kill (exit 124) is the expected
+        // completion, like the BT scan. Treat it as success so the parse step runs.
         scanRun = RootCommand.runChroot("timeout --signal=TERM --kill-after=2 " + SCAN_SECONDS
                 + " airodump-ng --band abg --output-format csv -w /sdcard/scan "
-                + ShellExecuter.shellEscape(scanInterface) + " > /dev/null 2>&1");
+                + ShellExecuter.shellEscape(scanInterface) + " > /dev/null 2>&1;"
+                + " err=$?; [ \"$err\" -eq 0 ] || [ \"$err\" -eq 124 ]");
         observeScan();
     }
 

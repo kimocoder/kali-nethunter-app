@@ -6,7 +6,7 @@ Design law: docs/design-system.md (tokens, hairlines, the three-rank button
 ladder, the accent marks interactive state only); the watch twin rules ride
 with it. Java only.
 
-Open `ComponentGalleryFragment` (drawer → "Component gallery") to see every
+Open `ComponentGalleryFragment` (drawer → "Component Gallery") to see every
 component live before writing XML.
 
 ## Contents

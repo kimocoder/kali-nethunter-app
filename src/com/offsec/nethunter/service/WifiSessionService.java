@@ -118,7 +118,9 @@ public final class WifiSessionService extends Service {
         engine = task;
         PowerManager power = (PowerManager) getSystemService(POWER_SERVICE);
         wakeLock = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "NetHunter:WifiSession");
-        wakeLock.acquire(12 * 60 * 1000L);
+        // Worst case is a 600 s session plus stop/restore/archive/verify tail;
+        // 12 min left little margin, 15 min covers it. Overrun only costs suspend protection.
+        wakeLock.acquire(15 * 60 * 1000L);
         executor.execute(() -> {
             String result;
             boolean error = false;

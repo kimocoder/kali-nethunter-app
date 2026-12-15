@@ -69,6 +69,9 @@ public class MacchangerFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
+        // A re-created view loses the observers that clear these; never inherit stale busy state.
+        liveRuns = 0;
+        reloading = false;
         binding = MacchangerBinding.inflate(inflater, container, false);
         RootCommand.init(requireContext().getApplicationContext()); // HID pattern: the
         // screen must not depend on some other screen having primed the static

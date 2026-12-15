@@ -1298,7 +1298,7 @@
     <string name="nh_ui_backup">Backup</string>
     <string name="nh_ui_restore">Restore</string>
     <!-- Component gallery (reference screen for issue #415) -->
-    <string name="nh_ui_gallery_title">Component gallery</string>
+    <string name="nh_ui_gallery_title">Component Gallery</string>
     <string name="nh_ui_gallery_card">Cards</string>
     <string name="nh_ui_gallery_card_plain">Plain card</string>
     <string name="nh_ui_gallery_card_body">12dp radius, hairline stroke, no elevation.</string>
@@ -2370,6 +2370,7 @@
     <string name="nh_nfcb_adv_need_scan_tool">No external scan tool available.</string>
     <string name="nh_nfcb_adv_need_dump_tool">No MIFARE dump tool available.</string>
     <string name="nh_nfcb_adv_need_recovery_tool">No key-recovery tool available.</string>
+    <string name="nh_nfcb_adv_storage_warn">Finished, but no dump appeared in Android storage. Start the chroot mounts from Kali Chroot Manager (the chroot may be missing its storage bind mounts).</string>
     <string name="nh_nfcb_adv_need_proxmark_uid">UID spoofing needs a Proxmark3.</string>
     <string name="nh_nfcb_adv_need_proxmark_replay">RF replay needs a Proxmark3.</string>
     <string name="nh_nfcb_adv_empty_console_title">No output yet</string>

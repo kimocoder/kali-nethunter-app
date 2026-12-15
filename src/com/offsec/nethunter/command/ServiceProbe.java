@@ -85,7 +85,7 @@ public final class ServiceProbe {
         if (port < 1 || port > 65535) return false;
         CommandResult result = RootCommand.runSync(DEFAULT_TIMEOUT, "cat /proc/net/tcp /proc/net/tcp6 2>/dev/null");
         if (!result.isSuccess()) return false;
-        String hex = Integer.toHexString(port).toUpperCase(Locale.ROOT);
+        String hex = String.format(Locale.ROOT, "%04X", port);   // /proc/net/tcp pads ports to 4 hex digits
         for (String line : result.stdout.split("\n")) {
             String[] fields = line.trim().split("\\s+");
             if (fields.length < 4 || !fields[1].endsWith(":" + hex)) continue;

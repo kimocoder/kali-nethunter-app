@@ -1,0 +1,9 @@
+BSSID, First time seen, Last time seen, channel, Speed, Privacy, Cipher, Authentication, Power, # beacons, # IV, LAN IP, ID-length, ESSID, Key
+AA:BB:CC:DD:EE:01, 2026-12-14 12:00:00, 2026-12-14 12:05:00,  1,  54,  WPA2 WPA,  CCMP,  PSK,  -33,      100,        0,   0.  0.  0.  0,   5, MyNet,
+AA:BB:CC:DD:EE:02, 2026-12-14 12:00:00, 2026-12-14 12:05:00, 149, 240,  WPA3 WPA2,  CCMP,  SAE,  -70,       50,        0,   0.  0.  0.  0,  10, Comma, Net,
+AA:BB:CC:DD:EE:03, 2026-12-14 12:00:00, 2026-12-14 12:05:00,  6,  19,  OPN,   ,   OPN,  -80,       20,        0,   0.  0.  0.  0,   0, ,
+
+Station MAC, First time seen, Last time seen, Power, # packets, BSSID, Probed ESSIDs
+11:22:33:44:55:66, 2026-12-14 12:00:01, 2026-12-14 12:05:00, -40,      120, AA:BB:CC:DD:EE:01, MyNet
+11:22:33:44:55:77, 2026-12-14 12:00:02, 2026-12-14 12:05:00, -45,       90, AA:BB:CC:DD:EE:01, MyNet
+22:33:44:55:66:77, 2026-12-14 12:00:03, 2026-12-14 12:05:00, -50,       10, (not associated) , probe1

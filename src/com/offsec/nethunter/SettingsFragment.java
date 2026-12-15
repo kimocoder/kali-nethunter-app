@@ -423,7 +423,10 @@ public class SettingsFragment extends Fragment {
                 installBootanimation("mount -o rw,remount " + mountPath, destination);
             });
         } else {
-            installBootanimation("mount -o rw,remount $SYSTEM", destination);
+            // Upstream ada2dc03: on Android 10+ devices without the Magisk media-mount,
+            // the stock animation lives under /product and $SYSTEM remount misses it.
+            String target = destination.contains("product") ? "/product" : "$SYSTEM";
+            installBootanimation("mount -o rw,remount " + target, destination);
         }
     }
 
