@@ -3,39 +3,43 @@
 
     <item
         android:id="@+id/action_search"
-        android:icon="@drawable/ic_search_black_24dp"
-        android:title="Search"
+        android:iconTint="@color/system_tab_text"
+            android:icon="@drawable/ic_search_black_24dp"
+        android:title="@string/nh_term_search"
         app:actionViewClass="androidx.appcompat.widget.SearchView"
         app:showAsAction="ifRoom" />
 
     <item
         android:id="@+id/action_theme"
-        android:icon="@drawable/ic_palette"
-        android:title="Theme"
+        android:iconTint="@color/system_tab_text"
+            android:icon="@drawable/ic_palette"
+        android:title="@string/terminal_label_theme"
         app:showAsAction="ifRoom" />
 
     <item
         android:id="@+id/action_open_setup"
-        android:icon="@drawable/ic_system_update_black_36dp"
+        android:iconTint="@color/system_tab_text"
+            android:icon="@drawable/ic_system_update_black_36dp"
         android:title="@string/terminal_setup_setup"
         app:showAsAction="ifRoom" />
 
     <item
         android:id="@+id/action_initial_command"
-        android:icon="@drawable/ic_action_keyboard"
+        android:iconTint="@color/system_tab_text"
+            android:icon="@drawable/ic_action_keyboard"
         android:title="@string/terminal_initial_command"
         app:showAsAction="never" />
 
     <item
         android:id="@+id/action_save_output"
-        android:title="Save output"
+        android:title="@string/nh_term_menu_save_output"
         app:showAsAction="never" />
     <item
         android:id="@+id/action_print_dmesg"
-        android:title="Print dmesg"
+        android:title="@string/nh_term_menu_print_dmesg"
         app:showAsAction="never" />
     <item
         android:id="@+id/action_restart"
-        android:title="Restart Terminal"
+        android:title="@string/nh_term_menu_restart"
         app:showAsAction="never" />
 </menu>

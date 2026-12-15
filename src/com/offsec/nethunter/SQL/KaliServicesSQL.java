@@ -5,8 +5,8 @@ import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
+import android.database.sqlite.SQLiteStatement;
 import android.os.Environment;
-import android.text.TextUtils;
 import android.util.Log;
 
 import com.offsec.nethunter.BuildConfig;
@@ -35,14 +35,14 @@ public class KaliServicesSQL extends SQLiteOpenHelper {
 		COLUMNS.add("RunOnChrootStart");
 	}
 	private static final String[][] kaliserviceData = {
-			{"1", "APACHE2", "service apache2 start", "service apache2 stop", "apache2", "0"},
-			{"2", "BLUETOOTH", "service bluetooth start", "service bluetooth stop", "bluetoothd", "0"},
-			{"3", "DBUS", "service dbus start", "service dbus stop", "dbus-daemon", "0"},
-			{"4", "DNSMASQ", "service dnsmasq start", "service dnsmasq stop", "dnsmasq", "0"},
-			{"5", "GPSD", "service gpsd start", "service gpsd stop", "gpsd", "0"},
-			{"6", "POSTGRESQL", "service postgresql start", "service postgresql stop", "postgres", "0"},
+			{"1", "Apache", "service apache2 start", "service apache2 stop", "apache2", "0"},
+			{"2", "Bluetooth", "service bluetooth start", "service bluetooth stop", "bluetoothd", "0"},
+			{"3", "DBus", "service dbus start", "service dbus stop", "dbus-daemon", "0"},
+			{"4", "DNSmasq", "service dnsmasq start", "service dnsmasq stop", "dnsmasq", "0"},
+			{"5", "GPSd", "service gpsd start", "service gpsd stop", "gpsd", "0"},
+			{"6", "PostgreSQL", "service postgresql start", "service postgresql stop", "postgres", "0"},
 			{"7", "SSH", "service ssh start", "service ssh stop", "sshd", "0"},
-			{"8", "NETWORKING", "service networking start", "service networking stop", "networking", "0"},
+			{"8", "Networking", "service networking start", "service networking stop", "networking", "0"},
 	};
 
 	public static synchronized KaliServicesSQL getInstance(Context context) {
@@ -57,12 +57,18 @@ public class KaliServicesSQL extends SQLiteOpenHelper {
 		this.appContext = context.getApplicationContext();
 	}
 
+	// onCreate() and the migrations below must agree on the schema, so both
+	// build it here instead of each carrying their own copy of the string.
+	private static String createTableSql() {
+		return "CREATE TABLE " + TABLE_NAME + " (" + COLUMNS.get(0) + " INTEGER, " +
+				COLUMNS.get(1) + " TEXT, " + COLUMNS.get(2) + " TEXT, " +
+				COLUMNS.get(3) + " TEXT, " + COLUMNS.get(4) + " TEXT, " +
+				COLUMNS.get(5) + " INTEGER)";
+	}
+
 	@Override
 	public void onCreate(SQLiteDatabase db) {
-		db.execSQL("CREATE TABLE " + TABLE_NAME + " (" + COLUMNS.get(0) + " INTEGER, " +
-				COLUMNS.get(1) + " TEXT, " + COLUMNS.get(2) +  " TEXT, " +
-				COLUMNS.get(3) + " TEXT, " + COLUMNS.get(4) + " TEXT, " +
-				COLUMNS.get(5) + " INTEGER)");
+		db.execSQL(createTableSql());
 		ContentValues initialValues = new ContentValues();
 		db.beginTransaction();
 		for (String[] data: kaliserviceData){
@@ -78,39 +84,57 @@ public class KaliServicesSQL extends SQLiteOpenHelper {
 		db.endTransaction();
 	}
 
+	// Migration history:
+	//  v1 (2019-12): id..RunOnChrootStart, seeded with the 8 services above.
+	// Only v1 has ever shipped, so there is no real step to walk yet. The old
+	// body was DROP + reseed, which erased every service the user had added
+	// or edited. Future bumps: add per-version steps here (plain ALTER TABLE
+	// ADD COLUMN when the bump only adds columns); safeRecreate is the
+	// backstop that keeps an unhandled bump from wiping the table.
+	// Seed names were ALL CAPS until 2026-12; they are proper case now
+	// (STYLE.md sentence-case law). Seeds only reach fresh databases —
+	// onCreate and resetData — so no version bump and no migration rewrites
+	// what an install already shows.
 	@Override
 	public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-		db.execSQL("DROP TABLE IF EXISTS " + TABLE_NAME);
-		this.onCreate(db);
+		DbMigrations.safeRecreate(db, TABLE_NAME, createTableSql(), COLUMNS);
+	}
+
+	// App downgrade: rebuild for the schema this APK expects, keep the rows.
+	// The framework default here throws, which crashed on open.
+	@Override
+	public void onDowngrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+		DbMigrations.safeRecreate(db, TABLE_NAME, createTableSql(), COLUMNS);
 	}
 
 	public List<KaliServicesModel> bindData(List<KaliServicesModel> kaliServicesModelArrayList) {
-		SQLiteDatabase db = getWritableDatabase();
-		Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_NAME + " ORDER BY " + COLUMNS.get(0) + ";", null);
-		while (cursor.moveToNext()) {
-			int columnIndex1 = cursor.getColumnIndex(COLUMNS.get(1));
-			int columnIndex2 = cursor.getColumnIndex(COLUMNS.get(2));
-			int columnIndex3 = cursor.getColumnIndex(COLUMNS.get(3));
-			int columnIndex4 = cursor.getColumnIndex(COLUMNS.get(4));
-			int columnIndex5 = cursor.getColumnIndex(COLUMNS.get(5));
+		// Heal tables left gapped/duplicated by the old move/delete before positions are handed out.
+		healIds(getWritableDatabase());
+		try (SQLiteDatabase db = getWritableDatabase();
+			 Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_NAME + " ORDER BY " + COLUMNS.get(0) + ", rowid;", null)) {
+			while (cursor.moveToNext()) {
+				int columnIndex1 = cursor.getColumnIndex(COLUMNS.get(1));
+				int columnIndex2 = cursor.getColumnIndex(COLUMNS.get(2));
+				int columnIndex3 = cursor.getColumnIndex(COLUMNS.get(3));
+				int columnIndex4 = cursor.getColumnIndex(COLUMNS.get(4));
+				int columnIndex5 = cursor.getColumnIndex(COLUMNS.get(5));
 
-			String columnValue1 = columnIndex1 != -1 ? cursor.getString(columnIndex1) : null;
-			String columnValue2 = columnIndex2 != -1 ? cursor.getString(columnIndex2) : null;
-			String columnValue3 = columnIndex3 != -1 ? cursor.getString(columnIndex3) : null;
-			String columnValue4 = columnIndex4 != -1 ? cursor.getString(columnIndex4) : null;
-			String columnValue5 = columnIndex5 != -1 ? cursor.getString(columnIndex5) : null;
+				String columnValue1 = columnIndex1 != -1 ? cursor.getString(columnIndex1) : null;
+				String columnValue2 = columnIndex2 != -1 ? cursor.getString(columnIndex2) : null;
+				String columnValue3 = columnIndex3 != -1 ? cursor.getString(columnIndex3) : null;
+				String columnValue4 = columnIndex4 != -1 ? cursor.getString(columnIndex4) : null;
+				String columnValue5 = columnIndex5 != -1 ? cursor.getString(columnIndex5) : null;
 
-			kaliServicesModelArrayList.add(new KaliServicesModel(
-					columnValue1,
-					columnValue2,
-					columnValue3,
-					columnValue4,
-					columnValue5,
-					"[-] Service is NOT running"
-			));
+				kaliServicesModelArrayList.add(new KaliServicesModel(
+						columnValue1,
+						columnValue2,
+						columnValue3,
+						columnValue4,
+						columnValue5,
+						"[-] Service is NOT running"
+				));
+			}
 		}
-		cursor.close();
-		db.close();
 		return kaliServicesModelArrayList;
 	}
 
@@ -131,31 +155,89 @@ public class KaliServicesSQL extends SQLiteOpenHelper {
 		db.close();
 	}
 
+	// selectedTargetIds are display positions + 1 (see KaliServicesData.deleteData);
+	// resolve them against the display order so a stray id can't miss its row.
 	public void deleteData(List<Integer> selectedTargetIds){
 		SQLiteDatabase db = this.getWritableDatabase();
-		db.execSQL("DELETE FROM " + TABLE_NAME + " WHERE " + COLUMNS.get(0) + " in (" + TextUtils.join(",", selectedTargetIds) + ");");
-		Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_NAME + " ORDER BY " + COLUMNS.get(0) + ";", null);
-
-		while (cursor.moveToNext()) {
-			db.execSQL("UPDATE " + TABLE_NAME + " SET " + COLUMNS.get(0) + " = " + cursor.getPosition() + " + 1 WHERE " + COLUMNS.get(0) + " = " + cursor.getInt(0) + ";");
+		db.beginTransaction();
+		try {
+			List<Long> rowIds = rowIdsInDisplayOrder(db);
+			List<Long> kept = new ArrayList<>();
+			for (int i = 0; i < rowIds.size(); i++) {
+				if (selectedTargetIds.contains(i + 1)) {
+					db.execSQL("DELETE FROM " + TABLE_NAME + " WHERE rowid = " + rowIds.get(i) + ";");
+				} else {
+					kept.add(rowIds.get(i));
+				}
+			}
+			renumberIds(db, kept);
+			db.setTransactionSuccessful();
+		} finally {
+			db.endTransaction();
+			db.close();
 		}
-		cursor.close();
-		db.close();
 	}
 
+	// Reorders by display position and rewrites every id, in one transaction:
+	// the old shift-by-range updates left duplicate or gapped ids whenever the
+	// table wasn't already a clean 1..N.
 	public void moveData(Integer originalPosition, Integer targetPosition) {
 		SQLiteDatabase db = this.getWritableDatabase();
-		db.execSQL("UPDATE " + TABLE_NAME + " SET " + COLUMNS.get(0) + " = 0 - 1 WHERE " + COLUMNS.get(0) + " = " + (originalPosition + 1) + ";");
-		if (originalPosition < targetPosition){
-			db.execSQL("UPDATE " + TABLE_NAME + " SET " + COLUMNS.get(0) + " = " + COLUMNS.get(0) + " - 1 WHERE " + COLUMNS.get(0) + " > " +
-					(originalPosition + 1)  + " AND " + COLUMNS.get(0) + " < " + (targetPosition + 2) + ";");
-			db.execSQL("UPDATE " + TABLE_NAME + " SET " + COLUMNS.get(0) + " = " + (targetPosition + 1) + " WHERE " + COLUMNS.get(0) + " = -1;");
-		} else {
-			db.execSQL("UPDATE " + TABLE_NAME + " SET " + COLUMNS.get(0) + " = " + COLUMNS.get(0) + " + 1 WHERE " + COLUMNS.get(0) + " > " +
-					targetPosition  + " AND " + COLUMNS.get(0) + " < " + (originalPosition + 1) + ";");
-			db.execSQL("UPDATE " + TABLE_NAME + " SET " + COLUMNS.get(0) + " = " + (targetPosition + 1) + " WHERE " + COLUMNS.get(0) + " = -1;");
+		db.beginTransaction();
+		try {
+			List<Long> rowIds = rowIdsInDisplayOrder(db);
+			if (originalPosition >= 0 && originalPosition < rowIds.size()) {
+				Long moved = rowIds.remove((int) originalPosition);
+				rowIds.add(Math.max(0, Math.min(targetPosition, rowIds.size())), moved);
+			}
+			renumberIds(db, rowIds);
+			db.setTransactionSuccessful();
+		} finally {
+			db.endTransaction();
+			db.close();
 		}
-		db.close();
+	}
+
+	// Ids double as display positions (edit/delete address rows by position + 1),
+	// so they must be exactly 1..N in display order. Rows are addressed by rowid
+	// (stable: id is a plain column, not the rowid alias) and parked above every
+	// existing id first, so even a restored table with a unique id never collides.
+	private static List<Long> rowIdsInDisplayOrder(SQLiteDatabase db) {
+		List<Long> rowIds = new ArrayList<>();
+		try (Cursor c = db.rawQuery("SELECT rowid FROM " + TABLE_NAME + " ORDER BY " + COLUMNS.get(0) + ", rowid;", null)) {
+			while (c.moveToNext()) rowIds.add(c.getLong(0));
+		}
+		return rowIds;
+	}
+
+	private static void healIds(SQLiteDatabase db) {
+		try (Cursor c = db.rawQuery("SELECT COUNT(*), COUNT(DISTINCT " + COLUMNS.get(0) + "), MIN(" + COLUMNS.get(0) + "), MAX(" + COLUMNS.get(0) + ") FROM " + TABLE_NAME + ";", null)) {
+			if (!c.moveToFirst() || c.getLong(0) == 0) return;
+			long n = c.getLong(0);
+			if (c.getLong(1) == n && !c.isNull(2) && c.getLong(2) == 1 && c.getLong(3) == n) return;
+		}
+		db.beginTransaction();
+		try {
+			renumberIds(db, rowIdsInDisplayOrder(db));
+			db.setTransactionSuccessful();
+		} finally {
+			db.endTransaction();
+		}
+	}
+
+	private static void renumberIds(SQLiteDatabase db, List<Long> rowIdsInOrder) {
+		long offset;
+		try (Cursor c = db.rawQuery("SELECT COALESCE(MAX(ABS(" + COLUMNS.get(0) + ")), 0) + COUNT(*) + 1 FROM " + TABLE_NAME + ";", null)) {
+			offset = c.moveToFirst() ? c.getLong(0) : rowIdsInOrder.size() + 1;
+		}
+		try (SQLiteStatement park = db.compileStatement("UPDATE " + TABLE_NAME + " SET " + COLUMNS.get(0) + " = ? WHERE rowid = ?;")) {
+			for (int i = 0; i < rowIdsInOrder.size(); i++) {
+				park.bindLong(1, offset + i + 1);
+				park.bindLong(2, rowIdsInOrder.get(i));
+				park.executeUpdateDelete();
+			}
+		}
+		db.execSQL("UPDATE " + TABLE_NAME + " SET " + COLUMNS.get(0) + " = " + COLUMNS.get(0) + " - " + offset + " WHERE " + COLUMNS.get(0) + " > " + offset + ";");
 	}
 
 	public void editData(Integer targetPosition, List<String> editData) {
@@ -246,27 +328,22 @@ public class KaliServicesSQL extends SQLiteOpenHelper {
     }
 
 	private boolean verifyDB(String storedDBpath) {
-		SQLiteDatabase tempDB = SQLiteDatabase.openDatabase(storedDBpath, null, SQLiteDatabase.OPEN_READWRITE);
-		Cursor c = tempDB.rawQuery("SELECT name FROM sqlite_master WHERE type='table' AND name='" + TABLE_NAME + "'", null);
-		if (c.getCount()==1){
-			c.close();
-			c = tempDB.query(TABLE_NAME, null, null, null, null, null, null);
-			String[] tempColumnNames = c.getColumnNames();
-			c.close();
-			if (tempColumnNames.length != COLUMNS.size()) {
-				tempDB.close();
-				return false;
+		try (SQLiteDatabase tempDB = SQLiteDatabase.openDatabase(storedDBpath, null, SQLiteDatabase.OPEN_READWRITE)) {
+			try (Cursor c = tempDB.rawQuery("SELECT name FROM sqlite_master WHERE type='table' AND name='" + TABLE_NAME + "'", null)) {
+				if (c.getCount() != 1) return false;
 			}
-			for (int i = 0; i < tempColumnNames.length; i++) {
-				if (!tempColumnNames[i].equals(COLUMNS.get(i))) {
-					tempDB.close();
+			try (Cursor c = tempDB.query(TABLE_NAME, null, null, null, null, null, null)) {
+				String[] tempColumnNames = c.getColumnNames();
+				if (tempColumnNames.length != COLUMNS.size()) {
 					return false;
 				}
+				for (int i = 0; i < tempColumnNames.length; i++) {
+					if (!tempColumnNames[i].equals(COLUMNS.get(i))) {
+						return false;
+					}
+				}
 			}
-			tempDB.close();
 			return true;
 		}
-		tempDB.close();
-		return false;
 	}
 }

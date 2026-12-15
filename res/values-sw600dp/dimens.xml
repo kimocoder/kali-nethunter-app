@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AGENT:x-layouts — sw600dp+ tablets (issue #45): wider screen edge and
+     taller consoles. Phone values live in values/dimens.xml; the round-screen
+     overrides in values-watch/ are untouched (a watch is never sw600dp, so the
+     two qualifier sets can never meet on one device). -->
+<resources>
+    <!-- Screen edge: 24dp on sw600dp+ (STYLE.md spacing law) -->
+    <dimen name="system_screen_pad">24dp</dimen>
+
+    <!-- Consoles: phone values are tight for a 600dp+ canvas; give the
+         output pane the room a tablet has (+80 to +100dp). Max-height caps
+         (pine/ss/btcw) simply let wrap_content consoles grow further. -->
+    <dimen name="nh_pine_console_max">300dp</dimen>
+    <dimen name="nh_set_console_height">260dp</dimen>
+    <dimen name="nh_wh_console_height">300dp</dimen>
+    <dimen name="nh_ss_console_max">260dp</dimen>
+    <dimen name="nh_nfc_console_height">300dp</dimen>
+    <dimen name="nh_canmain_console_height">300dp</dimen>
+    <dimen name="nh_et_console_height">300dp</dimen>
+    <dimen name="nh_btmain_console_height">240dp</dimen>
+    <dimen name="nh_mpc_console_height">220dp</dimen>
+    <dimen name="nh_usb_console_height">260dp</dimen>
+    <dimen name="nh_settings_console_height">260dp</dimen>
+    <dimen name="nh_cancar_console_height">300dp</dimen>
+    <dimen name="nh_bttools_console_height">280dp</dimen>
+    <dimen name="nh_btcw_console_max_height">300dp</dimen>
+    <dimen name="nh_kernel_console_height">280dp</dimen>
+</resources>

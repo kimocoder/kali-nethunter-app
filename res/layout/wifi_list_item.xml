@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" style="@style/Tech.Card"
-    android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="8dp"
-    android:padding="16dp" android:minHeight="64dp"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/system_space_sm"
+    android:padding="@dimen/system_space_md" android:minHeight="64dp"
     android:focusable="true" android:clickable="true" android:foreground="?attr/selectableItemBackground">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
     <TextView android:id="@+id/wifi_row_title" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:textAppearance="?android:attr/textAppearanceMedium" android:textColor="@color/system_accent" android:textStyle="bold" />
+        style="@style/Tech.Text.Title" android:maxLines="1" android:ellipsize="end" />
     <TextView android:id="@+id/wifi_row_detail" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="6dp" android:maxLines="5" android:ellipsize="end"
-        android:textAppearance="?android:attr/textAppearanceSmall" android:textColor="@color/system_tab_text" />
+        android:layout_marginTop="@dimen/system_space_xs" android:maxLines="2" android:ellipsize="end"
+        style="@style/Tech.Text.Caption" />
     <ProgressBar android:id="@+id/wifi_row_progress" style="?android:attr/progressBarStyleHorizontal"
-        android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:visibility="gone" />
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:visibility="gone"
+        android:progressTint="@color/system_accent" />
     </LinearLayout>
 </FrameLayout>

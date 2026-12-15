@@ -3,4 +3,5 @@
     <item android:id="@+id/wifi_menu_refresh" android:title="@string/wifi_refresh" />
     <item android:id="@+id/wifi_menu_setup" android:title="@string/wifi_setup" />
     <item android:id="@+id/wifi_menu_restore" android:title="@string/wifi_restore" />
+    <item android:id="@+id/wifi_menu_discard" android:title="@string/wifi_menu_discard" />
 </menu>

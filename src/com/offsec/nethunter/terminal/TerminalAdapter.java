@@ -7,7 +7,6 @@ import android.text.Spannable;
 import android.text.SpannableStringBuilder;
 import android.text.style.BackgroundColorSpan;
 import android.view.LayoutInflater;
-import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
@@ -16,7 +15,7 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.offsec.nethunter.R;
+import com.offsec.nethunter.databinding.ItemTerminalLineBinding;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -70,14 +69,14 @@ public class TerminalAdapter extends ListAdapter<CharSequence, TerminalAdapter.L
 
     public static class LineVH extends RecyclerView.ViewHolder {
         final TextView tv;
-        public LineVH(@NonNull View itemView) { super(itemView); tv = itemView.findViewById(R.id.line_text); }
+        public LineVH(@NonNull ItemTerminalLineBinding binding) { super(binding.getRoot()); tv = binding.lineText; }
     }
 
     @NonNull
     @Override
     public LineVH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_terminal_line, parent, false);
-        return new LineVH(v);
+        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
+        return new LineVH(ItemTerminalLineBinding.inflate(inflater, parent, false));
     }
 
     @Override
@@ -109,8 +108,10 @@ public class TerminalAdapter extends ListAdapter<CharSequence, TerminalAdapter.L
 
         // Short click toggles selection when there is already at least one selected line (range selection support could be added later)
         holder.itemView.setOnClickListener(v -> {
+            int pos = holder.getBindingAdapterPosition();
+            if (pos == RecyclerView.NO_POSITION) return;
             if (!selectedLines.isEmpty()) {
-                if (selectedLines.contains(position)) deselectLine(position); else selectLine(position);
+                if (selectedLines.contains(pos)) deselectLine(pos); else selectLine(pos);
                 if (selectionListener != null) selectionListener.onSelectionChanged(getSelectedLines());
             }
         });
@@ -118,17 +119,19 @@ public class TerminalAdapter extends ListAdapter<CharSequence, TerminalAdapter.L
         // Long click supports range selection: if no anchor, set anchor and toggle. If anchor exists and different
         // long-pressing another line selects the full inclusive range and notifies listener.
         holder.itemView.setOnLongClickListener(v -> {
+            int p = holder.getBindingAdapterPosition();
+            if (p == RecyclerView.NO_POSITION) return false;
             if (selectionAnchor == null) {
                 // start anchor at this position and toggle selection
-                selectionAnchor = position;
-                if (selectedLines.contains(position)) deselectLine(position); else selectLine(position);
-                if (selectionListener != null) selectionListener.onLineLongClicked(position, line);
+                selectionAnchor = p;
+                if (selectedLines.contains(p)) deselectLine(p); else selectLine(p);
+                if (selectionListener != null) selectionListener.onLineLongClicked(p, line);
                 if (selectionListener != null) selectionListener.onSelectionChanged(getSelectedLines());
                 return true;
             } else {
                 // create a contiguous selection between anchor and this position
-                int a = Math.min(selectionAnchor, position);
-                int b = Math.max(selectionAnchor, position);
+                int a = Math.min(selectionAnchor, p);
+                int b = Math.max(selectionAnchor, p);
                 // compute previous selection to notify changed positions
                 Set<Integer> prev = new HashSet<>(selectedLines);
                 // Clear selection and add range

@@ -1,708 +1,680 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- USB Arsenal (issue #415 rebuild): everything above the console scrolls,
+     the way the original single-ScrollView screen did — a pinned status card
+     left the form a quarter of the screen. The screen's primary verb (Set USB
+     function) lives on the run bar; every action's result lands in the status
+     card's Last action row and the console — no blind toasts. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_tech_gradient"
+    android:orientation="vertical">
 
-    <LinearLayout
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
-        <!-- USB interface switch -->
-        <LinearLayout
-            android:id="@+id/f_usbarsenal_ll_usbswitch"
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/f_usbarsenal_scroll"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/f_usbarsenal_desc"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/usbarsenal_description"
-                android:layout_gravity="center_horizontal|center"
-                android:gravity="center"
-                android:padding="4dp" />
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingStart="@dimen/system_screen_pad"
+            android:paddingEnd="@dimen/system_screen_pad"
+            android:paddingBottom="@dimen/system_space_lg"
+            android:scrollbars="vertical"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@color/cardview_shadow_start_color"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="16dp"
-                    android:layout_marginLeft="16dp"
-                    android:layout_marginTop="4dp"
-                    android:layout_marginEnd="16dp"
-                    android:layout_marginRight="16dp"
-                    android:layout_marginBottom="4dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:text="@string/usbarsenal_header"
-                    android:textColor="@android:color/background_light"
-                    android:textSize="20sp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="fill_parent"
-                android:layout_height="wrap_content"
-                android:layout_margin="16dp"
                 android:orientation="vertical">
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:layout_marginTop="4dp">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:text="Target"
-                        android:layout_weight="0.4"
-                        android:textSize="18sp" />
-
-                    <Spinner
-                        android:id="@+id/f_usbarsenal_spr_targetplatform"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:baselineAligned="false"
-                        android:textSize="18sp"
-                        android:layout_weight="0.6"
-                        android:entries="@array/usbarsenal_target_platform"/>
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:text="USB Function"
-                        android:layout_weight="0.4"
-                        android:textSize="18sp" />
-
-                    <Spinner
-                        android:id="@+id/f_usbarsenal_spr_usbfunctions"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:textSize="18sp"
-                        android:layout_weight="0.6"
-                        android:entries="@array/usbarsenal_usb_states_win_lin"/>
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:orientation="horizontal">
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:text="ADB"
-                        android:layout_weight="0.4"
-                        android:textSize="18sp" />
-
-                    <Spinner
-                        android:id="@+id/f_usbarsenal_spr_adb"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:textSize="18sp"
-                        android:layout_weight="0.6"
-                        android:entries="@array/usbarsenal_usb_adb"/>
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:text="idVendor"
-                        android:layout_weight="0.4"
-                        android:textSize="18sp" />
-
-                    <EditText
-                        android:id="@+id/f_usbarsenal_et_idvendor"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:autofillHints="none"
-                        android:textSize="18sp"
-                        android:layout_weight="0.6"/>
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:text="idProduct"
-                        android:layout_weight="0.4"
-                        android:textSize="18sp" />
-
-                    <EditText
-                        android:id="@+id/f_usbarsenal_et_idproduct"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:autofillHints="none"
-                        android:textSize="18sp"
-                        android:layout_weight="0.6"
-                        android:hint=""/>
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:text="manufacturer"
-                        android:layout_weight="0.4"
-                        android:textSize="18sp" />
-
-                    <EditText
-                        android:id="@+id/f_usbarsenal_et_manufacturer"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:autofillHints="none"
-                        android:textSize="18sp"
-                        android:layout_weight="0.6"
-                        android:hint=""/>
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:text="product"
-                        android:layout_weight="0.4"
-                        android:textSize="18sp" />
-
-                    <EditText
-                        android:id="@+id/f_usbarsenal_et_product"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:autofillHints="none"
-                        android:textSize="18sp"
-                        android:layout_weight="0.6"/>
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:text="serialnumber"
-                        android:layout_weight="0.4"
-                        android:textSize="18sp" />
-
-                    <EditText
-                        android:id="@+id/f_usbarsenal_et_serialnumber"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:autofillHints="none"
-                        android:textSize="18sp"
-                        android:layout_weight="0.6"
-                        android:hint=""/>
-                </LinearLayout>
-
-                <Button
-                    android:id="@+id/f_usbarsenal_btn_setusbinterface"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Set USB Function"
-                    style="?android:attr/buttonStyleSmall"/>
-
-                <Button
-                    android:id="@+id/f_usbarsenal_btn_saveusbfuncswitch"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_marginTop="4dp"
-                    android:text="SAVE CONFIG TO DATABASE"/>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="0.8"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="@string/usbarsenal_enabledfunctions"
-                            android:textSize="18sp" />
-                        <TextView
-                            android:id="@+id/f_usbarsenal_tv_current_usb_state"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:textSize="18sp" />
-                    </LinearLayout>
-
-                    <ImageButton
-                        android:id="@+id/f_usbarsenal_imgbtn_reloadUSBStatus"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:adjustViewBounds="false"
-                        android:baselineAlignBottom="false"
-                        android:contentDescription="none"
-                        android:cropToPadding="false"
-                        android:layout_weight="0.2"
-                        android:src="@drawable/ic_action_refresh" />
-                </LinearLayout>
-            </LinearLayout>
-        </LinearLayout>
-
-        <!-- Image Mounter -->
-        <LinearLayout
-            android:id="@+id/f_usbarsenal_ll_imageMounter"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <LinearLayout
-                android:id="@+id/f_usbarsenal_ll_imageMounter_sub1"
+            <!-- The original screen scrolled everything from the top; the
+                 status card joins that scroll instead of pinning the form
+                 under it (card law: md sides come from the scroller here,
+                 sm top, rows self-pad md for the one-step indent). -->
+            <com.offsec.nethunter.components.TechCardView
+                android:id="@+id/f_usbarsenal_card_status"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:background="@color/cardview_shadow_start_color"
-                android:orientation="horizontal">
+                android:layout_marginTop="@dimen/system_space_md"
+                android:paddingStart="@dimen/system_space_md"
+                android:paddingTop="@dimen/system_space_sm"
+                android:paddingEnd="@dimen/system_space_md"
+                android:paddingBottom="@dimen/system_space_md">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="16dp"
-                    android:layout_marginLeft="16dp"
-                    android:layout_marginTop="4dp"
-                    android:layout_marginEnd="16dp"
-                    android:layout_marginRight="16dp"
-                    android:layout_marginBottom="4dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:text="@string/usbarsenal_imagemounter_header"
-                    android:textColor="@android:color/background_light"
-                    android:textSize="20sp" />
-            </LinearLayout>
-
-            <TextView
-                android:id="@+id/f_usbarsenal_ll_tv_imagemounter_hint"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_margin="16dp"
-                android:text="@string/usbarsenal_imagemounter_description" />
-
-            <LinearLayout
-                android:id="@+id/f_usbarsenal_ll_imageMounter_sub2"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_margin="16dp"
-                android:orientation="vertical"
-                android:visibility="gone">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="@string/usbarsenal_hint1_imagemounter" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="Select an .img or .iso file to mount"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-                <Spinner
-                    android:id="@+id/f_usbarsenal_spr_img_files"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content" />
-
-                <LinearLayout
+                <com.offsec.nethunter.components.TechStatusRow
+                    android:id="@+id/f_usbarsenal_status_gadget"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal">
+                    android:text="@string/nh_usb_status_gadget" />
 
-                    <Button
-                        android:id="@+id/f_usbarsenal_btn_mountImage"
-                        style="?android:attr/buttonStyleSmall"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="0.3"
-                        android:text="Mount Image" />
-
-                    <Button
-                        android:id="@+id/f_usbarsenal_btn_unmountImage"
-                        style="?android:attr/buttonStyleSmall"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="0.3"
-                        android:text="Unmount Image" />
-
-                    <CheckBox
-                        android:id="@+id/f_usbarsenal_chkbox_ReadOrWrite"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="0.4"
-                        android:paddingTop="5dp"
-                        android:paddingBottom="5dp"
-                        android:text="Read Only" />
-                </LinearLayout>
-
-                <androidx.legacy.widget.Space
-                    android:layout_width="match_parent"
-                    android:layout_height="14dp" />
-
-                <LinearLayout
+                <com.offsec.nethunter.components.TechStatusRow
+                    android:id="@+id/f_usbarsenal_status_init"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal">
+                    android:text="@string/nh_usb_status_init" />
 
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="0.8"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="Mounted Image:"
-                            android:textSize="18sp" />
-
-                        <TextView
-                            android:id="@+id/f_usbarsenal_tv_mount_state"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="No image is mounted."
-                            android:textSize="18sp" />
-                    </LinearLayout>
-
-                    <ImageButton
-                        android:id="@+id/f_usbarsenal_imgbtn_reloadMountStatus"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="0.2"
-                        android:adjustViewBounds="false"
-                        android:baselineAlignBottom="false"
-                        android:contentDescription="TODO"
-                        android:cropToPadding="false"
-                        android:src="@drawable/ic_action_refresh" />
-                </LinearLayout>
-
-                <androidx.legacy.widget.Space
-                    android:layout_width="match_parent"
-                    android:layout_height="14dp"
-                    android:layout_weight="1" />
-
-                <LinearLayout
+                <com.offsec.nethunter.components.TechStatusRow
+                    android:id="@+id/f_usbarsenal_status_action"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical">
+                    android:text="@string/nh_usb_status_action" />
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="match_parent"
-                        android:layout_weight="1"
-                        android:text="Inquiry string:"
-                        android:textSize="18sp" />
+                <!-- One typeface per block: the state line is human prose (the function
+                     tokens it lists also reach the console below, which carries
+                     machine text). Same token gap under the rows as in the block. -->
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/f_usbarsenal_tv_current_usb_state"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/system_space_sm"
+                    android:accessibilityLiveRegion="polite"
+                    android:textAppearance="@style/Tech.Text.Body" />
 
-                    <TextView
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/f_usbarsenal_desc"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/system_space_sm"
+                    android:text="@string/usbarsenal_description"
+                    android:textAppearance="@style/Tech.Text.Caption" />
+            </com.offsec.nethunter.components.TechCardView>
+
+                <!-- USB function switch. row card: sm sides (toggle row self-pads md) -->
+                <com.offsec.nethunter.components.TechFormSection
+                    android:id="@+id/f_usbarsenal_ll_usbswitch"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/system_space_md"
+                    android:paddingStart="@dimen/system_space_md"
+                    android:paddingTop="@dimen/system_space_sm"
+                    android:paddingEnd="@dimen/system_space_md"
+                    android:paddingBottom="@dimen/system_space_md"
+                    app:techTitle="@string/usbarsenal_header">
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/f_usbarsenal_til_target"
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="(empty to reset)" />
+                        android:hint="@string/nh_usb_field_target"
+                        app:boxBackgroundColor="@color/system_card_button_bg"
+                        app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                        app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                        app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                        app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                        app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                        app:hintTextAppearance="@style/Tech.Text.Label"
+                        app:hintTextColor="@color/system_tab_text">
 
-                    <LinearLayout
+                        <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                            android:id="@+id/f_usbarsenal_spr_targetplatform"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="none" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/f_usbarsenal_til_function"
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="horizontal">
+                        android:hint="@string/nh_usb_field_function"
+                        app:boxBackgroundColor="@color/system_card_button_bg"
+                        app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                        app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                        app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                        app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                        app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                        app:hintTextAppearance="@style/Tech.Text.Label"
+                        app:hintTextColor="@color/system_tab_text">
 
-                        <EditText
-                            android:id="@+id/f_usbarsenal_et_inquiryString"
+                        <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                            android:id="@+id/f_usbarsenal_spr_usbfunctions"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="none" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.offsec.nethunter.components.TechToggleRow
+                        android:id="@+id/f_usbarsenal_toggle_adb"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/nh_usb_field_adb"
+                        app:techDescription="@string/nh_usb_field_adb_desc" />
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/f_usbarsenal_til_idvendor"
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/nh_usb_field_vendor"
+                        app:boxBackgroundColor="@color/system_card_button_bg"
+                        app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                        app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                        app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                        app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                        app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                        app:hintTextAppearance="@style/Tech.Text.Label"
+                        app:hintTextColor="@color/system_tab_text"
+                        app:placeholderText="@string/nh_usb_hint_vendor">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/f_usbarsenal_et_idvendor"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:autofillHints="none"
-                            android:ems="10"
                             android:inputType="text" />
+                    </com.google.android.material.textfield.TextInputLayout>
 
-                        <Button
-                            android:id="@+id/f_usbarsenal_btn_changeInquiryString"
-                            android:layout_width="wrap_content"
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/f_usbarsenal_til_idproduct"
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/nh_usb_field_product_id"
+                        app:boxBackgroundColor="@color/system_card_button_bg"
+                        app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                        app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                        app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                        app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                        app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                        app:hintTextAppearance="@style/Tech.Text.Label"
+                        app:hintTextColor="@color/system_tab_text"
+                        app:placeholderText="@string/nh_usb_hint_product_id">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/f_usbarsenal_et_idproduct"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Change" />
+                            android:autofillHints="none"
+                            android:inputType="text" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/f_usbarsenal_til_manufacturer"
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/nh_usb_field_manufacturer"
+                        app:boxBackgroundColor="@color/system_card_button_bg"
+                        app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                        app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                        app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                        app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                        app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                        app:hintTextAppearance="@style/Tech.Text.Label"
+                        app:hintTextColor="@color/system_tab_text"
+                        app:placeholderText="@string/nh_usb_hint_optional">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/f_usbarsenal_et_manufacturer"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:autofillHints="none"
+                            android:inputType="text" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/f_usbarsenal_til_product"
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/nh_usb_field_product"
+                        app:boxBackgroundColor="@color/system_card_button_bg"
+                        app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                        app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                        app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                        app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                        app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                        app:hintTextAppearance="@style/Tech.Text.Label"
+                        app:hintTextColor="@color/system_tab_text"
+                        app:placeholderText="@string/nh_usb_hint_optional">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/f_usbarsenal_et_product"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:autofillHints="none"
+                            android:inputType="text" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/f_usbarsenal_til_serialnumber"
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/nh_usb_field_serial"
+                        app:boxBackgroundColor="@color/system_card_button_bg"
+                        app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                        app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                        app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                        app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                        app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                        app:hintTextAppearance="@style/Tech.Text.Label"
+                        app:hintTextColor="@color/system_tab_text"
+                        app:placeholderText="@string/nh_usb_hint_serial">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/f_usbarsenal_et_serialnumber"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:autofillHints="none"
+                            android:inputType="text" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/f_usbarsenal_btn_saveusbfuncswitch"
+                        style="@style/Tech.Button.Outlined"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="@dimen/system_touch_target"
+                        android:text="@string/nh_usb_save_config" />
+                </com.offsec.nethunter.components.TechFormSection>
+
+                <!-- Image mounter. row card: card-law padding (md sides align its title with every
+             other card; sm top), rows self-pad md for the one-step indent -->
+                <com.offsec.nethunter.components.TechFormSection
+                    android:id="@+id/f_usbarsenal_ll_imageMounter"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/system_space_md"
+                    android:paddingStart="@dimen/system_space_md"
+                    android:paddingTop="@dimen/system_space_sm"
+                    android:paddingEnd="@dimen/system_space_md"
+                    android:paddingBottom="@dimen/system_space_md"
+                    app:techTitle="@string/usbarsenal_imagemounter_header">
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/f_usbarsenal_ll_tv_imagemounter_hint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/usbarsenal_imagemounter_description"
+                        android:textAppearance="@style/Tech.Text.Caption" />
+
+                    <LinearLayout
+                        android:id="@+id/f_usbarsenal_ll_imageMounter_sub2"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <com.google.android.material.textview.MaterialTextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/usbarsenal_hint1_imagemounter"
+                            android:textAppearance="@style/Tech.Text.Caption" />
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/f_usbarsenal_til_img_files"
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/system_space_sm"
+                            android:hint="@string/nh_usb_field_image"
+                            app:boxBackgroundColor="@color/system_card_button_bg"
+                            app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                            app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                            app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                            app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                            app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                            app:hintTextAppearance="@style/Tech.Text.Label"
+                            app:hintTextColor="@color/system_tab_text">
+
+                            <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                                android:id="@+id/f_usbarsenal_spr_img_files"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="none" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <com.offsec.nethunter.components.TechToggleRow
+                            android:id="@+id/f_usbarsenal_toggle_readonly"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/system_space_sm"
+                            android:text="@string/nh_usb_toggle_readonly"
+                            app:techDescription="@string/nh_usb_toggle_readonly_desc" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/f_usbarsenal_btn_mountImage"
+                            style="@style/Tech.Button.Tonal"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/system_space_sm"
+                            android:minHeight="@dimen/system_touch_target"
+                            android:text="@string/nh_usb_btn_mount" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/f_usbarsenal_btn_unmountImage"
+                            style="@style/Tech.Button.Tonal"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/system_space_sm"
+                            android:minHeight="@dimen/system_touch_target"
+                            android:text="@string/nh_usb_btn_unmount" />
+
+                        <com.offsec.nethunter.components.TechStatusRow
+                            android:id="@+id/f_usbarsenal_status_mounted"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/system_space_sm"
+                            android:text="@string/nh_usb_status_mounted" />
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/f_usbarsenal_til_inquiry"
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/system_space_sm"
+                            android:hint="@string/nh_usb_field_inquiry"
+                            app:boxBackgroundColor="@color/system_card_button_bg"
+                            app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                            app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                            app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                            app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                            app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                            app:hintTextAppearance="@style/Tech.Text.Label"
+                            app:hintTextColor="@color/system_tab_text"
+                            app:placeholderText="@string/nh_usb_hint_inquiry">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/f_usbarsenal_et_inquiryString"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:autofillHints="none"
+                                android:inputType="text" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/f_usbarsenal_btn_changeInquiryString"
+                            style="@style/Tech.Button.Tonal"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/system_space_sm"
+                            android:minHeight="@dimen/system_touch_target"
+                            android:text="@string/nh_usb_btn_change" />
+
+                        <com.google.android.material.textview.MaterialTextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/system_space_sm"
+                            android:text="@string/nh_usb_current_inquiry"
+                            android:textAppearance="@style/Tech.Text.Caption" />
+
+                        <com.google.android.material.textview.MaterialTextView
+                            android:id="@+id/f_usbarsenal_tv_current_inquiry_string"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/system_space_xs"
+                            android:accessibilityLiveRegion="polite"
+                            android:text="@string/usbarsenal_linux_file_cd_store_gadget"
+                            android:textAppearance="@style/Tech.Text.Mono" />
                     </LinearLayout>
-                </LinearLayout>
+                </com.offsec.nethunter.components.TechFormSection>
 
-                <TextView
+                <!-- USB network tethering -->
+                <com.offsec.nethunter.components.TechFormSection
+                    android:id="@+id/f_usbarsenal_ll_usbnetworktethering"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Current inquiry string:"
-                    android:textSize="18sp" />
+                    android:layout_marginTop="@dimen/system_space_md"
+                    app:techTitle="@string/usbarsenal_networktethering_header">
 
-                <TextView
-                    android:id="@+id/f_usbarsenal_tv_current_inquiry_string"
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/f_usbarsenal_ll_tv_usbnetworktethering_hint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/usbarsenal_networktethering_description"
+                        android:textAppearance="@style/Tech.Text.Caption" />
+
+                    <LinearLayout
+                        android:id="@+id/f_usbarsenal_ll_usbnetworktethering_sub2"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/f_usbarsenal_til_attackmode"
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/system_space_sm"
+                            android:hint="@string/nh_usb_field_attack_mode"
+                            app:boxBackgroundColor="@color/system_card_button_bg"
+                            app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                            app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                            app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                            app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                            app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                            app:hintTextAppearance="@style/Tech.Text.Label"
+                            app:hintTextColor="@color/system_tab_text">
+
+                            <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                                android:id="@+id/f_usbarsenal_spr_networkattackmode"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="none" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/f_usbarsenal_til_usbnetwork_upstreamiface"
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/system_space_sm"
+                            android:hint="@string/nh_usb_field_upstream"
+                            app:boxBackgroundColor="@color/system_card_button_bg"
+                            app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                            app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                            app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                            app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                            app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                            app:hintTextAppearance="@style/Tech.Text.Label"
+                            app:hintTextColor="@color/system_tab_text"
+                            app:placeholderText="@string/nh_usb_hint_upstream">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/f_usbarsenal_et_usbnetwork_upstreamiface"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:autofillHints="none"
+                                android:inputType="text" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/f_usbarsenal_til_usbnetwork_usbfunc"
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/system_space_sm"
+                            android:hint="@string/nh_usb_field_usb_iface"
+                            app:boxBackgroundColor="@color/system_card_button_bg"
+                            app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                            app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                            app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                            app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                            app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                            app:hintTextAppearance="@style/Tech.Text.Label"
+                            app:hintTextColor="@color/system_tab_text"
+                            app:placeholderText="@string/nh_usb_hint_usb_iface">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/f_usbarsenal_et_usbnetwork_usbfunc"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:autofillHints="none"
+                                android:inputType="text" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/f_usbarsenal_til_usbnetwork_targetip"
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/system_space_sm"
+                            android:hint="@string/nh_usb_field_target_ip"
+                            app:boxBackgroundColor="@color/system_card_button_bg"
+                            app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                            app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                            app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                            app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                            app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                            app:hintTextAppearance="@style/Tech.Text.Label"
+                            app:hintTextColor="@color/system_tab_text"
+                            app:placeholderText="@string/nh_usb_hint_target_ip">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/f_usbarsenal_et_usbnetwork_targetip"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:autofillHints="none"
+                                android:inputType="text" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/f_usbarsenal_til_usbnetwork_gatewayip"
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/system_space_sm"
+                            android:hint="@string/nh_usb_field_gateway_ip"
+                            app:boxBackgroundColor="@color/system_card_button_bg"
+                            app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                            app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                            app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                            app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                            app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                            app:hintTextAppearance="@style/Tech.Text.Label"
+                            app:hintTextColor="@color/system_tab_text"
+                            app:placeholderText="@string/nh_usb_hint_gateway_ip">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/f_usbarsenal_et_usbnetwork_gatewayip"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:autofillHints="none"
+                                android:inputType="text" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/f_usbarsenal_til_usbnetwork_ipsubnetmask"
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/system_space_sm"
+                            android:hint="@string/nh_usb_field_subnet"
+                            app:boxBackgroundColor="@color/system_card_button_bg"
+                            app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                            app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                            app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                            app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                            app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                            app:hintTextAppearance="@style/Tech.Text.Label"
+                            app:hintTextColor="@color/system_tab_text"
+                            app:placeholderText="@string/nh_usb_hint_subnet">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/f_usbarsenal_et_usbnetwork_ipsubnetmask"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:autofillHints="none"
+                                android:inputType="text" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/f_usbarsenal_btn_runusbnetworktethering"
+                            style="@style/Tech.Button.Tonal"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/system_space_sm"
+                            android:minHeight="@dimen/system_touch_target"
+                            android:text="@string/nh_usb_btn_run_tethering" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/f_usbarsenal_btn_saveusbnetworktethering"
+                            style="@style/Tech.Button.Tonal"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/system_space_sm"
+                            android:minHeight="@dimen/system_touch_target"
+                            android:text="@string/nh_usb_save_config" />
+                    </LinearLayout>
+                </com.offsec.nethunter.components.TechFormSection>
+
+                <!-- USB exfiltration -->
+                <com.offsec.nethunter.components.TechFormSection
+                    android:id="@+id/f_usbarsenal_ll_usbexfiltration"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Linux File-CD/Stor gadget (kernel default)" />
+                    android:layout_marginTop="@dimen/system_space_md"
+                    app:techTitle="@string/usbarsenal_usbexfiltration_header">
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/usb_exfil_description"
+                        android:textAppearance="@style/Tech.Text.Caption" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/f_usbarsenal_btn_openusbexfiltration"
+                        style="@style/Tech.Button.Tonal"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="@dimen/system_touch_target"
+                        android:text="@string/usbarsenal_usbexfiltration_open" />
+                </com.offsec.nethunter.components.TechFormSection>
             </LinearLayout>
-        </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
 
-        <!-- USB Network Tethering -->
-        <LinearLayout
-            android:id="@+id/f_usbarsenal_ll_usbnetworktethering"
+        <com.offsec.nethunter.components.TechEmptyView
+            android:id="@+id/f_usbarsenal_empty"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:layout_gravity="center"
+            android:layout_marginStart="@dimen/system_screen_pad"
+            android:layout_marginEnd="@dimen/system_screen_pad"
+            android:text="@string/nh_usb_unsupported_title"
+            android:visibility="gone"
+            app:techTone="error" />
+    </FrameLayout>
 
-            <LinearLayout
-                android:id="@+id/f_usbarsenal_ll_usbnetworktethering_sub1"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:background="@color/cardview_shadow_start_color"
-                android:orientation="horizontal">
+    <!-- Console slot: TechConsoleView + its empty state (audio/macchanger
+         pairing), driven by the buffer being empty — a fresh screen says
+         something instead of rendering a void. Compact box law (macchanger
+         precedent): the console hugs its transcript up to a cap instead of
+         anchoring two lines at the floor of a fixed-height void. -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/system_screen_pad"
+        android:layout_marginTop="@dimen/system_space_sm"
+        android:layout_marginEnd="@dimen/system_screen_pad"
+        android:layout_marginBottom="@dimen/system_space_sm">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="16dp"
-                    android:layout_marginLeft="16dp"
-                    android:layout_marginTop="4dp"
-                    android:layout_marginEnd="16dp"
-                    android:layout_marginRight="16dp"
-                    android:layout_marginBottom="4dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:text="@string/usbarsenal_networktethering_header"
-                    android:textColor="@android:color/background_light"
-                    android:textSize="20sp" />
-            </LinearLayout>
-
-            <TextView
-                android:id="@+id/f_usbarsenal_ll_tv_usbnetworktethering_hint"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_margin="16dp"
-                android:text="@string/usbarsenal_networktethering_description" />
-
-            <LinearLayout
-                android:id="@+id/f_usbarsenal_ll_usbnetworktethering_sub2"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_margin="16dp"
-                android:orientation="vertical"
-                android:visibility="visible">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="0.6"
-                        android:text="Attack Mode:"
-                        android:textSize="18sp" />
-                    <Spinner
-                        android:id="@+id/f_usbarsenal_spr_networkattackmode"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:baselineAligned="false"
-                        android:textSize="18sp"
-                        android:layout_weight="0.6"
-                        android:entries="@array/usbarsenal_usb_network_attack_mode"/>
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="0.6"
-                        android:text="Upstream Interface\n(e.g. wlan0, rmnet_data0):"
-                        android:textSize="18sp" />
-
-                    <EditText
-                        android:id="@+id/f_usbarsenal_et_usbnetwork_upstreamiface"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="0.4"
-                        android:autofillHints="none"
-                        android:textSize="18sp" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="0.6"
-                        android:text="USB network interface\n(e.g. rndis0, usb0):"
-                        android:textSize="18sp" />
-
-                    <EditText
-                        android:id="@+id/f_usbarsenal_et_usbnetwork_usbfunc"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="0.4"
-                        android:autofillHints="none"
-                        android:textSize="18sp" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="0.6"
-                        android:text="IP address to be assigned for target:"
-                        android:textSize="18sp" />
-
-                    <EditText
-                        android:id="@+id/f_usbarsenal_et_usbnetwork_targetip"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="0.4"
-                        android:autofillHints="none"
-                        android:textSize="18sp" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="IP address for your USB Network Interface:"
-                        android:textSize="18sp" />
-
-                    <EditText
-                        android:id="@+id/f_usbarsenal_et_usbnetwork_gatewayip"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:autofillHints="none"
-                        android:hint=""
-                        android:textSize="18sp" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="IP Subnet Mask (in Octet format):"
-                        android:textSize="18sp" />
-
-                    <EditText
-                        android:id="@+id/f_usbarsenal_et_usbnetwork_ipsubnetmask"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:autofillHints="none"
-                        android:hint=""
-                        android:textSize="18sp" />
-                </LinearLayout>
-
-                <Button
-                    android:id="@+id/f_usbarsenal_btn_runusbnetworktethering"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="RUN IN NETHUNTER TERMINAL"/>
-
-                <Button
-                    android:id="@+id/f_usbarsenal_btn_saveusbnetworktethering"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="SAVE CONFIG TO DATABASE"/>
-            </LinearLayout>
-        </LinearLayout>
-
-        <!-- USB Exfiltration -->
-        <LinearLayout
-            android:id="@+id/f_usbarsenal_ll_usbexfiltration"
+        <com.offsec.nethunter.components.TechConsoleView
+            android:id="@+id/f_usbarsenal_console"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:maxHeight="@dimen/nh_usb_console_height"
+            android:minHeight="@dimen/system_touch_target" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:background="@color/cardview_shadow_start_color"
-                android:orientation="horizontal">
+        <com.offsec.nethunter.components.TechEmptyView
+            android:id="@+id/f_usbarsenal_console_empty"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:techTone="empty" />
+    </FrameLayout>
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="16dp"
-                    android:layout_marginLeft="16dp"
-                    android:layout_marginTop="4dp"
-                    android:layout_marginEnd="16dp"
-                    android:layout_marginRight="16dp"
-                    android:layout_marginBottom="4dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:text="@string/usbarsenal_usbexfiltration_header"
-                    android:textColor="@android:color/background_light"
-                    android:textSize="20sp" />
-            </LinearLayout>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_margin="16dp"
-                android:text="@string/usb_exfil_description" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_margin="16dp"
-                android:orientation="vertical">
-
-                <Button
-                    android:id="@+id/f_usbarsenal_btn_openusbexfiltration"
-                    style="?android:attr/buttonStyleSmall"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/usbarsenal_usbexfiltration_open" />
-            </LinearLayout>
-        </LinearLayout>
-    </LinearLayout>
-</ScrollView>
+    <com.offsec.nethunter.components.TechRunBar
+        android:id="@+id/f_usbarsenal_runbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:techRunLabel="@string/nh_usb_set_function"
+        app:techSecondaryLabel="@string/nh_usb_recheck" />
+</LinearLayout>

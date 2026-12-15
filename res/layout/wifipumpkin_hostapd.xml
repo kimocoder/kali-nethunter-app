@@ -1,270 +1,306 @@
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Wifipumpkin3 (issue #415): status card over the settings form, console and
+     sticky run bar pinned at the bottom. Start/Stop state comes from the
+     ServiceProbe monitor in WifipumpkinFragment — never from button text. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="fill_parent"
-    android:layout_height="wrap_content">
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_tech_gradient"
+    android:orientation="vertical">
 
-    <LinearLayout
+    <ScrollView
+        android:scrollbars="vertical"
+        android:id="@+id/wp3_scroller"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingLeft="16dp"
-        android:paddingRight="16dp"
-        android:orientation="vertical"
-        android:focusableInTouchMode="true">
-
-        <TextView
-            android:id="@+id/wp3_desc"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/wifipumpkin_description"
-            android:layout_gravity="center_horizontal|center"
-            android:gravity="center"
-            android:padding="4dp" />
+        android:layout_height="0dp"
+        android:layout_weight="2"
+        android:clipToPadding="false"
+        android:paddingBottom="@dimen/system_space_lg"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:orientation="horizontal">
+            android:orientation="vertical"
+            android:padding="@dimen/system_screen_pad">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Internal Wifi AP mode:"
-                android:padding="4dp"
-                android:textAppearance="?android:attr/textAppearanceSmall" />
-
-            <TextView
-                android:id="@+id/wlan0ap"
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/wp3_desc"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Loading.." />
-        </LinearLayout>
+                android:paddingBottom="@dimen/system_space_sm"
+                android:text="@string/wifipumpkin_description"
+                android:textAppearance="@style/Tech.Text.Body" />
 
-        <View
-            android:id="@+id/divider3"
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="?android:attr/listDivider" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:orientation="horizontal">
-
-            <CheckBox
-                android:id="@+id/wlan0to1_checkbox"
-                android:layout_height="wrap_content"
-                android:layout_width="0dp"
-                android:layout_weight="1"
-                android:text="Virtual wlan1 interface"
-                android:textAppearance="?android:attr/textAppearanceSmall" />
-        </LinearLayout>
-
-        <View
-            android:id="@+id/divider1"
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="?android:attr/listDivider" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:orientation="horizontal">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Access Point"
-                android:padding="4dp"
-                android:textAppearance="?android:attr/textAppearanceMedium" />
-
-            <EditText
-                android:id="@+id/ap_interface"
+            <!-- row card: card-law padding (md sides align its title with every
+             other card; sm top), rows self-pad md for the one-step indent -->
+            <com.offsec.nethunter.components.TechCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="text"
-                android:hint="wlan1" />
-        </LinearLayout>
+                android:paddingStart="@dimen/system_space_md"
+                android:paddingTop="@dimen/system_space_sm"
+                android:paddingEnd="@dimen/system_space_md"
+                android:paddingBottom="@dimen/system_space_md"
+                app:techTitle="@string/nh_wp3_status_title">
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:orientation="horizontal">
+                <com.offsec.nethunter.components.TechStatusRow
+                    android:id="@+id/wlan0ap"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nh_wp3_ap_mode_label" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Upstream"
-                android:padding="4dp"
-                android:textAppearance="?android:attr/textAppearanceMedium" />
+                <com.offsec.nethunter.components.TechStatusRow
+                    android:id="@+id/wp3_service_status"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nh_wp3_service_label" />
+            </com.offsec.nethunter.components.TechCardView>
 
-            <EditText
-                android:id="@+id/net_interface"
+            <!-- row card: sm sides (the toggle row self-pads md) -->
+            <com.offsec.nethunter.components.TechFormSection
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="text"
-                android:hint="wlan0" />
-        </LinearLayout>
+                android:layout_marginTop="@dimen/system_space_md"
+                android:paddingStart="@dimen/system_space_md"
+                android:paddingTop="@dimen/system_space_sm"
+                android:paddingEnd="@dimen/system_space_md"
+                android:paddingBottom="@dimen/system_space_md"
+                app:techTitle="@string/nh_wp3_section_ap">
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:orientation="horizontal">
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/nh_wp3_ap_iface_label"
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintTextAppearance="@style/Tech.Text.Label"
+                    app:hintTextColor="@color/system_tab_text"
+                    app:placeholderText="@string/nh_wp3_hint_ap_iface">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="SSID"
-                android:padding="4dp"
-                android:textAppearance="?android:attr/textAppearanceMedium" />
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/ap_interface"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:importantForAutofill="no"
+                        android:inputType="text"
+                        android:textAppearance="@style/Tech.Text.Mono" />
+                </com.google.android.material.textfield.TextInputLayout>
 
-            <EditText
-                android:id="@+id/ssid"
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/nh_wp3_upstream_label"
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintTextAppearance="@style/Tech.Text.Label"
+                    app:hintTextColor="@color/system_tab_text"
+                    app:placeholderText="@string/nh_wp3_hint_upstream">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/net_interface"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:importantForAutofill="no"
+                        android:inputType="text"
+                        android:textAppearance="@style/Tech.Text.Mono" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/ssid"
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintTextAppearance="@style/Tech.Text.Label"
+                    app:hintTextColor="@color/system_tab_text"
+                    app:placeholderText="@string/nh_wp3_hint_ssid">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/ssid"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:importantForAutofill="no"
+                        android:inputType="text"
+                        android:textAppearance="@style/Tech.Text.Mono" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/bssid"
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintTextAppearance="@style/Tech.Text.Label"
+                    app:hintTextColor="@color/system_tab_text"
+                    app:placeholderText="@string/nh_wp3_hint_bssid">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/bssid"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:importantForAutofill="no"
+                        android:inputType="text"
+                        android:textAppearance="@style/Tech.Text.Mono" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/chanel"
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintTextAppearance="@style/Tech.Text.Label"
+                    app:hintTextColor="@color/system_tab_text"
+                    app:placeholderText="@string/nh_wp3_hint_channel">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/channel"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:importantForAutofill="no"
+                        android:inputType="number"
+                        android:textAppearance="@style/Tech.Text.Mono" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.offsec.nethunter.components.TechToggleRow
+                    android:id="@+id/wlan0to1_toggle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nh_wp3_virtual_iface_toggle"
+                    app:techDescription="@string/nh_wp3_virtual_iface_desc" />
+            </com.offsec.nethunter.components.TechFormSection>
+
+            <!-- row card: sm sides (the toggle row self-pads md) -->
+            <com.offsec.nethunter.components.TechFormSection
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="text"
-                android:hint="Free Wifi" />
+                android:layout_marginTop="@dimen/system_space_md"
+                android:paddingStart="@dimen/system_space_md"
+                android:paddingTop="@dimen/system_space_sm"
+                android:paddingEnd="@dimen/system_space_md"
+                android:paddingBottom="@dimen/system_space_md"
+                app:techTitle="@string/nh_wp3_section_portal">
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:labelFor="@+id/templates"
+                    android:paddingBottom="@dimen/system_space_xs"
+                    android:text="@string/nh_wp3_template_label"
+                    android:textAppearance="@style/Tech.Text.Label" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <Spinner
+                        android:id="@+id/templates"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minHeight="@dimen/system_touch_target"
+                        android:prompt="@string/payload_select" />
+
+                    <ImageButton
+                        android:id="@+id/refreshTemplates"
+                        android:layout_width="@dimen/system_touch_target"
+                        android:layout_height="@dimen/system_touch_target"
+                        android:layout_marginStart="@dimen/system_space_sm"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/nh_wp3_refresh_templates"
+                        app:srcCompat="@drawable/ic_action_refresh" />
+                </LinearLayout>
+
+                <com.offsec.nethunter.components.TechToggleRow
+                    android:id="@+id/preview_toggle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nh_wp3_preview_toggle" />
+
+                <LinearLayout
+                    android:id="@+id/pre_view"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <ImageView
+                        android:id="@+id/preview_template"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:adjustViewBounds="true"
+                        android:contentDescription="@string/nh_wp3_preview_image_desc"
+                        android:padding="@dimen/system_space_sm"
+                        android:scaleType="fitCenter" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/templatebrowse"
+                    style="@style/Tech.Button.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/system_touch_target"
+                    android:text="@string/nh_wp3_install_zip" />
+            </com.offsec.nethunter.components.TechFormSection>
         </LinearLayout>
+    </ScrollView>
 
-        <LinearLayout
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginStart="@dimen/system_screen_pad"
+        android:layout_marginTop="@dimen/system_space_sm"
+        android:layout_marginEnd="@dimen/system_screen_pad"
+        android:layout_marginBottom="@dimen/system_space_sm"
+        android:layout_weight="1">
+
+        <com.offsec.nethunter.components.TechConsoleView
+            android:id="@+id/console"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:orientation="horizontal">
+            android:layout_height="match_parent" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="BSSID"
-                android:padding="4dp"
-                android:textAppearance="?android:attr/textAppearanceMedium" />
-
-            <EditText
-                android:id="@+id/bssid"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="text"
-                android:hint="00:11:22:33:44:55" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:orientation="horizontal">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Channel"
-                android:padding="4dp"
-                android:textAppearance="?android:attr/textAppearanceMedium" />
-
-            <EditText
-                android:id="@+id/channel"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="number"
-                android:hint="1" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:orientation="horizontal">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Captive Portal"
-            android:padding="4dp"
-            android:layout_weight="15"
-            android:textAppearance="?android:attr/textAppearanceMedium" />
-
-        <ImageButton
-            android:id="@+id/refreshTemplates"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            app:srcCompat="@drawable/ic_action_refresh"
-            android:layout_weight="1"/>
-        </LinearLayout>
-
-        <View
-            android:id="@+id/divider4"
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="?android:attr/listDivider" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:orientation="horizontal">
-
-            <Spinner
-                android:id="@+id/templates"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:prompt="@string/payload_select"
-                android:layout_weight="24" />
-
-            <CheckBox
-                android:id="@+id/preview_checkbox"
-                android:layout_height="wrap_content"
-                android:layout_width="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginStart="20dp"
-                android:layout_marginEnd="20dp"
-                android:text="Preview"
-                android:textAppearance="?android:attr/textAppearanceSmall" />
-        </LinearLayout>
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="?android:attr/listDivider" />
-
-        <LinearLayout
-            android:id="@+id/pre_view"
+        <com.offsec.nethunter.components.TechEmptyView
+            android:id="@+id/console_empty"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:visibility="gone"
-            android:layout_gravity="center">
+            android:layout_gravity="center"
+            app:techTone="empty" />
+    </FrameLayout>
 
-            <ImageView
-                android:id="@+id/preview_template"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_marginTop="10dp"
-                android:padding="10dp"
-                android:layout_marginBottom="10dp" />
-        </LinearLayout>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/templatebrowse"
-            android:layout_width="fill_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:text="Install from zip"
-            android:textColor="#ffffffff" />
-
-        <View
-            android:id="@+id/divider2"
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="?android:attr/listDivider" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/wp3start_button"
-            android:text="Start"
-            android:textColor="#ffffffff"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:layout_constraintEnd_toEndOf="parent" />
-    </LinearLayout>
-</ScrollView>
+    <com.offsec.nethunter.components.TechRunBar
+        android:id="@+id/runbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:techRunLabel="@string/Start"
+        app:techSecondaryLabel="@string/nh_ui_gallery_runbar_clear" />
+</LinearLayout>

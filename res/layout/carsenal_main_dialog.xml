@@ -1,76 +1,54 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CARsenal Main tab settings dialog: optional MTU / txqueuelen applied to
+     the interface at bring-up. Fields auto-spaced by TechFormSection; inputs
+     follow the Tech form law (system_card_button_bg, hairline, sharp corners). -->
+<com.offsec.nethunter.components.TechFormSection xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:padding="16dp">
+    android:padding="@dimen/system_space_md">
 
-    <com.google.android.material.card.MaterialCardView
+    <com.google.android.material.textfield.TextInputLayout
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:id="@+id/mtu_input_layout"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_marginTop="12dp"
-        android:layout_marginBottom="12dp"
-        app:cardCornerRadius="12dp"
-        app:cardElevation="4dp">
+        android:layout_height="wrap_content"
+        android:hint="@string/nh_canmain_mtu_hint"
+        app:boxBackgroundColor="@color/system_card_button_bg"
+        app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+        app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+        app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+        app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+        app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+        app:hintTextAppearance="@style/Tech.Text.Label"
+        app:hintTextColor="@color/system_tab_text">
 
-        <LinearLayout
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/mtu_value"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="16dp"
-            android:gravity="center_vertical">
+            android:inputType="number" />
+    </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- MTU Row -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:baselineAligned="false"
-                android:orientation="horizontal">
+    <com.google.android.material.textfield.TextInputLayout
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:id="@+id/txq_input_layout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/nh_canmain_txq_hint"
+        app:boxBackgroundColor="@color/system_card_button_bg"
+        app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+        app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+        app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+        app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+        app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+        app:hintTextAppearance="@style/Tech.Text.Label"
+        app:hintTextColor="@color/system_tab_text">
 
-                <!-- Input field gets weight -->
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/mtu_input_layout"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="2"
-                    app:boxStrokeColor="@color/ifc_box_stroke"
-                    app:boxBackgroundColor="@color/transparent"
-                    android:hint="MTU Value">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/mtu_value"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:inputType="number"/>
-                </com.google.android.material.textfield.TextInputLayout>
-            </LinearLayout>
-
-            <!-- Txqueuelen Row -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:baselineAligned="false" android:orientation="horizontal">
-
-                <!-- Input field gets same weight as MTU input -->
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/txq_input_layout"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="2"
-                    app:boxStrokeColor="@color/ifc_box_stroke"
-                    app:boxBackgroundColor="@color/transparent"
-                    android:hint="Txqueuelen Value">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/txq_value"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:inputType="number"/>
-                </com.google.android.material.textfield.TextInputLayout>
-            </LinearLayout>
-
-        </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
-
-</LinearLayout>
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/txq_value"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="number" />
+    </com.google.android.material.textfield.TextInputLayout>
+</com.offsec.nethunter.components.TechFormSection>

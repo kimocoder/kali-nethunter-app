@@ -1,238 +1,258 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- USB exfiltration tool screen (issue #415): status card with real probes,
+     target/payload form sections, actions, a TechConsoleView mirroring the
+     exfil log file, and a sticky TechRunBar for start/stop. The ScrollView is
+     the outermost scroller so WatchUi adapts it; the console inside it is a
+     nested (crown-secondary) scroller by design. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@drawable/bg_tech_gradient"
     android:orientation="vertical">
 
-    <!-- Header -->
-    <LinearLayout
+    <ScrollView
+        android:scrollbars="vertical"
+        android:id="@+id/scroll_usb_exfil"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/system_screen_pad"
+            android:paddingBottom="@dimen/system_space_xl">
+
+            <!-- Status: exfil server state from real process probes.
+                 row card: card-law padding (md sides align its title with every
+             other card; sm top), rows self-pad md for the one-step indent -->
+            <com.offsec.nethunter.components.TechCardView
+                android:id="@+id/card_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="@dimen/system_space_md"
+                android:paddingTop="@dimen/system_space_sm"
+                android:paddingEnd="@dimen/system_space_md"
+                android:paddingBottom="@dimen/system_space_md"
+                app:techTitle="@string/nh_exfil_title">
+
+                <com.offsec.nethunter.components.TechStatusRow
+                    android:id="@+id/status_listener"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nh_exfil_status_listener" />
+
+                <com.offsec.nethunter.components.TechStatusRow
+                    android:id="@+id/status_tether"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nh_exfil_status_tether" />
+            </com.offsec.nethunter.components.TechCardView>
+
+            <!-- Target OS + loot script -->
+            <com.offsec.nethunter.components.TechFormSection
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/system_space_md"
+                app:techTitle="@string/nh_exfil_target_title">
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chip_group_target"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:selectionRequired="true"
+                    app:singleLine="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chip_target_linux"
+                        style="@style/Tech.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checked="true"
+                        android:text="@string/nh_exfil_target_linux" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chip_target_windows"
+                        style="@style/Tech.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/nh_exfil_target_windows" />
+                </com.google.android.material.chip.ChipGroup>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/til_linux_script"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/nh_exfil_script_linux_hint"
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintTextAppearance="@style/Tech.Text.Label"
+                    app:hintTextColor="@color/system_tab_text">
+
+                    <AutoCompleteTextView
+                        android:id="@+id/actv_linux_script"
+                        style="@style/Widget.Material3.AutoCompleteTextView.OutlinedBox"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:importantForAutofill="no"
+                        android:inputType="none" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/til_windows_script"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/nh_exfil_script_windows_hint"
+                    android:visibility="gone"
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintTextAppearance="@style/Tech.Text.Label"
+                    app:hintTextColor="@color/system_tab_text">
+
+                    <AutoCompleteTextView
+                        android:id="@+id/actv_windows_script"
+                        style="@style/Widget.Material3.AutoCompleteTextView.OutlinedBox"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:importantForAutofill="no"
+                        android:inputType="none" />
+                </com.google.android.material.textfield.TextInputLayout>
+            </com.offsec.nethunter.components.TechFormSection>
+
+            <!-- Payload options. row card: sm sides (toggle rows self-pad md) -->
+            <com.offsec.nethunter.components.TechFormSection
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/system_space_md"
+                android:paddingStart="@dimen/system_space_md"
+                android:paddingTop="@dimen/system_space_sm"
+                android:paddingEnd="@dimen/system_space_md"
+                android:paddingBottom="@dimen/system_space_md"
+                app:techTitle="@string/payload">
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/til_launch_keys"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/nh_exfil_launch_keys_hint"
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintTextAppearance="@style/Tech.Text.Label"
+                    app:hintTextColor="@color/system_tab_text">
+
+                    <AutoCompleteTextView
+                        android:id="@+id/actv_launch_keys"
+                        style="@style/Widget.Material3.AutoCompleteTextView.OutlinedBox"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:importantForAutofill="no"
+                        android:inputType="none" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.offsec.nethunter.components.TechToggleRow
+                    android:id="@+id/row_stealth"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nh_exfil_stealth_label"
+                    app:techDescription="@string/nh_exfil_stealth_desc" />
+
+                <com.offsec.nethunter.components.TechToggleRow
+                    android:id="@+id/row_auto_inject"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nh_exfil_auto_inject_label"
+                    app:techDescription="@string/nh_exfil_auto_inject_desc" />
+            </com.offsec.nethunter.components.TechFormSection>
+
+            <!-- Secondary actions (start/stop lives in the run bar) -->
+            <com.offsec.nethunter.components.TechFormSection
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/system_space_md"
+                app:techTitle="@string/nh_exfil_actions_title">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_exfil_ducky"
+                    style="@style/Tech.Button.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/system_touch_target"
+                    android:text="@string/nh_exfil_action_ducky" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_view_loot"
+                    style="@style/Tech.Button.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/system_touch_target"
+                    android:text="@string/nh_exfil_action_loot" />
+            </com.offsec.nethunter.components.TechFormSection>
+
+            <!-- Log console: mirrors the exfil log file (1s tail poll) -->
+            <com.google.android.material.textview.MaterialTextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/system_space_md"
+                android:paddingBottom="@dimen/system_space_xs"
+                android:text="@string/nh_exfil_console_title"
+                android:textAppearance="@style/Tech.Text.Caption" />
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <com.offsec.nethunter.components.TechConsoleView
+                    android:id="@+id/console"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:maxHeight="@dimen/nh_exfil_console_max" />
+
+                <com.offsec.nethunter.components.TechEmptyView
+                    android:id="@+id/console_empty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nh_exfil_console_empty_title"
+                    app:techTone="empty" />
+            </FrameLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_copy_logs"
+                style="@style/Tech.Button.Outlined"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/system_space_sm"
+                android:minHeight="@dimen/system_touch_target"
+                android:text="@string/nh_ui_copy" />
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Start/stop never scrolls away; label follows the real probe state -->
+    <com.offsec.nethunter.components.TechRunBar
+        android:id="@+id/runbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/cardview_shadow_start_color"
-        android:orientation="horizontal">
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_margin="16dp"
-            android:text="USB Exfiltration"
-            android:textColor="@android:color/background_light"
-            android:textSize="20sp" />
-    </LinearLayout>
-
-    <!-- Content -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:padding="16dp">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:layout_marginBottom="8dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Target OS:"
-                android:textStyle="bold"/>
-
-            <Spinner
-                android:id="@+id/sp_target_os"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:spinnerMode="dropdown"/>
-        </LinearLayout>
-
-        <!-- Linux Script Selection -->
-        <LinearLayout
-            android:id="@+id/ll_linux_script_container"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:layout_marginBottom="8dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Linux Loot Script:"
-                android:textStyle="bold"/>
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/til_linux_script"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="Select script">
-
-                <AutoCompleteTextView
-                    android:id="@+id/actv_linux_script"
-                    style="@style/Widget.Material3.AutoCompleteTextView.OutlinedBox"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="none"
-                    android:importantForAutofill="no" />
-            </com.google.android.material.textfield.TextInputLayout>
-        </LinearLayout>
-
-        <!-- Windows Script Selection -->
-        <LinearLayout
-            android:id="@+id/ll_windows_script_container"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:layout_marginBottom="8dp"
-            android:visibility="gone">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Windows Loot Script:"
-                android:textStyle="bold"/>
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/til_windows_script"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="Select script">
-
-                <AutoCompleteTextView
-                    android:id="@+id/actv_windows_script"
-                    style="@style/Widget.Material3.AutoCompleteTextView.OutlinedBox"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="none"
-                    android:importantForAutofill="no" />
-            </com.google.android.material.textfield.TextInputLayout>
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginBottom="8dp">
-
-            <Button
-                android:id="@+id/btn_exfil_start"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Start"
-                style="?android:attr/buttonStyleSmall"/>
-
-            <Button
-                android:id="@+id/btn_exfil_stop"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Stop"
-                style="?android:attr/buttonStyleSmall"/>
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:layout_marginBottom="8dp"
-            android:layout_marginTop="8dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Payload Trigger:"
-                android:textStyle="bold"/>
-
-            <Spinner
-                android:id="@+id/sp_launch_keys"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:spinnerMode="dropdown"/>
-        </LinearLayout>
-
-        <Switch
-            android:id="@+id/sw_stealth_mode"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Stealth Mode (Hide Terminal)"
-            android:checked="true"
-            android:layout_marginBottom="8dp"/>
-
-        <Switch
-            android:id="@+id/sw_auto_inject"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Auto-Inject Payload (on DHCP Lease)"
-            android:checked="true"
-            android:layout_marginBottom="8dp"/>
-
-        <Button
-            android:id="@+id/btn_exfil_ducky"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Inject Ducky Payload (HID)"/>
-
-        <Button
-            android:id="@+id/btn_view_loot"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="View Collected Loot"
-            android:layout_marginTop="8dp"/>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginTop="16dp"
-            android:layout_marginBottom="8dp"
-            android:gravity="center_vertical">
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Execution Logs:"
-                android:textSize="18sp"/>
-
-            <Button
-                android:id="@+id/btn_copy_logs"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Copy Logs"
-                android:layout_marginEnd="8dp"
-                style="?android:attr/buttonStyleSmall"/>
-
-            <Button
-                android:id="@+id/btn_clear_logs"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Clear Logs"
-                style="?android:attr/buttonStyleSmall"/>
-        </LinearLayout>
-
-        <ScrollView
-            android:id="@+id/sv_logs"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:background="#222222"
-            android:scrollbars="vertical"
-            android:fadeScrollbars="false"
-            android:scrollbarThumbVertical="@android:color/darker_gray"
-            android:fillViewport="true">
-
-            <TextView
-                android:id="@+id/tv_logs"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:fontFamily="monospace"
-                android:text="Ready..."
-                android:textColor="#00FF00"
-                android:padding="8dp"/>
-        </ScrollView>
-
-    </LinearLayout>
+        app:techRunLabel="@string/nh_exfil_run_start"
+        app:techSecondaryLabel="@string/nh_exfil_clear" />
 </LinearLayout>

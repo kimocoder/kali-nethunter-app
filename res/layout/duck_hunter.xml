@@ -1,3 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DuckHunter host (issue #415): tabs + pager + the sticky attack run bar.
+     The run bar is the preview tab's attack action (was an overflow menu
+     item); visibility is gated to the Preview tab like the old menu item. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:orientation="vertical"
@@ -8,11 +12,25 @@
         android:id="@+id/tabsDuckHunter"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:tabIndicatorFullWidth="false" />
+        app:tabMinWidth="@dimen/system_touch_target"
+        app:tabMode="scrollable"
+        app:tabPaddingEnd="@dimen/system_space_sm"
+        app:tabPaddingStart="@dimen/system_space_sm"
+        app:tabSelectedTextColor="@color/system_accent"
+        app:tabTextAppearance="@style/Tech.Text.Caption"
+        app:tabTextColor="@color/system_tab_text" />
 
     <androidx.viewpager2.widget.ViewPager2
         android:id="@+id/pagerDuckHunter"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1" />
+
+    <com.offsec.nethunter.components.TechRunBar
+        android:id="@+id/duckRunBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        app:techRunLabel="@string/duckConvertAttack"
+        app:techSecondaryLabel="@string/nh_duck_clear" />
 </LinearLayout>

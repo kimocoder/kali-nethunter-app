@@ -187,8 +187,13 @@ public final class WifiSessionEngine {
             }
             if (capture.length() > 24 && SystemClock.elapsedRealtime() >= nextVerify) {
                 stage(R.string.wifi_stage_verifying);
-                verified = new CaptureValidator(runner, paths).verify(capture, plan.bssid, plan.client);
-                if (verified.hasPmkid()) break;
+                try {
+                    verified = new CaptureValidator(runner, paths).verify(capture, plan.bssid, plan.client);
+                } catch (IOException | RuntimeException e) {
+                    // Transient verify failures must not abort collection; the next poll retries.
+                    WifiSessionState.log(String.valueOf(e.getMessage()));
+                }
+                if (verified != null && verified.hasPmkid()) break;
                 nextVerify = SystemClock.elapsedRealtime() + 5000;
             }
             pause(400);
@@ -222,7 +227,15 @@ public final class WifiSessionEngine {
             if (now >= nextCsv) { readNetworks(csv); nextCsv = now + 2000; }
             if (request.mode == WifiSessionRequest.Mode.CAPTURE && request.assist && now >= nextBurst) {
                 stage(R.string.wifi_stage_deauth);
-                burst(request, iface, prefix, Math.min(8, (int) ((deadline - now) / 1000)));
+                try {
+                    burst(request, iface, prefix, Math.min(8, (int) ((deadline - now) / 1000)));
+                } catch (IOException e) {
+                    // Injection bursts fail routinely on QCACLD/nexmon chipsets; a failed burst
+                    // must never discard a capture the listener is already building (finding in
+                    // the deauth path below, which tolerates failures, applies here too).
+                    WifiSessionState.log(context.getString(R.string.wifi_assist_burst_failed)
+                            + ": " + String.valueOf(e.getMessage()));
+                }
                 nextBurst = SystemClock.elapsedRealtime() + 10000;
             }
             if (capture != null && capture.length() > CaptureFiles.MAX_BYTES) {
@@ -230,8 +243,14 @@ public final class WifiSessionEngine {
             }
             if (capture != null && capture.length() > 24 && now >= nextVerify && !cancelled.get()) {
                 stage(R.string.wifi_stage_verifying);
-                verified = new CaptureValidator(runner, paths).verify(capture, request.bssid, request.client);
-                if (verified.usable()) break;
+                try {
+                    verified = new CaptureValidator(runner, paths).verify(capture, request.bssid, request.client);
+                } catch (IOException | RuntimeException e) {
+                    // Transient verify failures (validator timeout, torn snapshot copy) must not
+                    // abort an otherwise-good session; the next poll retries.
+                    WifiSessionState.log(String.valueOf(e.getMessage()));
+                }
+                if (verified != null && verified.usable()) break;
                 nextVerify = SystemClock.elapsedRealtime() + 10000;
             }
             pause(400);
@@ -290,10 +309,16 @@ public final class WifiSessionEngine {
         return result;
     }
 
-    private void readNetworks(File csv) throws IOException {
+    private void readNetworks(File csv) {
         if (!csv.isFile()) return;
-        List<WifiNetwork> latest = WifiScanParser.parse(WifiPaths.read(csv, 2 * 1024 * 1024));
-        WifiSessionState.networks(WifiScanParser.merge(WifiSessionState.current().networks, latest));
+        try {
+            List<WifiNetwork> latest = WifiScanParser.parse(WifiPaths.read(csv, 2 * 1024 * 1024));
+            WifiSessionState.networks(WifiScanParser.merge(WifiSessionState.current().networks, latest));
+        } catch (IOException | RuntimeException e) {
+            // A torn or oversized CSV is transient (deauth-flooded dense scans tear rows often);
+            // the next poll retries, and losing a list refresh must not sink the session.
+            WifiSessionState.log(String.valueOf(e.getMessage()));
+        }
     }
 
     private void deauth(WifiSessionRequest request, String iface, String prefix) throws IOException {

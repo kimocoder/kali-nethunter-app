@@ -1,27 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Backup and restore share one TechListDialogs dialog; Reset confirms;
+     Remove init is the destructive one (confirm + 3 s hold-to-confirm). -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <group
-        android:id="@+id/f_usbarsenal_menu_group1">
+    <group android:id="@+id/f_usbarsenal_menu_group1">
         <item
-            android:id="@+id/f_usbarsenal_menu_backupDB"
+            android:id="@+id/f_usbarsenal_menu_backupRestore"
             android:orderInCategory="100"
-            android:title="Backup DB"
-            app:showAsAction="never" />
-        <item
-            android:id="@+id/f_usbarsenal_menu_restoreDB"
-            android:orderInCategory="100"
-            android:title="Restore DB"
+            android:title="@string/nh_usb_menu_backup_restore"
             app:showAsAction="never" />
         <item
             android:id="@+id/f_usbarsenal_menu_ResetToDefault"
             android:orderInCategory="100"
-            android:title="Reset to Default"
+            android:title="@string/nh_usb_menu_reset"
             app:showAsAction="never" />
         <item
             android:id="@+id/f_usbarsenal_menu_RemoveInit"
             android:orderInCategory="100"
-            android:title="Remove init"
+            android:title="@string/nh_usb_menu_remove_init"
             app:showAsAction="never" />
     </group>
 

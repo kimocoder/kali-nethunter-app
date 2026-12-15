@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Chroot Manager — the Hi-Tech reference screen (xev's trace, converged):
+     status card on bg_tech_gradient, TechConsoleView output, sticky action bar
+     (run-bar contract: system_card_bg, 1dp top hairline, real-state buttons). -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/fragment_chrootmanager"
@@ -7,70 +10,41 @@
     android:orientation="vertical"
     android:background="@drawable/bg_tech_gradient">
 
-    <androidx.appcompat.widget.LinearLayoutCompat
+    <com.offsec.nethunter.components.TechCardView
         android:id="@+id/f_chrootmanager_viewholder"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:background="@drawable/bg_card_tech"
-        android:padding="12dp"
-        android:layout_marginStart="12dp"
-        android:layout_marginEnd="12dp"
-        android:layout_marginTop="12dp"
+        android:layout_marginStart="@dimen/system_screen_pad"
+        android:layout_marginEnd="@dimen/system_screen_pad"
+        android:layout_marginTop="@dimen/system_screen_pad"
+        android:paddingStart="@dimen/system_space_md"
+        android:paddingTop="@dimen/system_space_sm"
+        android:paddingEnd="@dimen/system_space_md"
+        android:paddingBottom="@dimen/system_space_md"
         app:layout_constraintTop_toTopOf="parent">
 
-        <androidx.appcompat.widget.LinearLayoutCompat
+        <com.offsec.nethunter.components.TechStatusRow
+            android:id="@+id/f_chrootmanager_mount_status"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:layout_marginBottom="4dp"
-            android:orientation="horizontal">
+            android:text="@string/nh_chroot_status_label" />
 
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/f_chrootmanager_base_path_tv"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_margin="5dp"
-                android:gravity="center"
-                android:singleLine="false"
-                android:text="@string/data_local_nhsystem"
-                android:textSize="12sp"
-                android:textColor="@color/md_theme_dark_onSurface"
-                style="@style/Tech.Text.Mono"
-                android:layout_weight="1" />
-        </androidx.appcompat.widget.LinearLayoutCompat>
-
-        <androidx.appcompat.widget.LinearLayoutCompat
+        <com.google.android.material.textview.MaterialTextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:layout_marginBottom="4dp"
-            android:background="@drawable/bg_card_tech"
-            android:padding="8dp"
-            android:gravity="center">
+            android:paddingTop="@dimen/system_space_sm"
+            android:text="@string/nh_chroot_location_hint"
+            android:textAppearance="@style/Tech.Text.Caption" />
 
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                android:layout_marginTop="4dp"
-                android:layout_marginBottom="4dp"
-                android:layout_marginLeft="4dp"
-                android:layout_marginRight="4dp"
-                android:background="@android:color/transparent"
-                android:orientation="horizontal">
-
-                <com.google.android.material.textview.MaterialTextView
-                    android:id="@+id/f_chrootmanager_mountresult_tv"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_margin="8dp"
-                    android:gravity="center"
-                    android:text="@string/loading_dot_dot_dot"
-                    android:textColor="@color/md_theme_dark_onSurface"
-                    style="@style/Tech.Text.Mono" />
-            </LinearLayout>
-        </androidx.appcompat.widget.LinearLayoutCompat>
-    </androidx.appcompat.widget.LinearLayoutCompat>
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/f_chrootmanager_base_path_tv"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="@dimen/system_space_xs"
+            android:singleLine="false"
+            android:text="@string/data_local_nhsystem"
+            android:textAppearance="@style/Tech.Text.Mono" />
+    </com.offsec.nethunter.components.TechCardView>
 
     <!-- Progress bar -->
     <ProgressBar
@@ -85,158 +59,164 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/f_chrootmanager_viewlogger"
-        android:layout_width="match_parent"
+    <FrameLayout
+        android:id="@+id/f_chrootmanager_console_area"
+        android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginStart="12dp"
-        android:layout_marginTop="12dp"
-        android:layout_marginEnd="12dp"
-        android:layout_marginBottom="8dp"
-        android:alpha="1.0"
-        android:background="@drawable/bg_card_tech"
-        android:padding="12dp"
-        android:fadeScrollbars="true"
-        android:focusable="true"
-        android:focusableInTouchMode="true"
-        android:gravity="bottom"
-        android:scrollbars="vertical"
-        android:singleLine="false"
-        android:textSize="12sp"
-        android:textColor="@color/md_theme_dark_onSurface"
-        style="@style/Tech.Text.Mono"
+        android:layout_marginStart="@dimen/system_screen_pad"
+        android:layout_marginTop="@dimen/system_space_md"
+        android:layout_marginEnd="@dimen/system_screen_pad"
         app:layout_constraintTop_toBottomOf="@id/f_chrootmanager_progress"
-        app:layout_constraintBottom_toTopOf="@id/f_chrootmanager_btn_scrollView"
+        app:layout_constraintBottom_toTopOf="@id/f_chrootmanager_actionbar"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="1.0" />
+        app:layout_constraintEnd_toEndOf="parent">
 
-    <HorizontalScrollView
-        android:id="@+id/f_chrootmanager_btn_scrollView"
+        <com.offsec.nethunter.components.TechConsoleView
+            android:id="@+id/f_chrootmanager_viewlogger"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <!-- Console empty state; hidden as soon as the first line lands -->
+        <com.offsec.nethunter.components.TechEmptyView
+            android:id="@+id/f_chrootmanager_empty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            app:techTone="empty" />
+    </FrameLayout>
+
+    <!-- Sticky action bar: status (dot/spinner + mono text) left, contextual
+         chroot actions right. While a probe runs the bar shows the last known
+         state's buttons DISABLED (never an empty bar); the probe result picks
+         the live set and enables it (ChrootManagerFragment.barBusy/setChrootStateUi). -->
+    <LinearLayout
+        android:id="@+id/f_chrootmanager_actionbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:animateLayoutChanges="true"
-        android:scrollbars="none"
-        android:layout_marginStart="12dp"
-        android:layout_marginEnd="12dp"
-        android:layout_marginBottom="12dp"
-        android:background="@drawable/bg_card_tech"
-        android:padding="8dp"
-        app:layout_constraintTop_toBottomOf="@+id/f_chrootmanager_viewlogger"
-        app:layout_constraintStart_toStartOf="parent"
+        android:background="@drawable/bg_tech_run_bar"
+        android:gravity="center_vertical"
+        android:minHeight="@dimen/nh_ui_runbar_min_height"
+        android:orientation="horizontal"
+        android:padding="@dimen/system_space_md"
         app:layout_constraintBottom_toBottomOf="parent">
 
         <LinearLayout
-            android:id="@+id/f_chrootmanager_btn_linearlayout"
+            android:id="@+id/f_chrootmanager_bar_status"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:baselineAligned="false"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <View
+                android:id="@+id/f_chrootmanager_bar_dot"
+                android:layout_width="@dimen/nh_ui_status_dot_size"
+                android:layout_height="@dimen/nh_ui_status_dot_size"
+                android:background="@drawable/bg_tech_status_dot"
+                android:importantForAccessibility="no" />
+
+            <com.google.android.material.progressindicator.CircularProgressIndicator
+                android:id="@+id/f_chrootmanager_bar_spinner"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:indeterminate="true"
+                android:visibility="gone"
+                app:indicatorColor="@color/system_accent"
+                app:indicatorSize="@dimen/nh_ui_progress_size"
+                app:trackColor="@color/md_theme_dark_outlineVariant"
+                app:trackThickness="@dimen/nh_ui_progress_track" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/f_chrootmanager_bar_text"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/system_space_xs"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:accessibilityLiveRegion="polite"
+                android:text="@string/loading_dot_dot_dot"
+                android:textAppearance="@style/Tech.Text.Mono" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/f_chrootmanager_bar_buttons"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
             android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/f_chrootmanager_install_btn"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/chroot_manager_install"
-                android:layout_marginStart="2dp"
-                android:layout_marginTop="2dp"
-                android:layout_marginEnd="2dp"
-                android:layout_marginBottom="2dp"
-                android:visibility="gone"
-                app:iconGravity="textStart"
-                app:iconPadding="8dp"
-                app:layout_constraintStart_toEndOf="@+id/f_chrootmanager_unmount_btn"
-                app:layout_constraintBottom_toBottomOf="parent" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/f_chrootmanager_addmetapkg_btn"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/chroot_manager_add_metapackage"
-                android:layout_marginStart="2dp"
-                android:layout_marginTop="2dp"
-                android:layout_marginEnd="2dp"
-                android:layout_marginBottom="2dp"
-                android:visibility="gone"
-                app:iconGravity="textStart"
-                app:iconPadding="8dp"
-                app:layout_constraintStart_toEndOf="@+id/f_chrootmanager_install_btn"
-                app:layout_constraintBottom_toBottomOf="parent" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/f_chrootmanager_backupchroot_btn"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/chroot_manager_backup"
-                android:layout_marginStart="2dp"
-                android:layout_marginTop="2dp"
-                android:layout_marginEnd="2dp"
-                android:layout_marginBottom="2dp"
-                android:visibility="gone"
-                app:iconGravity="textStart"
-                app:iconPadding="4dp"
-                app:layout_constraintStart_toEndOf="@+id/f_chrootmanager_addmetapkg_btn"
-                app:layout_constraintBottom_toBottomOf="parent" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/f_chrootmanager_restorechroot_btn"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/chroot_manager_restore"
-                android:layout_marginStart="2dp"
-                android:layout_marginTop="2dp"
-                android:layout_marginEnd="2dp"
-                android:layout_marginBottom="2dp"
-                android:visibility="gone"
-                app:iconGravity="textStart"
-                app:iconPadding="4dp"
-                app:layout_constraintStart_toEndOf="@+id/f_chrootmanager_backupchroot_btn"
-                app:layout_constraintBottom_toBottomOf="parent" />
-
-            <com.google.android.material.button.MaterialButton
                 android:id="@+id/f_chrootmanager_mount_btn"
+                style="@style/Tech.Button.Tonal.Compact"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:minHeight="@dimen/system_touch_target"
                 android:text="@string/chroot_manager_start"
-                android:layout_marginStart="2dp"
-                android:layout_marginTop="2dp"
-                android:layout_marginEnd="2dp"
-                android:layout_marginBottom="2dp"
-                android:visibility="gone"
-                app:iconGravity="textStart"
-                app:iconPadding="4dp"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintBottom_toBottomOf="parent" />
+                android:visibility="gone" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/f_chrootmanager_unmount_btn"
+                style="@style/Tech.Button.Tonal.Compact"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/system_space_xs"
+                android:minHeight="@dimen/system_touch_target"
                 android:text="@string/chroot_manager_stop"
-                android:layout_marginStart="2dp"
-                android:layout_marginTop="2dp"
-                android:layout_marginEnd="2dp"
-                android:layout_marginBottom="2dp"
-                android:visibility="gone"
-                app:iconGravity="textStart"
-                app:iconPadding="4dp"
-                app:layout_constraintStart_toEndOf="@+id/f_chrootmanager_mount_btn"
-                app:layout_constraintBottom_toBottomOf="parent" />
+                android:visibility="gone" />
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/f_chrootmanager_removechroot_btn"
+                android:id="@+id/f_chrootmanager_install_btn"
+                style="@style/Tech.Button.Primary.Compact"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/system_space_xs"
+                android:minHeight="@dimen/system_touch_target"
+                android:text="@string/chroot_manager_install"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/f_chrootmanager_addmetapkg_btn"
+                style="@style/Tech.Button.Tonal.Compact"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/system_space_xs"
+                android:minHeight="@dimen/system_touch_target"
+                android:text="@string/nh_chroot_metapackages"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/f_chrootmanager_backupchroot_btn"
+                style="@style/Tech.Button.Tonal.Compact"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/system_space_xs"
+                android:minHeight="@dimen/system_touch_target"
+                android:text="@string/chroot_manager_backup"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/f_chrootmanager_restorechroot_btn"
+                style="@style/Tech.Button.Tonal.Compact"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/system_space_xs"
+                android:minHeight="@dimen/system_touch_target"
+                android:text="@string/chroot_manager_restore"
+                android:visibility="gone" />
+
+            <!-- Danger: the shared Tech.Button.Danger.Compact style carries the
+                 sharp shape and system_status_error stroke + text (status
+                 color, never an accent). -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/f_chrootmanager_removechroot_btn"
+                style="@style/Tech.Button.Danger.Compact"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/system_space_xs"
+                android:minHeight="@dimen/system_touch_target"
                 android:text="@string/chroot_manager_remove"
-                android:layout_marginStart="2dp"
-                android:layout_marginTop="2dp"
-                android:layout_marginEnd="2dp"
-                android:layout_marginBottom="2dp"
-                android:visibility="gone"
-                app:iconGravity="textStart"
-                app:iconPadding="4dp"
-                app:layout_constraintStart_toEndOf="@+id/f_chrootmanager_backupchroot_btn"
-                app:layout_constraintBottom_toBottomOf="parent" />
+                android:visibility="gone" />
         </LinearLayout>
-    </HorizontalScrollView>
+    </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

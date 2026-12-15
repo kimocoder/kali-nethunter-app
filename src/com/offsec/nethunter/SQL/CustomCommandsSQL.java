@@ -8,8 +8,8 @@ import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
+import android.database.sqlite.SQLiteStatement;
 import android.os.Environment;
-import android.text.TextUtils;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
@@ -69,12 +69,18 @@ public class CustomCommandsSQL extends SQLiteOpenHelper {
         COLUMNS.add("RunOnBoot");
     }
 
+    // onCreate() and the migrations below must agree on the schema, so both
+    // build it here instead of each carrying their own copy of the string.
+    private static String createTableSql() {
+        return "CREATE TABLE " + TABLE_NAME + " (" + COLUMNS.get(0) + " INTEGER, " +
+                COLUMNS.get(1) + " TEXT, " + COLUMNS.get(2) + " TEXT, " +
+                COLUMNS.get(3) + " TEXT, " + COLUMNS.get(4) + " TEXT, " +
+                COLUMNS.get(5) + " INTEGER)";
+    }
+
     @Override
     public void onCreate(SQLiteDatabase db) {
-        db.execSQL("CREATE TABLE " + TABLE_NAME + " (" + COLUMNS.get(0) + " INTEGER, " +
-                COLUMNS.get(1) + " TEXT, " + COLUMNS.get(2) +  " TEXT, " +
-                COLUMNS.get(3) + " TEXT, " + COLUMNS.get(4) + " TEXT, " +
-                COLUMNS.get(5) + " INTEGER)");
+        db.execSQL(createTableSql());
         if (new File(NhPaths.APP_DATABASE_PATH + "/KaliLaunchers").exists()) {
             convertOldDBtoNewDB(db);
         } else {
@@ -95,11 +101,40 @@ public class CustomCommandsSQL extends SQLiteOpenHelper {
     }
 
     @Override
-    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) { }
+    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        // Migration history (dug out of git):
+        //  v1 (2019-11, MVVM rework): the six columns above, unchanged since.
+        //  v2: never shipped; the version jumped straight to 3 (2020-01) for
+        //      the backup-format checks in restoreData(), same schema.
+        //  v3: current, same columns, so v1/v2 installs need no column work.
+        // The empty body this replaces silently ignored every bump after 3;
+        // any future step without an explicit case now rebuilds through
+        // safeRecreate and keeps every row it can.
+        for (int version = oldVersion + 1; version <= newVersion; version++) {
+            switch (version) {
+                case 2: // never shipped, schema identical to v1
+                    break;
+                case 3: // backup-format bump only, schema identical
+                    break;
+                default:
+                    DbMigrations.safeRecreate(db, TABLE_NAME, createTableSql(), COLUMNS);
+                    break;
+            }
+        }
+    }
+
+    @Override
+    public void onDowngrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        // App downgrade: rebuild for the schema this APK expects, keep the
+        // rows. The framework default here throws, which crashed on open.
+        DbMigrations.safeRecreate(db, TABLE_NAME, createTableSql(), COLUMNS);
+    }
 
     public List<CustomCommandsModel> bindData(List<CustomCommandsModel> list) {
+        // Heal tables left gapped/duplicated by the old move/delete before positions are handed out.
+        healIds(getWritableDatabase());
         try (SQLiteDatabase db = getWritableDatabase();
-             Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_NAME + " ORDER BY " + COLUMNS.get(0) + ";", null)) {
+             Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_NAME + " ORDER BY " + COLUMNS.get(0) + ", rowid;", null)) {
             while (cursor.moveToNext()) {
                 int i1 = cursor.getColumnIndex(COLUMNS.get(1));
                 int i2 = cursor.getColumnIndex(COLUMNS.get(2));
@@ -137,30 +172,89 @@ public class CustomCommandsSQL extends SQLiteOpenHelper {
         db.close();
     }
 
-    public void deleteData(List<Integer> ids){
+    // selectedTargetIds are display positions + 1 (see CustomCommandsData.deleteData);
+    // resolve them against the display order so a stray id can't miss its row.
+    public void deleteData(List<Integer> selectedTargetIds){
         SQLiteDatabase db = this.getWritableDatabase();
-        db.execSQL("DELETE FROM " + TABLE_NAME + " WHERE " + COLUMNS.get(0) + " in (" + TextUtils.join(",", ids) + ");");
-        try (Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_NAME + " ORDER BY " + COLUMNS.get(0) + ";", null)) {
-            while (cursor.moveToNext()) {
-                int i = cursor.getColumnIndex(COLUMNS.get(0));
-                if (i >= 0) {
-                    db.execSQL("UPDATE " + TABLE_NAME + " SET " + COLUMNS.get(0) + " = " + cursor.getInt(i) + " WHERE " + COLUMNS.get(0) + " > " + cursor.getInt(i) + ";");
+        db.beginTransaction();
+        try {
+            List<Long> rowIds = rowIdsInDisplayOrder(db);
+            List<Long> kept = new ArrayList<>();
+            for (int i = 0; i < rowIds.size(); i++) {
+                if (selectedTargetIds.contains(i + 1)) {
+                    db.execSQL("DELETE FROM " + TABLE_NAME + " WHERE rowid = " + rowIds.get(i) + ";");
+                } else {
+                    kept.add(rowIds.get(i));
                 }
             }
+            renumberIds(db, kept);
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+            db.close();
         }
-        db.close();
     }
 
-    public void moveData(Integer originalPosition, Integer targetPosition){
+    // Reorders by display position and rewrites every id, in one transaction:
+    // the old shift-by-range updates left duplicate or gapped ids whenever the
+    // table wasn't already a clean 1..N.
+    public void moveData(Integer originalPosition, Integer targetPosition) {
         SQLiteDatabase db = this.getWritableDatabase();
-        db.execSQL("UPDATE " + TABLE_NAME + " SET " + COLUMNS.get(0) + " = 0 - 1 WHERE " + COLUMNS.get(0) + " = " + (originalPosition + 1) + ";");
-        if (originalPosition < targetPosition){
-            db.execSQL("UPDATE " + TABLE_NAME + " SET " + COLUMNS.get(0) + " = " + COLUMNS.get(0) + " - 1 WHERE " + COLUMNS.get(0) + " > " + originalPosition + " AND " + COLUMNS.get(0) + " <= " + targetPosition + ";");
-        } else {
-            db.execSQL("UPDATE " + TABLE_NAME + " SET " + COLUMNS.get(0) + " = " + COLUMNS.get(0) + " + 1 WHERE " + COLUMNS.get(0) + " < " + originalPosition + " AND " + COLUMNS.get(0) + " >= " + targetPosition + ";");
+        db.beginTransaction();
+        try {
+            List<Long> rowIds = rowIdsInDisplayOrder(db);
+            if (originalPosition >= 0 && originalPosition < rowIds.size()) {
+                Long moved = rowIds.remove((int) originalPosition);
+                rowIds.add(Math.max(0, Math.min(targetPosition, rowIds.size())), moved);
+            }
+            renumberIds(db, rowIds);
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+            db.close();
         }
-        db.execSQL("UPDATE " + TABLE_NAME + " SET " + COLUMNS.get(0) + " = " + (targetPosition + 1) + " WHERE " + COLUMNS.get(0) + " = -1;");
-        db.close();
+    }
+
+    // Ids double as display positions (edit/delete address rows by position + 1),
+    // so they must be exactly 1..N in display order. Rows are addressed by rowid
+    // (stable: id is a plain column, not the rowid alias) and parked above every
+    // existing id first, so even a restored table with a unique id never collides.
+    private static List<Long> rowIdsInDisplayOrder(SQLiteDatabase db) {
+        List<Long> rowIds = new ArrayList<>();
+        try (Cursor c = db.rawQuery("SELECT rowid FROM " + TABLE_NAME + " ORDER BY " + COLUMNS.get(0) + ", rowid;", null)) {
+            while (c.moveToNext()) rowIds.add(c.getLong(0));
+        }
+        return rowIds;
+    }
+
+    private static void healIds(SQLiteDatabase db) {
+        try (Cursor c = db.rawQuery("SELECT COUNT(*), COUNT(DISTINCT " + COLUMNS.get(0) + "), MIN(" + COLUMNS.get(0) + "), MAX(" + COLUMNS.get(0) + ") FROM " + TABLE_NAME + ";", null)) {
+            if (!c.moveToFirst() || c.getLong(0) == 0) return;
+            long n = c.getLong(0);
+            if (c.getLong(1) == n && !c.isNull(2) && c.getLong(2) == 1 && c.getLong(3) == n) return;
+        }
+        db.beginTransaction();
+        try {
+            renumberIds(db, rowIdsInDisplayOrder(db));
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    private static void renumberIds(SQLiteDatabase db, List<Long> rowIdsInOrder) {
+        long offset;
+        try (Cursor c = db.rawQuery("SELECT COALESCE(MAX(ABS(" + COLUMNS.get(0) + ")), 0) + COUNT(*) + 1 FROM " + TABLE_NAME + ";", null)) {
+            offset = c.moveToFirst() ? c.getLong(0) : rowIdsInOrder.size() + 1;
+        }
+        try (SQLiteStatement park = db.compileStatement("UPDATE " + TABLE_NAME + " SET " + COLUMNS.get(0) + " = ? WHERE rowid = ?;")) {
+            for (int i = 0; i < rowIdsInOrder.size(); i++) {
+                park.bindLong(1, offset + i + 1);
+                park.bindLong(2, rowIdsInOrder.get(i));
+                park.executeUpdateDelete();
+            }
+        }
+        db.execSQL("UPDATE " + TABLE_NAME + " SET " + COLUMNS.get(0) + " = " + COLUMNS.get(0) + " - " + offset + " WHERE " + COLUMNS.get(0) + " > " + offset + ";");
     }
 
     public void editData(Integer targetPosition, List<String> editData){
@@ -286,10 +380,8 @@ public class CustomCommandsSQL extends SQLiteOpenHelper {
 
     private boolean ifTableExists (SQLiteDatabase tempDB, String tableName) {
         boolean exists = false;
-        try {
-            Cursor c = tempDB.rawQuery("SELECT name FROM sqlite_master WHERE type='table' AND name='" + tableName + "'", null);
+        try (Cursor c = tempDB.rawQuery("SELECT name FROM sqlite_master WHERE type='table' AND name='" + tableName + "'", null)) {
             exists = c.getCount() == 1;
-            c.close();
         } catch (Exception e) {
             Log.e(TAG, e.toString());
         }

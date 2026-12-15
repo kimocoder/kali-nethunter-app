@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Skeleton placeholder bar: a rounded rect in onSurfaceVariant (the row
+     text token at rest). TechSkeletonView sets the ~30% alpha on the bar
+     views so the sweep can brighten them without a second color. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/md_theme_dark_onSurfaceVariant" />
+    <corners android:radius="@dimen/nh_ui_corner_sharp" />
+</shape>

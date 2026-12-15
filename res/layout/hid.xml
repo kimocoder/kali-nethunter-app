@@ -1,17 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- HID attacks host (issue #415): interface status card, payload tabs,
+     shared command console, sticky run bar (execute/stop + USB reset). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@drawable/bg_tech_gradient"
     android:orientation="vertical">
 
+    <!-- row card: card-law padding (md sides align its title with every
+             other card; sm top), rows self-pad md for the one-step indent -->
+    <com.offsec.nethunter.components.TechCardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="@dimen/system_space_md"
+        android:paddingStart="@dimen/system_space_md"
+        android:paddingTop="@dimen/system_space_sm"
+        android:paddingEnd="@dimen/system_space_md"
+        android:paddingBottom="@dimen/system_space_md">
+
+        <com.offsec.nethunter.components.TechStatusRow
+            android:id="@+id/hidInterfaceStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/nethunter_hid_detect" />
+    </com.offsec.nethunter.components.TechCardView>
+
+    <!-- Caption text + tight tab metrics: all three payload labels fit one line
+         at phone width; scrollable keeps every label unellipsized on narrow
+         screens. Same treatment as the Bluetooth arsenal bar (bt.xml). -->
     <com.google.android.material.tabs.TabLayout
         android:id="@+id/tabLayoutHid"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        android:layout_height="wrap_content"
+        app:tabMinWidth="@dimen/system_touch_target"
+        app:tabMode="scrollable"
+        app:tabPaddingEnd="@dimen/system_space_sm"
+        app:tabPaddingStart="@dimen/system_space_sm"
+        app:tabSelectedTextColor="@color/system_accent"
+        app:tabTextAppearance="@style/Tech.Text.Caption"
+        app:tabTextColor="@color/system_tab_text" />
 
     <androidx.viewpager2.widget.ViewPager2
         android:id="@+id/pagerHid"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1" />
+        android:layout_weight="3" />
 
+    <!-- Console + empty state share the slot: a fresh session shows copy in the
+         empty state instead of a featureless box (audio/macchanger pattern). -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginStart="@dimen/system_space_md"
+        android:layout_marginTop="@dimen/system_space_sm"
+        android:layout_marginEnd="@dimen/system_space_md"
+        android:layout_marginBottom="@dimen/system_space_sm"
+        android:layout_weight="1">
+
+        <com.offsec.nethunter.components.TechConsoleView
+            android:id="@+id/hidConsole"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <com.offsec.nethunter.components.TechEmptyView
+            android:id="@+id/hidConsoleEmpty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            app:techTone="empty" />
+    </FrameLayout>
+
+    <com.offsec.nethunter.components.TechRunBar
+        android:id="@+id/hidRunBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:techRunLabel="@string/execute_attack"
+        app:techSecondaryLabel="@string/nh_hid_reset_usb" />
 </LinearLayout>

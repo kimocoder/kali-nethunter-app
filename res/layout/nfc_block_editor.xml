@@ -1,103 +1,237 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- MIFARE Classic block editor. Hex keys and block data are machine text, so
+     the editors and readouts are monospace; writes are confirmed in a dialog.
+     ScrollView is the outermost scroller so WatchUi gives it the crown
+     treatment on the round screen. -->
 <ScrollView
-    xmlns:android="http://schemas.android.com/apk/res/android"
+        android:scrollbars="vertical" xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
 
     <LinearLayout
-        android:padding="16dp"
-        android:orientation="vertical"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/system_screen_pad">
 
-        <TextView
+        <!-- Tag state: rows read the real tag/adapter state, never button text.
+             row card: card-law padding (md sides align its title with every
+             other card; sm top), rows self-pad md for the one-step indent -->
+        <com.offsec.nethunter.components.TechCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="MIFARE Classic Block Editor"
-            android:textStyle="bold"
-            android:textSize="18sp"/>
+            android:paddingStart="@dimen/system_space_md"
+            android:paddingTop="@dimen/system_space_sm"
+            android:paddingEnd="@dimen/system_space_md"
+            android:paddingBottom="@dimen/system_space_md"
+            app:techTitle="@string/nh_nfcb_section_tag">
 
-        <EditText
-            android:id="@+id/keyInput"
+            <com.offsec.nethunter.components.TechStatusRow
+                android:id="@+id/tagStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/nh_nfcb_status_tag" />
+
+            <com.offsec.nethunter.components.TechStatusRow
+                android:id="@+id/onboardStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/nh_nfcb_status_onboard" />
+
+            <com.offsec.nethunter.components.TechEmptyView
+                android:id="@+id/tagEmpty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/system_space_sm"
+                android:visibility="gone"
+                app:techTone="empty" />
+        </com.offsec.nethunter.components.TechCardView>
+
+        <!-- Authentication: key + sector/block pickers -->
+        <com.offsec.nethunter.components.TechFormSection
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Key (12 hex chars)"
-            android:layout_marginTop="8dp"
-            android:inputType="textNoSuggestions|textVisiblePassword"/>
+            android:layout_marginTop="@dimen/system_space_md"
+            app:techTitle="@string/nh_nfcb_section_auth">
 
-        <Spinner
-            android:id="@+id/keyTypeSpin"
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                android:id="@+id/keyLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/nh_nfcb_hint_key"
+                app:boxBackgroundColor="@color/system_card_button_bg"
+                app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                app:hintTextAppearance="@style/Tech.Text.Label"
+                app:hintTextColor="@color/system_tab_text">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/keyInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="textNoSuggestions|textVisiblePassword"
+                    android:textAppearance="@style/Tech.Text.Mono" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:labelFor="@+id/keyTypeSpin"
+                    android:text="@string/nh_nfcb_label_key_type"
+                    android:textAppearance="@style/Tech.Text.Label" />
+
+                <androidx.appcompat.widget.AppCompatSpinner
+                    android:id="@+id/keyTypeSpin"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/nh_nfcb_spinner_bg"
+                    android:minHeight="@dimen/system_touch_target"
+                    android:prompt="@string/nh_nfcb_label_key_type" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:labelFor="@+id/sectorSpin"
+                    android:text="@string/nh_nfcb_label_sector"
+                    android:textAppearance="@style/Tech.Text.Label" />
+
+                <androidx.appcompat.widget.AppCompatSpinner
+                    android:id="@+id/sectorSpin"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/nh_nfcb_spinner_bg"
+                    android:minHeight="@dimen/system_touch_target"
+                    android:prompt="@string/nh_nfcb_label_sector" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:labelFor="@+id/blockSpin"
+                    android:text="@string/nh_nfcb_label_block"
+                    android:textAppearance="@style/Tech.Text.Label" />
+
+                <androidx.appcompat.widget.AppCompatSpinner
+                    android:id="@+id/blockSpin"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/nh_nfcb_spinner_bg"
+                    android:minHeight="@dimen/system_touch_target"
+                    android:prompt="@string/nh_nfcb_label_block" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/authBtn"
+                style="@style/Tech.Button.Primary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/system_touch_target"
+                android:text="@string/nh_nfcb_btn_authenticate" />
+        </com.offsec.nethunter.components.TechFormSection>
+
+        <!-- Block data: the machine-text heart of the screen (one accent card) -->
+        <com.offsec.nethunter.components.TechFormSection
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"/>
+            android:layout_marginTop="@dimen/system_space_md"
+            app:techAccent="true"
+            app:techTitle="@string/nh_nfcb_section_block_data">
 
-        <Spinner
-            android:id="@+id/sectorSpin"
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/blockMeta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityLiveRegion="polite"
+                android:text="@string/nh_nfcb_meta_no_tag"
+                android:textAppearance="@style/Tech.Text.Mono"
+                android:textColor="@color/system_tab_text" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                android:id="@+id/blockDataLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/nh_nfcb_hint_block_data"
+                app:boxBackgroundColor="@color/system_card_button_bg"
+                app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                app:hintTextAppearance="@style/Tech.Text.Label"
+                app:hintTextColor="@color/system_tab_text">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/blockData"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="textNoSuggestions|textVisiblePassword"
+                    android:textAppearance="@style/Tech.Text.Mono" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/readBtn"
+                style="@style/Tech.Button.Tonal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/system_touch_target"
+                android:text="@string/nh_nfcb_btn_read" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/writeBtn"
+                style="@style/Tech.Button.Danger"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/system_touch_target"
+                android:text="@string/nh_nfcb_btn_write" />
+
+            <com.google.android.material.checkbox.MaterialCheckBox
+                android:id="@+id/allowTrailerWrite"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/system_touch_target"
+                android:text="@string/nh_nfcb_allow_trailer"
+                android:textAppearance="@style/Tech.Text.Label"
+                app:buttonTint="@color/tech_switch_track" />
+        </com.offsec.nethunter.components.TechFormSection>
+
+        <!-- Result: monospace, selectable, polite live region -->
+        <com.offsec.nethunter.components.TechCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"/>
+            android:layout_marginTop="@dimen/system_space_md"
+            app:techTitle="@string/nh_nfcb_section_result">
 
-        <Spinner
-            android:id="@+id/blockSpin"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"/>
-
-        <Button
-            android:id="@+id/authBtn"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Authenticate"
-            android:layout_marginTop="12dp"/>
-
-        <Button
-            android:id="@+id/readBtn"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Read Block"/>
-
-        <Button
-            android:id="@+id/writeBtn"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Write Block"/>
-
-        <CheckBox
-            android:id="@+id/allowTrailerWrite"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Allow sector trailer writes"
-            android:layout_marginTop="8dp"/>
-
-        <EditText
-            android:id="@+id/blockData"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Block Data (HEX)"
-            android:layout_marginTop="8dp"
-            android:inputType="textNoSuggestions|textVisiblePassword"/>
-
-        <TextView
-            android:id="@+id/blockMeta"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="No block selected"
-            android:textSize="12sp"
-            android:paddingTop="8dp"/>
-
-        <TextView
-            android:id="@+id/blockResult"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textIsSelectable="true"
-            android:paddingTop="8dp"/>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="⚠ Writing sector trailers incorrectly can permanently lock cards."
-            android:textColor="#FF4444"
-            android:paddingTop="12dp"/>
-
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/blockResult"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityLiveRegion="polite"
+                android:textAppearance="@style/Tech.Text.Mono"
+                android:textIsSelectable="true" />
+        </com.offsec.nethunter.components.TechCardView>
     </LinearLayout>
 </ScrollView>

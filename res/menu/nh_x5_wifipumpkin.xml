@@ -1,0 +1,14 @@
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <!-- Wifipumpkin3 install/refresh; run in the chroot terminal by the fragment.
+         Kept minimal: this screen borrowed the BT fragment's Setup/Update menu
+         before, and the old wifipumpkin menu items are long gone. -->
+    <item
+        android:id="@+id/nh_x5_wp3_setup"
+        android:title="@string/nh_x5_wp3_setup"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/nh_x5_wp3_update"
+        android:title="@string/nh_x5_wp3_update"
+        app:showAsAction="never" />
+</menu>

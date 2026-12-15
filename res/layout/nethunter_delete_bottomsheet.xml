@@ -1,32 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Delete-items sheet: Tech law twin of the add/move sheets. Rows are added
+     as checkboxes in code (delete_list_container), one per item. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:paddingStart="16dp"
-    android:paddingEnd="16dp"
-    android:paddingTop="12dp"
-    android:paddingBottom="16dp">
+    android:paddingStart="@dimen/system_space_lg"
+    android:paddingEnd="@dimen/system_space_lg"
+    android:paddingTop="@dimen/system_space_md"
+    android:paddingBottom="@dimen/system_space_lg">
 
-    <TextView
+    <com.google.android.material.textview.MaterialTextView
         android:id="@+id/delete_sheet_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Delete Items"
-        android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
-        android:paddingBottom="8dp" />
+        android:paddingBottom="@dimen/system_space_sm"
+        android:text="@string/nh_home_delete_sheet_title"
+        android:textAppearance="@style/Tech.Text.Title" />
 
-    <TextView
+    <com.google.android.material.textview.MaterialTextView
         android:id="@+id/delete_sheet_subtitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Select items to delete"
-        android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
+        android:text="@string/nh_ui_dlg_delete_message"
+        android:textAppearance="@style/Tech.Text.Body" />
 
     <ScrollView
+        android:scrollbars="vertical"
         android:layout_width="match_parent"
-        android:layout_height="300dp"
-        android:layout_marginTop="8dp">
+        android:layout_height="@dimen/nh_home_sheet_list_height"
+        android:layout_marginTop="@dimen/system_space_sm"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
+
         <LinearLayout
             android:id="@+id/delete_list_container"
             android:layout_width="match_parent"
@@ -37,24 +43,25 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="@dimen/system_space_lg"
         android:gravity="end"
         android:orientation="horizontal">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/delete_cancel_btn"
-            style="@style/Widget.Material3.Button.TextButton"
+            style="@style/Tech.Button.Tonal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Cancel" />
+            android:minHeight="@dimen/system_touch_target"
+            android:text="@string/cancel" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/delete_confirm_btn"
-            style="@style/Widget.Material3.Button.Filled"
+            style="@style/Tech.Button.Danger"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Delete"
-            android:layout_marginStart="12dp" />
+            android:layout_marginStart="@dimen/system_space_md"
+            android:minHeight="@dimen/system_touch_target"
+            android:text="@string/delete" />
     </LinearLayout>
 </LinearLayout>
-

@@ -2,31 +2,33 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    app:strokeColor="@color/green"
-    app:strokeWidth="3dp"
-    app:cardBackgroundColor="?attr/colorSurface"
-    android:layout_margin="8dp">
+    android:layout_margin="@dimen/system_space_sm"
+    app:cardBackgroundColor="@color/hightech_card"
+    app:cardCornerRadius="@dimen/system_radius_card"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/md_theme_dark_outlineVariant"
+    app:strokeWidth="@dimen/system_stroke">
 
     <LinearLayout
         android:orientation="vertical"
-        android:padding="24dp"
+        android:padding="@dimen/system_space_md"
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="GPS Settings"
-            android:textColor="@android:color/white"
-            android:paddingBottom="16dp" />
+            android:paddingBottom="@dimen/system_space_md"
+            android:text="@string/gps_settings"
+            android:textAppearance="@style/Tech.Text.Title" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/dialog_close_button"
+            style="@style/Tech.Button.Outlined"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Close"
             android:layout_gravity="end"
-            android:textColor="@color/orange"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
+            android:minHeight="@dimen/system_touch_target"
+            android:text="@string/nh_gps_close" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

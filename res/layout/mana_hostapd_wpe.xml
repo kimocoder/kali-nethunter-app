@@ -1,93 +1,163 @@
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="fill_parent"
-    android:layout_height="wrap_content">
+<?xml version="1.0" encoding="utf-8"?>
+<!-- hostapd-wpe editor (issue #415): description, Tech form with monospace
+     value fields, certificate bootstrap and save. Reads and the regex save
+     run through RootCommand in HostapdFragmentWPE — off the UI thread. -->
+<ScrollView
+        android:scrollbars="vertical" xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_tech_gradient"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
 
-    <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingLeft="16dp"
-        android:paddingRight="16dp"
-        android:orientation="vertical">
-        
-        <TextView
+        android:orientation="vertical"
+        android:padding="@dimen/system_screen_pad">
+
+        <com.google.android.material.textview.MaterialTextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:paddingBottom="@dimen/system_space_sm"
             android:text="@string/mana_hostapd_wpe"
-            android:layout_gravity="center_horizontal|center" 
-            android:gravity="center"
-            android:padding="4dp" />
+            android:textAppearance="@style/Tech.Text.Body" />
 
-        <Button
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/mana_hostapd_wpe_certs"
-            android:id="@+id/wpe_generate_certs"
-            android:layout_gravity="center_horizontal" />
-
-        <TextView
+        <com.offsec.nethunter.components.TechFormSection
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/iface"
-            android:padding="4dp" />
+            android:layout_height="wrap_content">
 
-        <EditText
-            android:id="@+id/wpe_ifc"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ems="10"/>
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/iface"
+                app:boxBackgroundColor="@color/system_card_button_bg"
+                app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                app:hintTextAppearance="@style/Tech.Text.Label"
+                app:hintTextColor="@color/system_tab_text">
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/bssid"
-            android:padding="4dp" />
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/wpe_ifc"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:importantForAutofill="no"
+                    android:inputType="text"
+                    android:textAppearance="@style/Tech.Text.Mono" />
+            </com.google.android.material.textfield.TextInputLayout>
 
-        <EditText
-            android:id="@+id/wpe_bssid"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ems="10"/>
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/bssid"
+                app:boxBackgroundColor="@color/system_card_button_bg"
+                app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                app:hintTextAppearance="@style/Tech.Text.Label"
+                app:hintTextColor="@color/system_tab_text">
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/ssid"
-            android:padding="4dp" />
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/wpe_bssid"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:importantForAutofill="no"
+                    android:inputType="text"
+                    android:textAppearance="@style/Tech.Text.Mono" />
+            </com.google.android.material.textfield.TextInputLayout>
 
-        <EditText
-            android:id="@+id/wpe_ssid"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ems="10"/>
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/ssid"
+                app:boxBackgroundColor="@color/system_card_button_bg"
+                app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                app:hintTextAppearance="@style/Tech.Text.Label"
+                app:hintTextColor="@color/system_tab_text">
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/chanel"
-            android:padding="4dp" />
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/wpe_ssid"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:importantForAutofill="no"
+                    android:inputType="text"
+                    android:textAppearance="@style/Tech.Text.Mono" />
+            </com.google.android.material.textfield.TextInputLayout>
 
-        <EditText
-            android:id="@+id/wpe_channel"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ems="10"/>
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/chanel"
+                app:boxBackgroundColor="@color/system_card_button_bg"
+                app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                app:hintTextAppearance="@style/Tech.Text.Label"
+                app:hintTextColor="@color/system_tab_text">
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/hostapd_private_key"
-            android:padding="4dp" />
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/wpe_channel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:importantForAutofill="no"
+                    android:inputType="number"
+                    android:textAppearance="@style/Tech.Text.Mono" />
+            </com.google.android.material.textfield.TextInputLayout>
 
-        <EditText
-            android:id="@+id/wpe_private_key"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ems="10"/>
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/hostapd_private_key"
+                app:boxBackgroundColor="@color/system_card_button_bg"
+                app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                app:hintTextAppearance="@style/Tech.Text.Label"
+                app:hintTextColor="@color/system_tab_text">
 
-        <Button
-            android:id="@+id/wpe_updateButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/update" />
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/wpe_private_key"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:importantForAutofill="no"
+                    android:inputType="text"
+                    android:textAppearance="@style/Tech.Text.Mono" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/wpe_generate_certs"
+                style="@style/Tech.Button.Tonal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/system_touch_target"
+                android:text="@string/mana_hostapd_wpe_certs" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/wpe_updateButton"
+                style="@style/Tech.Button.Primary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/system_touch_target"
+                android:text="@string/update" />
+        </com.offsec.nethunter.components.TechFormSection>
     </LinearLayout>
 </ScrollView>

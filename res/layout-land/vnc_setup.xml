@@ -1,0 +1,497 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- KeX (VNC) manager, landscape twin of layout/vnc_setup.xml (same
+     ids/types — the fragment binds by id): the scrolling form takes the
+     left column, the console fills a right column instead of a fixed
+     phone-height band, and the run bar stays full-width at the bottom. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/system_bg"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <ScrollView
+            android:id="@+id/kex_scroller"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="3"
+            android:clipToPadding="false"
+            android:fillViewport="false"
+            android:scrollbars="none"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/system_screen_pad"
+                android:paddingBottom="@dimen/system_space_lg">
+
+                <!-- Status card: every row reads probed state -->
+                <com.offsec.nethunter.components.TechCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingStart="@dimen/system_space_md"
+                    android:paddingTop="@dimen/system_space_sm"
+                    android:paddingEnd="@dimen/system_space_md"
+                    android:paddingBottom="@dimen/system_space_md">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingBottom="@dimen/system_space_sm">
+
+                        <com.google.android.material.textview.MaterialTextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:accessibilityHeading="true"
+                            android:text="@string/nh_kex_status_title"
+                        android:textAppearance="@style/Tech.Text.SectionLabel"
+                        android:textAllCaps="true"
+                            android:textSize="@dimen/nh_ui_section_header_size"
+                            android:textStyle="bold" />
+
+                        <ImageButton
+                            android:id="@+id/refreshKeX"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/ripple_tech"
+                            android:contentDescription="@string/nh_kex_refresh"
+                            android:minWidth="@dimen/system_touch_target"
+                            android:minHeight="@dimen/system_touch_target"
+                            android:padding="@dimen/system_space_md"
+                            app:srcCompat="@drawable/ic_action_refresh" />
+                    </LinearLayout>
+
+                    <com.offsec.nethunter.components.TechStatusRow
+                        android:id="@+id/statusKeX"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/nh_kex_status_server" />
+
+                    <com.offsec.nethunter.components.TechStatusRow
+                        android:id="@+id/statusUser"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/nh_kex_status_user" />
+
+                    <com.offsec.nethunter.components.TechStatusRow
+                        android:id="@+id/statusAudio"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/nh_kex_status_audio" />
+                </com.offsec.nethunter.components.TechCardView>
+
+                <!-- Session list, populated from the chroot process table -->
+                <com.offsec.nethunter.components.TechCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/system_space_md"
+                    app:techTitle="@string/nh_kex_sessions_title">
+
+                    <LinearLayout
+                        android:id="@+id/sessionList"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+
+                    <com.offsec.nethunter.components.TechEmptyView
+                        android:id="@+id/sessionsEmpty"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/nh_kex_sessions_empty_title"
+                        app:techTone="empty" />
+                </com.offsec.nethunter.components.TechCardView>
+
+                <!-- Server form -->
+                <com.offsec.nethunter.components.TechFormSection
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/system_space_md"
+                    android:paddingStart="@dimen/system_space_md"
+                    android:paddingTop="@dimen/system_space_sm"
+                    android:paddingEnd="@dimen/system_space_md"
+                    android:paddingBottom="@dimen/system_space_md"
+                    app:techTitle="@string/nh_kex_form_title">
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/nh_kex_user_label"
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                        app:boxBackgroundColor="@color/system_card_button_bg"
+                        app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                        app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                        app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                        app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                        app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                        app:hintTextAppearance="@style/Tech.Text.Label"
+                        app:hintTextColor="@color/system_tab_text">
+
+                        <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                            android:id="@+id/user"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="none" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/nh_kex_display_label"
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                        app:boxBackgroundColor="@color/system_card_button_bg"
+                        app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                        app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                        app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                        app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                        app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                        app:hintTextAppearance="@style/Tech.Text.Label"
+                        app:hintTextColor="@color/system_tab_text">
+
+                        <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                            android:id="@+id/display"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="none" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.offsec.nethunter.components.TechToggleRow
+                        android:id="@+id/rowLocalhost"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/vnc_localhost_only"
+                        app:techDescription="@string/nh_kex_localhost_desc" />
+
+                    <com.offsec.nethunter.components.TechToggleRow
+                        android:id="@+id/rowBoot"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/vnc_enable_at_boot"
+                        app:techDescription="@string/nh_kex_boot_desc" />
+
+                    <com.offsec.nethunter.components.TechToggleRow
+                        android:id="@+id/rowDelay"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/vnc_start_delay_checkbox"
+                        app:techDescription="@string/nh_kex_delay_desc" />
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/nh_kex_delay_hint"
+                        app:boxBackgroundColor="@color/system_card_button_bg"
+                        app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                        app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                        app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                        app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                        app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                        app:hintTextAppearance="@style/Tech.Text.Label"
+                        app:hintTextColor="@color/system_tab_text">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/delayTime"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:enabled="false"
+                            android:inputType="number"
+                            android:text="@string/vnc_delay_start_timer" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/setupButton"
+                        style="@style/Tech.Button.Primary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="@dimen/system_touch_target"
+                        android:text="@string/vnc_setup_local_server" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/audioButton"
+                        style="@style/Tech.Button.Tonal"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="@dimen/system_touch_target"
+                        android:text="@string/vnc_enable_audio" />
+                </com.offsec.nethunter.components.TechFormSection>
+
+                <!-- Collapsible advanced section -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/advancedButton"
+                    style="@style/Tech.Button.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/system_space_md"
+                    android:minHeight="@dimen/system_touch_target"
+                    android:text="@string/vnc_show_advanced_settings" />
+
+                <com.offsec.nethunter.components.TechFormSection
+                    android:id="@+id/advancedSection"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/system_space_sm"
+                    android:saveEnabled="true"
+                    android:visibility="gone"
+                    android:paddingStart="@dimen/system_space_md"
+                    android:paddingTop="@dimen/system_space_sm"
+                    android:paddingEnd="@dimen/system_space_md"
+                    android:paddingBottom="@dimen/system_space_md"
+                    app:techTitle="@string/nh_kex_advanced_title">
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/nh_kex_vncres_label"
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                        app:boxBackgroundColor="@color/system_card_button_bg"
+                        app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                        app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                        app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                        app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                        app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                        app:hintTextAppearance="@style/Tech.Text.Label"
+                        app:hintTextColor="@color/system_tab_text">
+
+                        <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                            android:id="@+id/vncresolution"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="none" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:baselineAligned="false"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/addVncResButton"
+                            style="@style/Tech.Button.Tonal.Compact"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:minHeight="@dimen/system_touch_target"
+                            app:autoSizeMaxTextSize="14sp"
+                            app:autoSizeMinTextSize="10sp"
+                            app:autoSizeTextType="uniform"
+                            android:text="@string/vnc_new_resolution_button" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/delVncResButton"
+                            style="@style/Tech.Button.Tonal.Compact"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/system_space_sm"
+                            android:layout_weight="1"
+                            android:minHeight="@dimen/system_touch_target"
+                            app:autoSizeMaxTextSize="14sp"
+                            app:autoSizeMinTextSize="10sp"
+                            app:autoSizeTextType="uniform"
+                            android:text="@string/vnc_remove_selected_resolution_button" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:baselineAligned="false"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/backupVncResButton"
+                            style="@style/Tech.Button.Outlined.Compact"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:minHeight="@dimen/system_touch_target"
+                            android:text="@string/vnc_backup_resolutions_button" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/restoreVncResButton"
+                            style="@style/Tech.Button.Outlined.Compact"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/system_space_sm"
+                            android:layout_weight="1"
+                            android:minHeight="@dimen/system_touch_target"
+                            android:text="@string/vnc_restore_resolutions_button" />
+                    </LinearLayout>
+
+                    <com.offsec.nethunter.components.TechToggleRow
+                        android:id="@+id/rowImmersion"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/vnc_immersive_mode"
+                        app:techDescription="@string/nh_kex_immersive_desc" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/addUserButton"
+                        style="@style/Tech.Button.Tonal.Compact"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="@dimen/system_touch_target"
+                        android:text="@string/vnc_add_new_kali_user" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/delUserButton"
+                        style="@style/Tech.Button.Danger"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="@dimen/system_touch_target"
+                        android:text="@string/vnc_remove_selected_kali_user" />
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/nh_kex_hdmires_label"
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                        app:boxBackgroundColor="@color/system_card_button_bg"
+                        app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                        app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                        app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                        app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                        app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                        app:hintTextAppearance="@style/Tech.Text.Label"
+                        app:hintTextColor="@color/system_tab_text">
+
+                        <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                            android:id="@+id/resolution"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="none" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:baselineAligned="false"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/applyResButton"
+                            style="@style/Tech.Button.Tonal.Compact"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:minHeight="@dimen/system_touch_target"
+                            android:text="@string/vnc_apply_button" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/resetHdmiButton"
+                            style="@style/Tech.Button.Tonal.Compact"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/system_space_sm"
+                            android:layout_weight="1"
+                            android:minHeight="@dimen/system_touch_target"
+                            android:text="@string/vnc_reset_button" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:baselineAligned="false"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/addResButton"
+                            style="@style/Tech.Button.Outlined.Compact"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:minHeight="@dimen/system_touch_target"
+                            app:autoSizeMaxTextSize="14sp"
+                            app:autoSizeMinTextSize="10sp"
+                            app:autoSizeTextType="uniform"
+                            android:text="@string/vnc_new_resolution" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/delResButton"
+                            style="@style/Tech.Button.Outlined.Compact"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/system_space_sm"
+                            android:layout_weight="1"
+                            android:minHeight="@dimen/system_touch_target"
+                            app:autoSizeMaxTextSize="14sp"
+                            app:autoSizeMinTextSize="10sp"
+                            app:autoSizeTextType="uniform"
+                            android:text="@string/vnc_remove_selected_resolution" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:baselineAligned="false"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/backupResButton"
+                            style="@style/Tech.Button.Outlined.Compact"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:minHeight="@dimen/system_touch_target"
+                            android:text="@string/vnc_backup_button" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/restoreResButton"
+                            style="@style/Tech.Button.Outlined.Compact"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/system_space_sm"
+                            android:layout_weight="1"
+                            android:minHeight="@dimen/system_touch_target"
+                            android:text="@string/vnc_restore_button" />
+                    </LinearLayout>
+                </com.offsec.nethunter.components.TechFormSection>
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- Command output fills the right column (phone portrait pins it to
+             a fixed band); the empty state covers it until the first line -->
+        <FrameLayout
+            android:id="@+id/consoleArea"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="@dimen/system_screen_pad"
+            android:layout_marginEnd="@dimen/system_screen_pad"
+            android:layout_marginBottom="@dimen/system_space_sm"
+            android:layout_weight="2">
+
+            <com.offsec.nethunter.components.TechConsoleView
+                android:id="@+id/console"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+            <com.offsec.nethunter.components.TechEmptyView
+                android:id="@+id/consoleEmpty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:text="@string/nh_kex_console_empty_title"
+                app:techTone="empty" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <!-- Sticky actions: Start⇄Stop relabels from the probe, secondary opens the client -->
+    <com.offsec.nethunter.components.TechRunBar
+        android:id="@+id/runbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:techRunLabel="@string/vnc_start_server_button"
+        app:techSecondaryLabel="@string/vnc_open_kex_client" />
+</LinearLayout>

@@ -1,70 +1,62 @@
 package com.offsec.nethunter;
 
-import android.app.Activity;
-import android.content.Context;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
-import android.util.Log;
 import android.view.LayoutInflater;
-import android.view.Menu;
-import android.view.MenuInflater;
-import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
-import android.widget.Button;
-import android.widget.EditText;
-import android.widget.ImageButton;
-import android.widget.Spinner;
-import android.widget.TextView;
-import android.widget.Toast;
-
-import com.offsec.nethunter.utils.ShellExecuter;
-
-import java.io.BufferedReader;
-import java.net.NetworkInterface;
-import java.security.SecureRandom;
-import java.text.MessageFormat;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Objects;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.view.MenuProvider;
 import androidx.fragment.app.Fragment;
 
+import com.offsec.nethunter.command.CommandResult;
+import com.offsec.nethunter.command.RootCommand;
+import com.offsec.nethunter.components.TechEmptyView;
+import com.offsec.nethunter.components.TechStatus;
+import com.offsec.nethunter.databinding.MacchangerBinding;
+import com.offsec.nethunter.utils.ShellExecuter;
+
+import java.security.SecureRandom;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
+import java.util.regex.Pattern;
+
+/**
+ * MAC changer on the Hi-Tech rails: sysfs-backed interface list, one custom-MAC
+ * field with a random generator, and every action running through RootCommand so
+ * the console shows real output instead of toasts. The old random/custom mode
+ * spinner is gone — the field is always editable and Generate/Clear sit under it.
+ *
+ * The console carries a curated human transcript (audio screen's law): the
+ * screen appends its own lines to the TechConsoleView directly instead of
+ * attaching it to a CommandConsoleBuffer. Attaching from onCreateView double-
+ * registers the view's buffer listener (attachTo() plus onAttachedToWindow(),
+ * and CommandConsoleBuffer's CopyOnWriteArrayList accepts duplicates), so every
+ * streamed line reached the view twice; and the raw "iface name mac" probe
+ * output is internal plumbing that never belonged in the transcript anyway.
+ */
 public class MacchangerFragment extends Fragment {
-    private static final String TAG = "MacchangerFragment";
     private static final String ARG_SECTION_NUMBER = "section_number";
-    private static int lastSelectedIfacePosition = 0;
-    private Spinner interfaceSpinner;
-    private Spinner macModeSpinner;
-    private Button changeMacButton;
-    private Button setHostNameButton;
-    private Button resetMacButton;
-    private Button regenerateMacButton;
-    private Button clearMacButton;
-    private EditText netHostNameEditText;
-    private EditText mac1;
-    private EditText mac2;
-    private EditText mac3;
-    private EditText mac4;
-    private EditText mac5;
-    private EditText mac6;
-    private TextView currentMacTextView;
-    private ImageButton reloadImageButton;
-    private static final HashMap<String, String> iFaceAndMacHashMap = new HashMap<>();
-    private Context context;
-    private Activity activity;
-    private final ExecutorService executorService = Executors.newSingleThreadExecutor();
-    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private static final Pattern MAC = Pattern.compile("^([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$");
+    private static final Pattern IFACE = Pattern.compile("^[a-z0-9._-]{1,15}$");
+    private static final int RUN_SECONDS = 30;
+    private static final int LIST_SECONDS = 15;
+
+    private MacchangerBinding binding;
+    private final Map<String, String> currentMacs = new LinkedHashMap<>();
+    private final Map<String, String> originalMacs = new HashMap<>();
+    private int lastSelectedIfacePosition;
+    private boolean ifaceTouched; // a selection happened; reloads restore it
+    private int liveRuns;   // run bar is busy while any command is in flight
+    private boolean reloading;
+    private boolean interfacesLoaded;
 
     public static MacchangerFragment newInstance(int sectionNumber) {
         MacchangerFragment fragment = new MacchangerFragment();
@@ -75,332 +67,300 @@ public class MacchangerFragment extends Fragment {
     }
 
     @Override
-    public void onCreate(@Nullable Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        context = getContext();
-        activity = getActivity();
-    }
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
+                             Bundle savedInstanceState) {
+        // A re-created view loses the observers that clear these; never inherit stale busy state.
+        liveRuns = 0;
+        reloading = false;
+        binding = MacchangerBinding.inflate(inflater, container, false);
+        RootCommand.init(requireContext().getApplicationContext()); // HID pattern: the
+        // screen must not depend on some other screen having primed the static
 
-    @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        View rootView = inflater.inflate(R.layout.macchanger, container, false);
-        interfaceSpinner = rootView.findViewById(R.id.f_macchanger_interface_opts_spr);
-        macModeSpinner = rootView.findViewById(R.id.f_macchanger_mode_opts_spr);
-        changeMacButton = rootView.findViewById(R.id.f_macchanger_set_mac_btn);
-        setHostNameButton = rootView.findViewById(R.id.f_macchanger_setHostname_btn);
-        resetMacButton = rootView.findViewById(R.id.f_macchanger_reset_mac_btn);
-        netHostNameEditText = rootView.findViewById(R.id.f_macchanger_phone_name_et);
-        currentMacTextView = rootView.findViewById(R.id.f_macchanger_currMac_tv);
-        reloadImageButton = rootView.findViewById(R.id.f_macchanger_reloadMAC_imgbtn);
-        regenerateMacButton = rootView.findViewById(R.id.f_macchanger_regenerate_mac_btn);
-        clearMacButton = rootView.findViewById(R.id.f_macchanger_clear_mac_btn);
-        mac1 = rootView.findViewById(R.id.f_macchanger_mac1_et);
-        mac2 = rootView.findViewById(R.id.f_macchanger_mac2_et);
-        mac3 = rootView.findViewById(R.id.f_macchanger_mac3_et);
-        mac4 = rootView.findViewById(R.id.f_macchanger_mac4_et);
-        mac5 = rootView.findViewById(R.id.f_macchanger_mac5_et);
-        mac6 = rootView.findViewById(R.id.f_macchanger_mac6_et);
-        return rootView;
+        binding.macRunbar.setOnRunListener(this::onChangeMac);
+        binding.macRunbar.setSecondaryListener(this::onResetMac);
+        binding.macReload.setOnClickListener(v -> reloadInterfaces());
+        binding.macGenerate.setOnClickListener(v -> generate());
+        binding.macClear.setOnClickListener(v -> binding.macInput.setText(""));
+        binding.macHostnameSet.setOnClickListener(v -> setHostname());
+        binding.macEmpty.setRetryListener(this::reloadInterfaces);
+        binding.macEmpty.setTitle(getString(R.string.interface_select));
+        return binding.getRoot();
     }
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        requireActivity().addMenuProvider(new MenuProvider() {
-            @Override
-            public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {
-                menuInflater.inflate(R.menu.macchanger, menu);
-            }
-
-            @Override
-            public boolean onMenuItemSelected(@NonNull MenuItem menuItem) {
-                // Handle menu item clicks if needed
-                return false;
-            }
-        }, getViewLifecycleOwner());
-
-        getIfaceAndMacAddr();
-        setupInterfaceSpinner();
-        setHostNameEditText();
-        setSetHostnameButton();
-        setMacModeSpinner();
-        setReloadImageButton();
-        setChangeMacButton();
-        setResetMacButton();
-        setRegenerateMacButton();
-        setClearMacButton();
+        reloadInterfaces();
+        loadHostname();
     }
 
     @Override
     public void onDestroyView() {
+        binding = null;
         super.onDestroyView();
-        executorService.shutdown();
-        interfaceSpinner = null;
-        macModeSpinner = null;
-        changeMacButton = null;
-        setHostNameButton = null;
-        resetMacButton = null;
-        regenerateMacButton = null;
-        clearMacButton = null;
-        netHostNameEditText = null;
-        mac1 = null;
-        mac2 = null;
-        mac3 = null;
-        mac4 = null;
-        mac5 = null;
-        mac6 = null;
-        currentMacTextView = null;
-        reloadImageButton = null;
     }
 
-    private void genRandomMACAddress() {
-        SecureRandom random = new SecureRandom();
-        byte[] macAddr = new byte[6];
-        random.nextBytes(macAddr);
-        // set locally administered bit (bit1) and ensure unicast (bit0=0)
-        mac1.setText(String.format("%02x", ((macAddr[0] & 0xFE) | 0x02)));
-        mac2.setText(String.format("%02x", macAddr[1]));
-        mac3.setText(String.format("%02x", macAddr[2]));
-        mac4.setText(String.format("%02x", macAddr[3]));
-        mac5.setText(String.format("%02x", macAddr[4]));
-        mac6.setText(String.format("%02x", macAddr[5]));
-    }
+    ////
+    // Interfaces
+    ////
 
-    private void setHostNameEditText() {
-        executeTask(() -> {
-            String result = "unknown";
-            try (BufferedReader reader = new BufferedReader(new java.io.FileReader("/proc/sys/kernel/hostname"))) {
-                result = reader.readLine();
-            } catch (java.io.FileNotFoundException e) {
-                Log.e(TAG, "Hostname file not found: " + e.getMessage());
-            } catch (java.io.IOException e) {
-                Log.e(TAG, "Error reading hostname: " + e.getMessage());
-            }
-            final String hostname = result;
-            mainHandler.post(() -> {
-                if (netHostNameEditText != null) {
-                    netHostNameEditText.setText(hostname);
-                }
-            });
-        });
-    }
-
-    private void setSetHostnameButton() {
-        setHostNameButton.setOnClickListener(v -> {
-            String newHostName = netHostNameEditText.getText().toString();
-            if (!ShellExecuter.isValidHostname(newHostName)) {
-                showToast("Invalid hostname. Use only letters, digits, hyphens, and dots.");
+    /**
+     * Lists interfaces and MACs from sysfs in one root call; parses "iface name mac"
+     * lines from the result's stdout. The raw lines never touch the console: the
+     * transcript says "Scanning interfaces…" and then how many were found. Nothing
+     * truncates the parse either — it reads CommandResult.stdout, not the console.
+     */
+    private void reloadInterfaces() {
+        if (reloading) return; // one list in flight at a time
+        reloading = true;
+        log(getString(R.string.nh_mac_scanning));
+        String script = "for n in $(ls -1 /sys/class/net 2>/dev/null); do"
+                + " [ \"$n\" = lo ] && continue;"
+                + " m=$(cat /sys/class/net/$n/address 2>/dev/null);"
+                + " echo \"iface $n $m\"; done";
+        runLogged(script, LIST_SECONDS, result -> {
+            reloading = false;
+            if (result == null || !result.isSuccess()) {
+                interfacesLoaded = true;
+                updateEmpty(true);
                 return;
             }
-            executeTask(() -> {
-                new ShellExecuter().RunAsRootOutput("setprop net.hostname " + ShellExecuter.shellEscape(newHostName));
-                mainHandler.post(() -> {
-                    showToast("net.hostname is set to " + newHostName);
-                    setHostNameEditText();
-                });
-            });
+            currentMacs.clear();
+            for (String line : result.stdout.split("\n")) {
+                if (!line.startsWith("iface ")) continue;
+                String[] parts = line.substring("iface ".length()).trim().split("\\s+", 2);
+                if (parts.length == 0 || parts[0].isEmpty()) continue;
+                currentMacs.put(parts[0].toLowerCase(), parts.length > 1 ? parts[1].trim() : "");
+            }
+            interfacesLoaded = true;
+            applyInterfaceAdapter();
+            int found = currentMacs.size();
+            log(getResources().getQuantityString(R.plurals.nh_mac_ifaces_found, found, found));
+            updateEmpty(false);
         });
     }
 
-    private void setupInterfaceSpinner() {
-        List<String> keys = new ArrayList<>(iFaceAndMacHashMap.keySet());
-        Collections.sort(keys, Collections.reverseOrder());
-        if (keys.isEmpty()) {
-            // No interfaces found; show hint and disable actions
-            ArrayAdapter<String> adapter = new ArrayAdapter<>(activity, android.R.layout.simple_spinner_item, new String[]{"No interfaces"});
-            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-            interfaceSpinner.setAdapter(adapter);
-            setActionsEnabled(false);
-            currentMacTextView.setText("-");
-            return;
-        }
-        ArrayAdapter<String> iFaceArrayAdapter = new ArrayAdapter<>(activity, android.R.layout.simple_spinner_item, keys.toArray(new String[0]));
-        iFaceArrayAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        interfaceSpinner.setAdapter(iFaceArrayAdapter);
-        interfaceSpinner.setSelection(Math.min(lastSelectedIfacePosition, keys.size() - 1));
-        setActionsEnabled(true);
-        interfaceSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+    private void applyInterfaceAdapter() {
+        MacchangerBinding b = binding;
+        if (b == null) return;
+        List<String> names = new ArrayList<>(currentMacs.keySet());
+        Collections.sort(names, Collections.reverseOrder());
+        b.macInterfaceSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 lastSelectedIfacePosition = position;
-                String sel = (String) interfaceSpinner.getSelectedItem();
-                String mac = iFaceAndMacHashMap.get(sel.toLowerCase());
-                currentMacTextView.setText(mac == null || mac.isEmpty() ? "-" : mac);
-                changeMacButton.setText(MessageFormat.format("{0} {1}", getString(R.string.changeMAC), Objects.toString(sel, "").toUpperCase()));
-                resetMacButton.setText(MessageFormat.format("{0} {1}", getString(R.string.resetMAC), Objects.toString(sel, "").toUpperCase()));
+                showMacFor(String.valueOf(parent.getItemAtPosition(position)).toLowerCase());
             }
+
             @Override
-            public void onNothingSelected(AdapterView<?> parent) {}
+            public void onNothingSelected(AdapterView<?> parent) {
+            }
         });
-    }
-
-    private void setActionsEnabled(boolean enabled) {
-        changeMacButton.setEnabled(enabled);
-        resetMacButton.setEnabled(enabled);
-        regenerateMacButton.setEnabled(enabled);
-        clearMacButton.setEnabled(enabled);
-    }
-
-    private void setMacModeSpinner() {
-        if (macModeSpinner.getSelectedItemPosition() == 0) {
-            regenerateMacButton.setVisibility(View.VISIBLE);
-            clearMacButton.setVisibility(View.GONE);
-            genRandomMACAddress();
-        } else {
-            regenerateMacButton.setVisibility(View.GONE);
-            clearMacButton.setVisibility(View.VISIBLE);
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(),
+                android.R.layout.simple_spinner_item, names);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        b.macInterfaceSpinner.setAdapter(adapter);
+        if (!names.isEmpty()) {
+            // Nothing is excluded — users may want even the odd interface — but a
+            // MAC-less pseudo-device (bonding_masters and friends) must not win the
+            // first pick; after any selection the remembered position is restored.
+            int position = ifaceTouched
+                    ? Math.min(lastSelectedIfacePosition, names.size() - 1)
+                    : defaultIfacePosition(names);
+            ifaceTouched = true;
+            b.macInterfaceSpinner.setSelection(position);
+            showMacFor(names.get(position));
         }
-        macModeSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                if (position == 0) {
-                    regenerateMacButton.setVisibility(View.VISIBLE);
-                    clearMacButton.setVisibility(View.GONE);
-                    genRandomMACAddress();
-                } else if (position == 1) {
-                    regenerateMacButton.setVisibility(View.GONE);
-                    clearMacButton.setVisibility(View.VISIBLE);
-                }
-            }
-            @Override
-            public void onNothingSelected(AdapterView<?> parent) {}
-        });
     }
 
-    private void setRegenerateMacButton() { regenerateMacButton.setOnClickListener(v -> genRandomMACAddress()); }
-
-    private void setClearMacButton() {
-        clearMacButton.setOnClickListener(v -> {
-            mac1.setText("");
-            mac2.setText("");
-            mac3.setText("");
-            mac4.setText("");
-            mac5.setText("");
-            mac6.setText("");
-        });
-    }
-
-    private void setReloadImageButton() {
-        reloadImageButton.setOnClickListener(v -> {
-            getIfaceAndMacAddr();
-            setupInterfaceSpinner();
-        });
-    }
-
-    private static void getIfaceAndMacAddr() {
-        iFaceAndMacHashMap.clear();
-        // Prefer root-based sysfs listing to avoid SDK restrictions on MAC access
-        ShellExecuter exe = new ShellExecuter();
-        try {
-            String names = exe.RunAsRootOutput("ls -1 /sys/class/net | tr -d \r");
-            if (names != null) {
-                String[] ifaces = names.split("\n");
-                for (String n : ifaces) {
-                    if (n == null) continue;
-                    n = n.trim();
-                    if (n.isEmpty()) continue;
-                    if (n.equals("lo")) continue; // skip loopback
-                    String mac = exe.RunAsRootOutput("cat /sys/class/net/" + n + "/address | tr -d \r");
-                    if (mac == null) mac = "";
-                    iFaceAndMacHashMap.put(n.toLowerCase(), mac.trim());
-                }
-            }
-        } catch (Exception e) {
-            Log.e(TAG, "Root-based iface listing failed: " + e.getMessage());
+    /** First interface with a readable MAC; 0 when none has one. */
+    private int defaultIfacePosition(List<String> names) {
+        for (int i = 0; i < names.size(); i++) {
+            if (!currentMacs.getOrDefault(names.get(i), "").isEmpty()) return i;
         }
-        // Fallback: use Java API to get additional names if any, fill mac via sysfs
-        try {
-            List<NetworkInterface> allIface = Collections.list(NetworkInterface.getNetworkInterfaces());
-            for (NetworkInterface iface : allIface) {
-                String name = iface.getName();
-                if (name == null || name.equals("lo")) continue;
-                if (!iFaceAndMacHashMap.containsKey(name.toLowerCase())) {
-                    String mac = exe.RunAsRootOutput("cat /sys/class/net/" + name + "/address | tr -d \r");
-                    if (mac == null) mac = "";
-                    iFaceAndMacHashMap.put(name.toLowerCase(), mac.trim());
-                }
-            }
-        } catch (Exception e) {
-            Log.e(TAG, Objects.requireNonNullElse(e.getMessage(), "iface list error"));
+        return 0;
+    }
+
+    private void showMacFor(String iface) {
+        MacchangerBinding b = binding;
+        if (b == null) return;
+        String mac = currentMacs.getOrDefault(iface, "");
+        b.macCurrentMac.setText(mac.isEmpty() ? getString(R.string.macSeparator) : mac);
+        originalMacs.putIfAbsent(iface, mac); // first sight this boot wins; a
+        // change must never overwrite the value Reset restores to
+    }
+
+    private String selectedIface() {
+        MacchangerBinding b = binding;
+        if (b == null || b.macInterfaceSpinner.getSelectedItem() == null) return null;
+        String iface = String.valueOf(b.macInterfaceSpinner.getSelectedItem()).toLowerCase();
+        return IFACE.matcher(iface).matches() ? iface : null;
+    }
+
+    ////
+    // MAC actions
+    ////
+
+    private void generate() {
+        MacchangerBinding b = binding;
+        if (b == null) return;
+        SecureRandom random = new SecureRandom();
+        byte[] macAddr = new byte[6];
+        random.nextBytes(macAddr);
+        // locally administered bit set, unicast bit cleared — same as before
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < 6; i++) {
+            if (i > 0) sb.append(':');
+            int octet = macAddr[i] & 0xFF;
+            if (i == 0) octet = (octet & 0xFE) | 0x02; // locally administered, unicast
+            sb.append(String.format("%02x", octet));
         }
-        Log.d(TAG, "Interfaces:" + iFaceAndMacHashMap);
+        b.macField.setError(null);
+        b.macInput.setText(sb.toString());
     }
 
-    private void setResetMacButton() {
-        resetMacButton.setOnClickListener(v -> executeTask(() -> {
-            String sel = (String) interfaceSpinner.getSelectedItem();
-            if (sel == null || sel.equals("No interfaces")) {
-                mainHandler.post(() -> showToast("No interface selected"));
-                return;
-            }
-            String iface = sel.toLowerCase();
-            String originalMac = new ShellExecuter().RunAsRootOutput("cat /sys/class/net/" + iface + "/address");
-            if (originalMac == null || originalMac.isEmpty()) {
-                Log.e(TAG, "Failed to retrieve the original MAC address for interface: " + iface);
-                mainHandler.post(() -> showToast("Failed to retrieve the original MAC address for " + iface));
-                return;
-            }
-            String mac = originalMac.trim();
-            mainHandler.post(() -> {
-                showToast("Restoring original MAC for " + iface + ": " + mac);
-                executeTask(() -> {
-                    int result = new ShellExecuter().RunAsRootReturnValue(
-                            "ip link set " + iface + " down && " +
-                                    "ip link set " + iface + " address " + mac + " && " +
-                                    "ip link set " + iface + " up"
-                    );
-                    mainHandler.post(() -> {
-                        if (result == 0) {
-                            showToast("MAC address of " + iface + " restored to " + mac);
-                        } else {
-                            showToast("Failed to restore MAC address on " + iface);
-                        }
-                        reloadImageButton.performClick();
-                    });
-                });
-            });
-        }));
-    }
-
-    private void setChangeMacButton() {
-        changeMacButton.setOnClickListener(v -> {
-            String sel = (String) interfaceSpinner.getSelectedItem();
-            if (sel == null || sel.equals("No interfaces")) {
-                showToast("No interface selected");
-                return;
-            }
-            String macAddress = getMacAddress();
-            String iface = sel.toLowerCase();
-            showToast("Changing MAC address on " + iface + "...");
-            executeTask(() -> {
-                int result = new ShellExecuter().RunAsRootReturnValue(
-                        "ip link set " + iface + " down && " +
-                                "ip link set " + iface + " address " + macAddress + " && " +
-                                "ip link set " + iface + " up"
-                );
-                mainHandler.post(() -> {
-                    if (result == 0) {
-                        showToast("MAC address of " + iface + " changed to " + macAddress);
+    private void onChangeMac() {
+        MacchangerBinding b = binding;
+        if (b == null) return;
+        String iface = selectedIface();
+        if (iface == null) {
+            fail(getString(R.string.nh_mac_no_interface));
+            return;
+        }
+        String mac = b.macInput.getText() == null ? ""
+                : b.macInput.getText().toString().trim().toLowerCase();
+        if (!MAC.matcher(mac).matches()) {
+            b.macField.setError(getString(R.string.nh_mac_invalid));
+            fail(getString(R.string.nh_mac_invalid));
+            return;
+        }
+        b.macField.setError(null);
+        log(getString(R.string.nh_mac_changing, iface, mac));
+        runLogged("ip link set " + iface + " down && ip link set " + iface
+                        + " address " + mac + " && ip link set " + iface + " up",
+                RUN_SECONDS, result -> {
+                    if (result != null && result.isSuccess()) {
+                        log(getString(R.string.nh_mac_changed, iface, mac));
                     } else {
-                        showToast("Failed to change MAC address on " + iface + ". Try another MAC.");
+                        log(getString(R.string.nh_mac_change_failed, iface));
                     }
-                    reloadImageButton.performClick();
+                    reloadInterfaces();
                 });
-            });
+    }
+
+    private void onResetMac() {
+        MacchangerBinding b = binding;
+        if (b == null) return;
+        String iface = selectedIface();
+        if (iface == null) {
+            fail(getString(R.string.nh_mac_no_interface));
+            return;
+        }
+        String mac = originalMacs.get(iface);
+        if (mac == null || mac.isEmpty()) {
+            fail(getString(R.string.nh_mac_original_unknown, iface));
+            return;
+        }
+        log(getString(R.string.nh_mac_resetting, iface, mac));
+        runLogged("ip link set " + iface + " down && ip link set " + iface
+                        + " address " + mac + " && ip link set " + iface + " up",
+                RUN_SECONDS, result -> {
+                    if (result != null && result.isSuccess()) {
+                        log(getString(R.string.nh_mac_reset_done, iface, mac));
+                    } else {
+                        log(getString(R.string.nh_mac_reset_failed, iface));
+                    }
+                    reloadInterfaces();
+                });
+    }
+
+    ////
+    // Hostname
+    ////
+
+    private void loadHostname() {
+        runLogged("cat /proc/sys/kernel/hostname", LIST_SECONDS, result -> {
+            MacchangerBinding b = binding;
+            if (b == null || result == null || !result.isSuccess()) return;
+            b.macHostnameInput.setText(result.stdout.trim());
         });
     }
 
-    // Helper Methods
-    private String getMacAddress() {
-        return mac1.getText().toString().toLowerCase() + ":" +
-                mac2.getText().toString().toLowerCase() + ":" +
-                mac3.getText().toString().toLowerCase() + ":" +
-                mac4.getText().toString().toLowerCase() + ":" +
-                mac5.getText().toString().toLowerCase() + ":" +
-                mac6.getText().toString().toLowerCase();
+    private void setHostname() {
+        MacchangerBinding b = binding;
+        if (b == null) return;
+        String hostname = b.macHostnameInput.getText() == null ? ""
+                : b.macHostnameInput.getText().toString().trim();
+        if (!ShellExecuter.isValidHostname(hostname)) {
+            fail(getString(R.string.nh_mac_hostname_invalid));
+            return;
+        }
+        runLogged("setprop net.hostname " + ShellExecuter.shellEscape(hostname),
+                LIST_SECONDS, result -> {
+                    if (result != null && result.isSuccess()) {
+                        log(getString(R.string.nh_mac_hostname_set, hostname));
+                    }
+                    loadHostname();
+                });
     }
 
-    private void showToast(String message) { Toast.makeText(context, message, Toast.LENGTH_SHORT).show(); }
+    ////
+    // Plumbing
+    ////
 
-    private void executeTask(Runnable task) { executorService.execute(task); }
+    /**
+     * One supervised root command; the run bar shows the state and the console the
+     * curated transcript. The command's raw stdout/stderr is not streamed to the
+     * console — successes speak through the caller's log lines, failures through
+     * describeFailure, and the transcript line is appended exactly once.
+     */
+    private void runLogged(String script, int seconds, @Nullable Consumer<CommandResult> onDone) {
+        MacchangerBinding b = binding;
+        if (b == null) return;
+        final boolean[] handled = {false}; // LiveData terminal values are sticky
+        liveRuns++;
+        b.macRunbar.setBusy(true);
+        b.macRunbar.setStatus(TechStatus.UNKNOWN);
+        RootCommand.run(seconds, null, script).observe(getViewLifecycleOwner(), state -> {
+            if (binding == null || handled[0] || state.isRunning()) return;
+            handled[0] = true;
+            CommandResult result = state.result();
+            boolean ok = result != null && result.isSuccess();
+            if (--liveRuns <= 0) {
+                liveRuns = 0;
+                binding.macRunbar.setBusy(false);
+                binding.macRunbar.setStatus(ok ? TechStatus.ON : TechStatus.ERROR);
+            }
+            if (!ok && result != null) log(result.describeFailure());
+            if (onDone != null) onDone.accept(result);
+        });
+    }
+
+    private void fail(String message) {
+        log(message);
+        MacchangerBinding b = binding;
+        if (b != null) b.macRunbar.setStatus(TechStatus.ERROR);
+    }
+
+    /** Transcript line; the view owns the console (no buffer mirror to double it). */
+    private void log(String message) {
+        MacchangerBinding b = binding;
+        if (b != null) b.macConsole.appendLine(message);
+    }
+
+    /** Console wins once there is anything to show; errors surface as a tone. */
+    private void updateEmpty(boolean error) {
+        MacchangerBinding b = binding;
+        if (b == null) return;
+        boolean showEmpty = !interfacesLoaded || (b.macConsole.getLines().isEmpty() && !error);
+        b.macEmpty.setVisibility(showEmpty ? View.VISIBLE : View.GONE);
+        b.macConsole.setVisibility(showEmpty ? View.GONE : View.VISIBLE);
+        if (error) {
+            b.macEmpty.setTone(TechEmptyView.TONE_ERROR);
+            b.macEmpty.setTitle(getString(R.string.nh_mac_ifaces_failed));
+            b.macEmpty.setRetryListener(this::reloadInterfaces);
+            b.macEmpty.setVisibility(View.VISIBLE);
+            b.macConsole.setVisibility(View.GONE);
+        }
+    }
 }

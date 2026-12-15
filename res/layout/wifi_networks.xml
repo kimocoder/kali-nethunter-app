@@ -2,5 +2,6 @@
 <androidx.recyclerview.widget.RecyclerView xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/wifi_network_list"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingBottom="16dp"
-    android:clipToPadding="false" android:scrollbars="vertical" />
+    android:paddingStart="@dimen/system_screen_pad" android:paddingEnd="@dimen/system_screen_pad" android:paddingBottom="@dimen/system_space_lg"
+    android:clipToPadding="false" android:scrollbars="vertical"
+    android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech" android:scrollbarSize="4dp" />

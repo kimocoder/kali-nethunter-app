@@ -1,173 +1,130 @@
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CAN-USB configuration dialog (issue #415): sharp Tech inputs on
+     system_card_button_bg, mode picker row and a debug toggle row. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:padding="16dp">
+    android:orientation="vertical"
+    android:padding="@dimen/system_space_md">
+
+    <com.google.android.material.textfield.TextInputLayout
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:id="@+id/id_input_layout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/ID"
+        app:boxBackgroundColor="@color/system_card_button_bg"
+        app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+        app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+        app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+        app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+        app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+        app:hintTextAppearance="@style/Tech.Text.Label"
+        app:hintTextColor="@color/system_tab_text">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/usb_id_value"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="number" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:id="@+id/counter_input_layout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/Counter"
+        app:boxBackgroundColor="@color/system_card_button_bg"
+        app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+        app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+        app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+        app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+        app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+        app:hintTextAppearance="@style/Tech.Text.Label"
+        app:hintTextColor="@color/system_tab_text">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/usb_counter_value"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="number" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:id="@+id/sleep_input_layout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/Sleep"
+        app:boxBackgroundColor="@color/system_card_button_bg"
+        app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+        app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+        app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+        app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+        app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+        app:hintTextAppearance="@style/Tech.Text.Label"
+        app:hintTextColor="@color/system_tab_text">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/usb_sleep_value"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="number" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:id="@+id/data_input_layout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/nh_cancar_hint_data_value"
+        app:boxBackgroundColor="@color/system_card_button_bg"
+        app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+        app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+        app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+        app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+        app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+        app:hintTextAppearance="@style/Tech.Text.Label"
+        app:hintTextColor="@color/system_tab_text">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/usb_data_value"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="text" />
+    </com.google.android.material.textfield.TextInputLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
-        <!-- ID -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/usb_mode_label"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="4dp">
+            android:layout_marginEnd="@dimen/system_space_sm"
+            android:labelFor="@+id/usb_mode_spinner"
+            android:text="@string/Mode"
+            android:textAppearance="@style/Tech.Text.Label" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:baselineAligned="false"
-                android:orientation="horizontal"
-                android:padding="16dp"
-                android:gravity="center_vertical">
-
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/id_input_layout"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    app:boxStrokeColor="@color/ifc_box_stroke"
-                    android:hint="ID">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/usb_id_value"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:inputType="number"/>
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/counter_input_layout"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_marginStart="8dp"
-                    app:boxStrokeColor="@color/ifc_box_stroke"
-                    android:hint="Counter">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/usb_counter_value"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:inputType="number"/>
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/sleep_input_layout"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_marginStart="8dp"
-
-                    app:boxStrokeColor="@color/ifc_box_stroke"
-                    android:hint="Sleep">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/usb_sleep_value"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:inputType="number"/>
-                </com.google.android.material.textfield.TextInputLayout>
-
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Data -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
+        <Spinner
+            android:id="@+id/usb_mode_spinner"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="4dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:baselineAligned="false" android:orientation="horizontal"
-                android:padding="16dp"
-                android:gravity="center_vertical">
-
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/data_input_layout"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    app:boxStrokeColor="@color/ifc_box_stroke"
-                    android:hint="Data Value">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/usb_data_value"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:inputType="text"/>
-                </com.google.android.material.textfield.TextInputLayout>
-
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Mode -->
-        <!-- Mode -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="4dp">
-
-            <androidx.constraintlayout.widget.ConstraintLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:padding="16dp">
-
-                <!-- Spinner inside card -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/spinner_modules_card"
-                    android:layout_width="match_parent"
-                    android:layout_height="56dp"
-                    app:strokeColor="@color/nh_box_stroke_spinner"
-                    app:strokeWidth="2dp"
-                    app:cardCornerRadius="8dp"
-                    app:cardElevation="0dp"
-                    app:layout_constraintTop_toTopOf="parent"
-                    app:layout_constraintBottom_toBottomOf="parent">
-
-                    <Spinner
-                        android:id="@+id/usb_mode_spinner"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:spinnerMode="dropdown"/>
-                </com.google.android.material.card.MaterialCardView>
-
-            </androidx.constraintlayout.widget.ConstraintLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Debug -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="4dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:padding="16dp"
-                android:gravity="center_vertical">
-
-                <androidx.appcompat.widget.SwitchCompat
-                    android:id="@+id/btn_toggle_usb_ttyOutput"
-                    android:text="Debug"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"/>
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
+            android:layout_weight="1"
+            android:contentDescription="@string/Mode"
+            android:minHeight="@dimen/system_touch_target"
+            android:prompt="@string/Mode"
+            android:spinnerMode="dropdown" />
     </LinearLayout>
-</ScrollView>
+
+    <com.offsec.nethunter.components.TechToggleRow
+        android:id="@+id/btn_toggle_usb_ttyOutput"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/Debug" />
+</LinearLayout>

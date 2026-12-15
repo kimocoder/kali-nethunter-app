@@ -1,141 +1,166 @@
+<!-- Wardriving: the maintainers' single-card redesign kept (MaterialCardView with
+     16dp margins, big amber Kismet launch button, the icon is the one legacy
+     accent left). Styling converged on the Tech law: hairline instead of elevation,
+     12dp radius, canonical Tech input fields, TechToggleRow service rows and a
+     TechConsoleView NMEA log. -->
 <com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="16dp"
-    app:cardCornerRadius="16dp"
-    app:cardElevation="8dp">
+    android:layout_margin="@dimen/system_screen_pad"
+    app:cardBackgroundColor="@color/hightech_card"
+    app:cardCornerRadius="@dimen/system_radius_card"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/md_theme_dark_outlineVariant"
+    app:strokeWidth="@dimen/system_stroke">
 
     <ScrollView
-        android:layout_width="fill_parent"
-        android:layout_height="wrap_content">
+        android:scrollbars="vertical"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:paddingStart="@dimen/system_space_sm"
+        android:paddingTop="@dimen/system_space_md"
+        android:paddingEnd="@dimen/system_space_sm"
+        android:paddingBottom="@dimen/system_space_md">
 
         <View
             android:id="@+id/watch_padding"
             android:visibility="gone"
             android:layout_width="match_parent"
-            android:layout_height="20dp"
+            android:layout_height="@dimen/system_space_xl"
             android:background="?android:attr/listDivider" />
 
-        <com.google.android.material.switchmaterial.SwitchMaterial
+        <com.offsec.nethunter.components.TechToggleRow
             android:id="@+id/switch_gps_provider"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/switch_gps_provider"
-            android:textOff="@string/gps_off"
-            android:textOn="@string/gps_on"
-            android:paddingBottom="8dp" />
+            android:text="@string/switch_gps_provider" />
 
-        <com.google.android.material.switchmaterial.SwitchMaterial
+        <com.offsec.nethunter.components.TechToggleRow
             android:id="@+id/switch_gpsd"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/switch_gpsd"
-            android:paddingBottom="16dp" />
+            android:layout_marginTop="@dimen/system_space_xs"
+            android:text="@string/switch_gpsd" />
 
         <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/system_space_sm"
             android:hint="@string/gps_wlan_interface_hint"
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-            app:boxStrokeColor="@color/box_stroke_color"
-            app:boxBackgroundColor="@color/transparent"
-            app:hintTextColor="@color/ifc_hint_text"
-            android:layout_marginBottom="12dp">
+            app:boxBackgroundColor="@color/system_card_button_bg"
+            app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+            app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+            app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+            app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+            app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+            app:hintTextAppearance="@style/Tech.Text.Label"
+            app:hintTextColor="@color/system_tab_text">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/wlan_interface"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:autofillHints="none"
-                android:ems="10"
-                android:textColor="@color/ifc_text"
                 android:inputType="text"
+                android:textColor="@color/md_theme_dark_onSurface"
                 android:text="@string/gps_wlan_interface_text" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/system_space_sm"
             android:hint="@string/gps_bluetooth_device_hint"
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-            app:boxStrokeColor="@color/box_stroke_color"
-            app:boxBackgroundColor="@color/transparent"
-            app:hintTextColor="@color/ifc_hint_text"
-            android:layout_marginBottom="12dp">
+            app:boxBackgroundColor="@color/system_card_button_bg"
+            app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+            app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+            app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+            app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+            app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+            app:hintTextAppearance="@style/Tech.Text.Label"
+            app:hintTextColor="@color/system_tab_text">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/bt_interface"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="@color/ifc_text"
+                android:autofillHints="none"
                 android:inputType="text"
+                android:textColor="@color/md_theme_dark_onSurface"
                 android:text="@string/gps_bluetooth_device_text" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/system_space_sm"
             android:hint="@string/gps_current_satellites_hint"
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-            app:boxStrokeColor="@color/box_stroke_color"
-            app:boxBackgroundColor="@color/transparent"
-            app:hintTextColor="@color/ifc_hint_text">
+            app:boxBackgroundColor="@color/system_card_button_bg"
+            app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+            app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+            app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+            app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+            app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+            app:hintTextAppearance="@style/Tech.Text.Label"
+            app:hintTextColor="@color/system_tab_text">
 
+            <!-- Satellite count is data, not status: onSurface, like every other
+                 readout. The amber stays on the Kismet launch icon (the one
+                 sanctioned legacy accent). -->
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/gps_current_satellites"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="@color/orange"
+                android:textColor="@color/md_theme_dark_onSurface"
                 android:cursorVisible="false"
                 android:text="@string/gps_current_satellites_null"
                 android:focusable="false"
                 android:inputType="textNoSuggestions" />
         </com.google.android.material.textfield.TextInputLayout>
 
-        <!-- Satellite Signal Strength Visualization -->
+        <!-- Satellite signal strength visualization -->
         <ProgressBar
             android:id="@+id/gps_signal_strength"
             style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/system_space_sm"
+            android:layout_marginBottom="@dimen/system_space_sm"
+            android:contentDescription="@string/nh_gps_signal_strength_cd"
             android:max="100"
             android:progress="0"
-            android:layout_marginTop="12dp"
-            android:layout_marginBottom="8dp" />
+            android:progressBackgroundTint="@color/md_theme_dark_outlineVariant"
+            android:progressTint="@color/system_accent" />
 
+        <!-- NMEA console: nested scroller by design (watch twin keeps the same
+             wrapper + id so WatchUi leaves it crown-secondary) -->
         <androidx.core.widget.NestedScrollView
+        android:scrollbars="vertical"
             android:id="@+id/gps_scroll"
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:maxHeight="300dp"
-            android:layout_weight="1"
-            android:fillViewport="true"
-            android:background="@android:color/transparent"
-            android:scrollbars="vertical">
+            android:layout_height="wrap_content"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
 
-            <TextView
+            <com.offsec.nethunter.components.TechConsoleView
                 android:id="@+id/gps_textview"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="50dp"
-                android:maxHeight="300dp"
-                android:fontFamily="monospace"
-                android:padding="1dp"
-                android:textColor="@android:color/holo_green_light"
-                android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-                android:scrollbars="vertical"
-                android:focusable="true"
-                android:focusableInTouchMode="true"
-                android:gravity="bottom" />
+                android:minHeight="@dimen/system_touch_target"
+                android:maxHeight="@dimen/nh_gps_console_max_height" />
         </androidx.core.widget.NestedScrollView>
 
         <LinearLayout
@@ -143,31 +168,29 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center"
-            android:layout_marginTop="16dp">
+            android:layout_marginTop="@dimen/system_space_lg">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/gps_button_launch_app"
+                style="@style/Tech.Button.Outlined"
                 android:layout_width="0dp"
-                android:layout_height="56dp"
+                android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="@string/gps_button_launch_app"
-                android:textColor="@color/white"
-                android:contentDescription="@string/gps_button_launch_app"
-                android:layout_margin="5dp"
-                app:iconPadding="8dp"
+                android:minHeight="@dimen/system_touch_target"
+                android:text="@string/launch_kismet"
                 app:icon="@drawable/ic_kismet"
-                app:iconTint="@color/orange"
-                app:iconSize="32dp"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
+                app:iconPadding="@dimen/system_space_sm"
+                app:iconSize="@dimen/nh_gps_launch_icon_size"
+                app:iconTint="@color/md_theme_dark_onSurfaceVariant" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/gps_button_settings"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:icon="@drawable/ic_action_settings_applications"
+                android:layout_marginStart="@dimen/system_space_sm"
+                app:icon="@drawable/ic_action_settings_applications"
                 android:contentDescription="@string/gps_button_settings_description"
-                style="@style/Widget.Material3.Button.Outlined"
+                style="@style/Tech.Button.Outlined.Card"
                 android:visibility="gone" />
         </LinearLayout>
 
@@ -175,10 +198,11 @@
             android:id="@+id/gps_help"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_gravity="center"
             android:gravity="center"
-            android:padding="8dp"
+            android:padding="@dimen/system_space_sm"
             android:text="@string/gps_help"
-            android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+            android:textAppearance="@style/Tech.Text.Label"
             tools:visibility="visible" />
 
     </LinearLayout>

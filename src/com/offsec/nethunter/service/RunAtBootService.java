@@ -145,7 +145,9 @@ public class RunAtBootService extends Service {
             NotificationChannel serviceChannel = new NotificationChannel(
                     AppNavHomeActivity.BOOT_CHANNEL_ID,
                     "Nethunter Boot Check Service",
-                    NotificationManager.IMPORTANCE_HIGH
+                    // Informational boot status: silent in the shade. The old HIGH
+                    // importance popped a heads-up on every single app launch.
+                    NotificationManager.IMPORTANCE_LOW
             );
             NotificationManager notificationManager = getSystemService(NotificationManager.class);
             if (notificationManager != null) {

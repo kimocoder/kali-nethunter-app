@@ -1,76 +1,76 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Custom Commands (issue #415 rebuild; was the third clone of the list
+     skeleton): status card on top, command rows in the middle, sticky action
+     bar at the bottom. The Last run row follows the real RootCommand result
+     of the most recent background command — never a blind success. Ids are
+     shared with the layout-watch twin (WATCH.md). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@drawable/bg_tech_gradient"
     android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/f_customcommands_banner"
+    <com.offsec.nethunter.components.TechCardView
+        android:id="@+id/f_customcommands_status_card"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="8dp"
-        android:layout_gravity="center_horizontal|center"
-        android:gravity="center"
-        app:layout_constraintTop_toTopOf="parent"
-        android:text="@string/custom_commands_description" />
+        android:layout_marginStart="@dimen/system_screen_pad"
+        android:layout_marginEnd="@dimen/system_screen_pad"
+        android:layout_marginTop="@dimen/system_space_md"
+        android:paddingStart="@dimen/system_space_md"
+        android:paddingTop="@dimen/system_space_sm"
+        android:paddingEnd="@dimen/system_space_md"
+        android:paddingBottom="@dimen/system_space_md">
 
-    <androidx.core.widget.NestedScrollView
-        android:id="@+id/f_customcommands_scrollView"
-        android:scrollbars="vertical"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_marginTop="4dp"
-        app:layout_constraintTop_toBottomOf="@+id/f_customcommands_banner"
-        app:layout_constraintBottom_toTopOf="@+id/f_customcommands_btn_scrollView">
-        <LinearLayout
+        <com.offsec.nethunter.components.TechStatusRow
+            android:id="@+id/f_customcommands_status_lastrun"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/f_customcommands_recyclerview"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
-            </androidx.recyclerview.widget.RecyclerView>
-        </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
+            android:text="@string/nh_ccmd_status_lastrun" />
 
-    <HorizontalScrollView
-        android:id="@+id/f_customcommands_btn_scrollView"
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/f_customcommands_banner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/system_space_xs"
+            android:text="@string/custom_commands_description"
+            android:textAppearance="@style/Tech.Text.Caption" />
+    </com.offsec.nethunter.components.TechCardView>
+
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:animateLayoutChanges="true"
-        android:scrollbars="none"
-        app:layout_constraintTop_toBottomOf="@+id/f_customcommands_scrollView"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent">
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
-        <LinearLayout
-            android:layout_width="wrap_content"
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/f_customcommands_recyclerview"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingStart="@dimen/system_screen_pad"
+            android:paddingEnd="@dimen/system_screen_pad"
+            android:paddingTop="@dimen/system_space_sm"
+            android:paddingBottom="@dimen/system_space_md"
+            android:scrollbars="vertical"
+            android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+            android:scrollbarSize="4dp" />
+
+        <com.offsec.nethunter.components.TechEmptyView
+            android:id="@+id/f_customcommands_empty"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:orientation="horizontal">
+            android:layout_marginStart="@dimen/system_screen_pad"
+            android:layout_marginEnd="@dimen/system_screen_pad"
+            android:text="@string/nh_ccmd_empty_title"
+            android:visibility="gone"
+            app:techTone="empty" />
+    </FrameLayout>
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/f_customcommands_addItemButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Add" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/f_customcommands_deleteItemButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Delete" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/f_customcommands_moveItemButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Move" />
-
-        </LinearLayout>
-    </HorizontalScrollView>
-
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+    <com.offsec.nethunter.components.TechRunBar
+        android:id="@+id/f_customcommands_runbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:techRunLabel="@string/add" />
+</LinearLayout>

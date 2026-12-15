@@ -1,13 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Watch (Wear OS): Wardriving laid out for the round screen. Same view ids and types as
-     layout/gps.xml (KaliGpsServiceFragment); no card, the rows scroll under the section
-     title like the other sections: satellites and signal on top, the two switches, both
-     interfaces in one row, the Kismet button, then the GPS log and the permission hint. -->
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+      layout/gps.xml (KaliGpsServiceFragment); no card, the rows scroll under the section
+      title like the other sections: satellites and signal on top, the two switches, both
+      interfaces in one row, the Kismet button, then the GPS log and the permission hint. -->
+<ScrollView
+        android:scrollbars="vertical" xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true">
+    android:fillViewport="true"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -62,26 +65,23 @@
             android:layout_width="110dp"
             android:layout_height="4dp"
             android:layout_marginTop="5dp"
-            android:layout_marginBottom="8dp"
+            android:layout_marginBottom="@dimen/system_space_sm"
+            android:contentDescription="@string/nh_gps_signal_strength_cd"
             android:max="100"
             android:progress="0"
-            android:progressTint="@color/blue"
-            android:progressBackgroundTint="#55FFFFFF" />
+            android:progressTint="@color/system_accent"
+            android:progressBackgroundTint="@color/md_theme_dark_outlineVariant" />
 
-        <com.google.android.material.switchmaterial.SwitchMaterial
+        <com.offsec.nethunter.components.TechToggleRow
             android:id="@+id/switch_gps_provider"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:minHeight="40dp"
-            android:textSize="14sp"
             android:text="@string/switch_gps_provider" />
 
-        <com.google.android.material.switchmaterial.SwitchMaterial
+        <com.offsec.nethunter.components.TechToggleRow
             android:id="@+id/switch_gpsd"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:minHeight="40dp"
-            android:textSize="14sp"
             android:text="@string/switch_gpsd" />
 
         <!-- both interfaces in one row -->
@@ -96,12 +96,16 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:layout_marginEnd="4dp"
+                android:layout_marginEnd="@dimen/system_space_xs"
                 android:hint="@string/watch_gps_wlan_hint"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
-                app:boxStrokeColor="@color/box_stroke_color"
-                app:boxBackgroundColor="@color/transparent"
-                app:hintTextColor="@color/ifc_hint_text"
+                app:boxBackgroundColor="@color/system_card_button_bg"
+                app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                app:boxStrokeColor="@color/wifi_field_stroke"
+                app:hintTextColor="@color/system_tab_text"
                 app:hintTextAppearance="@style/WatchHintText">
 
                 <com.google.android.material.textfield.TextInputEditText
@@ -110,7 +114,7 @@
                     android:layout_height="wrap_content"
                     android:autofillHints="none"
                     android:textSize="13sp"
-                    android:textColor="@color/ifc_text"
+                    android:textColor="@color/md_theme_dark_onSurface"
                     android:inputType="text"
                     android:singleLine="true"
                     android:text="@string/gps_wlan_interface_text" />
@@ -120,12 +124,16 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:layout_marginStart="4dp"
+                android:layout_marginStart="@dimen/system_space_xs"
                 android:hint="@string/watch_gps_bt_hint"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
-                app:boxStrokeColor="@color/box_stroke_color"
-                app:boxBackgroundColor="@color/transparent"
-                app:hintTextColor="@color/ifc_hint_text"
+                app:boxBackgroundColor="@color/system_card_button_bg"
+                app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                app:boxStrokeColor="@color/wifi_field_stroke"
+                app:hintTextColor="@color/system_tab_text"
                 app:hintTextAppearance="@style/WatchHintText">
 
                 <com.google.android.material.textfield.TextInputEditText
@@ -133,7 +141,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:textSize="13sp"
-                    android:textColor="@color/ifc_text"
+                    android:textColor="@color/md_theme_dark_onSurface"
                     android:inputType="text"
                     android:singleLine="true"
                     android:text="@string/gps_bluetooth_device_text" />
@@ -149,45 +157,37 @@
             android:paddingStart="16dp"
             android:paddingEnd="18dp"
             android:textSize="13sp"
-            android:textColor="@color/white"
+            android:textColor="@color/system_accent"
             android:text="@string/launch_kismet"
-            android:contentDescription="@string/gps_button_launch_app"
             app:cornerRadius="22dp"
             app:icon="@drawable/ic_kismet"
-            app:iconTint="@color/orange"
+            app:iconTint="@color/system_accent"
             app:iconSize="20dp"
             app:iconPadding="8dp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/gps_button_settings"
-            style="@style/Widget.Material3.Button.Outlined"
+            style="@style/Tech.Button.Outlined.Card"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:contentDescription="@string/gps_button_settings_description"
             android:visibility="gone" />
 
-        <!-- GPS log -->
+        <!-- GPS log: TechConsoleView styles itself as the watch_log_bg box (10sp mono,
+             48-120dp), so the wrapper only keeps the nested-scroller arrangement -->
         <androidx.core.widget.NestedScrollView
             android:id="@+id/gps_scroll"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:background="@drawable/watch_log_bg"
-            android:padding="8dp"
-            android:scrollbars="none">
+            android:scrollbars="none"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
 
-            <TextView
+            <com.offsec.nethunter.components.TechConsoleView
                 android:id="@+id/gps_textview"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:maxHeight="120dp"
-                android:fontFamily="monospace"
-                android:textSize="10sp"
-                android:textColor="@android:color/holo_green_light"
-                android:focusable="true"
-                android:focusableInTouchMode="true"
-                android:gravity="bottom" />
+                android:layout_height="wrap_content" />
         </androidx.core.widget.NestedScrollView>
 
         <TextView
@@ -195,11 +195,10 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp"
+            android:paddingStart="@dimen/system_space_md"
+            android:paddingEnd="@dimen/system_space_md"
             android:gravity="center"
-            android:textSize="10sp"
-            android:textColor="#99FFFFFF"
+            android:textAppearance="@style/Tech.Text.Label"
             android:text="@string/gps_help" />
     </LinearLayout>
 </ScrollView>

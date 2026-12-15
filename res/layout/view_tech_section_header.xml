@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shared section header for TechCardView and TechFormSection: the neutral
+     small-caps group label (Tech.Text.SectionLabel, 12sp tab_text, wide
+     tracking). Chrome whispers: the hue and the size rank belong to content.
+     The old 15sp accent-tinted header made every card shout at rank one — the
+     neon wall-to-wall was the loudest amateur tell in the app. -->
+<com.google.android.material.textview.MaterialTextView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/tech_section_header"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingBottom="@dimen/system_space_sm"
+    android:textAllCaps="true"
+    android:textAppearance="@style/Tech.Text.SectionLabel" />

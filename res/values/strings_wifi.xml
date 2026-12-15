@@ -1,181 +1,191 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="wifi_title">DeAuth</string>
-    <string name="wifi_networks">Networks</string>
-    <string name="wifi_captures">Captures</string>
-    <string name="wifi_uploads">Uploads</string>
-    <string name="wifi_logs">Logs</string>
-    <string name="wifi_progress">Progress</string>
-    <string name="wifi_capture_session">Capture session</string>
-    <string name="wifi_pmkid_session">PMKID capture session</string>
-    <string name="wifi_pmkid_action">Capture PMKID</string>
-    <string name="wifi_start_pmkid">Start PMKID capture</string>
-    <string name="wifi_pmkid_mode">Active PMKID capture</string>
-    <string name="wifi_clientless">No client required</string>
-    <string name="wifi_pmkid_mode_help">Request a PMKID from this access point using authentication and association frames. No connected client is required.</string>
-    <string name="wifi_unsupported_pmkid">Clientless PMKID capture requires a WPA2/WPA3 personal network with PSK support.</string>
-    <string name="wifi_deauth_session">Deauth session</string>
-    <string name="wifi_view_session">View session</string>
-    <string name="wifi_session_summary">%1$s · %2$s</string>
-    <string name="wifi_session_adapter_channel">Adapter: %1$s · Channel %2$d</string>
-    <string name="wifi_session_running">In progress</string>
-    <string name="wifi_session_finished">Session finished</string>
-    <string name="wifi_session_unavailable">Session no longer active</string>
-    <string name="wifi_session_unavailable_help">Open DeAuth to review saved captures or restore an interrupted session.</string>
-    <string name="wifi_session_background">Keep running</string>
-    <string name="wifi_session_back">Back to DeAuth</string>
-    <string name="wifi_session_captures">View captures</string>
-    <string name="wifi_session_elapsed">Elapsed</string>
-    <string name="wifi_session_limit">Capture limit</string>
-    <string name="wifi_deauth_limit">Deauth limit</string>
-    <string name="wifi_time_seconds">%1$d s</string>
-    <string name="wifi_session_passive">Passive capture</string>
-    <string name="wifi_session_assisted">Capture with deauth assistance</string>
-    <string name="wifi_session_running_help">You can leave this screen while the session continues. Reopen it from DeAuth or the notification.</string>
-    <string name="wifi_log_empty">Session output will appear here when a scan or capture starts.</string>
-    <string name="wifi_log_follow">Follow output</string>
-    <string name="wifi_capture_saved">Saved capture</string>
-    <string name="wifi_capture_size">File size</string>
-    <string name="wifi_capture_date">Saved</string>
-    <string name="wifi_capture_verified_help">Verified WPA material is available in this capture.</string>
-    <string name="wifi_capture_unverified_help">Validate this capture to check for a handshake or PMKID.</string>
-    <string name="wifi_capture_empty_help">Validation found no usable handshake or PMKID.</string>
-    <string name="wifi_capture_tools">Capture tools</string>
-    <string name="wifi_capture_validation_details">Verification details</string>
-    <string name="wifi_capture_no_details">No verification details yet.</string>
-    <string name="wifi_capture_upload_help">Submit this capture to your OnlineHashCrack account.</string>
-    <string name="wifi_description">Discover networks, capture handshakes or PMKIDs, and manage targeted deauthentication. Network scans last 60 seconds.</string>
-    <string name="wifi_adapter">Wireless adapter</string>
-    <string name="wifi_refresh_adapters">Refresh adapters</string>
-    <string name="wifi_scan">Scan networks</string>
-    <string name="wifi_stop">Stop</string>
-    <string name="wifi_idle">Ready</string>
-    <string name="wifi_no_networks">Choose an adapter and scan to see nearby networks.</string>
-    <string name="wifi_no_adapters">Refresh adapters to check connected wireless interfaces.</string>
-    <string name="wifi_choose_adapter">Select a wireless adapter first.</string>
-    <string name="wifi_busy">Another Wi-Fi operation is running. Wait for it to finish or stop it first.</string>
-    <string name="wifi_wait_for_operation">Wait for the current file or adapter operation to finish.</string>
-    <string name="wifi_hidden_network">Hidden network</string>
-    <string name="wifi_network_details">%1$s · Channel %2$d · %3$d dBm\n%4$s · %5$s · %6$s</string>
-    <plurals name="wifi_client_count">
+    <!-- English-only by design for now: this module landed after the de/es/fr/ru
+         translation pass. translatable="false" documents that (and keeps lint
+         honest); a future localization pass flips these flags and adds locales. -->
+    <string name="wifi_title" translatable="false">DeAuth</string>
+    <string name="wifi_networks" translatable="false">Networks</string>
+    <string name="wifi_captures" translatable="false">Captures</string>
+    <string name="wifi_uploads" translatable="false">Uploads</string>
+    <string name="wifi_logs" translatable="false">Logs</string>
+    <string name="wifi_progress" translatable="false">Progress</string>
+    <string name="wifi_capture_session" translatable="false">Capture session</string>
+    <string name="wifi_pmkid_session" translatable="false">PMKID capture session</string>
+    <string name="wifi_pmkid_action" translatable="false">Capture PMKID</string>
+    <string name="wifi_start_pmkid" translatable="false">Start PMKID capture</string>
+    <string name="wifi_pmkid_mode" translatable="false">Active PMKID capture</string>
+    <string name="wifi_clientless" translatable="false">No client required</string>
+    <string name="wifi_pmkid_mode_help" translatable="false">Request a PMKID from this access point using authentication and association frames. No connected client is required.</string>
+    <string name="wifi_unsupported_pmkid" translatable="false">Clientless PMKID capture requires a WPA2/WPA3 personal network with PSK support.</string>
+    <string name="wifi_deauth_session" translatable="false">Deauth session</string>
+    <string name="wifi_view_session" translatable="false">View session</string>
+    <string name="wifi_session_summary" translatable="false">%1$s · %2$s</string>
+    <string name="wifi_session_adapter_channel" translatable="false">Adapter: %1$s · Channel %2$d</string>
+    <string name="wifi_session_running" translatable="false">In progress</string>
+    <string name="wifi_session_finished" translatable="false">Session finished</string>
+    <string name="wifi_session_unavailable" translatable="false">Session no longer active</string>
+    <string name="wifi_session_unavailable_help" translatable="false">Open DeAuth to review saved captures or restore an interrupted session.</string>
+    <string name="wifi_session_background" translatable="false">Keep running</string>
+    <string name="wifi_session_back" translatable="false">Back to DeAuth</string>
+    <string name="wifi_session_captures" translatable="false">View captures</string>
+    <string name="wifi_session_elapsed" translatable="false">Elapsed</string>
+    <string name="wifi_session_limit" translatable="false">Capture limit</string>
+    <string name="wifi_deauth_limit" translatable="false">Deauth limit</string>
+    <string name="wifi_time_seconds" translatable="false">%1$d s</string>
+    <string name="wifi_session_passive" translatable="false">Passive capture</string>
+    <string name="wifi_session_assisted" translatable="false">Capture with deauth assistance</string>
+    <string name="wifi_session_running_help" translatable="false">You can leave this screen while the session continues. Reopen it from DeAuth or the notification.</string>
+    <string name="wifi_log_empty" translatable="false">Session output will appear here when a scan or capture starts.</string>
+    <string name="wifi_log_follow" translatable="false">Follow output</string>
+    <string name="wifi_capture_saved" translatable="false">Saved capture</string>
+    <string name="wifi_capture_size" translatable="false">File size</string>
+    <string name="wifi_capture_date" translatable="false">Saved</string>
+    <string name="wifi_capture_verified_help" translatable="false">Verified WPA material is available in this capture.</string>
+    <string name="wifi_capture_unverified_help" translatable="false">Validate this capture to check for a handshake or PMKID.</string>
+    <string name="wifi_capture_empty_help" translatable="false">Validation found no usable handshake or PMKID.</string>
+    <string name="wifi_capture_tools" translatable="false">Capture tools</string>
+    <string name="wifi_capture_validation_details" translatable="false">Verification details</string>
+    <string name="wifi_capture_no_details" translatable="false">No verification details yet.</string>
+    <string name="wifi_capture_upload_help" translatable="false">Submit this capture to your OnlineHashCrack account.</string>
+    <string name="wifi_description" translatable="false">Discover networks, capture handshakes or PMKIDs, and manage targeted deauthentication. Network scans last 60 seconds.</string>
+    <string name="wifi_adapter" translatable="false">Wireless adapter</string>
+    <string name="wifi_refresh_adapters" translatable="false">Refresh adapters</string>
+    <string name="wifi_scan" translatable="false">Scan networks</string>
+    <string name="wifi_stop" translatable="false">Stop</string>
+    <string name="wifi_idle" translatable="false">Ready</string>
+    <string name="wifi_no_networks" translatable="false">Choose an adapter and scan to see nearby networks.</string>
+    <string name="wifi_no_adapters" translatable="false">Refresh adapters to check connected wireless interfaces.</string>
+    <string name="wifi_no_adapter" translatable="false">No adapter</string>
+    <string name="wifi_choose_adapter" translatable="false">Select a wireless adapter first.</string>
+    <string name="wifi_busy" translatable="false">Another Wi-Fi operation is running. Wait for it to finish or stop it first.</string>
+    <string name="wifi_wait_for_operation" translatable="false">Wait for the current file or adapter operation to finish.</string>
+    <string name="wifi_hidden_network" translatable="false">Hidden network</string>
+    <string name="wifi_network_details" translatable="false">%1$s · Channel %2$d · %3$d dBm\n%4$s · %5$s · %6$s</string>
+    <plurals name="wifi_client_count" translatable="false">
         <item quantity="one">%1$d client observed</item>
         <item quantity="other">%1$d clients observed</item>
     </plurals>
-    <plurals name="wifi_beacon_count">
+    <plurals name="wifi_beacon_count" translatable="false">
         <item quantity="one">%1$d beacon</item>
         <item quantity="other">%1$d beacons</item>
     </plurals>
-    <string name="wifi_capture_action">Capture handshake</string>
-    <string name="wifi_deauth_action">Deauthenticate</string>
-    <string name="wifi_deauth_mode">Deauth</string>
-    <string name="wifi_target_actions">Choose an action</string>
-    <string name="wifi_target_client_label">Target client</string>
-    <string name="wifi_all_clients_short">All clients</string>
-    <string name="wifi_target_channel_value">Channel %1$d</string>
-    <string name="wifi_target_signal_value">%1$d dBm</string>
-    <string name="wifi_target_adapter">Adapter: %1$s</string>
-    <string name="wifi_target_client_selected">Client: %1$s</string>
-    <string name="wifi_target_client_empty">No client traffic was observed. Confirm the channel, then use Discover clients to listen for devices.</string>
-    <string name="wifi_discover_clients">Discover clients (%1$ds)</string>
-    <plurals name="wifi_target_client_help">
+    <string name="wifi_capture_action" translatable="false">Capture handshake</string>
+    <string name="wifi_deauth_action" translatable="false">Deauthenticate</string>
+    <string name="wifi_deauth_mode" translatable="false">Deauth</string>
+    <string name="wifi_target_actions" translatable="false">Choose an action</string>
+    <string name="wifi_target_client_label" translatable="false">Target client</string>
+    <string name="wifi_all_clients_short" translatable="false">All clients</string>
+    <string name="wifi_target_channel_value" translatable="false">Channel %1$d</string>
+    <string name="wifi_target_signal_value" translatable="false">%1$d dBm</string>
+    <string name="wifi_target_adapter" translatable="false">Adapter: %1$s</string>
+    <string name="wifi_target_client_selected" translatable="false">Client: %1$s</string>
+    <string name="wifi_target_client_empty" translatable="false">No client traffic was observed. Confirm the channel, then use Discover clients to listen for devices.</string>
+    <string name="wifi_discover_clients" translatable="false">Discover clients (%1$ds)</string>
+    <plurals name="wifi_target_client_help" translatable="false">
         <item quantity="one">%1$d client observed. Choose a client or target the whole access point.</item>
         <item quantity="other">%1$d clients observed. Choose a client or target the whole access point.</item>
     </plurals>
-    <string name="wifi_capture_mode_help">Listen for WPA/WPA2 handshakes and PMKIDs. Deauth assistance is optional.</string>
-    <string name="wifi_deauth_mode_help">Send bounded deauth bursts to the selected access point or client.</string>
-    <string name="wifi_target_seconds">Seconds</string>
-    <string name="wifi_target_time_limit">Time limit: 5–600 seconds</string>
-    <string name="wifi_start_capture">Start capture</string>
-    <string name="wifi_start_deauth">Start deauth</string>
-    <string name="wifi_channel">Channel</string>
-    <string name="wifi_client">Client</string>
-    <string name="wifi_all_clients">All clients of this AP</string>
-    <string name="wifi_assist">Use deauth bursts during capture</string>
-    <string name="wifi_session_help">The session stops at the time limit. Capture stops earlier when usable material is verified. Packet injection requires a compatible adapter; protected management frames can prevent deauthentication.</string>
-    <string name="wifi_cancel">Cancel</string>
-    <string name="wifi_close">Close</string>
-    <string name="wifi_invalid_duration">Enter 5–600 seconds.</string>
-    <string name="wifi_invalid_channel">Enter a supported channel between 1 and 233.</string>
-    <string name="wifi_unsupported_capture">This capture workflow supports WPA/WPA2 personal networks. This network does not advertise a compatible PSK mode.</string>
-    <string name="wifi_session_status">%1$s · %2$ds\n%3$s</string>
-    <string name="wifi_stage_preparing">Checking adapter and tools…</string>
-    <string name="wifi_stage_scanning">Scanning networks…</string>
-    <string name="wifi_stage_listening">Listening for a handshake…</string>
-    <string name="wifi_stage_pmkid">Requesting a PMKID from the selected access point…</string>
-    <string name="wifi_stage_deauth">Sending targeted deauth bursts…</string>
-    <string name="wifi_stage_verifying">Verifying capture…</string>
-    <string name="wifi_stage_saving">Saving capture…</string>
-    <string name="wifi_stage_restoring">Restoring adapter…</string>
-    <string name="wifi_stage_stopping">Stopping session…</string>
-    <string name="wifi_session_stopped">Session stopped.</string>
-    <string name="wifi_deauth_finished">Deauth session finished. Transmitted frames do not confirm that a client disconnected.</string>
-    <plurals name="wifi_scan_finished">
+    <string name="wifi_capture_mode_help" translatable="false">Listen for WPA/WPA2 handshakes and PMKIDs. Deauth assistance is optional.</string>
+    <string name="wifi_deauth_mode_help" translatable="false">Send bounded deauth bursts to the selected access point or client.</string>
+    <string name="wifi_target_seconds" translatable="false">Seconds</string>
+    <string name="wifi_target_time_limit" translatable="false">Time limit: 5–600 seconds</string>
+    <string name="wifi_start_capture" translatable="false">Start capture</string>
+    <string name="wifi_start_deauth" translatable="false">Start deauth</string>
+    <string name="wifi_channel" translatable="false">Channel</string>
+    <string name="wifi_client" translatable="false">Client</string>
+    <string name="wifi_all_clients" translatable="false">All clients of this AP</string>
+    <string name="wifi_assist" translatable="false">Use deauth bursts during capture</string>
+    <string name="wifi_session_help" translatable="false">The session stops at the time limit. Capture stops earlier when usable material is verified. Packet injection requires a compatible adapter; protected management frames can prevent deauthentication.</string>
+    <string name="wifi_cancel" translatable="false">Cancel</string>
+    <string name="wifi_close" translatable="false">Close</string>
+    <string name="wifi_invalid_duration" translatable="false">Enter 5–600 seconds.</string>
+    <string name="wifi_invalid_channel" translatable="false">Enter a supported channel between 1 and 233.</string>
+    <string name="wifi_unsupported_capture" translatable="false">This capture workflow supports WPA/WPA2 personal networks. This network does not advertise a compatible PSK mode.</string>
+    <!-- Single line: the session state renders inside the TechStatusRow chip. -->
+    <string name="wifi_session_status" translatable="false">%1$s · %2$ds · %3$s</string>
+    <string name="wifi_stage_preparing" translatable="false">Checking adapter and tools…</string>
+    <string name="wifi_stage_scanning" translatable="false">Scanning networks…</string>
+    <string name="wifi_stage_listening" translatable="false">Listening for a handshake…</string>
+    <string name="wifi_stage_pmkid" translatable="false">Requesting a PMKID from the selected access point…</string>
+    <string name="wifi_stage_deauth" translatable="false">Sending targeted deauth bursts…</string>
+    <string name="wifi_stage_verifying" translatable="false">Verifying capture…</string>
+    <string name="wifi_stage_saving" translatable="false">Saving capture…</string>
+    <string name="wifi_stage_restoring" translatable="false">Restoring adapter…</string>
+    <string name="wifi_stage_stopping" translatable="false">Stopping session…</string>
+    <string name="wifi_session_stopped" translatable="false">Session stopped.</string>
+    <string name="wifi_deauth_finished" translatable="false">Deauth session finished. Transmitted frames do not confirm that a client disconnected.</string>
+    <plurals name="wifi_scan_finished" translatable="false">
         <item quantity="one">Scan finished: %1$d network.</item>
         <item quantity="other">Scan finished: %1$d networks.</item>
     </plurals>
-    <plurals name="wifi_client_scan_finished">
+    <plurals name="wifi_client_scan_finished" translatable="false">
         <item quantity="one">Client discovery finished: %1$d client observed.</item>
         <item quantity="other">Client discovery finished: %1$d clients observed.</item>
     </plurals>
-    <string name="wifi_capture_saved_verified">Verified capture saved: %1$s</string>
-    <string name="wifi_capture_saved_unverified">Capture saved: %1$s. Check its validation status in Captures.</string>
-    <string name="wifi_pmkid_saved">PMKID verified. Capture saved: %1$s</string>
-    <string name="wifi_pmkid_not_found">No PMKID verified. Capture saved: %1$s</string>
-    <string name="wifi_capture_retained">Capture files retained for inspection: %1$s</string>
-    <string name="wifi_capture_interrupted">Stopped before validation. Use Validate capture to inspect this file.</string>
-    <string name="wifi_capture_recovered">Recovered after an interrupted session. Validate this capture to inspect it.</string>
-    <string name="wifi_recovered_files">Captures recovered: %1$d. Files retained for inspection: %2$d.</string>
-    <string name="wifi_no_capture">No capture file was produced. Check the adapter and session log.</string>
-    <string name="wifi_injection_failed">No deauth transmission was reported. Check the target channel and adapter injection support.</string>
-    <string name="wifi_channel_changed">Retuned to the target channel: %1$d</string>
-    <string name="wifi_session_failed">Wi-Fi session failed.</string>
-    <string name="wifi_operation_failed">The operation could not be completed.</string>
-    <string name="wifi_notification_channel">DeAuth sessions</string>
-    <string name="wifi_restore">Restore interrupted session</string>
-    <string name="wifi_radio_restored">Saved adapter state restored.</string>
-    <string name="wifi_setup">Install Wi-Fi tools</string>
-    <string name="wifi_import">Import captures</string>
-    <string name="wifi_import_description">CAP, PCAP, or PCAPNG · up to 100 MB per file</string>
-    <string name="wifi_no_captures">Captured and imported files appear here. Tap a file to validate, share, or submit it.</string>
-    <string name="wifi_import_result">Imported: %1$d. Skipped: %2$d.</string>
-    <string name="wifi_capture_metadata">%1$s · %2$s\n%3$s</string>
-    <string name="wifi_validate">Validate capture</string>
-    <string name="wifi_capture_details">Capture details</string>
-    <string name="wifi_rename">Rename</string>
-    <string name="wifi_share">Share capture</string>
-    <string name="wifi_delete">Delete</string>
-    <string name="wifi_delete_question">Delete %1$s and its upload history from this device?</string>
-    <string name="wifi_save">Save</string>
-    <string name="wifi_name">Capture name</string>
-    <string name="wifi_name_required">Enter a name.</string>
-    <string name="wifi_state_unverified">Not verified</string>
-    <string name="wifi_state_handshake">Handshake verified</string>
-    <string name="wifi_state_pmkid">PMKID verified</string>
-    <string name="wifi_state_both">Handshake and PMKID verified</string>
-    <string name="wifi_state_empty">No usable WPA material found</string>
-    <string name="wifi_submit">Submit to OnlineHashCrack</string>
-    <string name="wifi_submit_description">Send %1$s (%2$s) to OnlineHashCrack using the account email below.</string>
-    <string name="wifi_email">OnlineHashCrack account email</string>
-    <string name="wifi_email_help">Use the email of an existing OnlineHashCrack account. The public WPA API does not require an API key.</string>
-    <string name="wifi_email_invalid">Enter a valid account email.</string>
-    <string name="wifi_email_saved">Account email saved.</string>
-    <string name="wifi_dashboard">Open OnlineHashCrack dashboard</string>
-    <string name="wifi_upload_description">Submit captures from the Captures tab. Jobs wait for connectivity; cracking results are available in your OnlineHashCrack dashboard.</string>
-    <string name="wifi_no_uploads">No submissions yet.</string>
-    <string name="wifi_upload_queued">Upload queued. Progress is available in Uploads.</string>
-    <string name="wifi_upload_already_recorded">This account already has a queued or accepted submission for these capture contents.</string>
-    <string name="wifi_upload_metadata">%1$s · %2$s\n%3$s</string>
-    <string name="wifi_upload_counts">Accepted: %1$d · Skipped: %2$d · Rejected: %3$d</string>
-    <string name="wifi_upload_progress">Uploading · %1$d%%</string>
-    <string name="wifi_upload_queued_state">Queued · waiting to upload</string>
-    <string name="wifi_upload_accepted">Accepted for processing</string>
-    <string name="wifi_upload_duplicate">Already submitted</string>
-    <string name="wifi_upload_partial">Partially accepted</string>
-    <string name="wifi_upload_rejected">Rejected</string>
-    <string name="wifi_upload_failed">Upload failed</string>
-    <string name="wifi_upload_unknown">Outcome unknown · check dashboard</string>
-    <string name="wifi_upload_cancelled">Cancelled · a received upload cannot be recalled</string>
-    <string name="wifi_retry">Retry with this account</string>
-    <string name="wifi_cancel_upload">Cancel upload</string>
-    <string name="wifi_refresh">Refresh</string>
+    <string name="wifi_capture_saved_verified" translatable="false">Verified capture saved: %1$s</string>
+    <string name="wifi_capture_saved_unverified" translatable="false">Capture saved: %1$s. Check its validation status in Captures.</string>
+    <string name="wifi_pmkid_saved" translatable="false">PMKID verified. Capture saved: %1$s</string>
+    <string name="wifi_pmkid_not_found" translatable="false">No PMKID verified. Capture saved: %1$s</string>
+    <string name="wifi_capture_retained" translatable="false">Capture files retained for inspection: %1$s</string>
+    <string name="wifi_capture_interrupted" translatable="false">Stopped before validation. Use Validate capture to inspect this file.</string>
+    <string name="wifi_capture_recovered" translatable="false">Recovered after an interrupted session. Validate this capture to inspect it.</string>
+    <string name="wifi_recovered_files" translatable="false">Captures recovered: %1$d. Files retained for inspection: %2$d.</string>
+    <string name="wifi_no_capture" translatable="false">No capture file was produced. Check the adapter and session log.</string>
+    <string name="wifi_injection_failed" translatable="false">No deauth transmission was reported. Check the target channel and adapter injection support.</string>
+    <string name="wifi_assist_burst_failed" translatable="false">Deauth burst failed; capture continues</string>
+    <string name="wifi_menu_discard">Forget saved radio state</string>
+    <string name="wifi_discard_confirm">The saved radio state will be forgotten without restoring the adapter. Use this when the adapter from the interrupted session is gone for good. Any adapter still in monitor mode will need to be changed back manually.</string>
+    <string name="wifi_radio_forgotten">Saved radio state forgotten</string>
+    <string name="wifi_radio_stale_warning">Interrupted session: restore or forget the radio state from the menu</string>
+    <string name="wifi_channel_changed" translatable="false">Retuned to the target channel: %1$d</string>
+    <string name="wifi_session_failed" translatable="false">Wi-Fi session failed.</string>
+    <string name="wifi_operation_failed" translatable="false">The operation could not be completed.</string>
+    <string name="wifi_notification_channel" translatable="false">DeAuth sessions</string>
+    <string name="wifi_restore" translatable="false">Restore interrupted session</string>
+    <string name="wifi_radio_restored" translatable="false">Saved adapter state restored.</string>
+    <string name="wifi_setup" translatable="false">Install Wi-Fi tools</string>
+    <string name="wifi_import" translatable="false">Import captures</string>
+    <string name="wifi_import_description" translatable="false">CAP, PCAP, or PCAPNG · up to 100 MB per file</string>
+    <string name="wifi_no_captures" translatable="false">Captured and imported files appear here. Tap a file to validate, share, or submit it.</string>
+    <string name="wifi_import_result" translatable="false">Imported: %1$d. Skipped: %2$d.</string>
+    <string name="wifi_capture_metadata" translatable="false">%1$s · %2$s\n%3$s</string>
+    <string name="wifi_validate" translatable="false">Validate capture</string>
+    <string name="wifi_capture_details" translatable="false">Capture details</string>
+    <string name="wifi_rename" translatable="false">Rename</string>
+    <string name="wifi_share" translatable="false">Share capture</string>
+    <string name="wifi_delete" translatable="false">Delete</string>
+    <string name="wifi_delete_question" translatable="false">Delete %1$s and its upload history from this device?</string>
+    <string name="wifi_save" translatable="false">Save</string>
+    <string name="wifi_name" translatable="false">Capture name</string>
+    <string name="wifi_name_required" translatable="false">Enter a name.</string>
+    <string name="wifi_state_unverified" translatable="false">Not verified</string>
+    <string name="wifi_state_handshake" translatable="false">Handshake verified</string>
+    <string name="wifi_state_pmkid" translatable="false">PMKID verified</string>
+    <string name="wifi_state_both" translatable="false">Handshake and PMKID verified</string>
+    <string name="wifi_state_empty" translatable="false">No usable WPA material found</string>
+    <string name="wifi_submit" translatable="false">Submit to OnlineHashCrack</string>
+    <string name="wifi_submit_description" translatable="false">Send %1$s (%2$s) to OnlineHashCrack using the account email below.</string>
+    <string name="wifi_email" translatable="false">OnlineHashCrack account email</string>
+    <string name="wifi_email_help" translatable="false">Use the email of an existing OnlineHashCrack account. The public WPA API does not require an API key.</string>
+    <string name="wifi_email_invalid" translatable="false">Enter a valid account email.</string>
+    <string name="wifi_email_saved" translatable="false">Account email saved.</string>
+    <string name="wifi_dashboard" translatable="false">Open OnlineHashCrack dashboard</string>
+    <string name="wifi_upload_description" translatable="false">Submit captures from the Captures tab. Jobs wait for connectivity; cracking results are available in your OnlineHashCrack dashboard.</string>
+    <string name="wifi_no_uploads" translatable="false">No submissions yet.</string>
+    <string name="wifi_upload_queued" translatable="false">Upload queued. Progress is available in Uploads.</string>
+    <string name="wifi_upload_already_recorded" translatable="false">This account already has a queued or accepted submission for these capture contents.</string>
+    <string name="wifi_upload_metadata" translatable="false">%1$s · %2$s\n%3$s</string>
+    <string name="wifi_upload_counts" translatable="false">Accepted: %1$d · Skipped: %2$d · Rejected: %3$d</string>
+    <string name="wifi_upload_progress" translatable="false">Uploading · %1$d%%</string>
+    <string name="wifi_upload_queued_state" translatable="false">Queued · waiting to upload</string>
+    <string name="wifi_upload_accepted" translatable="false">Accepted for processing</string>
+    <string name="wifi_upload_duplicate" translatable="false">Already submitted</string>
+    <string name="wifi_upload_partial" translatable="false">Partially accepted</string>
+    <string name="wifi_upload_rejected" translatable="false">Rejected</string>
+    <string name="wifi_upload_failed" translatable="false">Upload failed</string>
+    <string name="wifi_upload_unknown" translatable="false">Outcome unknown · check dashboard</string>
+    <string name="wifi_upload_cancelled" translatable="false">Cancelled · a received upload cannot be recalled</string>
+    <string name="wifi_retry" translatable="false">Retry with this account</string>
+    <string name="wifi_cancel_upload" translatable="false">Cancel upload</string>
+    <string name="wifi_refresh" translatable="false">Refresh</string>
 </resources>

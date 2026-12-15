@@ -5,9 +5,10 @@ import android.os.Looper;
 
 import com.offsec.nethunter.ChrootManagerFragment;
 import com.offsec.nethunter.SQL.KaliServicesSQL;
+import com.offsec.nethunter.command.RootCommand;
+import com.offsec.nethunter.command.ServiceProbe;
 import com.offsec.nethunter.models.KaliServicesModel;
 import com.offsec.nethunter.utils.NhPaths;
-import com.offsec.nethunter.utils.ShellExecuter;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -28,15 +29,12 @@ public class KaliServicesExecutor {
 	private ArrayList<String> dataArrayList;
 	private KaliServicesSQL kaliServicesSQL;
 	public static final int GETITEMSTATUS = 0;
-	public static final int START_SERVICE_FOR_ITEM = 1;
-	public static final int STOP_SERVICE_FOR_ITEM = 2;
+	public static final int PROBE_SERVICE_FOR_ITEM = 1;
 	public static final int EDITDATA = 3;
 	public static final int ADDDATA = 4;
 	public static final int DELETEDATA = 5;
 	public static final int MOVEDATA = 6;
-	public static final int BACKUPDATA = 7;
 	public static final int RESTOREDATA = 8;
-	public static final int RESETDATA = 9;
 	public static final int UPDATE_RUNONCHROOTSTART_SCRIPTS = 10;
 
 	public KaliServicesExecutor(int actionCode) {
@@ -81,7 +79,6 @@ public class KaliServicesExecutor {
 				if (listener != null) {
 					listener.onTaskFinished(result);
 				}
-				ChrootManagerFragment.isExecutorRunning = false;
 			});
 		});
 	}
@@ -91,18 +88,13 @@ public class KaliServicesExecutor {
 			case GETITEMSTATUS:
 				if (kaliServicesModelList != null) {
 					for (KaliServicesModel model : kaliServicesModelList) {
-						model.setStatus(new ShellExecuter().RunAsRootReturnValue(NhPaths.BUSYBOX + " ps | grep -v grep | grep -w '" + model.getCommandforCheckServiceStatus() + "'") == 0 ? "[+] Service is running" : "[-] Service is NOT running");
+						model.setStatus(probeStatus(model));
 					}
 				}
 				break;
-			case START_SERVICE_FOR_ITEM:
-				if (kaliServicesModelList != null) {
-					kaliServicesModelList.get(position).setStatus(new ShellExecuter().RunAsChrootReturnValue(kaliServicesModelList.get(position).getCommandforStartService()) == 0 ? "[+] Service is running" : "[-] Service is NOT running");
-				}
-				break;
-			case STOP_SERVICE_FOR_ITEM:
-				if (kaliServicesModelList != null) {
-					kaliServicesModelList.get(position).setStatus(new ShellExecuter().RunAsChrootReturnValue(kaliServicesModelList.get(position).getCommandforStopService()) == 0 ? "[-] Service is NOT running" : "[+] Service is running");
+			case PROBE_SERVICE_FOR_ITEM:
+				if (kaliServicesModelList != null && position >= 0 && position < kaliServicesModelList.size()) {
+					kaliServicesModelList.get(position).setStatus(probeStatus(kaliServicesModelList.get(position)));
 				}
 				break;
 			case EDITDATA:
@@ -187,6 +179,15 @@ public class KaliServicesExecutor {
 		void onTaskFinished(List<KaliServicesModel> kaliServicesModelList);
 	}
 
+	/**
+	 * Real state from the system (#372), never inferred from a start/stop exit code.
+	 * The check column is a process pattern grepped against ps (the contract the
+	 * in-app help documents), whatever characters it contains.
+	 */
+	private static String probeStatus(KaliServicesModel model) {
+		return ServiceProbe.probeProcess(model.getCommandforCheckServiceStatus()).name();
+	}
+
 	private void updateRunOnChrootStartScripts(List<KaliServicesModel> kaliServicesModelList) {
 		StringBuilder tmpStringBuilder = new StringBuilder();
 		for (KaliServicesModel model : kaliServicesModelList) {
@@ -194,6 +195,6 @@ public class KaliServicesExecutor {
 				tmpStringBuilder.append(model.getCommandforStartService()).append("\n");
 			}
 		}
-		new ShellExecuter().RunAsRootOutput("cat << 'EOF' > " + NhPaths.APP_SCRIPTS_PATH + "/kaliservices" + "\n" + tmpStringBuilder + "\nEOF");
+		RootCommand.runSync("cat << 'EOF' > " + NhPaths.APP_SCRIPTS_PATH + "/kaliservices" + "\n" + tmpStringBuilder + "\nEOF");
 	}
 }

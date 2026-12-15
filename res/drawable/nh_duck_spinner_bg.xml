@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spinner surface on the Tech input contract (STYLE.md): button-bg fill,
+     hairline stroke, sharp corners. Named for the duck screens that use it. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/system_card_button_bg"/>
+    <corners android:radius="@dimen/nh_ui_corner_sharp"/>
+    <stroke android:width="@dimen/system_stroke" android:color="@color/md_theme_dark_outlineVariant"/>
+    <padding android:left="12dp" android:top="8dp" android:right="12dp" android:bottom="8dp"/>
+</shape>

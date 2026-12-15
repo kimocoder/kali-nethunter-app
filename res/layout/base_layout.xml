@@ -4,41 +4,71 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <!-- As the main content view, the view below consumes the entire
-         space available using match_parent in both dimensions. -->
-
-    <!--//Snowfall-->
-    <com.jetradarmobile.snowfall.SnowfallView
+    <!-- Content column: the toolbar is part of the page (content starts below it and
+         scrolls under it), matching the watch layout's architecture. The theme's
+         window action bar is off (it overlaid content under edge-to-edge). -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:id="@+id/snowfall"
-        app:snowflakesNum="250"
-        app:snowflakeAlphaMin="150"
-        app:snowflakeAlphaMax="255"
-        app:snowflakeAngleMax="10"
-        app:snowflakeSizeMin="2dp"
-        app:snowflakeSizeMax="8dp"
-        app:snowflakeSpeedMin="1"
-        app:snowflakeSpeedMax="3"
-        app:snowflakesFadingEnabled="true"
-        app:snowflakesAlreadyFalling="false"
-        app:snowflakeImage="@drawable/snowflake" />
+        android:orientation="vertical">
 
-    <FrameLayout
-        android:id="@+id/container"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:contentDescription="@string/app_name"
-        android:scaleType="centerCrop" />
+        <androidx.appcompat.widget.Toolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="?attr/actionBarSize"
+            android:background="@color/system_bg"
+            app:titleTextAppearance="@style/Tech.Text.ToolbarTitle"
+            app:popupTheme="@style/PopupMenuDark" />
 
-    <androidx.appcompat.widget.AppCompatImageView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_alignParentTop="true"
-        android:alpha="0.05"
-        android:contentDescription="@string/app_name"
-        android:src="@drawable/kali_newnh"
-        android:scaleType="center" />
+        <!-- App-bar hairline: the bar floats on the same canvas token, so without
+             this 1dp line the toolbar and the scrolling content fuse. -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/system_stroke"
+            android:background="@color/md_theme_dark_outlineVariant" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <!-- Decorative only: sits under the content container, never takes clicks
+                 or focus; visibility is driven by AppNavHomeActivity.applySnowfall() -->
+            <com.jetradarmobile.snowfall.SnowfallView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:id="@+id/snowfall"
+                android:importantForAccessibility="no"
+                app:snowflakesNum="250"
+                app:snowflakeAlphaMin="150"
+                app:snowflakeAlphaMax="255"
+                app:snowflakeAngleMax="10"
+                app:snowflakeSizeMin="2dp"
+                app:snowflakeSizeMax="8dp"
+                app:snowflakeSpeedMin="1"
+                app:snowflakeSpeedMax="3"
+                app:snowflakesFadingEnabled="true"
+                app:snowflakesAlreadyFalling="false"
+                app:snowflakeImage="@drawable/snowflake" />
+
+            <!-- Decorative watermark under the content (never announced). Must
+                 precede @id/container: FrameLayout draws in child order. -->
+            <androidx.appcompat.widget.AppCompatImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:alpha="0.05"
+                android:importantForAccessibility="no"
+                android:src="@drawable/kali_newnh"
+                android:scaleType="center" />
+
+            <FrameLayout
+                android:id="@+id/container"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@string/app_name" />
+        </FrameLayout>
+    </LinearLayout>
 
     <com.google.android.material.navigation.NavigationView
         android:id="@+id/navigation_view"

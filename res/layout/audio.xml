@@ -1,133 +1,85 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Audio (PulseDroid) manager: status card, stream settings, console and a
+     sticky run bar whose Play/Stop label follows the playback service's real
+     state. The middle ScrollView is the outermost scroller (watch crown
+     target); the console below it stays a scroller but never the outermost. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/fullScrollView"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/system_bg"
+    android:orientation="vertical">
 
-    <LinearLayout
+    <!-- row card: card-law padding (md sides align its title with every
+             other card; sm top), rows self-pad md for the one-step indent -->
+    <com.offsec.nethunter.components.TechCardView
+        android:id="@+id/statusCard"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="8dp">
+        android:layout_marginStart="@dimen/system_screen_pad"
+        android:layout_marginEnd="@dimen/system_screen_pad"
+        android:layout_marginTop="@dimen/system_screen_pad"
+        android:paddingStart="@dimen/system_space_md"
+        android:paddingTop="@dimen/system_space_sm"
+        android:paddingEnd="@dimen/system_space_md"
+        android:paddingBottom="@dimen/system_space_md"
+        app:techTitle="@string/nh_audio_status_title">
 
-        <com.google.android.material.card.MaterialCardView
+        <com.offsec.nethunter.components.TechStatusRow
+            android:id="@+id/statusService"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardElevation="4dp"
-            app:cardCornerRadius="12dp"
-            android:layout_marginBottom="12dp">
+            android:text="@string/nh_audio_status_service" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <!-- Clickable header with arrow icon replaced by TextView with compound drawable -->
-                <TextView
-                    android:id="@+id/audioSettingsHeader"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:padding="12dp"
-                    android:text="@string/audio_settings"
-                    android:textStyle="bold"
-                    android:textSize="18sp"
-                    android:textColor="@android:color/holo_orange_light"
-                    android:gravity="center_vertical"
-                    app:drawableTint="@color/orange"
-                    android:clickable="true"
-                    android:focusable="true"
-                    app:drawableEndCompat="@drawable/ic_expand_more" />
-
-                <!-- Expandable content -->
-                <LinearLayout
-                    android:id="@+id/audioSettingsContent"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="12dp"
-                    android:visibility="gone">
-
-                    <com.google.android.material.checkbox.MaterialCheckBox
-                        android:id="@+id/auto_start"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/auto_start"
-                        android:layout_marginBottom="8dp"/>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:layout_marginBottom="8dp">
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="0.5"
-                            android:text="@string/input_buffer_headroom" />
-
-                        <Spinner
-                            android:id="@+id/bufferHeadroomSpinner"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="0.5"/>
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="0.5"
-                            android:text="@string/input_target_latency" />
-
-                        <Spinner
-                            android:id="@+id/targetLatencySpinner"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="0.5" />
-                    </LinearLayout>
-                </LinearLayout>
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <com.google.android.material.card.MaterialCardView
+        <com.offsec.nethunter.components.TechStatusRow
+            android:id="@+id/statusPlayback"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardElevation="4dp"
-            app:cardCornerRadius="12dp"
-            android:layout_marginBottom="12dp">
+            android:text="@string/nh_audio_status_playback" />
+    </com.offsec.nethunter.components.TechCardView>
 
-            <LinearLayout
+    <ScrollView
+        android:scrollbars="vertical"
+        android:id="@+id/fullScrollView"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:fillViewport="false"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/system_screen_pad"
+            android:paddingEnd="@dimen/system_screen_pad"
+            android:paddingTop="@dimen/system_space_md"
+            android:paddingBottom="@dimen/system_space_xl">
+
+            <com.offsec.nethunter.components.TechFormSection
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="12dp">
-
-                <TextView
-                    android:id="@+id/audio_buttons_title"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:text="@string/audio_audio_control"
-                    android:textColor="@android:color/holo_orange_light"
-                    android:textStyle="bold"
-                    android:textSize="20sp"
-                    android:paddingBottom="8dp" />
+                app:techTitle="@string/nh_audio_section_server">
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:id="@+id/serverField"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="@string/audio_host_hint"
-                    app:boxStrokeColor="@color/ifc_box_stroke"
-                    app:boxBackgroundColor="@color/transparent"
-                    app:hintTextColor="@color/ifc_hint_text">
+                    android:hint="@string/input_host"
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintTextAppearance="@style/Tech.Text.Label"
+                    app:hintTextColor="@color/system_tab_text">
+
                     <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/EditTextServer"
+                        android:id="@+id/server_input"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="textUri"
@@ -135,145 +87,157 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:id="@+id/portField"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="@string/audio_text_port_hint"
-                    app:boxStrokeColor="@color/ifc_box_stroke"
-                    app:boxBackgroundColor="@color/transparent"
-                    app:hintTextColor="@color/ifc_hint_text">
+                    android:hint="@string/input_port"
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintTextAppearance="@style/Tech.Text.Label"
+                    app:hintTextColor="@color/system_tab_text">
+
                     <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/EditTextPort"
+                        android:id="@+id/port_input"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="number"
                         android:text="@string/audio_port_text" />
                 </com.google.android.material.textfield.TextInputLayout>
+            </com.offsec.nethunter.components.TechFormSection>
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/ButtonPlay"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/btn_waiting"
-                    android:textColor="@android:color/holo_orange_light"
-                    style="@style/Widget.Material3.Button.Outlined"
-                    android:layout_marginTop="8dp"/>
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:cardElevation="4dp"
-            app:cardCornerRadius="12dp"
-            android:layout_marginBottom="12dp">
-
-            <LinearLayout
+            <!-- row card: sm sides (the toggle row self-pads md) -->
+            <com.offsec.nethunter.components.TechFormSection
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="12dp">
+                android:layout_marginTop="@dimen/system_space_md"
+                android:paddingStart="@dimen/system_space_md"
+                android:paddingTop="@dimen/system_space_sm"
+                android:paddingEnd="@dimen/system_space_md"
+                android:paddingBottom="@dimen/system_space_md"
+                app:techTitle="@string/audio_settings">
 
-                <TextView
-                    android:id="@+id/title2"
+                <com.offsec.nethunter.components.TechToggleRow
+                    android:id="@+id/auto_start"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:text="@string/audio_logs"
-                    android:textColor="@android:color/holo_orange_light"
-                    android:textStyle="bold"
-                    android:textSize="20sp"
-                    android:paddingBottom="8dp" />
-
-                <androidx.core.widget.NestedScrollView
-                    android:layout_width="match_parent"
-                    android:layout_height="200dp"
-                    android:background="@drawable/background"
-                    android:padding="10dp"
-                    android:elevation="2dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:id="@+id/errorText"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:paddingHorizontal="16dp"
-                            android:textColor="#d50000"
-                            android:textSize="15sp"
-                            android:scrollbars="vertical" />
-
-                    </LinearLayout>
-                </androidx.core.widget.NestedScrollView>
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/clearLogsButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/audio_clear_logs"
-                    android:textColor="@android:color/holo_orange_light"
-                    style="@style/Widget.Material3.Button.Outlined"
-                    android:layout_marginTop="8dp"/>
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:cardElevation="4dp"
-            app:cardCornerRadius="12dp"
-            android:layout_marginBottom="12dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="12dp">
-
-                <TextView
-                    android:id="@+id/title3"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:text="@string/audio_about_module"
-                    android:textColor="@android:color/holo_orange_light"
-                    android:textStyle="bold"
-                    android:textSize="20sp"
-                    android:paddingBottom="8dp" />
+                    android:text="@string/auto_start"
+                    app:techDescription="@string/nh_audio_autostart_description" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:layout_marginHorizontal="4dp">
+                    android:orientation="vertical">
 
-                    <TextView
-                        android:id="@+id/builderinfoLabel"
-                        android:layout_width="0dp"
+                    <com.google.android.material.textview.MaterialTextView
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/builderinfo"
-                        android:textAppearance="@style/TextAppearance.VersionInfo" />
+                        android:labelFor="@+id/bufferHeadroomSpinner"
+                        android:text="@string/input_buffer_headroom"
+                        android:textAppearance="@style/Tech.Text.Label" />
 
-                    <TextView
-                        android:id="@+id/buildVersionLabel"
-                        android:layout_width="0dp"
+                    <Spinner
+                        android:id="@+id/bufferHeadroomSpinner"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/build_version"
-                        android:textAppearance="@style/TextAppearance.VersionInfo" />
+                        android:layout_marginTop="@dimen/system_space_xs"
+                        android:background="@drawable/nh_audio_spinner_bg"
+                        android:minHeight="@dimen/system_touch_target"
+                        android:prompt="@string/input_buffer_headroom"
+                        android:spinnerMode="dropdown" />
                 </LinearLayout>
 
-                <TextView
-                    android:id="@+id/moduleInfoLabel"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="4dp"
-                    android:ellipsize="end"
+                    android:orientation="vertical">
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:labelFor="@+id/targetLatencySpinner"
+                        android:text="@string/input_target_latency"
+                        android:textAppearance="@style/Tech.Text.Label" />
+
+                    <Spinner
+                        android:id="@+id/targetLatencySpinner"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/system_space_xs"
+                        android:background="@drawable/nh_audio_spinner_bg"
+                        android:minHeight="@dimen/system_touch_target"
+                        android:prompt="@string/input_target_latency"
+                        android:spinnerMode="dropdown" />
+                </LinearLayout>
+            </com.offsec.nethunter.components.TechFormSection>
+
+            <com.offsec.nethunter.components.TechCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/system_space_md"
+                app:techTitle="@string/audio_about_module">
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
                     android:text="@string/moduleInfo"
-                    android:textAppearance="@style/TextAppearance.VersionInfo" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-    </LinearLayout>
-</ScrollView>
+                    android:textAppearance="@style/Tech.Text.Body" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/system_space_xs"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/builderinfo"
+                        android:textAppearance="@style/Tech.Text.Mono" />
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/system_space_sm"
+                        android:text="@string/build_version"
+                        android:textAppearance="@style/Tech.Text.Mono" />
+                </LinearLayout>
+            </com.offsec.nethunter.components.TechCardView>
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Console + empty state share the slot: not-connected and cleared-console
+         states surface the TechEmptyView instead of a blank box. -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginStart="@dimen/system_screen_pad"
+        android:layout_marginTop="@dimen/system_space_sm"
+        android:layout_marginEnd="@dimen/system_screen_pad"
+        android:layout_marginBottom="@dimen/system_space_sm"
+        android:layout_weight="1">
+
+        <com.offsec.nethunter.components.TechConsoleView
+            android:id="@+id/audioConsole"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <com.offsec.nethunter.components.TechEmptyView
+            android:id="@+id/audioEmpty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            app:techTone="empty" />
+    </FrameLayout>
+
+    <com.offsec.nethunter.components.TechRunBar
+        android:id="@+id/audioRunbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:techRunLabel="@string/btn_waiting"
+        app:techSecondaryLabel="@string/audio_clear_logs" />
+</LinearLayout>

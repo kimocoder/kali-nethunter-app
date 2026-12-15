@@ -6,91 +6,110 @@ import static android.view.ViewGroup.LayoutParams.WRAP_CONTENT;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.database.Cursor;
-import android.graphics.Color;
+import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
 import android.provider.OpenableColumns;
-import android.text.method.ScrollingMovementMethod;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
+import android.view.accessibility.AccessibilityManager;
 import android.widget.Button;
-import android.widget.EditText;
 import android.widget.LinearLayout;
-import android.widget.ProgressBar;
-import android.widget.TextView;
 
+import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
+import com.google.android.material.textview.MaterialTextView;
 import com.offsec.nethunter.Executor.ChrootManagerExecutor;
 import com.offsec.nethunter.bridge.Bridge;
+import com.offsec.nethunter.command.CommandConsoleBuffer;
+import com.offsec.nethunter.command.CommandResult;
+import com.offsec.nethunter.command.CommandState;
+import com.offsec.nethunter.command.RootCommand;
+import com.offsec.nethunter.components.TechStatus;
+import com.offsec.nethunter.databinding.ChrootManagerBinding;
+import com.offsec.nethunter.databinding.ChrootMetapackagesBottomsheetBinding;
 import com.offsec.nethunter.service.CompatCheckService;
 import com.offsec.nethunter.service.NotificationChannelService;
 import com.offsec.nethunter.utils.NhPaths;
 import com.offsec.nethunter.utils.SharePrefTag;
-import com.offsec.nethunter.utils.ShellExecuter;
+import com.offsec.nethunter.utils.WatchUi;
 
 import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.util.ArrayList;
-import java.util.Objects;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.widget.LinearLayoutCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
 import androidx.core.view.MenuHost;
 import androidx.core.view.MenuProvider;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.widget.TextViewCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.Lifecycle;
 
 public class ChrootManagerFragment extends Fragment {
     public static final String TAG = "ChrootManager";
-    private MenuProvider menuProvider;
     private static final String ARG_SECTION_NUMBER = "section_number";
     public static final String PRIMARY_IMAGE_SERVER = "kali.download";
     public static final String SECONDARY_IMAGE_SERVER = "image-nethunter.kali.org";
     private static final String IMAGE_DIRECTORY = "/nethunter-images/current/rootfs/";
     private static final String INVALID_PATH_REGEX = "^\\.(.*$)|^\\.\\.(.*$)|^/+(.*$)|^.*/+(.*$)|^$";
-    private static final String MINORFULL = "";
-    private final Intent backPressedintent = new Intent();
-    private TextView mountStatsTextView;
-    private TextView baseChrootPathTextView;
-    private TextView resultViewerLoggerTextView;
-    private Button mountChrootButton;
-    private Button unmountChrootButton;
-    private Button installChrootButton;
-    private Button addMetaPkgButton;
-    private Button removeChrootButton;
-    private Button backupChrootButton;
-    private Button restoreChrootButton;
-    private LinearLayout ChrootDesc;
-    private ProgressBar taskProgressBar;
-    private static SharedPreferences sharedPreferences;
-    private ChrootManagerExecutor chrootManagerExecutor;
     private static final int IS_MOUNTED = 0;
     private static final int IS_UNMOUNTED = 1;
     private static final int NEED_TO_INSTALL = 2;
+    /** Destructive confirmations count down from this while the button is held (STYLE.md). */
+    private static final long HOLD_TO_CONFIRM_MS = 3000L;
+    private static final int FIX_TIMEOUT_SECONDS = 180;
+
+    private MenuProvider menuProvider;
+    private boolean menuEnabled = true;
+    private ChrootManagerBinding binding;
+    /** Console memory the executor and RootCommand stream into; the view mirrors it. */
+    private final CommandConsoleBuffer consoleBuffer = new CommandConsoleBuffer();
+    private final Intent backPressedintent = new Intent();
+    private SharedPreferences sharedPreferences;
+    private ChrootManagerExecutor chrootManagerExecutor;
     public static boolean isExecutorRunning = false;
     private Context context;
     private Activity activity;
-    private ActivityResultLauncher<Intent> restorePickerLauncher;
+    private final ActivityResultLauncher<Intent> restorePickerLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(),
+            result -> {
+                if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
+                    Uri fileUri = result.getData().getData();
+                    if (context != null && fileUri != null) {
+                        restoreFromPickedArchive(fileUri);
+                    }
+                }
+            }
+    );
     private int currentChrootState = NEED_TO_INSTALL;
 
     private boolean ensureNhFilesAndBackupDir() {
@@ -101,19 +120,19 @@ public class ChrootManagerFragment extends Fragment {
             boolean okBk = backups.exists() || backups.mkdirs();
             if (!okNh || !okBk) {
                 if (context != null) {
-                    NhPaths.showMessage(context, "Unable to access: " + backups.getAbsolutePath());
+                    NhPaths.showMessage(context, getString(R.string.nh_chroot_storage_unavailable, backups.getAbsolutePath()));
                 }
                 return true;
             }
             return false;
         } catch (Throwable t) {
-            if (context != null) NhPaths.showMessage(context, "Storage error: " + t.getMessage());
+            if (context != null) NhPaths.showMessage(context, getString(R.string.nh_chroot_storage_error, String.valueOf(t.getMessage())));
             return true;
         }
     }
 
     private String defaultBackupFilename() {
-        String ts = new SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.US).format(new Date());
+        String ts = new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(new Date());
         return "kali-chroot-backup-" + ts + ".tar.xz";
     }
 
@@ -131,35 +150,40 @@ public class ChrootManagerFragment extends Fragment {
         activity = getActivity();
     }
 
-    @Override public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        View rootView = inflater.inflate(R.layout.chroot_manager, container, false);
-
+    @Override public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        binding = ChrootManagerBinding.inflate(inflater, container, false);
         if (activity != null) {
             sharedPreferences = activity.getSharedPreferences(BuildConfig.APPLICATION_ID, Context.MODE_PRIVATE);
         }
-
-        baseChrootPathTextView = rootView.findViewById(R.id.f_chrootmanager_base_path_tv);
-        mountStatsTextView = rootView.findViewById(R.id.f_chrootmanager_mountresult_tv);
-        resultViewerLoggerTextView = rootView.findViewById(R.id.f_chrootmanager_viewlogger);
-        mountChrootButton = rootView.findViewById(R.id.f_chrootmanager_mount_btn);
-        unmountChrootButton = rootView.findViewById(R.id.f_chrootmanager_unmount_btn);
-        installChrootButton = rootView.findViewById(R.id.f_chrootmanager_install_btn);
-        addMetaPkgButton = rootView.findViewById(R.id.f_chrootmanager_addmetapkg_btn);
-        removeChrootButton = rootView.findViewById(R.id.f_chrootmanager_removechroot_btn);
-        backupChrootButton = rootView.findViewById(R.id.f_chrootmanager_backupchroot_btn);
-        restoreChrootButton = rootView.findViewById(R.id.f_chrootmanager_restorechroot_btn);
-        taskProgressBar = rootView.findViewById(R.id.f_chrootmanager_progress);
-        return rootView;
+        return binding.getRoot();
     }
 
     @Override public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        resultViewerLoggerTextView.setMovementMethod(new ScrollingMovementMethod());
-        //kaliFolderTextView.setClickable(true);
+
+        // console: buffer-backed mirror; empty state until the first line lands
+        binding.fChrootmanagerViewlogger.attachTo(consoleBuffer);
+        consoleBuffer.live().observe(getViewLifecycleOwner(), lines ->
+                binding.fChrootmanagerEmpty.setVisibility(lines.isEmpty() ? View.VISIBLE : View.GONE));
+        binding.fChrootmanagerEmpty.setIcon(R.drawable.ic_action_terminal);
+        binding.fChrootmanagerEmpty.setTitle(getString(R.string.nh_chroot_empty_title));
+        binding.fChrootmanagerEmpty.setDetail(getString(R.string.nh_chroot_empty_detail));
+
         if (sharedPreferences != null) {
-            baseChrootPathTextView.append(sharedPreferences.getString(SharePrefTag.CHROOT_ARCH_SHAREPREF_TAG, NhPaths.ARCH_FOLDER));
+            binding.fChrootmanagerBasePathTv.append(sharedPreferences.getString(SharePrefTag.CHROOT_ARCH_SHAREPREF_TAG, NhPaths.ARCH_FOLDER));
         }
-        final LinearLayoutCompat kaliViewFolderlinearLayout = view.findViewById(R.id.f_chrootmanager_viewholder);
+
+        if (!WatchUi.isWatch(requireContext())) {
+            // edge-to-edge: the action bar keeps itself above the gesture area (TechRunBar pattern)
+            ViewCompat.setOnApplyWindowInsetsListener(binding.fChrootmanagerActionbar, (v, insets) -> {
+                Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()
+                        | WindowInsetsCompat.Type.displayCutout());
+                v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(),
+                        getResources().getDimensionPixelSize(R.dimen.system_space_sm) + bars.bottom);
+                return insets;
+            });
+        }
+
         setEditButton();
         setStopKaliButton();
         setStartKaliButton();
@@ -169,68 +193,57 @@ public class ChrootManagerFragment extends Fragment {
         setBackupChrootButton();
         setRestoreChrootButton();
 
+        // round screen: the status card yields its space to the console (legacy behavior)
         if (activity != null) {
             SharedPreferences sp = activity.getSharedPreferences("com.offsec.nethunter", Context.MODE_PRIVATE);
             if (sp.getBoolean("running_on_wearos", false)) {
-                kaliViewFolderlinearLayout.setVisibility(View.GONE);
+                binding.fChrootmanagerViewholder.setVisibility(View.GONE);
             }
         }
 
-        // Add overflow menu with "Check Encryption"
         addOverflowMenu();
-
-        restorePickerLauncher = registerForActivityResult(
-                new ActivityResultContracts.StartActivityForResult(),
-                result -> {
-                    if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
-                        Uri fileUri = result.getData().getData();
-                        if (context != null && fileUri != null) {
-                            String pickedName = getDisplayNameFromUri(context, fileUri);
-                            if (pickedName == null || !(pickedName.endsWith(".tar.xz") || pickedName.endsWith(".tar.gz"))) {
-                                NhPaths.showMessage(context, "Please select a .tar.xz or .tar.gz archive.");
-                                return;
-                            }
-                            // Ensure external folders exist first
-                            if (ensureNhFilesAndBackupDir()) return;
-                            File outFile = new File(NhPaths.APP_NHFILES_BACKUP_PATH, pickedName);
-                            if (sharedPreferences != null) {
-                                sharedPreferences.edit().putString(SharePrefTag.CHROOT_DEFAULT_BACKUP_SHAREPREF_TAG, outFile.getAbsolutePath()).apply();
-                            }
-                            chrootManagerExecutor = new ChrootManagerExecutor(ChrootManagerExecutor.INSTALL_CHROOT);
-                            chrootManagerExecutor.setListener(new ChrootManagerExecutor.ChrootManagerExecutorListener() {
-                                @Override public void onExecutorPrepare() {
-                                    showProgress(-1);
-                                    context.startService(new Intent(context, NotificationChannelService.class).setAction(NotificationChannelService.INSTALLING));
-                                    requireActivity().getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-                                    broadcastBackPressedIntent(false);
-                                    setAllButtonEnable(false);
-                                }
-                                @Override public void onExecutorProgressUpdate(int progress) {
-                                    showProgress(progress);
-                                }
-                                @Override public void onExecutorFinished(int resultCode, ArrayList<String> resultString) {
-                                    hideProgress();
-                                    broadcastBackPressedIntent(true);
-                                    setAllButtonEnable(true);
-                                    requireActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-                                    compatCheck();
-                                    NhPaths.showMessage(context, "Chroot restored.");
-                                    if (mountChrootButton != null) mountChrootButton.performClick();
-                                }
-                            });
-                            resultViewerLoggerTextView.setText("");
-                            chrootManagerExecutor.execute(resultViewerLoggerTextView, outFile.getAbsolutePath(), NhPaths.CHROOT_PATH());
-
-                        }
-                    }
-                }
-        );
     }
+
+    @Override public void onStart() {
+        super.onStart();
+        if (!isExecutorRunning) compatCheck();
+        else {
+            // an operation outlived the previous view (drawer nav mid-install);
+            // take over as its listener so this view recovers when it ends
+            setAllButtonEnable(false);
+            barBusy(R.string.nh_chroot_bar_busy);
+            reattachActiveExecutor();
+        }
+    }
+
+    /** Adopts the in-flight operation: generic completion, state re-probed. */
+    private void reattachActiveExecutor() {
+        ChrootManagerExecutor active = ChrootManagerExecutor.getActiveInstance();
+        if (active == null) return;
+        active.setListener(new ChrootManagerExecutor.ChrootManagerExecutorListener() {
+            @Override public void onExecutorPrepare() { /* already running when we attached */ }
+            @Override public void onExecutorProgressUpdate(int progress) { showProgress(progress); }
+            @Override public void onExecutorFinished(int resultCode, ArrayList<String> resultString) {
+                if (binding == null) return;
+                onOperationFinished(true);
+                compatCheck();
+            }
+        });
+    }
+
+    @Override public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
+        chrootManagerExecutor = null;
+    }
+
+    ////
+    // Overflow menu
+    ////
 
     private void addOverflowMenu() {
         if (getActivity() == null) return;
         MenuHost menuHost = getActivity();
-        // Remove previous provider if any to avoid duplicates
         if (menuProvider != null) {
             menuHost.removeMenuProvider(menuProvider);
         }
@@ -239,33 +252,32 @@ public class ChrootManagerFragment extends Fragment {
                 menuInflater.inflate(R.menu.chroot_manager, menu);
             }
             @Override public void onPrepareMenu(@NonNull Menu menu) {
-                boolean isRunning = currentChrootState == IS_MOUNTED;
+                // busy operations disable the whole menu; backup also needs an installed chroot
+                boolean idle = menuEnabled;
                 MenuItem backup = menu.findItem(R.id.menu_backup_chroot);
                 MenuItem restore = menu.findItem(R.id.menu_restore_chroot);
-                // Autostart is now moved to settings
+                MenuItem encryption = menu.findItem(R.id.menu_check_encryption);
+                if (backup != null) backup.setEnabled(idle && currentChrootState != NEED_TO_INSTALL);
+                if (restore != null) restore.setEnabled(idle);
+                if (encryption != null) encryption.setEnabled(idle);
                 MenuItem autostart = menu.findItem(R.id.menu_autostart_chroot);
-                // Disable when NOT running (also covers not installed); Android grays out disabled items.
-                // TODO backup/restore should be available all the time, except backup when chroot is not installed
-                //if (backup != null) backup.setEnabled(isRunning);
-                //if (restore != null) restore.setEnabled(isRunning);
                 if (autostart != null) autostart.setChecked(sharedPreferences.getBoolean(SharePrefTag.CHROOT_AUTOSTART_SHAREPREF_TAG, true));
             }
             @Override public boolean onMenuItemSelected(@NonNull MenuItem menuItem) {
                 int id = menuItem.getItemId();
                 if (id == R.id.menu_check_encryption) {
-                    showEncryptionStatusDialog();
+                    probeEncryptionStatus();
                     return true;
                 } else if (id == R.id.menu_backup_chroot) {
-                    if (unmountChrootButton != null) unmountChrootButton.performClick();
-                    if (backupChrootButton != null) backupChrootButton.performClick();
+                    if (currentChrootState == IS_MOUNTED) unmountThen(ChrootManagerFragment.this::showBackupDialog);
+                    else showBackupDialog();
                     return true;
                 } else if (id == R.id.menu_restore_chroot) {
-                    if (restoreChrootButton != null) restoreChrootButton.performClick();
+                    if (binding != null) binding.fChrootmanagerRestorechrootBtn.performClick();
                     return true;
                 } else if (id == R.id.menu_autostart_chroot) {
                     boolean current = sharedPreferences.getBoolean(SharePrefTag.CHROOT_AUTOSTART_SHAREPREF_TAG, true);
                     sharedPreferences.edit().putBoolean(SharePrefTag.CHROOT_AUTOSTART_SHAREPREF_TAG, !current).apply();
-                    // Refresh menu
                     if (activity != null) activity.invalidateOptionsMenu();
                     return true;
                 }
@@ -275,212 +287,433 @@ public class ChrootManagerFragment extends Fragment {
         menuHost.addMenuProvider(menuProvider, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
     }
 
-    private void showEncryptionStatusDialog() {
-        Activity act = getActivity();
-        if (act == null) return;
-        String state = safeGetprop("ro.crypto.state");
-        String type = safeGetprop("ro.crypto.type");
-        String userdata = safeGetprop("ro.crypto.userdata_block");
-        String verity = safeGetprop("ro.boot.verifiedbootstate");
+    private void updateOptionsMenuState(boolean enabled) {
+        menuEnabled = enabled;
+        if (activity != null) activity.invalidateOptionsMenu();
+    }
 
+    ////
+    // Encryption status + in-app chroot fixes (#408)
+    ////
+
+    /** Probes the crypto props off the main thread, then shows the status dialog. */
+    private void probeEncryptionStatus() {
+        if (activity == null) return;
+        RootCommand.init(activity);
+        RootCommand.run("getprop ro.crypto.state", "getprop ro.crypto.type",
+                        "getprop ro.crypto.userdata_block", "getprop ro.boot.verifiedbootstate")
+                .observe(getViewLifecycleOwner(), state -> {
+                    if (state.isRunning()) return;
+                    CommandResult result = state.result();
+                    if (state instanceof CommandState.Succeeded && result != null) {
+                        String[] props = result.stdout.split("\n", -1);
+                        showEncryptionStatusDialog(
+                                prop(props, 0), prop(props, 1), prop(props, 2), prop(props, 3));
+                    } else {
+                        if (result != null) consoleBuffer.append("[-] " + result.describeFailure());
+                        showEncryptionStatusDialog("", "", "", "");
+                    }
+                });
+    }
+
+    private static String prop(String[] props, int index) {
+        return index < props.length && props[index] != null ? props[index].trim() : "";
+    }
+
+    private void showEncryptionStatusDialog(String state, String type, String userdata, String verity) {
+        if (activity == null) return;
         String friendly;
-        if ("encrypted".equalsIgnoreCase(state)) friendly = "Encrypted";
-        else if ("unencrypted".equalsIgnoreCase(state)) friendly = "Not encrypted";
-        else friendly = "Unknown";
+        if ("encrypted".equalsIgnoreCase(state)) friendly = getString(R.string.nh_chroot_encryption_encrypted);
+        else if ("unencrypted".equalsIgnoreCase(state)) friendly = getString(R.string.nh_chroot_encryption_unencrypted);
+        else friendly = getString(R.string.nh_chroot_encryption_unknown);
 
         StringBuilder msg = new StringBuilder();
-        msg.append("Data encryption: ").append(friendly).append('\n');
-        msg.append("ro.crypto.state: ").append(emptyDash(state)).append('\n');
-        msg.append("ro.crypto.type: ").append(emptyDash(type)).append('\n');
-        if (!isEmpty(userdata)) msg.append("userdata block: ").append(userdata).append('\n');
-        if (!isEmpty(verity)) msg.append("verified boot: ").append(verity).append('\n');
+        msg.append(getString(R.string.nh_chroot_encryption_state, friendly)).append('\n');
+        msg.append(getString(R.string.nh_chroot_encryption_prop_line, "ro.crypto.state", dashIfEmpty(state))).append('\n');
+        msg.append(getString(R.string.nh_chroot_encryption_prop_line, "ro.crypto.type", dashIfEmpty(type))).append('\n');
+        if (!isEmpty(userdata)) msg.append(getString(R.string.nh_chroot_encryption_prop_line, "userdata block", userdata)).append('\n');
+        if (!isEmpty(verity)) msg.append(getString(R.string.nh_chroot_encryption_prop_line, "verified boot", verity)).append('\n');
+        msg.append('\n').append(getString(R.string.nh_chroot_encryption_fde_note));
 
-        new MaterialAlertDialogBuilder(act, R.style.DialogStyleCompat)
-                .setTitle("Encryption Status")
+        new MaterialAlertDialogBuilder(activity, R.style.DialogStyleCompat)
+                .setTitle(R.string.nh_chroot_encryption_title)
                 .setMessage(msg.toString().trim())
-                .setPositiveButton("Close", null)
-                .setNegativeButton("Fix", (dialog, which) -> run_cmd_android(NhPaths.APP_SCRIPTS_PATH + "/bootkali_init"))
+                .setPositiveButton(R.string.nh_chroot_apply_fixes, (dialog, which) -> applyChrootFixes())
+                .setNegativeButton(R.string.cancel, null)
                 .show();
     }
 
-    private boolean isEmpty(String s) { return s == null || s.trim().isEmpty(); }
-    private String emptyDash(String s) { return isEmpty(s) ? "-" : s; }
+    /**
+     * Reapplies the encrypted-/data chroot fixes in app (the same set
+     * CopyBootFilesExecutor.checkEncrypted() runs at first copy), streaming
+     * into the console. The old "Fix" button handed bootkali_init to the
+     * external terminal, which never touched encryption at all.
+     */
+    private void applyChrootFixes() {
+        if (activity == null || binding == null) return;
+        if (currentChrootState == NEED_TO_INSTALL) {
+            consoleBuffer.append("[-] " + getString(R.string.nh_chroot_fixes_no_chroot));
+            return;
+        }
+        RootCommand.init(activity);
+        setAllButtonEnable(false);
+        barBusy(R.string.nh_chroot_bar_fixing);
+        RootCommand.run("getprop ro.crypto.state", "getprop ro.crypto.type",
+                        "mount | grep ' /data ' || true")
+                .observe(getViewLifecycleOwner(), state -> {
+                    if (state.isRunning()) return;
+                    CommandResult result = state.result();
+                    if (state instanceof CommandState.Succeeded && result != null) {
+                        runChrootFixes(isEncryptedData(result.stdout));
+                    } else {
+                        fixesFinished(result != null ? result.describeFailure()
+                                : getString(R.string.nh_chroot_bar_failed));
+                    }
+                });
+    }
 
-    private String safeGetprop(String key) {
-        try {
-            // Prefer non-root getprop to avoid su prompts for a simple read
-            ShellExecuter sh = new ShellExecuter();
-            String v = sh.execute("getprop " + key);
-            if (v != null) v = v.trim();
-            if (!isEmpty(v)) return v;
-            // Fallback to root (some builds restrict getprop)
-            v = sh.RunAsRootOutput("getprop " + key);
-            return v == null ? "" : v.trim();
-        } catch (Exception e) {
-            return "";
+    /** Same signals CopyBootFilesExecutor.isDeviceEncrypted() uses. */
+    private static boolean isEncryptedData(String probeOutput) {
+        String[] lines = probeOutput.split("\n", -1);
+        String state = prop(lines, 0);
+        String type = prop(lines, 1);
+        StringBuilder mount = new StringBuilder();
+        for (int i = 2; i < lines.length; i++) mount.append(lines[i]).append(' ');
+        String dataMount = mount.toString();
+        boolean propEncrypted = "encrypted".equalsIgnoreCase(state);
+        boolean fbe = "file".equalsIgnoreCase(type);
+        boolean mountHints = dataMount.contains("dm-crypt") || dataMount.contains("fscrypt")
+                || dataMount.contains("fileencryption") || dataMount.contains("inlinecrypt");
+        return propEncrypted || fbe || mountHints;
+    }
+
+    private void runChrootFixes(boolean encrypted) {
+        List<String> script = new ArrayList<>();
+        script.add("echo '[*] Applying Android compatibility fixes inside the chroot'");
+        script.add("fails=0");
+        addFixStep(script, "Ensuring /tmp and /var/tmp are writable",
+                "mkdir -p /tmp /var/tmp && chmod 1777 /tmp /var/tmp",
+                "tmp directories are ready");
+        addFixStep(script, "Installing the TMPDIR export in /etc/profile.d",
+                "mkdir -p /etc/profile.d && printf '%s\\n' 'export TMPDIR=/tmp' > /etc/profile.d/99-android-tmpdir.sh && chmod 644 /etc/profile.d/99-android-tmpdir.sh",
+                "TMPDIR export installed");
+        addFixStep(script, "Ensuring TMPDIR in /root/.profile",
+                "grep -qxF 'export TMPDIR=/tmp' /root/.profile || echo 'export TMPDIR=/tmp' >> /root/.profile",
+                "/root/.profile covers TMPDIR");
+        if (encrypted) {
+            script.add("echo '[*] /data is encrypted; applying encrypted-storage fixes'");
+            addFixStep(script, "Disabling the APT sandbox",
+                    "mkdir -p /etc/apt/apt.conf.d && printf '%s\\n' 'APT::Sandbox::User \"root\";' > /etc/apt/apt.conf.d/01-android-nosandbox",
+                    "APT sandbox disabled");
+            addFixStep(script, "Ensuring _apt can reach the network",
+                    "GN=$(getent group 3003 | cut -d: -f1 || true); "
+                            + "if [ -z \"$GN\" ]; then "
+                            + "  if getent group aid_inet >/dev/null 2>&1; then GN=aid_inet; else groupadd -g 3003 -o aid_inet || true; fi; "
+                            + "fi; "
+                            + "if id -u _apt >/dev/null 2>&1; then usermod -a -G \"$GN\" _apt || true; fi",
+                    "_apt is in an inet-capable group");
+            addFixStep(script, "Patching pam_keyinit for Android",
+                    "ls /etc/pam.d/* >/dev/null 2>&1 && sed -i 's/pam_keyinit\\.so/& # disabled on Android/' /etc/pam.d/*",
+                    "pam_keyinit patched");
+            script.add("getent group 3003 || getent group aid_inet || true");
+            script.add("id _apt || true");
+            script.add("grep -m1 'APT::Sandbox::User' /etc/apt/apt.conf.d/01-android-nosandbox || true");
+        } else {
+            script.add("echo '[i] /data is not encrypted; skipping encrypted-storage fixes'");
+        }
+        script.add("exit $fails");
+
+        RootCommand.runChroot(FIX_TIMEOUT_SECONDS, consoleBuffer, script.toArray(new String[0]))
+                .observe(getViewLifecycleOwner(), state -> {
+                    if (state.isRunning()) return;
+                    if (state instanceof CommandState.Succeeded) {
+                        barStatus(TechStatus.ON, getString(R.string.nh_chroot_fixes_done));
+                        setAllButtonEnable(true);
+                    } else {
+                        CommandResult result = state.result();
+                        fixesFinished(result != null ? result.describeFailure() : "failed");
+                    }
+                });
+    }
+
+    /** One advisory fix step: echo what it is doing, run it, report honestly on failure. */
+    private static void addFixStep(List<String> script, String doing, String command, String done) {
+        script.add("echo '[*] " + doing + "'");
+        script.add("{ " + command + "; } && echo '[+] " + done + "' || { echo '[-] failed: " + doing + "'; fails=1; }");
+    }
+
+    private void fixesFinished(String failure) {
+        consoleBuffer.append("[-] " + failure);
+        barFailed();
+        setAllButtonEnable(true);
+    }
+
+    ////
+    // State plumbing: everything below reads the probed chroot state
+    ////
+
+    private void compatCheck() {
+        chrootManagerExecutor = new ChrootManagerExecutor(ChrootManagerExecutor.CHECK_CHROOT);
+        chrootManagerExecutor.setListener(new ChrootManagerExecutor.ChrootManagerExecutorListener() {
+            @Override public void onExecutorPrepare() {
+                // No top progress line here: CHECK_CHROOT never reports determinate
+                // progress, and its indeterminate accent bar under the status card
+                // read as a stray teal hairline on every screen entry. The run bar
+                // (spinner + "Checking…") already carries this busy state.
+                broadcastBackPressedIntent(false);
+                barBusy(R.string.nh_chroot_bar_checking);
+            }
+            @Override public void onExecutorProgressUpdate(int progress) { showProgress(progress); }
+            @Override public void onExecutorFinished(int resultCode, ArrayList<String> resultString) {
+                if (binding == null) return;
+                hideProgress();
+                broadcastBackPressedIntent(true);
+                setChrootStateUi(resultCode);
+                setAllButtonEnable(true);
+                if (context != null) context.startService(new Intent(context, CompatCheckService.class).putExtra("RESULTCODE", resultCode));
+                if (activity != null) activity.invalidateOptionsMenu();
+            }
+        });
+        chrootManagerExecutor.execute(consoleBuffer,
+                sharedPreferences != null ? sharedPreferences.getString(SharePrefTag.CHROOT_PATH_SHAREPREF_TAG, "") : "");
+    }
+
+    /** The single place the probed state becomes UI: status row, bar word, action buttons. */
+    private void setChrootStateUi(int mode) {
+        if (binding == null) return;
+        currentChrootState = mode;
+        if (mode == IS_MOUNTED) {
+            binding.fChrootmanagerMountStatus.setStatus(TechStatus.ON, getString(R.string.running));
+            barStatus(TechStatus.ON, getString(R.string.running));
+        } else if (mode == IS_UNMOUNTED) {
+            binding.fChrootmanagerMountStatus.setStatus(TechStatus.OFF, getString(R.string.stopped));
+            barStatus(TechStatus.OFF, getString(R.string.stopped));
+        } else {
+            binding.fChrootmanagerMountStatus.setStatus(TechStatus.OFF, getString(R.string.not_yet_installed));
+            barStatus(TechStatus.OFF, getString(R.string.not_yet_installed));
+            // the banner replaces an empty console only — a failed install's
+            // output stays as the evidence of what went wrong
+            if (consoleBuffer.snapshot().isEmpty()) showBanner();
+        }
+        setButtonVisibility(mode);
+    }
+
+    private void showBanner() {
+        chrootManagerExecutor = new ChrootManagerExecutor(ChrootManagerExecutor.ISSUE_BANNER);
+        consoleBuffer.clear();
+        chrootManagerExecutor.execute(consoleBuffer, getResources().getString(R.string.aboutchroot));
+    }
+
+    private void setButtonVisibility(int MODE) {
+        if (binding == null) return;
+        boolean iswatch = isWatchBuild();
+        switch (MODE) {
+            case IS_MOUNTED:
+                binding.fChrootmanagerMountBtn.setVisibility(View.GONE);
+                binding.fChrootmanagerUnmountBtn.setVisibility(View.VISIBLE);
+                binding.fChrootmanagerInstallBtn.setVisibility(View.GONE);
+                // the metapackage sheet and bar backup/restore are phone-only; watch keeps them in the menu
+                binding.fChrootmanagerAddmetapkgBtn.setVisibility(iswatch ? View.GONE : View.VISIBLE);
+                binding.fChrootmanagerBackupchrootBtn.setVisibility(iswatch ? View.GONE : View.VISIBLE);
+                binding.fChrootmanagerRestorechrootBtn.setVisibility(iswatch ? View.GONE : View.VISIBLE);
+                binding.fChrootmanagerRemovechrootBtn.setVisibility(View.GONE);
+                break;
+            case IS_UNMOUNTED:
+                binding.fChrootmanagerMountBtn.setVisibility(View.VISIBLE);
+                binding.fChrootmanagerUnmountBtn.setVisibility(View.GONE);
+                binding.fChrootmanagerInstallBtn.setVisibility(View.GONE);
+                binding.fChrootmanagerAddmetapkgBtn.setVisibility(View.GONE);
+                binding.fChrootmanagerBackupchrootBtn.setVisibility(View.GONE);
+                binding.fChrootmanagerRestorechrootBtn.setVisibility(View.GONE);
+                binding.fChrootmanagerRemovechrootBtn.setVisibility(View.VISIBLE);
+                break;
+            case NEED_TO_INSTALL:
+            default:
+                binding.fChrootmanagerMountBtn.setVisibility(View.GONE);
+                binding.fChrootmanagerUnmountBtn.setVisibility(View.GONE);
+                binding.fChrootmanagerInstallBtn.setVisibility(View.VISIBLE);
+                binding.fChrootmanagerAddmetapkgBtn.setVisibility(View.GONE);
+                binding.fChrootmanagerBackupchrootBtn.setVisibility(View.GONE);
+                binding.fChrootmanagerRestorechrootBtn.setVisibility(View.GONE);
+                binding.fChrootmanagerRemovechrootBtn.setVisibility(View.GONE);
+                break;
         }
     }
 
-    @Override public void onStart() {
-        super.onStart();
-        if (!isExecutorRunning) compatCheck();
+    private boolean isWatchBuild() {
+        if (activity == null) return false;
+        SharedPreferences sp = activity.getSharedPreferences("com.offsec.nethunter", Context.MODE_PRIVATE);
+        return sp.getBoolean("running_on_wearos", false);
     }
 
-    @Override public void onDestroyView() {
-        super.onDestroyView();
-        mountStatsTextView = null;
-        baseChrootPathTextView = null;
-        resultViewerLoggerTextView = null;
-        mountChrootButton = null;
-        unmountChrootButton = null;
-        installChrootButton = null;
-        addMetaPkgButton = null;
-        removeChrootButton = null;
-        backupChrootButton = null;
-        restoreChrootButton = null;
-        taskProgressBar = null;
-        chrootManagerExecutor = null;
+    private void setAllButtonEnable(boolean isEnable) {
+        if (binding == null) return;
+        binding.fChrootmanagerMountBtn.setEnabled(isEnable);
+        binding.fChrootmanagerUnmountBtn.setEnabled(isEnable);
+        binding.fChrootmanagerInstallBtn.setEnabled(isEnable);
+        binding.fChrootmanagerAddmetapkgBtn.setEnabled(isEnable);
+        binding.fChrootmanagerRemovechrootBtn.setEnabled(isEnable);
+        binding.fChrootmanagerBackupchrootBtn.setEnabled(isEnable);
+        binding.fChrootmanagerRestorechrootBtn.setEnabled(isEnable);
     }
 
     private void showProgress(int progress) {
-        if (taskProgressBar == null) return;
-        taskProgressBar.setVisibility(View.VISIBLE);
+        if (binding == null) return;
+        binding.fChrootmanagerProgress.setVisibility(View.VISIBLE);
         if (progress < 0) {
-            taskProgressBar.setIndeterminate(true);
+            binding.fChrootmanagerProgress.setIndeterminate(true);
         } else {
-            taskProgressBar.setIndeterminate(false);
-            taskProgressBar.setMax(100);
-            taskProgressBar.setProgress(progress);
+            binding.fChrootmanagerProgress.setIndeterminate(false);
+            binding.fChrootmanagerProgress.setMax(100);
+            binding.fChrootmanagerProgress.setProgress(progress);
         }
     }
 
     private void hideProgress() {
-        if (taskProgressBar != null) {
-            taskProgressBar.setVisibility(View.GONE);
-        }
+        if (binding != null) binding.fChrootmanagerProgress.setVisibility(View.GONE);
     }
 
-    private void setEditButton() {
-        if (activity == null || sharedPreferences == null) return;
-        baseChrootPathTextView.setOnClickListener(v -> {
-            MaterialAlertDialogBuilder adb = new MaterialAlertDialogBuilder(activity, R.style.DialogStyleCompat);
-            final AlertDialog ad = adb.create();
-            LinearLayout ll = new LinearLayout(activity);
-            ll.setOrientation(LinearLayout.VERTICAL);
-            ll.setLayoutParams(new LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT));
-            EditText chrootPathEditText = new EditText(activity);
-            TextView available = new TextView(activity);
-            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT);
-            p.setMargins(58,0,58,0);
-            chrootPathEditText.setLayoutParams(p);
-            available.setLayoutParams(p);
-            chrootPathEditText.setSingleLine();
-            chrootPathEditText.setText(sharedPreferences.getString(SharePrefTag.CHROOT_ARCH_SHAREPREF_TAG, ""));
-            available.setTextColor(ContextCompat.getColor(activity, R.color.clearTitle));
-            available.setText(String.format(getString(R.string.list_of_available_folders), NhPaths.NH_SYSTEM_PATH));
-            File chrootDir = new File(NhPaths.NH_SYSTEM_PATH);
-            File[] files = chrootDir.listFiles();
-            int idx = 0;
-            if (files != null) {
-                for (File f : files) {
-                    if (f.isDirectory() && !f.getName().equals("kalifs")) {
-                        available.append("    " + (++idx) + ". " + f.getName() + "\n");
-                    }
-                }
-            }
-            ll.addView(chrootPathEditText);
-            ll.addView(available);
-            ad.setTitle("Setup Chroot Path");
-            ad.setMessage("The Chroot Path is prefixed to \n\"/data/local/nhsystem/\"");
-            ad.setView(ll);
-            ad.setButton(DialogInterface.BUTTON_POSITIVE, "Apply", (d,i)->{
-                if (chrootPathEditText.getText().toString().matches(INVALID_PATH_REGEX)) {
-                    NhPaths.showMessage(activity, "Invalid Name.");
-                } else {
-                    NhPaths.ARCH_FOLDER = chrootPathEditText.getText().toString();
-                    baseChrootPathTextView.setText(getResources().getString(R.string.data_local_nhsystem) + NhPaths.ARCH_FOLDER);
-                    sharedPreferences.edit().putString(SharePrefTag.CHROOT_ARCH_SHAREPREF_TAG, NhPaths.ARCH_FOLDER).apply();
-                    sharedPreferences.edit().putString(SharePrefTag.CHROOT_PATH_SHAREPREF_TAG, NhPaths.CHROOT_PATH()).apply();
-                    new ShellExecuter().RunAsRootOutput("ln -sfn " + NhPaths.CHROOT_PATH() + " " + NhPaths.CHROOT_SYMLINK_PATH);
-                    compatCheck();
-                }
-                d.dismiss();
-            });
-            ad.show();
-        });
+    ////
+    // Action bar status (busy spinner, dot + word) — state, never button text
+    ////
+
+    private void barBusy(@StringRes int labelRes) {
+        if (binding == null) return;
+        // The bar never reads as empty (vision pass defect: no buttons at all
+        // while "Checking chroot state…" ran). Deliberate: show the last known
+        // state's button set — the install default until the first probe lands
+        // — but disabled. Enabled again when the state re-probes; a button that
+        // acts on a stale state is worse than a visibly resting one.
+        setButtonVisibility(currentChrootState);
+        setAllButtonEnable(false);
+        binding.fChrootmanagerBarSpinner.setVisibility(View.VISIBLE);
+        binding.fChrootmanagerBarDot.setVisibility(View.GONE);
+        binding.fChrootmanagerBarText.setText(labelRes);
     }
+
+    private void barStatus(TechStatus status, CharSequence text) {
+        if (binding == null) return;
+        binding.fChrootmanagerBarSpinner.setVisibility(View.GONE);
+        binding.fChrootmanagerBarDot.setVisibility(View.VISIBLE);
+        ViewCompat.setBackgroundTintList(binding.fChrootmanagerBarDot,
+                android.content.res.ColorStateList.valueOf(
+                        ContextCompat.getColor(binding.fChrootmanagerBarDot.getContext(), status.colorRes)));
+        binding.fChrootmanagerBarText.setText(text);
+    }
+
+    private void barFailed() {
+        barStatus(TechStatus.ERROR, getString(R.string.nh_chroot_bar_failed));
+    }
+
+    private void onOperationPrepare(boolean keepScreenOn, @Nullable String notificationAction) {
+        showProgress(-1);
+        if (activity != null && keepScreenOn) {
+            activity.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        }
+        if (context != null && notificationAction != null) {
+            context.startService(new Intent(context, NotificationChannelService.class).setAction(notificationAction));
+        }
+        broadcastBackPressedIntent(false);
+        setAllButtonEnable(false);
+    }
+
+    private void onOperationFinished(boolean keepScreenOn) {
+        hideProgress();
+        if (activity != null && keepScreenOn) {
+            activity.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        }
+        broadcastBackPressedIntent(true);
+        setAllButtonEnable(true);
+    }
+
+    private void broadcastBackPressedIntent(Boolean isEnabled) {
+        if (context == null) return;
+        String pkg = context.getPackageName();
+        backPressedintent.setAction(pkg + ".BACKPRESSED");
+        backPressedintent.putExtra("isEnable", isEnabled);
+        context.sendBroadcast(backPressedintent);
+        updateOptionsMenuState(isEnabled);
+    }
+
+    ////
+    // Actions
+    ////
 
     private void setStartKaliButton() {
-        mountChrootButton.setOnClickListener(v -> {
+        binding.fChrootmanagerMountBtn.setOnClickListener(v -> {
             chrootManagerExecutor = new ChrootManagerExecutor(ChrootManagerExecutor.MOUNT_CHROOT);
             chrootManagerExecutor.setListener(new ChrootManagerExecutor.ChrootManagerExecutorListener() {
                 @Override public void onExecutorPrepare() {
-                    showProgress(-1);
-                    setAllButtonEnable(false);
+                    onOperationPrepare(false, null);
+                    barBusy(R.string.nh_chroot_bar_mounting);
                 }
                 @Override public void onExecutorProgressUpdate(int progress) { showProgress(progress); }
                 @Override public void onExecutorFinished(int resultCode, ArrayList<String> resultString) {
-                    hideProgress();
-                    if (resultCode == 0){
-                        setButtonVisibility(IS_MOUNTED);
-                        setMountStatsTextView(IS_MOUNTED);
-                        setAllButtonEnable(true);
+                    if (binding == null) return;
+                    onOperationFinished(false);
+                    if (resultCode == 0) {
                         compatCheck();
-                        context.startService(new Intent(context, NotificationChannelService.class).setAction(NotificationChannelService.USENETHUNTER));
+                        if (context != null) context.startService(new Intent(context, NotificationChannelService.class).setAction(NotificationChannelService.USENETHUNTER));
+                    } else {
+                        barFailed();
                     }
                 }
             });
-            resultViewerLoggerTextView.setText("");
-            chrootManagerExecutor.execute(resultViewerLoggerTextView);
+            consoleBuffer.clear();
+            chrootManagerExecutor.execute(consoleBuffer);
         });
     }
 
-    private void setStopKaliButton(){
-        unmountChrootButton.setOnClickListener(v -> {
+    private void setStopKaliButton() {
+        binding.fChrootmanagerUnmountBtn.setOnClickListener(v -> {
             chrootManagerExecutor = new ChrootManagerExecutor(ChrootManagerExecutor.UNMOUNT_CHROOT);
             chrootManagerExecutor.setListener(new ChrootManagerExecutor.ChrootManagerExecutorListener() {
                 @Override public void onExecutorPrepare() {
-                    showProgress(-1);
-                    setAllButtonEnable(false);
+                    onOperationPrepare(false, null);
+                    barBusy(R.string.nh_chroot_bar_unmounting);
                 }
                 @Override public void onExecutorProgressUpdate(int progress) { showProgress(progress); }
                 @Override public void onExecutorFinished(int resultCode, ArrayList<String> resultString) {
-                    hideProgress();
-                    if (resultCode == 0){
-                        setMountStatsTextView(IS_UNMOUNTED);
-                        setButtonVisibility(IS_UNMOUNTED);
-                        setAllButtonEnable(true);
+                    if (binding == null) return;
+                    onOperationFinished(false);
+                    if (resultCode == 0) {
                         compatCheck();
+                    } else {
+                        barFailed();
                     }
                 }
             });
-            resultViewerLoggerTextView.setText("");
-            chrootManagerExecutor.execute(resultViewerLoggerTextView);
+            consoleBuffer.clear();
+            chrootManagerExecutor.execute(consoleBuffer);
         });
     }
 
-    private void autoMountChroot() {
-        chrootManagerExecutor = new ChrootManagerExecutor(ChrootManagerExecutor.MOUNT_CHROOT);
+    /** Menu backup on a mounted chroot quiets the filesystem first. */
+    private void unmountThen(Runnable after) {
+        chrootManagerExecutor = new ChrootManagerExecutor(ChrootManagerExecutor.UNMOUNT_CHROOT);
         chrootManagerExecutor.setListener(new ChrootManagerExecutor.ChrootManagerExecutorListener() {
             @Override public void onExecutorPrepare() {
-                // Auto mount silently, no progress or disable buttons
+                onOperationPrepare(false, null);
+                barBusy(R.string.nh_chroot_bar_unmounting);
             }
-            @Override public void onExecutorProgressUpdate(int progress) { }
+            @Override public void onExecutorProgressUpdate(int progress) { showProgress(progress); }
             @Override public void onExecutorFinished(int resultCode, ArrayList<String> resultString) {
-                if (resultCode == 0){
-                    currentChrootState = IS_MOUNTED;
-                    setButtonVisibility(IS_MOUNTED);
-                    setMountStatsTextView(IS_MOUNTED);
-                    context.startService(new Intent(context, NotificationChannelService.class).setAction(NotificationChannelService.USENETHUNTER));
+                if (binding == null) return;
+                onOperationFinished(false);
+                if (resultCode == 0) {
+                    compatCheck();
+                    after.run();
+                } else {
+                    barFailed();
                 }
             }
         });
-        resultViewerLoggerTextView.setText("");
-        chrootManagerExecutor.execute(resultViewerLoggerTextView);
+        consoleBuffer.clear();
+        chrootManagerExecutor.execute(consoleBuffer);
     }
 
     private void setInstallChrootButton() {
-        installChrootButton.setOnClickListener(v -> {
+        binding.fChrootmanagerInstallBtn.setOnClickListener(v -> {
             // First-level choice: Download latest image or install from local storage
             CharSequence[] topOptions = new CharSequence[] {
                     getString(R.string.chrootmgr_download_latest),
@@ -490,10 +723,9 @@ public class ChrootManagerFragment extends Fragment {
                     .setTitle(R.string.installkalichrootbutton)
                     .setItems(topOptions, (dialog, whichTop) -> {
                         if (whichTop == 0) {
-                            String[] variants = {"Minimal", "Full"};
                             new MaterialAlertDialogBuilder(activity, R.style.DialogStyleCompat)
-                                    .setTitle("Select Kali Image")
-                                    .setItems(variants, (d2, which) -> {
+                                    .setTitle(R.string.nh_chroot_select_image)
+                                    .setItems(getResources().getStringArray(R.array.nh_chroot_image_variants), (d2, which) -> {
                                         String arch = getDeviceArch();
                                         String type = (which == 0) ? "minimal" : "full";
                                         String fileName = "kali-nethunter-rootfs-" + type + "-" + arch + ".tar.xz";
@@ -504,16 +736,16 @@ public class ChrootManagerFragment extends Fragment {
                                         Runnable run = () -> startDownloadAndRestoreChroot(fileName, downloadDir, type, arch);
                                         if (target.exists()) {
                                             new MaterialAlertDialogBuilder(activity, R.style.DialogStyleCompat)
-                                                    .setTitle("Overwrite File?")
-                                                    .setMessage("File exists. Overwrite?")
-                                                    .setPositiveButton("Overwrite",(dd,w)->run.run())
-                                                    .setNegativeButton("Cancel", null)
+                                                    .setTitle(R.string.nh_chroot_overwrite_title)
+                                                    .setMessage(R.string.nh_chroot_overwrite_message)
+                                                    .setPositiveButton(R.string.nh_chroot_overwrite_confirm, (dd, w) -> run.run())
+                                                    .setNegativeButton(R.string.cancel, null)
                                                     .show();
                                         } else run.run();
                                     })
                                     .show();
                         } else {
-                            if (restoreChrootButton != null) restoreChrootButton.performClick();
+                            if (binding != null) binding.fChrootmanagerRestorechrootBtn.performClick();
                         }
                     })
                     .show();
@@ -524,155 +756,485 @@ public class ChrootManagerFragment extends Fragment {
         chrootManagerExecutor = new ChrootManagerExecutor(ChrootManagerExecutor.DOWNLOAD_CHROOT);
         chrootManagerExecutor.setListener(new ChrootManagerExecutor.ChrootManagerExecutorListener() {
             @Override public void onExecutorPrepare() {
-                showProgress(-1);
-                requireActivity().getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-                setAllButtonEnable(false);
+                onOperationPrepare(true, null);
+                barBusy(R.string.nh_chroot_bar_downloading);
             }
             @Override public void onExecutorProgressUpdate(int progress) { showProgress(progress); }
             @Override public void onExecutorFinished(int resultCode, ArrayList<String> resultString) {
-                hideProgress();
-                requireActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-                setAllButtonEnable(true);
+                if (binding == null) return;
+                onOperationFinished(true);
                 if (resultCode == 0) {
                     restoreChrootImage(new File(downloadDir, fileName).getAbsolutePath());
                 } else {
-                    NhPaths.showMessage(context, "Download failed.");
+                    // the console holds the server/IO details; no false success
+                    barFailed();
                 }
             }
         });
-        resultViewerLoggerTextView.setText("");
+        consoleBuffer.clear();
         String imagePath = IMAGE_DIRECTORY + fileName;
         try {
             chrootManagerExecutor.execute(
-                    resultViewerLoggerTextView,
+                    consoleBuffer,
                     PRIMARY_IMAGE_SERVER,
                     imagePath,
                     new File(downloadDir, fileName).getAbsolutePath()
             );
         } catch (Exception e) {
             hideProgress();
-            NhPaths.showMessage(context, "Error: " + e.getMessage());
+            if (context != null) NhPaths.showMessage(context, getString(R.string.nh_chroot_error, String.valueOf(e.getMessage())));
         }
     }
 
     private void restoreChrootImage(String imagePath) {
-        File f = new File(imagePath);
-        android.util.Log.d(TAG, "restoreChrootImage: path=" + imagePath +
-                " exists=" + f.exists() + " size=" + (f.exists() ? f.length() : -1));
         chrootManagerExecutor = new ChrootManagerExecutor(ChrootManagerExecutor.INSTALL_CHROOT);
         chrootManagerExecutor.setListener(new ChrootManagerExecutor.ChrootManagerExecutorListener() {
             @Override public void onExecutorPrepare() {
-                showProgress(-1);
-                requireActivity().getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-                setAllButtonEnable(false);
+                onOperationPrepare(true, NotificationChannelService.INSTALLING);
+                barBusy(R.string.nh_chroot_bar_restoring);
             }
             @Override public void onExecutorProgressUpdate(int progress) { showProgress(progress); }
             @Override public void onExecutorFinished(int resultCode, ArrayList<String> resultString) {
-                hideProgress();
-                requireActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-                setAllButtonEnable(true);
-                android.util.Log.d(TAG, "restoreChrootImage finished rc=" + resultCode +
-                        " outputLines=" + (resultString == null ? 0 : resultString.size()));
-                if (resultString != null && !resultString.isEmpty()) {
-                    int from = Math.max(0, resultString.size() - 10);
-                    android.util.Log.d(TAG, "Last lines:\n" +
-                            android.text.TextUtils.join("\n", resultString.subList(from, resultString.size())));
-                }
+                if (binding == null) return;
+                onOperationFinished(true);
                 if (resultCode == 0) {
-                    NhPaths.showMessage(context, "Chroot restored.");
+                    if (context != null) NhPaths.showMessage(context, getString(R.string.nh_chroot_restore_done));
                     compatCheck();
                 } else {
-                    NhPaths.showMessage(context, "Restore failed (rc=" + resultCode + "). Check logcat tag ChrootMgrExec / ChrootManager.");
+                    barFailed();
                 }
             }
         });
-        resultViewerLoggerTextView.setText("");
-        chrootManagerExecutor.execute(resultViewerLoggerTextView, imagePath, NhPaths.CHROOT_PATH());
+        consoleBuffer.clear();
+        chrootManagerExecutor.execute(consoleBuffer, imagePath, NhPaths.CHROOT_PATH());
     }
 
-    private void setRemoveChrootButton(){
-        removeChrootButton.setOnClickListener(v -> new MaterialAlertDialogBuilder(activity, R.style.DialogStyleCompat)
-                .setTitle("Warning!")
-                .setMessage("Remove folder?\n" + NhPaths.CHROOT_PATH())
-                .setPositiveButton("Yes", (d,i)-> new MaterialAlertDialogBuilder(activity, R.style.DialogStyleCompat)
-                        .setTitle("Last chance")
-                        .setMessage("This cannot be undone.")
-                        .setPositiveButton("Delete",(dd,ii)-> {
-                            chrootManagerExecutor = new ChrootManagerExecutor(ChrootManagerExecutor.REMOVE_CHROOT);
-                            chrootManagerExecutor.setListener(new ChrootManagerExecutor.ChrootManagerExecutorListener() {
-                                @Override public void onExecutorPrepare() {
-                                    showProgress(-1);
-                                    broadcastBackPressedIntent(false);
-                                    setAllButtonEnable(false);
-                                }
-                                @Override public void onExecutorProgressUpdate(int progress) { showProgress(progress); }
-                                @Override public void onExecutorFinished(int resultCode, ArrayList<String> resultString) {
-                                    hideProgress();
-                                    broadcastBackPressedIntent(true);
-                                    setAllButtonEnable(true);
-                                    compatCheck();
-                                }
-                            });
-                            resultViewerLoggerTextView.setText("");
-                            chrootManagerExecutor.execute(resultViewerLoggerTextView);
-                        })
-                        .setNegativeButton("Cancel", null)
-                        .show())
-                .setNegativeButton("Cancel", null)
-                .show());
+    ////
+    // Remove chroot: two confirmations, the second one holds to confirm
+    ////
+
+    private void setRemoveChrootButton() {
+        binding.fChrootmanagerRemovechrootBtn.setOnClickListener(v ->
+                new MaterialAlertDialogBuilder(activity, R.style.DialogStyleCompat)
+                        .setTitle(R.string.nh_chroot_remove_title)
+                        .setMessage(getString(R.string.nh_chroot_remove_message, NhPaths.CHROOT_PATH()))
+                        .setPositiveButton(R.string.chroot_manager_remove, (d, i) -> confirmRemoveChroot())
+                        .setNegativeButton(R.string.cancel, null)
+                        .show());
     }
 
-    private void setAddMetaPkgButton() {
-        addMetaPkgButton.setOnClickListener(v -> {
-            if (activity == null) return;
-            // Inflate bottom sheet layout
-            LayoutInflater inflater = activity.getLayoutInflater();
-            ViewGroup root = (ViewGroup) activity.findViewById(android.R.id.content);
-            final View sheet = inflater.inflate(R.layout.chroot_metapackages_bottomsheet, root, false);
+    private void confirmRemoveChroot() {
+        AlertDialog dialog = new MaterialAlertDialogBuilder(activity, R.style.DialogStyleCompat)
+                .setTitle(R.string.nh_chroot_last_chance)
+                .setMessage(R.string.nh_chroot_remove_confirm_message)
+                .setPositiveButton(R.string.delete, null)   // armed with hold-to-confirm below
+                .setNegativeButton(R.string.cancel, null)
+                .create();
+        dialog.setOnShowListener(d -> armHoldToConfirm(dialog, AlertDialog.BUTTON_POSITIVE,
+                getString(R.string.delete), this::removeChroot));
+        dialog.show();
+    }
 
-            // Wire website button
-            View webBtn = sheet.findViewById(R.id.metapackagesWeb);
-            if (webBtn != null) {
-                webBtn.setOnClickListener(v1 -> {
-                    Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://tools.kali.org/kali-metapackages"));
-                    startActivity(browserIntent);
-                });
+    private void removeChroot() {
+        chrootManagerExecutor = new ChrootManagerExecutor(ChrootManagerExecutor.REMOVE_CHROOT);
+        chrootManagerExecutor.setListener(new ChrootManagerExecutor.ChrootManagerExecutorListener() {
+            @Override public void onExecutorPrepare() {
+                onOperationPrepare(false, null);
+                barBusy(R.string.nh_chroot_bar_removing);
             }
+            @Override public void onExecutorProgressUpdate(int progress) { showProgress(progress); }
+            @Override public void onExecutorFinished(int resultCode, ArrayList<String> resultString) {
+                if (binding == null) return;
+                onOperationFinished(false);
+                compatCheck();
+            }
+        });
+        consoleBuffer.clear();
+        chrootManagerExecutor.execute(consoleBuffer);
+    }
 
-            // Prepare bottom sheet dialog
-            final com.google.android.material.bottomsheet.BottomSheetDialog dialog = new com.google.android.material.bottomsheet.BottomSheetDialog(activity);
-            dialog.setContentView(sheet);
+    /**
+     * Destructive-button guard (STYLE.md): the label counts down from 3 s while
+     * held; a plain tap only hints. Screen-reader users (touch exploration)
+     * confirm with a tap instead — a hold gesture is not expressible there.
+     */
+    private void armHoldToConfirm(AlertDialog dialog, int whichButton, String label, Runnable onConfirmed) {
+        Button button = dialog.getButton(whichButton);
+        if (button == null) return;
+        Context ctx = button.getContext();
+        Handler handler = new Handler(Looper.getMainLooper());
+        final long[] heldSince = {0L};
+        final boolean[] fired = {false};
+        String idleLabel = getString(R.string.nh_chroot_hold_suffix, label, (int) (HOLD_TO_CONFIRM_MS / 1000L));
+        button.setText(idleLabel);
 
-            View cancelBtn = sheet.findViewById(R.id.meta_cancel_btn);
-            View installBtn = sheet.findViewById(R.id.meta_install_btn);
-
-            if (cancelBtn != null) cancelBtn.setOnClickListener(x -> dialog.dismiss());
-            if (installBtn != null) installBtn.setOnClickListener(x -> {
-                StringBuilder sb = new StringBuilder();
-                LinearLayout list = sheet.findViewById(R.id.metapackageLinearLayout);
-                if (list != null) {
-                    int children = list.getChildCount();
-                    for (int i = 0; i < children; i++) {
-                        View child = list.getChildAt(i);
-                        if (child instanceof com.google.android.material.checkbox.MaterialCheckBox) {
-                            com.google.android.material.checkbox.MaterialCheckBox cb = (com.google.android.material.checkbox.MaterialCheckBox) child;
-                            if (cb.isChecked()) {
-                                CharSequence txt = cb.getText();
-                                if (txt != null && txt.length() > 0) {
-                                    sb.append(txt).append(' ');
-                                }
-                            }
-                        }
-                    }
-                }
-
-                if (sb.length() == 0) {
-                    NhPaths.showMessage(context, "Select at least one metapackage.");
+        final Runnable[] ticker = new Runnable[1];
+        ticker[0] = new Runnable() {
+            @Override public void run() {
+                if (heldSince[0] == 0L || fired[0]) return;
+                long elapsed = SystemClock.elapsedRealtime() - heldSince[0];
+                if (elapsed >= HOLD_TO_CONFIRM_MS) {
+                    fired[0] = true;
+                    dialog.dismiss();
+                    onConfirmed.run();
                     return;
                 }
+                int remain = (int) Math.ceil((HOLD_TO_CONFIRM_MS - elapsed) / 1000.0);
+                button.setText(getString(R.string.nh_chroot_hold_suffix, label, Math.max(remain, 1)));
+                handler.postDelayed(this, 200L);
+            }
+        };
 
+        button.setOnTouchListener((v, event) -> {
+            switch (event.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    heldSince[0] = SystemClock.elapsedRealtime();
+                    handler.removeCallbacks(ticker[0]);
+                    handler.post(ticker[0]);
+                    break;
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL:
+                    handler.removeCallbacks(ticker[0]);
+                    if (!fired[0]) {
+                        heldSince[0] = 0L;
+                        button.setText(idleLabel);
+                    }
+                    break;
+                default:
+                    break;
+            }
+            return false;
+        });
+
+        button.setOnClickListener(v -> {
+            if (fired[0]) return;
+            AccessibilityManager am = (AccessibilityManager) ctx.getSystemService(Context.ACCESSIBILITY_SERVICE);
+            if (am != null && am.isEnabled() && am.isTouchExplorationEnabled()) {
+                fired[0] = true;
+                dialog.dismiss();
+                onConfirmed.run();
+                return;
+            }
+            NhPaths.showMessage(ctx, getString(R.string.nh_chroot_hold_hint));
+        });
+    }
+
+    ////
+    // Restore: picker + the replace-existing path (two confirmations, second holds)
+    ////
+
+    private void setRestoreChrootButton() {
+        binding.fChrootmanagerRestorechrootBtn.setOnClickListener(v -> {
+            File targetDir = new File(NhPaths.CHROOT_PATH());
+            boolean hasContent = targetDir.exists() && targetDir.isDirectory() && targetDir.listFiles() != null && Objects.requireNonNull(targetDir.listFiles()).length > 0;
+            if (hasContent) {
+                confirmRestoreOverExisting();
+            } else {
+                launchRestorePicker();
+            }
+        });
+    }
+
+    private void confirmRestoreOverExisting() {
+        new MaterialAlertDialogBuilder(activity, R.style.DialogStyleCompat)
+                .setTitle(R.string.nh_chroot_restore_replace_title)
+                .setMessage(R.string.nh_chroot_restore_replace_message)
+                .setPositiveButton(R.string.nh_chroot_restore_remove_continue, (d, i) -> {
+                    AlertDialog second = new MaterialAlertDialogBuilder(activity, R.style.DialogStyleCompat)
+                            .setTitle(R.string.nh_chroot_last_chance)
+                            .setMessage(R.string.nh_chroot_restore_confirm_message)
+                            .setPositiveButton(R.string.nh_chroot_restore_remove_continue, null)
+                            .setNegativeButton(R.string.cancel, null)
+                            .create();
+                    second.setOnShowListener(dd -> armHoldToConfirm(second, AlertDialog.BUTTON_POSITIVE,
+                            getString(R.string.nh_chroot_restore_remove_continue), this::removeExistingChrootForRestore));
+                    second.show();
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    private void removeExistingChrootForRestore() {
+        chrootManagerExecutor = new ChrootManagerExecutor(ChrootManagerExecutor.REMOVE_CHROOT);
+        chrootManagerExecutor.setListener(new ChrootManagerExecutor.ChrootManagerExecutorListener() {
+            @Override public void onExecutorPrepare() {
+                onOperationPrepare(true, null);
+                barBusy(R.string.nh_chroot_bar_removing);
+            }
+            @Override public void onExecutorProgressUpdate(int progress) { showProgress(progress); }
+            @Override public void onExecutorFinished(int resultCode, ArrayList<String> resultString) {
+                if (binding == null) return;
+                onOperationFinished(true);
+                if (resultCode == 0) {
+                    if (context != null) NhPaths.showMessage(context, getString(R.string.nh_chroot_restore_picker_hint));
+                    launchRestorePicker();
+                } else {
+                    barFailed();
+                }
+                compatCheck();
+            }
+        });
+        consoleBuffer.clear();
+        chrootManagerExecutor.execute(consoleBuffer);
+    }
+
+    private void launchRestorePicker() {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("application/*");
+        intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/x-xz", "application/gzip", "application/x-gtar", "application/x-tar"});
+        restorePickerLauncher.launch(intent);
+    }
+
+    private void restoreFromPickedArchive(Uri fileUri) {
+        String pickedName = getDisplayNameFromUri(context, fileUri);
+        if (pickedName == null || !(pickedName.endsWith(".tar.xz") || pickedName.endsWith(".tar.gz"))) {
+            NhPaths.showMessage(context, getString(R.string.nh_chroot_archive_invalid));
+            return;
+        }
+        // Ensure external folders exist first
+        if (ensureNhFilesAndBackupDir()) return;
+        File outFile = new File(NhPaths.APP_NHFILES_BACKUP_PATH, pickedName);
+        if (sharedPreferences != null) {
+            sharedPreferences.edit().putString(SharePrefTag.CHROOT_DEFAULT_BACKUP_SHAREPREF_TAG, outFile.getAbsolutePath()).apply();
+        }
+        restoreChrootImageFrom(outFile.getAbsolutePath());
+    }
+
+    private void restoreChrootImageFrom(String imagePath) {
+        chrootManagerExecutor = new ChrootManagerExecutor(ChrootManagerExecutor.INSTALL_CHROOT);
+        chrootManagerExecutor.setListener(new ChrootManagerExecutor.ChrootManagerExecutorListener() {
+            @Override public void onExecutorPrepare() {
+                onOperationPrepare(true, NotificationChannelService.INSTALLING);
+                barBusy(R.string.nh_chroot_bar_restoring);
+            }
+            @Override public void onExecutorProgressUpdate(int progress) { showProgress(progress); }
+            @Override public void onExecutorFinished(int resultCode, ArrayList<String> resultString) {
+                if (binding == null) return;
+                onOperationFinished(true);
+                if (resultCode == 0) {
+                    if (context != null) NhPaths.showMessage(context, getString(R.string.nh_chroot_restore_done));
+                    compatCheck();
+                    if (binding != null) binding.fChrootmanagerMountBtn.performClick();
+                } else {
+                    barFailed();
+                }
+            }
+        });
+        consoleBuffer.clear();
+        chrootManagerExecutor.execute(consoleBuffer, imagePath, NhPaths.CHROOT_PATH());
+    }
+
+    ////
+    // Backup
+    ////
+
+    private void setBackupChrootButton() {
+        binding.fChrootmanagerBackupchrootBtn.setOnClickListener(v -> showBackupDialog());
+    }
+
+    private void showBackupDialog() {
+        if (activity == null || sharedPreferences == null) return;
+        TextInputLayout input = techPathInput(getString(R.string.nh_chroot_backup_field_label),
+                sharedPreferences.getString(SharePrefTag.CHROOT_DEFAULT_BACKUP_SHAREPREF_TAG,
+                        new File(NhPaths.APP_NHFILES_BACKUP_PATH, defaultBackupFilename()).getAbsolutePath()));
+        LinearLayout body = dialogBody(input);
+
+        AlertDialog ad = new MaterialAlertDialogBuilder(activity, R.style.DialogStyleCompat)
+                .setTitle(R.string.nh_chroot_backup_title)
+                .setMessage(getString(R.string.nh_chroot_backup_message, NhPaths.CHROOT_PATH()))
+                .setView(body)
+                .setPositiveButton(R.string.chroot_manager_backup, null)
+                .setNegativeButton(R.string.cancel, null)
+                .create();
+        ad.setOnShowListener(d -> ad.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String out = input.getEditText().getText().toString();
+            sharedPreferences.edit().putString(SharePrefTag.CHROOT_DEFAULT_BACKUP_SHAREPREF_TAG, out).apply();
+            ad.dismiss();
+            if (new File(out).exists()) {
+                new MaterialAlertDialogBuilder(activity, R.style.DialogStyleCompat)
+                        .setTitle(R.string.nh_chroot_overwrite_title)
+                        .setMessage(R.string.nh_chroot_overwrite_message)
+                        .setPositiveButton(R.string.nh_chroot_overwrite_confirm, (d1, i1) -> runBackup(out))
+                        .setNegativeButton(R.string.cancel, null)
+                        .show();
+            } else runBackup(out);
+        }));
+        ad.show();
+    }
+
+    private void runBackup(String out) {
+        chrootManagerExecutor = new ChrootManagerExecutor(ChrootManagerExecutor.BACKUP_CHROOT);
+        chrootManagerExecutor.setListener(new ChrootManagerExecutor.ChrootManagerExecutorListener() {
+            @Override public void onExecutorPrepare() {
+                onOperationPrepare(true, NotificationChannelService.BACKINGUP);
+                barBusy(R.string.nh_chroot_bar_backing_up);
+            }
+            @Override public void onExecutorProgressUpdate(int progress) { showProgress(progress); }
+            @Override public void onExecutorFinished(int resultCode, ArrayList<String> resultString) {
+                if (binding == null) return;
+                onOperationFinished(true);
+                if (resultCode == 0) {
+                    if (context != null) NhPaths.showMessage(context, getString(R.string.nh_chroot_backup_done));
+                } else {
+                    barFailed();
+                }
+            }
+        });
+        consoleBuffer.clear();
+        chrootManagerExecutor.execute(consoleBuffer, NhPaths.CHROOT_PATH(), out);
+    }
+
+    ////
+    // Chroot path
+    ////
+
+    private void setEditButton() {
+        if (activity == null || sharedPreferences == null) return;
+        binding.fChrootmanagerBasePathTv.setOnClickListener(v -> showChrootPathDialog());
+    }
+
+    private void showChrootPathDialog() {
+        TextInputLayout input = techPathInput(getString(R.string.nh_chroot_path_field_label),
+                sharedPreferences.getString(SharePrefTag.CHROOT_ARCH_SHAREPREF_TAG, ""));
+
+        LinearLayout body = dialogBody(input);
+        MaterialTextView available = new MaterialTextView(activity);
+        TextViewCompat.setTextAppearance(available, R.style.Tech_Text_Mono);
+        available.setText(String.format(getString(R.string.list_of_available_folders), NhPaths.NH_SYSTEM_PATH));
+        File chrootDir = new File(NhPaths.NH_SYSTEM_PATH);
+        File[] files = chrootDir.listFiles();
+        int idx = 0;
+        if (files != null) {
+            for (File f : files) {
+                if (f.isDirectory() && !f.getName().equals("kalifs")) {
+                    available.append("    " + (++idx) + ". " + f.getName() + "\n");
+                }
+            }
+        }
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT);
+        lp.topMargin = getResources().getDimensionPixelSize(R.dimen.system_space_sm);
+        body.addView(available, lp);
+
+        AlertDialog ad = new MaterialAlertDialogBuilder(activity, R.style.DialogStyleCompat)
+                .setTitle(R.string.nh_chroot_path_title)
+                .setMessage(getString(R.string.nh_chroot_path_prefix_message, NhPaths.NH_SYSTEM_PATH + "/"))
+                .setView(body)
+                .setPositiveButton(R.string.nh_chroot_apply, null)
+                .setNegativeButton(R.string.cancel, null)
+                .create();
+        ad.setOnShowListener(d -> ad.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String name = input.getEditText().getText().toString();
+            if (name.matches(INVALID_PATH_REGEX)) {
+                NhPaths.showMessage(activity, getString(R.string.nh_chroot_path_invalid));
+                return;
+            }
+            NhPaths.ARCH_FOLDER = name;
+            if (binding != null) {
+                binding.fChrootmanagerBasePathTv.setText(getString(R.string.data_local_nhsystem) + NhPaths.ARCH_FOLDER);
+            }
+            sharedPreferences.edit().putString(SharePrefTag.CHROOT_ARCH_SHAREPREF_TAG, NhPaths.ARCH_FOLDER).apply();
+            sharedPreferences.edit().putString(SharePrefTag.CHROOT_PATH_SHAREPREF_TAG, NhPaths.CHROOT_PATH()).apply();
+            ad.dismiss();
+            // relink off the main thread, then re-probe once it landed
+            RootCommand.init(activity);
+            RootCommand.run("ln -sfn " + NhPaths.CHROOT_PATH() + " " + NhPaths.CHROOT_SYMLINK_PATH)
+                    .observe(getViewLifecycleOwner(), state -> {
+                        if (state instanceof CommandState.Failed && state.result() != null) {
+                            consoleBuffer.append("[-] " + state.result().describeFailure());
+                            barFailed();
+                        }
+                        if (!(state instanceof CommandState.Running)) compatCheck();
+                    });
+        }));
+        ad.show();
+    }
+
+    /** Law-styled sharp input (gallery form pattern) built in code for the path dialogs. */
+    private TextInputLayout techPathInput(String label, String current) {
+        Context ctx = binding != null ? binding.getRoot().getContext() : requireContext();
+        TextInputLayout layout = new TextInputLayout(ctx, null,
+                com.google.android.material.R.attr.textInputOutlinedStyle);
+        layout.setBoxBackgroundColor(ContextCompat.getColor(ctx, R.color.system_card_button_bg));
+        // Same 8dp control radius every XML field uses (was hand-set 0dp,
+        // making these dialogs' fields squarer than every screen field).
+        float fieldRadius = ctx.getResources().getDimension(R.dimen.nh_ui_corner_sharp);
+        layout.setBoxCornerRadii(fieldRadius, fieldRadius, fieldRadius, fieldRadius);
+        layout.setBoxStrokeColor(ContextCompat.getColor(ctx, R.color.md_theme_dark_outlineVariant));
+        layout.setHintTextAppearance(R.style.Tech_Text_Label);
+        layout.setHintTextColor(android.content.res.ColorStateList.valueOf(
+                ContextCompat.getColor(ctx, R.color.system_tab_text)));
+        layout.setHint(label);
+        TextInputEditText edit = new TextInputEditText(ctx);
+        edit.setText(current);
+        edit.setSingleLine();
+        edit.setTypeface(Typeface.MONOSPACE);   // paths are machine text
+        layout.addView(edit, new LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT));
+        return layout;
+    }
+
+    private LinearLayout dialogBody(View input) {
+        LinearLayout body = new LinearLayout(activity);
+        body.setOrientation(LinearLayout.VERTICAL);
+        body.setLayoutParams(new LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT));
+        int pad = getResources().getDimensionPixelSize(R.dimen.system_space_md);
+        int padSm = getResources().getDimensionPixelSize(R.dimen.system_space_sm);
+        body.setPadding(pad, padSm, pad, 0);
+        body.addView(input, new LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT));
+        return body;
+    }
+
+    ////
+    // Metapackages bottom sheet
+    ////
+
+    private void setAddMetaPkgButton() {
+        binding.fChrootmanagerAddmetapkgBtn.setOnClickListener(v -> {
+            if (activity == null) return;
+            ChrootMetapackagesBottomsheetBinding sheetBinding = ChrootMetapackagesBottomsheetBinding
+                    .inflate(activity.getLayoutInflater(), (ViewGroup) activity.findViewById(android.R.id.content), false);
+
+            // package rows from the array — machine identifiers, mono per the law
+            String[] packages = getResources().getStringArray(R.array.nh_chroot_metapackages);
+            for (int i = 0; i < packages.length; i++) {
+                MaterialCheckBox cb = new MaterialCheckBox(activity);
+                cb.setText(packages[i]);
+                cb.setChecked(i == 0);
+                TextViewCompat.setTextAppearance(cb, R.style.Tech_Text_Mono);
+                cb.setTypeface(Typeface.MONOSPACE);
+                cb.setMinHeight(getResources().getDimensionPixelSize(R.dimen.system_touch_target));
+                cb.setButtonTintList(ContextCompat.getColorStateList(activity, R.color.tech_checkbox_tint));
+                sheetBinding.metapackageLinearLayout.addView(cb,
+                        new LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT));
+            }
+
+            sheetBinding.metapackagesWeb.setOnClickListener(v1 -> {
+                Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://tools.kali.org/kali-metapackages"));
+                startActivity(browserIntent);
+            });
+
+            final BottomSheetDialog dialog = new BottomSheetDialog(activity,
+                    com.google.android.material.R.style.ThemeOverlay_Material3_BottomSheetDialog);
+            dialog.setContentView(sheetBinding.getRoot());
+
+            sheetBinding.metaCancelBtn.setOnClickListener(x -> dialog.dismiss());
+            sheetBinding.metaInstallBtn.setOnClickListener(x -> {
+                StringBuilder sb = new StringBuilder();
+                LinearLayout list = sheetBinding.metapackageLinearLayout;
+                for (int i = 0; i < list.getChildCount(); i++) {
+                    View child = list.getChildAt(i);
+                    if (child instanceof MaterialCheckBox && ((MaterialCheckBox) child).isChecked()) {
+                        CharSequence txt = ((MaterialCheckBox) child).getText();
+                        if (txt != null && txt.length() > 0) sb.append(txt).append(' ');
+                    }
+                }
+                if (sb.length() == 0) {
+                    NhPaths.showMessage(context, getString(R.string.nh_chroot_meta_none_selected));
+                    return;
+                }
                 try {
-                    run_cmd("apt update && apt install " + sb.toString().trim() + " -y && echo \"(You can close the terminal now)\\n\"");
+                    run_cmd("apt update && apt install " + sb.toString().trim() + " -y && echo \""
+                            + getString(R.string.nh_chroot_meta_terminal_done) + "\\n\"");
                     dialog.dismiss();
                 } catch (Exception e) {
                     NhPaths.showMessage(context, getString(R.string.toast_install_terminal));
@@ -683,176 +1245,13 @@ public class ChrootManagerFragment extends Fragment {
         });
     }
 
-    private void setBackupChrootButton() {
-        backupChrootButton.setOnClickListener(v -> {
-            // Ensure external folders exist first
-            AlertDialog ad = new MaterialAlertDialogBuilder(activity, R.style.DialogStyleCompat).create();
-            EditText backupFullPathEditText = new EditText(activity);
-            LinearLayout ll = new LinearLayout(activity);
-            ll.setOrientation(LinearLayout.VERTICAL);
-            ll.setLayoutParams(new LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT));
-            LinearLayout.LayoutParams editTextParams = new LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT);
-            editTextParams.setMargins(58,40,58,0);
-            backupFullPathEditText.setLayoutParams(editTextParams);
-            ll.addView(backupFullPathEditText);
-            ad.setView(ll);
-            ad.setTitle("Backup Chroot");
-            ad.setMessage("Backup \"" + NhPaths.CHROOT_PATH() + "\" to:");
-            // Default to /sdcard/<timestamped>.tar.xz
-            String defaultPath = new File(NhPaths.APP_NHFILES_BACKUP_PATH, defaultBackupFilename()).getAbsolutePath();
-            String last = sharedPreferences.getString(SharePrefTag.CHROOT_DEFAULT_BACKUP_SHAREPREF_TAG, defaultPath);
-            backupFullPathEditText.setText(last);
-            ad.setButton(DialogInterface.BUTTON_POSITIVE, "OK", (dialogInterface, i) -> {
-                String out = backupFullPathEditText.getText().toString();
-                sharedPreferences.edit().putString(SharePrefTag.CHROOT_DEFAULT_BACKUP_SHAREPREF_TAG, out).apply();
-                Runnable runBackup = () -> {
-                    chrootManagerExecutor = new ChrootManagerExecutor(ChrootManagerExecutor.BACKUP_CHROOT);
-                    chrootManagerExecutor.setListener(new ChrootManagerExecutor.ChrootManagerExecutorListener() {
-                        @Override public void onExecutorPrepare() {
-                            showProgress(-1);
-                            requireActivity().getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-                            context.startService(new Intent(context, NotificationChannelService.class).setAction(NotificationChannelService.BACKINGUP));
-                            broadcastBackPressedIntent(false);
-                            setAllButtonEnable(false);
-                        }
-                        @Override public void onExecutorProgressUpdate(int progress) { showProgress(progress); }
-                        @Override public void onExecutorFinished(int resultCode, ArrayList<String> resultString) {
-                            hideProgress();
-                            broadcastBackPressedIntent(true);
-                            setAllButtonEnable(true);
-                            NhPaths.showMessage(context, "Chroot backup created.");
-                            requireActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-                        }
-                    });
-                    resultViewerLoggerTextView.setText("");
-                    chrootManagerExecutor.execute(resultViewerLoggerTextView, NhPaths.CHROOT_PATH(), out);
-                };
-                if (new File(out).exists()) {
-                    AlertDialog overwrite = new MaterialAlertDialogBuilder(activity, R.style.DialogStyleCompat)
-                            .setMessage("File exists. Overwrite?")
-                            .setPositiveButton("YES",(d1,i1)-> runBackup.run())
-                            .setNegativeButton("NO", null)
-                            .create();
-                    overwrite.show();
-                } else runBackup.run();
-            });
-            ad.show();
-        });
-    }
+    ////
+    // Helpers
+    ////
 
-    private void showBanner() {
-        resultViewerLoggerTextView.setText("");
-        chrootManagerExecutor = new ChrootManagerExecutor(ChrootManagerExecutor.ISSUE_BANNER);
-        chrootManagerExecutor.execute(resultViewerLoggerTextView, getResources().getString(R.string.aboutchroot));
-    }
+    private boolean isEmpty(String s) { return s == null || s.trim().isEmpty(); }
 
-    private void compatCheck() {
-        chrootManagerExecutor = new ChrootManagerExecutor(ChrootManagerExecutor.CHECK_CHROOT);
-        chrootManagerExecutor.setListener(new ChrootManagerExecutor.ChrootManagerExecutorListener() {
-            @Override public void onExecutorPrepare() {
-                showProgress(-1);
-                broadcastBackPressedIntent(false);
-            }
-            @Override public void onExecutorProgressUpdate(int progress) { showProgress(progress); }
-            @Override public void onExecutorFinished(int resultCode, ArrayList<String> resultString) {
-                hideProgress();
-                broadcastBackPressedIntent(true);
-                currentChrootState = resultCode;
-                setButtonVisibility(resultCode);
-                setMountStatsTextView(resultCode);
-                setAllButtonEnable(true);
-                context.startService(new Intent(context, CompatCheckService.class).putExtra("RESULTCODE", resultCode));
-                // Refresh menu so Backup/Restore enabled state updates immediately
-                if (activity != null) activity.invalidateOptionsMenu();
-            }
-        });
-        resultViewerLoggerTextView.setText("");
-        chrootManagerExecutor.execute(resultViewerLoggerTextView, sharedPreferences.getString(SharePrefTag.CHROOT_PATH_SHAREPREF_TAG, ""));
-    }
-
-    private void setMountStatsTextView(int MODE) {
-        if (MODE == IS_MOUNTED) {
-            mountStatsTextView.setTextColor(Color.GREEN);
-            mountStatsTextView.setText(R.string.running);
-        } else if  (MODE == IS_UNMOUNTED) {
-            mountStatsTextView.setTextColor(Color.RED);
-            mountStatsTextView.setText(R.string.stopped);
-        } else if  (MODE == NEED_TO_INSTALL) {
-            resultViewerLoggerTextView.setText("");
-            showBanner();
-            mountStatsTextView.setTextColor(Color.RED);
-            mountStatsTextView.setText(R.string.not_yet_installed);
-        }
-    }
-
-    private void setButtonVisibility(int MODE) {
-        SharedPreferences sp = activity.getSharedPreferences("com.offsec.nethunter", Context.MODE_PRIVATE);
-        boolean iswatch = sp.getBoolean("running_on_wearos", false);
-        switch (MODE) {
-            case IS_MOUNTED:
-                mountChrootButton.setVisibility(View.GONE);
-                unmountChrootButton.setVisibility(View.VISIBLE);
-                installChrootButton.setVisibility(View.GONE);
-                addMetaPkgButton.setVisibility(iswatch ? View.GONE : View.VISIBLE);
-                removeChrootButton.setVisibility(View.GONE);
-                // Always keep backup/restore hidden; now accessible via menu
-                if (backupChrootButton != null) backupChrootButton.setVisibility(View.GONE);
-                if (restoreChrootButton != null) restoreChrootButton.setVisibility(View.GONE);
-                break;
-            case IS_UNMOUNTED:
-                mountChrootButton.setVisibility(View.VISIBLE);
-                unmountChrootButton.setVisibility(View.GONE);
-                installChrootButton.setVisibility(View.GONE);
-                addMetaPkgButton.setVisibility(View.GONE);
-                removeChrootButton.setVisibility(View.VISIBLE);
-                if (backupChrootButton != null) backupChrootButton.setVisibility(View.GONE);
-                if (restoreChrootButton != null) restoreChrootButton.setVisibility(View.GONE);
-                break;
-            case NEED_TO_INSTALL:
-                mountChrootButton.setVisibility(View.GONE);
-                unmountChrootButton.setVisibility(View.GONE);
-                installChrootButton.setVisibility(View.VISIBLE);
-                addMetaPkgButton.setVisibility(View.GONE);
-                removeChrootButton.setVisibility(View.GONE);
-                if (backupChrootButton != null) backupChrootButton.setVisibility(View.GONE);
-                if (restoreChrootButton != null) restoreChrootButton.setVisibility(View.GONE);
-                break;
-        }
-    }
-
-    private void setAllButtonEnable(boolean isEnable) {
-        if (mountChrootButton != null) mountChrootButton.setEnabled(isEnable);
-        if (unmountChrootButton != null) unmountChrootButton.setEnabled(isEnable);
-        if (installChrootButton != null) installChrootButton.setEnabled(isEnable);
-        if (addMetaPkgButton != null) addMetaPkgButton.setEnabled(isEnable);
-        if (removeChrootButton != null) removeChrootButton.setEnabled(isEnable);
-        if (backupChrootButton != null) backupChrootButton.setEnabled(isEnable);
-        if (restoreChrootButton != null) restoreChrootButton.setEnabled(isEnable);
-    }
-
-    private void broadcastBackPressedIntent(Boolean isEnabled) {
-        String pkg = (context != null ? context.getPackageName() : "com.offsec.nethunter");
-        backPressedintent.setAction(pkg + ".BACKPRESSED");
-        backPressedintent.putExtra("isEnable", isEnabled);
-        context.sendBroadcast(backPressedintent);
-        updateOptionsMenuState(isEnabled);
-    }
-
-    private void initMenuProvider() {
-        if (menuProvider != null) return;
-        menuProvider = new MenuProvider() {
-            @Override public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {}
-            @Override public boolean onMenuItemSelected(@NonNull MenuItem item) { return false; }
-        };
-    }
-
-    private void updateOptionsMenuState(boolean enabled) {
-        if (getActivity() == null) return;
-        MenuHost host = getActivity();
-        initMenuProvider();
-        if (enabled) host.addMenuProvider(menuProvider, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
-        else host.removeMenuProvider(menuProvider);
-    }
+    private String dashIfEmpty(String s) { return isEmpty(s) ? "-" : s; }
 
     private String getDeviceArch() {
         String abi = (Build.SUPPORTED_ABIS != null && Build.SUPPORTED_ABIS.length > 0) ? Build.SUPPORTED_ABIS[0] : "arm64";
@@ -872,65 +1271,12 @@ public class ChrootManagerFragment extends Fragment {
         return null;
     }
 
-    private void setRestoreChrootButton() {
-        restoreChrootButton.setOnClickListener(v -> {
-            File targetDir = new File(NhPaths.CHROOT_PATH());
-            boolean hasContent = targetDir.exists() && targetDir.isDirectory() && targetDir.listFiles() != null && Objects.requireNonNull(targetDir.listFiles()).length > 0;
-            if (hasContent) {
-                new MaterialAlertDialogBuilder(activity, R.style.DialogStyleCompat)
-                        .setTitle("Replace existing chroot?")
-                        .setMessage("The target directory is not empty. Remove current chroot before restore?")
-                        .setPositiveButton("Remove & Continue", (d, i) -> {
-                            chrootManagerExecutor = new ChrootManagerExecutor(ChrootManagerExecutor.REMOVE_CHROOT);
-                            chrootManagerExecutor.setListener(new ChrootManagerExecutor.ChrootManagerExecutorListener() {
-                                @Override public void onExecutorPrepare() {
-                                    showProgress(-1);
-                                    requireActivity().getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-                                    setAllButtonEnable(false);
-                                }
-                                @Override public void onExecutorProgressUpdate(int progress) { showProgress(progress); }
-                                @Override public void onExecutorFinished(int resultCode, ArrayList<String> resultString) {
-                                    hideProgress();
-                                    setAllButtonEnable(true);
-                                    if (resultCode == 0) {
-                                        NhPaths.showMessage(context, "Select backup file");
-                                        launchRestorePicker();
-                                    } else {
-                                        NhPaths.showMessage(context, "Failed to remove existing chroot.");
-                                    }
-                                    compatCheck();
-                                }
-                            });
-                            resultViewerLoggerTextView.setText("");
-                            chrootManagerExecutor.execute(resultViewerLoggerTextView);
-                        })
-                        .setNegativeButton("Cancel", null)
-                        .show();
-            } else {
-                launchRestorePicker();
-            }
-        });
-    }
-
-    private void launchRestorePicker() {
-        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-        intent.addCategory(Intent.CATEGORY_OPENABLE);
-        intent.setType("application/*");
-        intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/x-xz", "application/gzip", "application/x-gtar", "application/x-tar"});
-        restorePickerLauncher.launch(intent);
-    }
-
     ////
     // Bridge side functions
     ////
 
     public void run_cmd(String cmd) {
         @SuppressLint("SdCardPath") Intent intent = Bridge.createExecuteIntent("/data/data/com.offsec.nhterm/files/usr/bin/kali", cmd);
-        activity.startActivity(intent);
-    }
-
-    public void run_cmd_android(String cmd) {
-        @SuppressLint("SdCardPath") Intent intent = Bridge.createExecuteIntent("/data/data/com.offsec.nhterm/files/usr/bin/android-su", cmd);
         activity.startActivity(intent);
     }
 }

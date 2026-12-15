@@ -1,69 +1,67 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Powershell HTTP payload tab: description + payload URL form. -->
+<ScrollView
+        android:scrollbars="vertical" xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:focusableInTouchMode="true"
         android:orientation="vertical"
-        android:padding="16dp"
-        android:focusableInTouchMode="true">
+        android:padding="@dimen/system_screen_pad">
 
-        <com.google.android.material.card.MaterialCardView
+        <com.offsec.nethunter.components.TechCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_margin="8dp"
-            app:cardElevation="4dp"
-            app:cardCornerRadius="8dp">
+            android:layout_marginBottom="@dimen/system_space_md">
 
-            <LinearLayout
+            <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/hid_powershell_desc"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/hid_powershell_http_description"
+            android:textAppearance="@style/Tech.Text.Body" />
+        </com.offsec.nethunter.components.TechCardView>
+
+        <com.offsec.nethunter.components.TechFormSection
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:techTitle="@string/nh_hid_form_payload">
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
+                android:hint="@string/ps_payload_url"
+                app:boxBackgroundColor="@color/system_card_button_bg"
+                app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                app:hintTextAppearance="@style/Tech.Text.Label"
+                app:hintTextColor="@color/system_tab_text">
 
-                <TextView
-                    android:id="@+id/hid_powershell_desc"
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/payloadUrl"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/hid_powershell_http_description"
-                    android:textAppearance="?attr/textAppearanceBodyMedium"
-                    android:gravity="center"
-                    android:paddingBottom="16dp" />
+                    android:inputType="text" />
+            </com.google.android.material.textfield.TextInputLayout>
+        </com.offsec.nethunter.components.TechFormSection>
 
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/ps_payload_url"
-                    android:textAppearance="?attr/textAppearanceTitleMedium"
-                    android:paddingBottom="8dp" />
-
-                <com.google.android.material.textfield.TextInputLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:hint="@string/ps_payload_url"
-                    style="?attr/textInputOutlinedStyle">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/payloadUrl"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:inputType="text" />
-
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/powershellOptionsUpdate"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:layout_marginTop="16dp"
-                    android:text="@string/update"
-                    android:textColor="@color/orange"
-                    style="?attr/materialButtonOutlinedStyle" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/powershellOptionsUpdate"
+            style="@style/Tech.Button.Primary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/system_space_md"
+            android:minHeight="@dimen/system_touch_target"
+            android:text="@string/update" />
     </LinearLayout>
 </ScrollView>

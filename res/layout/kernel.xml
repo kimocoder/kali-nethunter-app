@@ -1,267 +1,193 @@
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kernel flasher (issue #415): status card → codename form → the ONE accent
+     flash section, console band, sticky run bar. The Flash kernel action lives
+     in the run bar and is gated by a hold-to-confirm dialog; downloads and
+     kernel checks run as RootCommand and report in the console below. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#121212"
-    android:fillViewport="true">
+    android:background="@color/system_bg"
+    android:orientation="vertical">
 
-    <androidx.appcompat.widget.LinearLayoutCompat
+    <ScrollView
+        android:scrollbars="vertical"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
 
-        <!-- Device Details Section -->
-        <androidx.appcompat.widget.LinearLayoutCompat
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            android:background="@drawable/bg_card_tech"
-            android:padding="12dp">
+            android:orientation="vertical"
+            android:paddingStart="@dimen/system_screen_pad"
+            android:paddingEnd="@dimen/system_screen_pad"
+            android:paddingTop="@dimen/system_screen_pad"
+            android:paddingBottom="@dimen/system_space_lg">
 
-            <LinearLayout
+            <!-- Device details: real Build.* values on status rows. The card
+                 sides drop to sm (8dp): TechStatusRow adds its own md padH, so
+                 the default md card padding double-insets these machine rows. -->
+            <com.offsec.nethunter.components.TechCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:paddingStart="@dimen/system_space_md"
+                android:paddingTop="@dimen/system_space_sm"
+                android:paddingEnd="@dimen/system_space_md"
+                android:paddingBottom="@dimen/system_space_md"
+                app:techTitle="@string/kernel_device_details">
 
-                <TextView
+                <com.offsec.nethunter.components.TechStatusRow
+                    android:id="@+id/device"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/kernel_device_details"
-                    android:textColor="@color/settings_accent_color"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    android:layout_marginBottom="16dp" />
+                    android:text="@string/kernel_device" />
 
-                <LinearLayout
+                <com.offsec.nethunter.components.TechStatusRow
+                    android:id="@+id/codename"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:paddingLeft="12dp"
-                    android:paddingRight="12dp"
-                    android:orientation="vertical">
+                    android:text="@string/kernel_codename" />
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:layout_marginBottom="8dp">
+                <com.offsec.nethunter.components.TechStatusRow
+                    android:id="@+id/android_ver"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/kernel_android" />
 
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:drawablePadding="8dp"
-                            android:text="@string/kernel_device"
-                            android:textColor="#FFFFFF"
-                            android:textSize="14sp" />
+                <com.offsec.nethunter.components.TechStatusRow
+                    android:id="@+id/nh_kernel_support"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nh_kernel_support_row" />
+            </com.offsec.nethunter.components.TechCardView>
 
-                        <TextView
-                            android:id="@+id/device"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:hint="@string/kernel_loading"
-                            android:maxLength="50"
-                            android:textColor="@color/settings_accent_color"
-                            android:textSize="14sp" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:layout_marginBottom="8dp">
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:drawablePadding="8dp"
-                            android:text="@string/kernel_codename"
-                            android:textColor="#FFFFFF"
-                            android:textSize="14sp" />
-
-                        <TextView
-                            android:id="@+id/codename"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:hint="@string/kernel_loading"
-                            android:maxLength="50"
-                            android:textColor="@color/settings_accent_color"
-                            android:textSize="14sp" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:drawablePadding="8dp"
-                            android:text="@string/kernel_android"
-                            android:textColor="#FFFFFF"
-                            android:textSize="14sp" />
-
-                        <TextView
-                            android:id="@+id/android_ver"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:hint="@string/kernel_loading"
-                            android:maxLength="50"
-                            android:textColor="@color/settings_accent_color"
-                            android:textSize="14sp" />
-                    </LinearLayout>
-                </LinearLayout>
-            </LinearLayout>
-        </androidx.appcompat.widget.LinearLayoutCompat>
-
-        <!-- Custom Codename Section -->
-        <androidx.appcompat.widget.LinearLayoutCompat
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="8dp"
-            app:strokeColor="@color/settings_accent_color"
-            app:strokeWidth="2dp">
-
-            <LinearLayout
+            <!-- Custom codename: repo list + field + check -->
+            <com.offsec.nethunter.components.TechFormSection
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:background="@drawable/bg_card_tech"
-                android:padding="12dp">
+                android:layout_marginTop="@dimen/system_space_md"
+                app:techTitle="@string/kernel_custom_codename">
 
-                <TextView
+                <com.google.android.material.textview.MaterialTextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/kernel_custom_codename"
-                    android:textColor="@color/settings_accent_color"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    android:layout_marginBottom="16dp" />
+                    android:labelFor="@+id/repo_list"
+                    android:text="@string/nh_kernel_repo_label"
+                    android:textAppearance="@style/Tech.Text.Label" />
 
                 <Spinner
                     android:id="@+id/repo_list"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
-                    android:backgroundTint="@color/settings_accent_color" />
+                    android:background="@drawable/nh_kernel_input_bg"
+                    android:minHeight="@dimen/system_touch_target"
+                    android:paddingStart="@dimen/system_space_sm"
+                    android:paddingEnd="@dimen/system_space_sm"
+                    android:prompt="@string/nh_kernel_repo_prompt" />
 
-                <LinearLayout
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal">
+                    android:hint="@string/kernel_device_codename"
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintTextAppearance="@style/Tech.Text.Label"
+                    app:hintTextColor="@color/system_tab_text"
+                    app:placeholderText="@string/nh_kernel_codename_example">
 
-                    <com.google.android.material.textfield.TextInputLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:layout_marginEnd="8dp"
-                        app:hintTextColor="@color/settings_accent_color"
-                        app:boxStrokeColor="@color/settings_accent_color">
-
-                        <com.google.android.material.textfield.TextInputEditText
-                            android:id="@+id/custom_codename"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:hint="@string/kernel_device_codename"
-                            android:textColor="#FFFFFF"
-                            android:textColorHint="@color/settings_accent_color" />
-                    </com.google.android.material.textfield.TextInputLayout>
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/custom_search"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/kernel_check"
-                        android:textColor="@color/settings_font_color"
-                        app:backgroundTint="@color/settings_accent_color"
-                        app:cornerRadius="8dp" />
-                </LinearLayout>
-            </LinearLayout>
-        </androidx.appcompat.widget.LinearLayoutCompat>
-
-        <!-- Kernel Selection Section -->
-        <androidx.appcompat.widget.LinearLayoutCompat
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="8dp"
-            app:strokeColor="@color/settings_accent_color"
-            app:strokeWidth="2dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:background="@drawable/bg_card_tech"
-                android:padding="12dp">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/kernel_select_kernel_to_flash"
-                    android:textColor="@color/settings_accent_color"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    android:layout_marginBottom="8dp" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <com.google.android.material.textfield.TextInputLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:layout_marginEnd="8dp"
-                        app:hintTextColor="@color/settings_accent_color"
-                        app:boxStrokeColor="@color/settings_accent_color">
-
-                        <com.google.android.material.textfield.TextInputEditText
-                            android:id="@+id/kernelpath"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:hint="@string/kernel_kernel_nethunter_zip"
-                            android:textColor="#FFFFFF"
-                            android:textColorHint="@color/settings_accent_color" />
-                    </com.google.android.material.textfield.TextInputLayout>
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/kernelfilebrowse"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/kernel_dots"
-                        android:textColor="@color/settings_font_color"
-                        app:backgroundTint="@color/settings_accent_color"
-                        app:cornerRadius="8dp" />
-
-                </LinearLayout>
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/flash_kernel"
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/custom_codename"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="@string/kernel_flash_kernel"
-                        app:cornerRadius="12dp"
-                        android:textSize="18sp"
-                        android:layout_marginTop="8dp"
-                        android:textColor="@color/settings_font_color"
-                        app:backgroundTint="@color/settings_accent_color"/>
-                </LinearLayout>
-            </LinearLayout>
-        </androidx.appcompat.widget.LinearLayoutCompat>
-    </androidx.appcompat.widget.LinearLayoutCompat>
-</ScrollView>
+                        android:inputType="text" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/custom_search"
+                    style="@style/Tech.Button.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/system_touch_target"
+                    android:text="@string/kernel_check" />
+            </com.offsec.nethunter.components.TechFormSection>
+
+            <!-- Flash section: the one accent card per screen (STYLE.md) -->
+            <com.offsec.nethunter.components.TechCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/system_space_md"
+                app:techAccent="true"
+                app:techTitle="@string/kernel_select_kernel_to_flash">
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/nh_kernel_zip_label"
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintTextAppearance="@style/Tech.Text.Label"
+                    app:hintTextColor="@color/system_tab_text"
+                    app:placeholderText="@string/kernel_kernel_nethunter_zip">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/kernelpath"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="text" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/kernelfilebrowse"
+                    style="@style/Tech.Button.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/system_space_sm"
+                    android:minHeight="@dimen/system_touch_target"
+                    android:text="@string/nh_kernel_browse" />
+            </com.offsec.nethunter.components.TechCardView>
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Console band: shared buffer output, empty state while idle -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/nh_kernel_console_height"
+        android:layout_marginStart="@dimen/system_screen_pad"
+        android:layout_marginTop="@dimen/system_space_sm"
+        android:layout_marginEnd="@dimen/system_screen_pad"
+        android:layout_marginBottom="@dimen/system_space_sm">
+
+        <com.offsec.nethunter.components.TechConsoleView
+            android:id="@+id/nh_kernel_console"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <com.offsec.nethunter.components.TechEmptyView
+            android:id="@+id/nh_kernel_console_empty"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            app:techTone="empty" />
+    </FrameLayout>
+
+    <com.offsec.nethunter.components.TechRunBar
+        android:id="@+id/nh_kernel_runbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:techRunLabel="@string/kernel_flash_kernel"
+        app:techSecondaryLabel="@string/nh_kernel_clear" />
+</LinearLayout>

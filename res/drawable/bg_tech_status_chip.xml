@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hairline chip behind the status dot + word: system_card_button_bg fill,
+     1dp outlineVariant stroke, card radius. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/system_card_button_bg" />
+    <corners android:radius="@dimen/system_radius_card" />
+    <stroke android:width="@dimen/system_stroke" android:color="@color/md_theme_dark_outlineVariant" />
+</shape>

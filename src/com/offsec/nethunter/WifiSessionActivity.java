@@ -7,7 +7,6 @@ import android.text.format.DateUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -15,10 +14,11 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
-import androidx.viewpager2.widget.ViewPager2;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.tabs.TabLayoutMediator;
+import com.offsec.nethunter.databinding.WifiSessionActivityBinding;
+import com.offsec.nethunter.databinding.WifiSessionProgressBinding;
 import com.offsec.nethunter.service.WifiSessionService;
 import com.offsec.nethunter.wifi.WifiSessionRequest;
 import com.offsec.nethunter.wifi.WifiSessionState;
@@ -28,7 +28,7 @@ public class WifiSessionActivity extends AppCompatActivity {
     private static final String GENERATION = "session_generation";
     private long generation;
     private WifiSessionRequest request;
-    private ViewPager2 pager;
+    private WifiSessionActivityBinding binding;
     private TabLayoutMediator mediator;
 
     public static Intent intent(Context context) {
@@ -44,14 +44,15 @@ public class WifiSessionActivity extends AppCompatActivity {
         generation = getIntent().getLongExtra(GENERATION, -1);
         try { request = WifiSessionRequest.read(getIntent()); }
         catch (IllegalArgumentException | NullPointerException ignored) { request = null; }
-        setContentView(R.layout.wifi_session_activity);
+        binding = WifiSessionActivityBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+        com.offsec.nethunter.utils.TechSystemUi.apply(this);
         if (getResources().getConfiguration().screenHeightDp < 480) {
             // The current stage is also in each tab; reserve short windows for their content.
-            findViewById(R.id.wifi_session_footer_status).setVisibility(View.GONE);
-            View footer = findViewById(R.id.wifi_session_footer);
+            binding.wifiSessionFooterStatus.setVisibility(View.GONE);
             int horizontal = Math.round(16 * getResources().getDisplayMetrics().density);
             int vertical = Math.round(4 * getResources().getDisplayMetrics().density);
-            footer.setPadding(horizontal, vertical, horizontal, vertical);
+            binding.wifiSessionFooter.setPadding(horizontal, vertical, horizontal, vertical);
         }
         setTitle(request != null && request.mode == WifiSessionRequest.Mode.PMKID_CAPTURE ? R.string.wifi_pmkid_session
                 : request != null && request.mode == WifiSessionRequest.Mode.DEAUTH
@@ -62,19 +63,18 @@ public class WifiSessionActivity extends AppCompatActivity {
                 getSupportActionBar().setSubtitle(request.ssid.isEmpty() ? request.bssid : request.ssid);
             }
         }
-        pager = findViewById(R.id.wifi_session_pager);
-        pager.setAdapter(new FragmentStateAdapter(this) {
+        binding.wifiSessionPager.setAdapter(new FragmentStateAdapter(this) {
             @NonNull @Override public Fragment createFragment(int position) {
                 return position == 0 ? new ProgressTab() : WifiLogFragment.forSession(generation);
             }
             @Override public int getItemCount() { return 2; }
         });
-        mediator = new TabLayoutMediator(findViewById(R.id.wifi_session_tabs), pager,
+        mediator = new TabLayoutMediator(binding.wifiSessionTabs, binding.wifiSessionPager,
                 (tab, position) -> tab.setText(position == 0 ? R.string.wifi_progress : R.string.wifi_logs));
         mediator.attach();
-        findViewById(R.id.wifi_session_back).setOnClickListener(v -> returnToModule(-1));
-        findViewById(R.id.wifi_session_captures).setOnClickListener(v -> returnToModule(1));
-        findViewById(R.id.wifi_session_stop).setOnClickListener(v -> {
+        binding.wifiSessionBack.setOnClickListener(v -> returnToModule(-1));
+        binding.wifiSessionCaptures.setOnClickListener(v -> returnToModule(1));
+        binding.wifiSessionStop.setOnClickListener(v -> {
             WifiSessionService.stop(this, generation);
             renderControls(WifiSessionState.current());
         });
@@ -89,18 +89,17 @@ public class WifiSessionActivity extends AppCompatActivity {
         boolean available = matches(session);
         boolean active = available && session.active;
         if (available && !active) WifiSessionState.markCompletedSessionViewed(generation);
-        TextView status = findViewById(R.id.wifi_session_footer_status);
-        status.setText(!available ? R.string.wifi_session_unavailable : active
+        binding.wifiSessionFooterStatus.setText(!available ? R.string.wifi_session_unavailable : active
                 ? (session.stopRequested ? R.string.wifi_stage_stopping : R.string.wifi_session_running)
                 : (session.error ? R.string.wifi_session_failed : R.string.wifi_session_finished));
-        MaterialButton stop = findViewById(R.id.wifi_session_stop);
+        MaterialButton stop = binding.wifiSessionStop;
         stop.setVisibility(active ? View.VISIBLE : View.GONE);
         stop.setEnabled(active && session.cancellable && !session.stopRequested);
         stop.setAlpha(stop.isEnabled() ? 1f : 0.45f);
         stop.setText(session.stopRequested ? R.string.wifi_stage_stopping : R.string.wifi_stop);
-        ((MaterialButton) findViewById(R.id.wifi_session_back)).setText(active
+        binding.wifiSessionBack.setText(active
                 ? R.string.wifi_session_background : R.string.wifi_session_back);
-        findViewById(R.id.wifi_session_captures).setVisibility(available && !active && !session.captureId.isEmpty() ? View.VISIBLE : View.GONE);
+        binding.wifiSessionCaptures.setVisibility(available && !active && !session.captureId.isEmpty() ? View.VISIBLE : View.GONE);
     }
 
     private void returnToModule(int tab) {
@@ -126,49 +125,55 @@ public class WifiSessionActivity extends AppCompatActivity {
 
     @Override protected void onDestroy() {
         if (mediator != null) mediator.detach();
-        if (pager != null) pager.setAdapter(null);
+        if (binding != null) binding.wifiSessionPager.setAdapter(null);
         super.onDestroy();
     }
 
     public static class ProgressTab extends Fragment {
+        @Nullable
+        private WifiSessionProgressBinding binding;
+
         @Nullable @Override public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle state) {
-            return inflater.inflate(R.layout.wifi_session_progress, container, false);
+            binding = WifiSessionProgressBinding.inflate(inflater, container, false);
+            return binding.getRoot();
         }
 
         @Override public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
+            WifiSessionProgressBinding b = binding;
             WifiSessionActivity activity = (WifiSessionActivity) requireActivity();
             WifiSessionRequest request = activity.request;
-            view.findViewById(R.id.wifi_session_target).setVisibility(request == null ? View.GONE : View.VISIBLE);
+            b.wifiSessionTarget.setVisibility(request == null ? View.GONE : View.VISIBLE);
             if (request != null) {
-                text(view, R.id.wifi_session_ssid, request.ssid.isEmpty() ? getString(R.string.wifi_hidden_network) : request.ssid);
-                text(view, R.id.wifi_session_bssid, request.bssid);
-                text(view, R.id.wifi_session_client, request.mode == WifiSessionRequest.Mode.PMKID_CAPTURE
+                b.wifiSessionSsid.setText(request.ssid.isEmpty() ? getString(R.string.wifi_hidden_network) : request.ssid);
+                b.wifiSessionBssid.setText(request.bssid);
+                b.wifiSessionClient.setText(request.mode == WifiSessionRequest.Mode.PMKID_CAPTURE
                         ? getString(R.string.wifi_clientless) : request.client.isEmpty() ? getString(R.string.wifi_all_clients) : request.client);
-                text(view, R.id.wifi_session_adapter, getString(R.string.wifi_session_adapter_channel, request.iface, request.channel));
-                ((TextView) view.findViewById(R.id.wifi_session_mode)).setText(request.mode == WifiSessionRequest.Mode.PMKID_CAPTURE
+                b.wifiSessionAdapter.setText(getString(R.string.wifi_session_adapter_channel, request.iface, request.channel));
+                b.wifiSessionMode.setText(request.mode == WifiSessionRequest.Mode.PMKID_CAPTURE
                         ? R.string.wifi_pmkid_mode : request.mode == WifiSessionRequest.Mode.DEAUTH
                         ? R.string.wifi_deauth_action : request.assist ? R.string.wifi_session_assisted : R.string.wifi_session_passive);
-                ((TextView) view.findViewById(R.id.wifi_session_limit_label)).setText(request.mode == WifiSessionRequest.Mode.DEAUTH
+                b.wifiSessionLimitLabel.setText(request.mode == WifiSessionRequest.Mode.DEAUTH
                         ? R.string.wifi_deauth_limit : R.string.wifi_session_limit);
-                text(view, R.id.wifi_session_limit, getString(R.string.wifi_time_seconds, request.seconds));
+                b.wifiSessionLimit.setText(getString(R.string.wifi_time_seconds, request.seconds));
             }
             WifiSessionState.live().observe(getViewLifecycleOwner(), session -> {
                 boolean available = activity.matches(session);
                 boolean active = available && session.active;
-                TextView phase = view.findViewById(R.id.wifi_session_phase);
-                phase.setText(!available ? getString(R.string.wifi_session_unavailable_help)
+                b.wifiSessionPhase.setText(!available ? getString(R.string.wifi_session_unavailable_help)
                         : session.status.isEmpty() ? getString(R.string.wifi_stage_preparing) : session.status);
-                phase.setTextColor(ContextCompat.getColor(requireContext(), available && session.error
-                        ? R.color.light_red : R.color.md_theme_dark_onSurface));
-                text(view, R.id.wifi_session_elapsed, DateUtils.formatElapsedTime(available ? session.elapsed : 0));
-                view.findViewById(R.id.wifi_session_busy).setVisibility(active ? View.VISIBLE : View.GONE);
-                view.findViewById(R.id.wifi_session_help).setVisibility(active ? View.VISIBLE : View.GONE);
-                TextView result = view.findViewById(R.id.wifi_session_result);
-                result.setVisibility(available && !active && !session.captureId.isEmpty() ? View.VISIBLE : View.GONE);
-                if (available) result.setText(WifiFragment.captureState(requireContext(), session.captureValidation));
+                b.wifiSessionPhase.setTextColor(ContextCompat.getColor(requireContext(), available && session.error
+                        ? R.color.system_status_error : R.color.md_theme_dark_onSurface));
+                b.wifiSessionElapsed.setText(DateUtils.formatElapsedTime(available ? session.elapsed : 0));
+                b.wifiSessionBusy.setVisibility(active ? View.VISIBLE : View.GONE);
+                b.wifiSessionHelp.setVisibility(active ? View.VISIBLE : View.GONE);
+                b.wifiSessionResult.setVisibility(available && !active && !session.captureId.isEmpty() ? View.VISIBLE : View.GONE);
+                if (available) b.wifiSessionResult.setText(WifiFragment.captureState(requireContext(), session.captureValidation));
             });
         }
 
-        private static void text(View view, int id, String value) { ((TextView) view.findViewById(id)).setText(value); }
+        @Override public void onDestroyView() {
+            binding = null;
+            super.onDestroyView();
+        }
     }
 }

@@ -1,140 +1,155 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- NFC Arsenal — Read/Write tab (issue #415): capability status card, write
+     form, external adapter actions, monospace dump console with an empty
+     state, sticky run bar. Forms scroll; the console and run bar stay put. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true">
+    android:orientation="vertical">
 
-    <LinearLayout
+    <ScrollView
+        android:scrollbars="vertical"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="@dimen/system_space_md"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
 
-        <!-- ================= Status / Output ================= -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/system_screen_pad">
 
-        <TextView
+            <!-- row card: card-law padding (md sides align its title with every
+             other card; sm top), rows self-pad md for the one-step indent -->
+            <com.offsec.nethunter.components.TechCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="@dimen/system_space_md"
+                android:paddingTop="@dimen/system_space_sm"
+                android:paddingEnd="@dimen/system_space_md"
+                android:paddingBottom="@dimen/system_space_md"
+                app:techTitle="@string/nh_nfc_title_status">
+
+                <com.offsec.nethunter.components.TechStatusRow
+                    android:id="@+id/rwRowOnboard"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nh_nfc_row_onboard" />
+
+                <com.offsec.nethunter.components.TechStatusRow
+                    android:id="@+id/rwRowExternal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nh_nfc_row_external" />
+            </com.offsec.nethunter.components.TechCardView>
+
+            <com.offsec.nethunter.components.TechFormSection
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/system_space_md"
+                app:techTitle="@string/nh_nfc_rw_card_write">
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/writeDataLayout"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/nh_nfc_rw_write_hint"
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintTextAppearance="@style/Tech.Text.Label"
+                    app:hintTextColor="@color/system_tab_text">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/writeData"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="textMultiLine"
+                        android:minLines="2" />
+                </com.google.android.material.textfield.TextInputLayout>
+            </com.offsec.nethunter.components.TechFormSection>
+
+            <com.offsec.nethunter.components.TechCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/system_space_md"
+                app:techTitle="@string/nh_nfc_rw_card_external">
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/externalReaderStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:accessibilityLiveRegion="polite"
+                    android:text="@string/nh_nfc_rw_external_checking"
+                    android:textAppearance="@style/Tech.Text.Mono"
+                    android:textIsSelectable="true" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/externalScan"
+                    style="@style/Tech.Button.Tonal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/system_space_sm"
+                    android:minHeight="@dimen/system_touch_target"
+                    android:text="@string/nh_nfc_rw_scan" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/externalDump"
+                    style="@style/Tech.Button.Tonal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/system_space_sm"
+                    android:minHeight="@dimen/system_touch_target"
+                    android:text="@string/nh_nfc_rw_dump" />
+            </com.offsec.nethunter.components.TechCardView>
+
+            <com.google.android.material.textview.MaterialTextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/system_space_md"
+                android:text="@string/nh_nfc_rw_note"
+                android:textAppearance="@style/Tech.Text.Caption" />
+
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Tag dump console with its empty state until a tag delivers data -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/nh_nfc_console_height"
+        android:layout_marginStart="@dimen/system_screen_pad"
+        android:layout_marginTop="@dimen/system_space_sm"
+        android:layout_marginEnd="@dimen/system_screen_pad"
+        android:layout_marginBottom="@dimen/system_space_sm">
+
+        <com.offsec.nethunter.components.TechConsoleView
             android:id="@+id/nfcOutput"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Idle. Select an operation."
-            android:textSize="14sp"
-            android:textIsSelectable="true"
-            android:padding="12dp"
-            android:background="@drawable/background"
-            android:layout_marginBottom="16dp" />
-        
-        <!-- Countdown-->
-        <TextView
-            android:id="@+id/nfcCountdown"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text=""
-            android:textSize="10sp"
-            android:textColor="#AAAAAA"
-            android:layout_marginBottom="12dp"/>
+            android:layout_height="match_parent" />
 
-        <!-- ================= Read Section ================= -->
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Read NFC Tag"
-            android:textStyle="bold"
-            android:textSize="16sp"
-            android:layout_marginBottom="8dp" />
-
-        <Button
-            android:id="@+id/readTag"
+        <com.offsec.nethunter.components.TechEmptyView
+            android:id="@+id/nfcEmpty"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Read" />
+            android:layout_gravity="center"
+            android:text="@string/nh_nfc_rw_empty_title"
+            app:techTone="empty" />
+    </FrameLayout>
 
-        <!-- ================= Divider ================= -->
+    <com.offsec.nethunter.components.TechRunBar
+        android:id="@+id/nfcRunBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:techRunLabel="@string/nh_nfc_rw_read"
+        app:techSecondaryLabel="@string/nh_nfc_rw_write" />
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginVertical="20dp"
-            android:background="#444444" />
-
-        <!-- ================= Write Section ================= -->
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Write NFC Tag"
-            android:textStyle="bold"
-            android:textSize="16sp"
-            android:layout_marginBottom="8dp" />
-
-        <!-- Write Input -->
-
-        <EditText
-            android:id="@+id/writeData"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Text to write (NDEF)"
-            android:inputType="textMultiLine"
-            android:minLines="2"
-            android:padding="10dp"
-            android:layout_marginBottom="12dp" />
-
-        <!-- Write Button -->
-
-        <Button
-            android:id="@+id/writeTag"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Write" />
-
-        <!-- ================= External Reader Section ================= -->
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginVertical="20dp"
-            android:background="#444444" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="External NFC Adapter"
-            android:textStyle="bold"
-            android:textSize="16sp"
-            android:layout_marginBottom="8dp" />
-
-        <TextView
-            android:id="@+id/externalReaderStatus"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Checking external adapter..."
-            android:textIsSelectable="true"
-            android:textSize="12sp"
-            android:layout_marginBottom="12dp" />
-
-        <Button
-            android:id="@+id/externalScan"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Scan with External Adapter" />
-
-        <Button
-            android:id="@+id/externalDump"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Dump MIFARE with External Adapter"
-            android:layout_marginTop="8dp" />
-
-        <!-- ================= Footer Note ================= -->
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Note: Onboard writing is limited to NDEF-compatible, writable tags. External adapter workflows run in Kali terminal sessions."
-            android:textSize="12sp"
-            android:textColor="#AAAAAA"
-            android:layout_marginTop="20dp" />
-
-    </LinearLayout>
-
-</ScrollView>
+</LinearLayout>

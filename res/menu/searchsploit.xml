@@ -1,15 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
         android:id="@+id/rawSearch_ON"
-        android:title="Enable Raw search"
+        android:title="@string/nh_ss_menu_raw_enable"
         app:showAsAction="never" />
     <item
         android:id="@+id/action_setup_searchsploit"
-        android:title="Install dependencies"
+        android:title="@string/nh_ss_menu_install_deps"
         app:showAsAction="never" />
     <item
         android:id="@+id/action_reload_searchsploit"
-        android:title="Reload Database"
+        android:title="@string/nh_ss_reload"
         app:showAsAction="never" />
 </menu>

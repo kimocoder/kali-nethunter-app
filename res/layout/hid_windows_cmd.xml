@@ -1,97 +1,90 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Windows CMD payload tab: description + monospace script editor. Script
+     text is machine text, so the editor runs Tech.Text.Mono. Buttons stack
+     vertically so the round screen never has to rely on a button row. -->
+<ScrollView
+        android:scrollbars="vertical" xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:focusableInTouchMode="true"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="@dimen/system_screen_pad">
 
-        <com.google.android.material.card.MaterialCardView
+        <com.offsec.nethunter.components.TechCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_margin="8dp"
-            app:cardElevation="4dp"
-            app:cardCornerRadius="8dp">
+            android:layout_marginBottom="@dimen/system_space_md">
 
-            <LinearLayout
+            <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/hid_wincmd_desc"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/hid_windows_cmd_description"
+            android:textAppearance="@style/Tech.Text.Body" />
+        </com.offsec.nethunter.components.TechCardView>
+
+        <com.offsec.nethunter.components.TechFormSection
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:techTitle="@string/source">
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
+                android:hint="@string/source"
+                app:boxBackgroundColor="@color/system_card_button_bg"
+                app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                app:hintTextAppearance="@style/Tech.Text.Label"
+                app:hintTextColor="@color/system_tab_text">
 
-                <TextView
-                    android:id="@+id/hid_wincmd_desc"
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/windowsCmdSource"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/hid_windows_cmd_description"
-                    android:textAppearance="?attr/textAppearanceBodyMedium"
-                    android:gravity="center"
-                    android:paddingBottom="16dp" />
+                    android:gravity="top"
+                    android:inputType="textMultiLine|textNoSuggestions"
+                    android:minLines="6"
+                    android:textAppearance="@style/Tech.Text.Mono" />
+            </com.google.android.material.textfield.TextInputLayout>
+        </com.offsec.nethunter.components.TechFormSection>
 
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/source"
-                    android:textAppearance="?attr/textAppearanceTitleMedium"
-                    android:paddingBottom="8dp" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/windowsCmdUpdate"
+            style="@style/Tech.Button.Primary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/system_space_md"
+            android:minHeight="@dimen/system_touch_target"
+            android:text="@string/update" />
 
-                <com.google.android.material.textfield.TextInputLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:hint="@string/source"
-                    style="?attr/textInputOutlinedStyle">
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/windowsCmdLoad"
+            style="@style/Tech.Button.Tonal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/system_space_sm"
+            android:minHeight="@dimen/system_touch_target"
+            android:text="@string/load" />
 
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/windowsCmdSource"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:inputType="textMultiLine|textNoSuggestions"
-                        android:gravity="top" />
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <LinearLayout
-                    android:orientation="vertical"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:gravity="center">
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/windowsCmdUpdate"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/update"
-                        android:textColor="@color/orange"
-                        style="?attr/materialButtonOutlinedStyle" />
-
-                    <LinearLayout
-                        android:orientation="horizontal"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center">
-
-                        <com.google.android.material.button.MaterialButton
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/load"
-                            android:id="@+id/windowsCmdLoad"
-                            android:textColor="@color/orange"
-                            style="?attr/materialButtonOutlinedStyle" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/save"
-                            android:id="@+id/windowsCmdSave"
-                            android:textColor="@color/orange"
-                            style="?attr/materialButtonOutlinedStyle" />
-                    </LinearLayout>
-                </LinearLayout>
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/windowsCmdSave"
+            style="@style/Tech.Button.Tonal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/system_space_sm"
+            android:minHeight="@dimen/system_touch_target"
+            android:text="@string/save" />
     </LinearLayout>
 </ScrollView>

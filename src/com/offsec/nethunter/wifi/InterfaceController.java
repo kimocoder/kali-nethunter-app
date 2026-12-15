@@ -38,6 +38,30 @@ public final class InterfaceController {
                 + "; do command -v \"$tool\" >/dev/null || { printf 'Missing Kali tool: %s\\n' \"$tool\"; exit 1; }; done", 10);
     }
 
+    public static boolean hasSavedState(Context context) {
+        return context.getSharedPreferences("wifi_radio_recovery", Context.MODE_PRIVATE)
+                .getString("original", null) != null;
+    }
+
+    public boolean hasSavedState() {
+        return recovery.getString("original", null) != null;
+    }
+
+    /**
+     * Forgets the saved radio state when restoration is impossible (the adapter is gone or the
+     * chroot was replaced). The radio may keep monitor-mode settings, but without this exit the
+     * verify-or-throw gates in recover()/restore() would block the whole module forever.
+     * Owned capture processes are still reaped first, so nothing is forgotten mid-capture.
+     */
+    public void discard() throws IOException {
+        try { runner.recoverOwnedProcesses(); }
+        catch (IOException e) {
+            throw new IOException("Wi-Fi capture processes are still running; try again once they stop", e);
+        }
+        if (!recovery.edit().remove("original").commit()) throw new IOException("Could not clear saved radio state");
+        original = null;
+    }
+
     public void recover() throws IOException {
         String saved = recovery.getString("original", null);
         if (saved != null) {

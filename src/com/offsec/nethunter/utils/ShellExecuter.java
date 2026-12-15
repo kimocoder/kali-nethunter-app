@@ -164,8 +164,9 @@ public class ShellExecuter {
     public String RunAsRootOutput(String command) {
         StringBuilder output = new StringBuilder();
         String line;
+        Process process = null;
         try {
-            Process process = Runtime.getRuntime().exec("su -mm");
+            process = Runtime.getRuntime().exec("su -mm");
             OutputStream stdin = process.getOutputStream();
             InputStream stderr = process.getErrorStream();
             InputStream stdout = process.getInputStream();
@@ -194,6 +195,9 @@ public class ShellExecuter {
         } catch (InterruptedException ex) {
             Log.e(TAG, "Process was interrupted while executing command: " + command, ex);
             Thread.currentThread().interrupt();
+        } finally {
+            // a read that threw must not leave the su shell running
+            if (process != null) process.destroy();
         }
         return output.toString();
     }
@@ -201,9 +205,10 @@ public class ShellExecuter {
     public int RunAsRootOutput(String command, final TextView viewLogger) {
         int resultCode = 0;
         String line;
+        Process process = null;
         try {
             //viewLogger.post(() -> viewLogger.append("\n\n ------------ \n\n\n"));
-            Process process = Runtime.getRuntime().exec("su -mm");
+            process = Runtime.getRuntime().exec("su -mm");
             OutputStream stdin = process.getOutputStream();
             InputStream stderr = process.getErrorStream();
             InputStream stdout = process.getInputStream();
@@ -236,14 +241,17 @@ public class ShellExecuter {
             Log.e(TAG, "IOException occurred while executing command", e);
         } catch (InterruptedException ex) {
             Log.d(TAG, "An InterruptedException was caught: " + ex.getMessage());
+        } finally {
+            if (process != null) process.destroy();
         }
         return resultCode;
     }
 
     public int RunAsRootReturnValue(String command) {
         int resultCode = 0;
+        Process process = null;
         try {
-            Process process = Runtime.getRuntime().exec("su -mm");
+            process = Runtime.getRuntime().exec("su -mm");
             OutputStream stdin = process.getOutputStream();
             stdin.write((command + '\n').getBytes());
             stdin.write(("exit\n").getBytes());
@@ -256,6 +264,8 @@ public class ShellExecuter {
             Log.e(TAG, "IOException occurred while executing command", e);
         } catch (InterruptedException ex) {
             Log.d(TAG, "An InterruptedException was caught: " + ex.getMessage());
+        } finally {
+            if (process != null) process.destroy();
         }
         return resultCode;
     }
@@ -263,8 +273,9 @@ public class ShellExecuter {
     public String RunAsChrootOutput(String command) {
         StringBuilder output = new StringBuilder();
         String line;
+        Process process = null;
         try {
-            Process process = Runtime.getRuntime().exec("su -mm");
+            process = Runtime.getRuntime().exec("su -mm");
             OutputStream stdin = process.getOutputStream();
             InputStream stderr = process.getErrorStream();
             InputStream stdout = process.getInputStream();
@@ -296,14 +307,17 @@ public class ShellExecuter {
             Log.e(TAG, "IOException occurred while executing command", e);
         } catch (InterruptedException ex) {
             Log.d(TAG, "An InterruptedException was caught: " + ex.getMessage());
+        } finally {
+            if (process != null) process.destroy();
         }
         return output.toString();
     }
 
     public int RunAsChrootReturnValue(String command) {
         int resultCode = 0;
+        Process process = null;
         try {
-            Process process = Runtime.getRuntime().exec("su -mm");
+            process = Runtime.getRuntime().exec("su -mm");
             OutputStream stdin = process.getOutputStream();
             stdin.write((NhPaths.BUSYBOX + " chroot " + NhPaths.CHROOT_PATH() + " " + NhPaths.CHROOT_SUDO + " -E PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:$PATH su" + '\n').getBytes());
             stdin.write((command + '\n').getBytes());
@@ -317,6 +331,8 @@ public class ShellExecuter {
             Log.e(TAG, "IOException occurred while executing command", e);
         } catch (InterruptedException ex) {
             Log.d(TAG, "An InterruptedException was caught: " + ex.getMessage());
+        } finally {
+            if (process != null) process.destroy();
         }
         return resultCode;
     }
@@ -327,8 +343,9 @@ public class ShellExecuter {
         final String command = "cat " + _path;
         new Thread(() -> {
             StringBuilder output = new StringBuilder();
+            Process p = null;
             try {
-                Process p = Runtime.getRuntime().exec("su -mm -c " + command);
+                p = Runtime.getRuntime().exec("su -mm -c " + command);
                 p.waitFor();
                 BufferedReader reader = new BufferedReader(new InputStreamReader(p.getInputStream()));
                 String line;
@@ -337,6 +354,8 @@ public class ShellExecuter {
                 }
             } catch (Exception e) {
                 Log.e(TAG, "Error executing command: " + command, e);
+            } finally {
+                if (p != null) p.destroy();
             }
             final String _output = output.toString();
             v.post(() -> v.setText(_output));
@@ -347,7 +366,7 @@ public class ShellExecuter {
     public String ReadFile_SYNC(String _path) {
         StringBuilder output = new StringBuilder();
         String command = "cat " + _path;
-        Process p;
+        Process p = null;
         try {
             p = Runtime.getRuntime().exec("su -mm -c " + command);
             p.waitFor();
@@ -358,6 +377,8 @@ public class ShellExecuter {
             }
         } catch (Exception e) {
             Log.e(TAG, "Error reading file: " + _path, e);
+        } finally {
+            if (p != null) p.destroy();
         }
         return output.toString();
     }
@@ -377,7 +398,7 @@ public class ShellExecuter {
     public String ReadFile(String duckyOutputFile) {
         StringBuilder output = new StringBuilder();
         String command = "cat " + duckyOutputFile;
-        Process p;
+        Process p = null;
         try {
             p = Runtime.getRuntime().exec("su -mm -c " + command);
             p.waitFor();
@@ -388,6 +409,8 @@ public class ShellExecuter {
             }
         } catch (Exception e) {
             Log.e(TAG, "Error reading file: " + duckyOutputFile, e);
+        } finally {
+            if (p != null) p.destroy();
         }
         return output.toString();
     }
@@ -395,8 +418,9 @@ public class ShellExecuter {
     public String RunAsRootReturnOutput(String s) {
         StringBuilder output = new StringBuilder();
         String line;
+        Process process = null;
         try {
-            Process process = Runtime.getRuntime().exec("su -mm");
+            process = Runtime.getRuntime().exec("su -mm");
             OutputStream stdin = process.getOutputStream();
             InputStream stderr = process.getErrorStream();
             InputStream stdout = process.getInputStream();
@@ -428,13 +452,16 @@ public class ShellExecuter {
             Log.e(TAG, "IOException occurred while executing command", e);
         } catch (InterruptedException ex) {
             Log.d(TAG, "An InterruptedException was caught: " + ex.getMessage());
+        } finally {
+            if (process != null) process.destroy();
         }
         return output.toString();
     }
 
     public void RunAsRoot(String[] strings) {
+        Process process = null;
         try {
-            Process process = Runtime.getRuntime().exec("su -mm");
+            process = Runtime.getRuntime().exec("su -mm");
             DataOutputStream os = new DataOutputStream(process.getOutputStream());
             for (String tmpmd : strings) {
                 os.writeBytes(tmpmd + '\n');
@@ -449,14 +476,17 @@ public class ShellExecuter {
             }
         } catch (Exception e) {
             Log.e(TAG, "Error executing root commands array", e);
+        } finally {
+            if (process != null) process.destroy();
         }
     }
 
     public void RunAsRootOutput(String[] strings, final TextView viewLogger) {
         StringBuilder output = new StringBuilder();
         String line;
+        Process process = null;
         try {
-            Process process = Runtime.getRuntime().exec("su -mm");
+            process = Runtime.getRuntime().exec("su -mm");
             OutputStream stdin = process.getOutputStream();
             InputStream stderr = process.getErrorStream();
             InputStream stdout = process.getInputStream();
@@ -492,13 +522,16 @@ public class ShellExecuter {
             Log.e(TAG, "IOException occurred while executing command", e);
         } catch (InterruptedException ex) {
             Log.d(TAG, "An InterruptedException was caught: " + ex.getMessage());
+        } finally {
+            if (process != null) process.destroy();
         }
     }
 
     public String execute(String command) {
         StringBuilder output = new StringBuilder();
+        Process process = null;
         try {
-            Process process = Runtime.getRuntime().exec(command);
+            process = Runtime.getRuntime().exec(command);
             BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()));
             String line;
             while ((line = reader.readLine()) != null) {
@@ -507,6 +540,8 @@ public class ShellExecuter {
             process.waitFor();
         } catch (IOException | InterruptedException e) {
             Log.e(TAG, "Error executing command: " + command, e);
+        } finally {
+            if (process != null) process.destroy();
         }
         return output.toString();
     }
@@ -606,8 +641,9 @@ public class ShellExecuter {
         StringBuilder out = new StringBuilder();
         StringBuilder err = new StringBuilder();
         int code = -1;
+        Process process = null;
         try {
-            Process process = Runtime.getRuntime().exec("su -mm");
+            process = Runtime.getRuntime().exec("su -mm");
             OutputStream stdin = process.getOutputStream();
             InputStream stderr = process.getErrorStream();
             InputStream stdout = process.getInputStream();
@@ -659,6 +695,8 @@ public class ShellExecuter {
         } catch (InterruptedException e) {
             Log.e(TAG, "Interrupted while waiting for chroot command to finish", e);
             Thread.currentThread().interrupt();
+        } finally {
+            if (process != null) process.destroy();
         }
         return new ShellResult(code, out.toString(), err.toString());
     }

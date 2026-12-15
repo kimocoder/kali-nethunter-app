@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark values of the theme-driven tokens; light counterparts in values/colors.xml.
+         Names stay md_theme_dark_* / system_* / hightech_card per docs/design-system.md. -->
+    <item name="md_theme_dark_surfaceVariant" type="color">#1E2530</item>
+    <item name="md_theme_dark_onSurfaceVariant" type="color">#AEB8C4</item>
+    <item name="md_theme_dark_onSurface" type="color">#E6EAF0</item>
+    <item name="md_theme_dark_outlineVariant" type="color">#262E3D</item>
+    <item name="md_theme_dark_onPrimary" type="color">#FFFFFF</item>
+    <!-- One navy undertone everywhere: the window, the cards and the hairlines
+         are steps of the SAME hue, not gray boxes floating on navy. Deeper
+         ground (#0B0E14) under brighter cards (#161C26) is what reads as depth
+         without dropping any shadow. The single accent is the NetHunter cyan
+         (#18FFFF, upstream cyan_400) — the brand hue, now earning its keep on
+         selection and the one primary action only,
+         never neon, never chrome. -->
+    <item name="md_theme_dark_background" type="color">#0B0E14</item>
+    <item name="hightech_card" type="color">#161C26</item>
+    <item name="system_bg" type="color">#0B0E14</item>
+    <item name="system_tab_text" type="color">#9FB0C0</item>
+    <item name="system_accent" type="color">#18FFFF</item>
+    <!-- Ink on the accent fill: deep navy on the bright cyan. -->
+    <item name="system_accent_foreground" type="color">#0B0E14</item>
+    <item name="system_card_bg" type="color">#161C26</item>
+    <item name="system_tab_ripple" type="color">#33B0BEC5</item>
+    <item name="system_card_button_bg" type="color">#2E405E</item>
+    <item name="system_bg_gradient_center" type="color">#0F141D</item>
+    <item name="system_accent_tint" type="color">#3318FFFF</item>
+</resources>

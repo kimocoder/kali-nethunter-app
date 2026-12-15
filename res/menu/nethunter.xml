@@ -4,16 +4,17 @@
 
     <item
         android:id="@+id/f_nethunter_action_snowfall"
-        android:icon="@drawable/snowflake_trigger"
-        android:title="Snowfall"
-        app:showAsAction="always"/><!--
-        android:visible="false"
-     Snowfall enable 1/2 above -->
+        android:iconTint="@color/system_tab_text"
+            android:icon="@drawable/snowflake_trigger"
+        android:title="@string/nh_x5_snowfall"
+        android:checkable="true"
+        app:showAsAction="always"/>
 
     <item
         android:id="@+id/f_nethunter_action_search"
-        android:icon="@drawable/ic_search_black_24dp"
-        android:title="Search"
+        android:iconTint="@color/system_tab_text"
+            android:icon="@drawable/ic_search_black_24dp"
+        android:title="@string/nh_home_menu_search"
         app:actionViewClass="androidx.appcompat.widget.SearchView"
         app:showAsAction="always" />
     <group
@@ -21,17 +22,17 @@
     <item
         android:id="@+id/f_nethunter_menu_backupDB"
         android:orderInCategory="100"
-        android:title="Backup DB"
+        android:title="@string/nh_home_menu_backup_db"
         app:showAsAction="never" />
     <item
         android:id="@+id/f_nethunter_menu_restoreDB"
         android:orderInCategory="100"
-        android:title="Restore DB"
+        android:title="@string/nh_home_menu_restore_db"
         app:showAsAction="never" />
     <item
         android:id="@+id/f_nethunter_menu_ResetToDefault"
         android:orderInCategory="100"
-        android:title="Reset to Default"
+        android:title="@string/nh_home_menu_reset"
         app:showAsAction="never" />
     </group>
 </menu>

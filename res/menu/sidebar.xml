@@ -26,11 +26,16 @@
         android:id="@+id/modules_item"
         android:icon="@drawable/ic_action_extension"
         android:title="@string/drawertitlemodules" />
+        <!-- shared components reference screen (issue #415) -->
+        <item
+            android:id="@+id/component_gallery_item"
+            android:icon="@drawable/ic_palette"
+            android:title="@string/nh_ui_gallery_title" />
     </group>
     <group android:id="@+id/chrootDependentGroup">
          <item
              android:id="@+id/kaliservices_item"
-             android:icon="@drawable/ic_action_settings_applications"
+             android:icon="@drawable/ic_action_services"
              android:title="@string/drawertitlekaliservices" />
          <item
              android:id="@+id/custom_commands_item"

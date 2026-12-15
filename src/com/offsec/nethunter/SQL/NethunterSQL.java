@@ -37,13 +37,32 @@ public class NethunterSQL extends SQLiteOpenHelper {
         COLUMNS.add("Delimiter");
         COLUMNS.add("RunOnCreate");
     }
+    // Seed titles the home screen renders as compact rows inside its
+    // System/Interfaces status cards instead of list cards. Titles are DB
+    // constants (seeded here, never localized), so string equality holds.
+    public static final String TITLE_KERNEL_VERSION = "Kernel Version";
+    public static final String TITLE_BUSYBOX_VERSION = "Busybox Version";
+    public static final String TITLE_ROOT_STATUS = "Root Status";
+    public static final String TITLE_HID_STATUS = "HID Status";
+    public static final String TITLE_CAN_STATUS = "CAN Status";
+    public static final String TITLE_TERMINAL_STATUS = "NetHunter Terminal Status";
+    private static final java.util.Set<String> STATUS_CARD_TITLES =
+            java.util.Collections.unmodifiableSet(new java.util.HashSet<>(java.util.Arrays.asList(
+                    TITLE_KERNEL_VERSION, TITLE_BUSYBOX_VERSION, TITLE_ROOT_STATUS,
+                    TITLE_HID_STATUS, TITLE_CAN_STATUS, TITLE_TERMINAL_STATUS)));
+
+    /** True for the seeded probe items home shows as status-card rows (rows 1-6). */
+    public static boolean isStatusCardTitle(String title) {
+        return title != null && STATUS_CARD_TITLES.contains(title);
+    }
+
     private static final String[][] nethunterData = {
-            {"1", "Kernel Version", "uname -a", "\\n", "1"},
-            {"2", "Busybox Version", "busybox_nh | head -n1", "\\n", "1"},
-            {"3", "Root Status", "su -v", "\\n", "1"},
-            {"4", "HID Status", "[ -n \"$(ls /dev/hidg* 2>/dev/null)\" ] && ls /dev/hidg* || { echo \"HID interface not found.\"; if [[ $(uname -r | cut -d. -f1) -ge 4 ]]; then echo \"Please enable in USB Arsenal.\"; fi }", "\\n", "1"},
-            {"5", "CAN Status", "busybox_nh ip -o link show | awk -F': ' '{print $2}' | grep -E '^(can|vcan|slcan)[0-9]+$' || echo \"CAN interface not found.\nPlease enable in CARsenal.\"", "\\n", "1"},
-            {"6", "NetHunter Terminal Status", "[ \"$(pm list packages | grep 'com.offsec.nhterm')\" ] && echo \"NetHunter Terminal is installed.\" || echo \"NetHunter Terminal is NOT installed.\"", "\\n", "1"},
+            {"1", TITLE_KERNEL_VERSION, "uname -a", "\\n", "1"},
+            {"2", TITLE_BUSYBOX_VERSION, "busybox_nh | head -n1", "\\n", "1"},
+            {"3", TITLE_ROOT_STATUS, "su -v", "\\n", "1"},
+            {"4", TITLE_HID_STATUS, "[ -n \"$(ls /dev/hidg* 2>/dev/null)\" ] && ls /dev/hidg* || { echo \"HID interface not found.\"; if [[ $(uname -r | cut -d. -f1) -ge 4 ]]; then echo \"Please enable in USB Arsenal.\"; fi }", "\\n", "1"},
+            {"5", TITLE_CAN_STATUS, "busybox_nh ip -o link show | awk -F': ' '{print $2}' | grep -E '^(can|vcan|slcan)[0-9]+$' || echo \"CAN interface not found.\nPlease enable in CARsenal.\"", "\\n", "1"},
+            {"6", TITLE_TERMINAL_STATUS, "[ \"$(pm list packages | grep 'com.offsec.nhterm')\" ] && echo \"NetHunter Terminal is installed.\" || echo \"NetHunter Terminal is NOT installed.\"", "\\n", "1"},
             {"7", "Network Interface Status", "ip -o addr show | busybox_nh awk '{print $2, $3, $4}'", "\\n", "1"},
             {"8", "External IP", "busybox_nh which wget > /dev/null 2>&1 && busybox_nh wget -qO - icanhazip.com || curl -s ipv4.icanhazip.com", "\\n", "0"}
     };
@@ -60,10 +79,17 @@ public class NethunterSQL extends SQLiteOpenHelper {
         this.context = context;
     }
 
+    // onCreate() and the migrations below must agree on the schema, so both
+    // build it here instead of each carrying their own copy of the string.
+    private static String createTableSql() {
+        return "CREATE TABLE " + TABLE_NAME + " (" + COLUMNS.get(0) + " INTEGER, " +
+                COLUMNS.get(1) + " TEXT, " + COLUMNS.get(2) + " TEXT, " +
+                COLUMNS.get(3) + " TEXT, " + COLUMNS.get(4) + " TEXT)";
+    }
+
     @Override
     public void onCreate(SQLiteDatabase db) {
-        db.execSQL("CREATE TABLE " + TABLE_NAME + " (" + COLUMNS.get(0) + " INTEGER, " +
-                COLUMNS.get(1) + " TEXT, " + COLUMNS.get(2) +  " TEXT, " + COLUMNS.get(3) + " TEXT, " + COLUMNS.get(4) + " TEXT)");
+        db.execSQL(createTableSql());
         ContentValues initialValues = new ContentValues();
         db.beginTransaction();
         for (String[] data: nethunterData){
@@ -78,52 +104,79 @@ public class NethunterSQL extends SQLiteOpenHelper {
         db.endTransaction();
     }
 
+    // Migration history:
+    //  v1 (2019-11): id..RunOnCreate.
+    //  v2 (2025-10): same columns; the bump existed to re-seed the default
+    //      rows, and the DROP below took the user's rows with it. That is
+    //      the wipe this safeRecreate wiring exists to not repeat.
+    // Future bumps: add per-version steps here (plain ALTER TABLE ADD COLUMN
+    // when the bump only adds columns); safeRecreate is the backstop.
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_NAME);
-        this.onCreate(db);
+        DbMigrations.safeRecreate(db, TABLE_NAME, createTableSql(), COLUMNS);
+        // Upstream's v2 bump re-seeded defaults by wiping the table; this fork keeps user
+        // rows, so repair the known-obsolete seeded probe commands in place instead.
+        repairLegacyDefaults(db);
+    }
+
+    /*
+     * v1-era installs kept the absolute-path probe commands of old seeds ("./system/xbin/...",
+     * "/data/data/com.offsec.nethunter/scripts/bin/...") and the fallback-less "External IP"
+     * seeds; those paths are exactly what upstream declared broken (they only exist when the
+     * legacy /system symlink succeeded). The patterns are seed-only shapes, so a row a user
+     * actually typed is not rewritten to something else.
+     */
+    private void repairLegacyDefaults(SQLiteDatabase db) {
+        final String legacyPaths = "CommandforResult LIKE '%system/xbin/busybox_nh%' OR "
+                + "CommandforResult LIKE '%/scripts/bin/busybox_nh%'";
+        db.execSQL("UPDATE " + TABLE_NAME + " SET CommandforResult = ? WHERE TitleName = ? AND (" + legacyPaths + ")",
+                new Object[]{nethunterData[1][2], TITLE_BUSYBOX_VERSION});
+        db.execSQL("UPDATE " + TABLE_NAME + " SET CommandforResult = ? WHERE TitleName = 'Network Interface Status' AND (" + legacyPaths + ")",
+                new Object[]{nethunterData[6][2]});
+        db.execSQL("UPDATE " + TABLE_NAME + " SET CommandforResult = ? WHERE TitleName = 'External IP' AND ("
+                        + legacyPaths + " OR CommandforResult = 'curl ifconfig.co'"
+                        + " OR (CommandforResult LIKE '%wget -qO - icanhazip.com' AND CommandforResult NOT LIKE '%ipv4.icanhazip.com%'))",
+                new Object[]{nethunterData[7][2]});
     }
 
     @Override
     public void onDowngrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        Log.w(TAG, "Downgrading database from version " + oldVersion + " to " + newVersion + ", resetting schema.");
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_NAME);
-        onCreate(db);
+        Log.w(TAG, "Downgrading database from version " + oldVersion + " to " + newVersion + ", preserving rows.");
+        DbMigrations.safeRecreate(db, TABLE_NAME, createTableSql(), COLUMNS);
     }
 
     public List<NethunterModel> bindData(List<NethunterModel> nethunterModelArrayList) {
-        SQLiteDatabase db = getWritableDatabase();
-        Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_NAME + " ORDER BY " + COLUMNS.get(0) + ";", null);
-        while (cursor.moveToNext()) {
-            int columnIndex1 = cursor.getColumnIndex(COLUMNS.get(1));
-            int columnIndex2 = cursor.getColumnIndex(COLUMNS.get(2));
-            int columnIndex3 = cursor.getColumnIndex(COLUMNS.get(3));
-            int columnIndex4 = cursor.getColumnIndex(COLUMNS.get(4));
+        try (SQLiteDatabase db = getWritableDatabase();
+             Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_NAME + " ORDER BY " + COLUMNS.get(0) + ";", null)) {
+            while (cursor.moveToNext()) {
+                int columnIndex1 = cursor.getColumnIndex(COLUMNS.get(1));
+                int columnIndex2 = cursor.getColumnIndex(COLUMNS.get(2));
+                int columnIndex3 = cursor.getColumnIndex(COLUMNS.get(3));
+                int columnIndex4 = cursor.getColumnIndex(COLUMNS.get(4));
 
-            String columnValue1 = columnIndex1 != -1 ? cursor.getString(columnIndex1) : null;
-            String columnValue2 = columnIndex2 != -1 ? cursor.getString(columnIndex2) : null;
-            String columnValue3 = columnIndex3 != -1 ? cursor.getString(columnIndex3) : null;
-            String columnValue4 = columnIndex4 != -1 ? cursor.getString(columnIndex4) : null;
+                String columnValue1 = columnIndex1 != -1 ? cursor.getString(columnIndex1) : null;
+                String columnValue2 = columnIndex2 != -1 ? cursor.getString(columnIndex2) : null;
+                String columnValue3 = columnIndex3 != -1 ? cursor.getString(columnIndex3) : null;
+                String columnValue4 = columnIndex4 != -1 ? cursor.getString(columnIndex4) : null;
 
-            // Check for GPU Info row
-            if ("GPU Info".equals(columnValue1) && "vulkan_check".equals(columnValue2)) {
-                boolean supported = VulkanChecker.isVulkanSupported(context);
-                columnValue2 = supported ? "Vulkan supported" : "Vulkan NOT supported";
-                columnValue4 = "0"; // Prevent accidental execution as a shell command
-            } else if ("vulkan_check".equals(columnValue2)) {
-                columnValue2 = "Invalid command: vulkan_check";
+                // Check for GPU Info row
+                if ("GPU Info".equals(columnValue1) && "vulkan_check".equals(columnValue2)) {
+                    boolean supported = VulkanChecker.isVulkanSupported(context);
+                    columnValue2 = supported ? "Vulkan supported" : "Vulkan NOT supported";
+                    columnValue4 = "0"; // Prevent accidental execution as a shell command
+                } else if ("vulkan_check".equals(columnValue2)) {
+                    columnValue2 = "Invalid command: vulkan_check";
+                }
+
+                nethunterModelArrayList.add(new NethunterModel(
+                        columnValue1,
+                        columnValue2,
+                        columnValue3,
+                        columnValue4,
+                        "".split("\\n")
+                ));
             }
-
-            nethunterModelArrayList.add(new NethunterModel(
-                    columnValue1,
-                    columnValue2,
-                    columnValue3,
-                    columnValue4,
-                    "".split("\\n")
-            ));
         }
-        cursor.close();
-        db.close();
         return nethunterModelArrayList;
     }
 
@@ -144,15 +197,14 @@ public class NethunterSQL extends SQLiteOpenHelper {
     }
 
     public void deleteData(List<Integer> selectedTargetIds){
-        SQLiteDatabase db = this.getWritableDatabase();
-        db.execSQL("DELETE FROM " + TABLE_NAME + " WHERE " + COLUMNS.get(0) + " in (" + TextUtils.join(",", selectedTargetIds) + ");");
-        Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_NAME + " ORDER BY " + COLUMNS.get(0) + ";", null);
-
-        while (cursor.moveToNext()) {
-            db.execSQL("UPDATE " + TABLE_NAME + " SET " + COLUMNS.get(0) + " = " + cursor.getPosition() + " + 1 WHERE " + COLUMNS.get(0) + " = " + cursor.getInt(0) + ";");
+        try (SQLiteDatabase db = this.getWritableDatabase()) {
+            db.execSQL("DELETE FROM " + TABLE_NAME + " WHERE " + COLUMNS.get(0) + " in (" + TextUtils.join(",", selectedTargetIds) + ");");
+            try (Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_NAME + " ORDER BY " + COLUMNS.get(0) + ";", null)) {
+                while (cursor.moveToNext()) {
+                    db.execSQL("UPDATE " + TABLE_NAME + " SET " + COLUMNS.get(0) + " = " + cursor.getPosition() + " + 1 WHERE " + COLUMNS.get(0) + " = " + cursor.getInt(0) + ";");
+                }
+            }
         }
-        cursor.close();
-        db.close();
     }
 
     public void moveData(Integer originalPosition, Integer targetPosition){
@@ -260,27 +312,22 @@ public class NethunterSQL extends SQLiteOpenHelper {
     }
 
     private boolean verifyDB(String storedDBpath){
-        SQLiteDatabase tempDB = SQLiteDatabase.openDatabase(storedDBpath, null, SQLiteDatabase.OPEN_READWRITE);
-        Cursor c = tempDB.rawQuery("SELECT name FROM sqlite_master WHERE type='table' AND name='" + TABLE_NAME + "'", null);
-        if (c.getCount()==1){
-            c.close();
-            c = tempDB.query(TABLE_NAME, null, null, null, null, null, null);
-            String[] tempColumnNames = c.getColumnNames();
-            c.close();
-            if (tempColumnNames.length != COLUMNS.size()) {
-                tempDB.close();
-                return false;
+        try (SQLiteDatabase tempDB = SQLiteDatabase.openDatabase(storedDBpath, null, SQLiteDatabase.OPEN_READWRITE)) {
+            try (Cursor c = tempDB.rawQuery("SELECT name FROM sqlite_master WHERE type='table' AND name='" + TABLE_NAME + "'", null)) {
+                if (c.getCount() != 1) return false;
             }
-            for (int i = 0; i < tempColumnNames.length; i++){
-                if (!tempColumnNames[i].equals(COLUMNS.get(i))){
-                    tempDB.close();
+            try (Cursor c = tempDB.query(TABLE_NAME, null, null, null, null, null, null)) {
+                String[] tempColumnNames = c.getColumnNames();
+                if (tempColumnNames.length != COLUMNS.size()) {
                     return false;
                 }
+                for (int i = 0; i < tempColumnNames.length; i++){
+                    if (!tempColumnNames[i].equals(COLUMNS.get(i))){
+                        return false;
+                    }
+                }
             }
-            tempDB.close();
             return true;
         }
-        tempDB.close();
-        return false;
     }
 }

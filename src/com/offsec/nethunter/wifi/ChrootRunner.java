@@ -2,16 +2,14 @@ package com.offsec.nethunter.wifi;
 
 import android.content.Context;
 
+import com.offsec.nethunter.command.OwnedProcess;
 import com.offsec.nethunter.utils.NhPaths;
 
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.util.UUID;
-import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
-import java.util.regex.Pattern;
 
 /** Bounded probes plus independently owned process groups for radio operations. */
 public class ChrootRunner {
@@ -19,7 +17,9 @@ public class ChrootRunner {
     private final String busybox;
     private final String hostPath;
 
-    public interface LineListener { void line(String line); }
+    public interface LineListener extends OwnedProcess.LineListener {
+        @Override void line(String line);
+    }
 
     public ChrootRunner(Context context) {
         NhPaths.getInstance(context);
@@ -84,8 +84,49 @@ public class ChrootRunner {
     }
 
     public OwnedProcess start(String command, int seconds, LineListener listener) throws IOException {
+        if (seconds < 1 || seconds > 620) throw new IllegalArgumentException("Invalid process deadline");
         return new OwnedProcess(command, seconds, listener);
     }
+
+    /** Owns processes inside the chroot with the shared supervisor from the command package. */
+    private final OwnedProcess.Environment ownedEnvironment = new OwnedProcess.Environment() {
+        @Override public Process launch(String supervisorScript) throws IOException {
+            return ChrootRunner.this.launch(inside(supervisorScript));
+        }
+
+        @Override public String sessionLeader() { return "exec setsid --wait /bin/bash -c"; }
+
+        @Override public String stopTrap() {
+            return "trap '' TERM HUP INT; kill -TERM -- -$$ 2>/dev/null; sleep 2; kill -KILL -- -$$";
+        }
+
+        @Override public String timeoutWrap(String quotedCommand, int seconds) {
+            return "timeout --foreground --signal=TERM --kill-after=2 " + seconds
+                    + " /bin/bash -c " + quotedCommand;
+        }
+
+        @Override public boolean mergedOutput() { return true; }
+
+        @Override public void runVerified(String script, int seconds) throws IOException {
+            require(script, seconds);
+        }
+
+        @Override public String stopScript(String directory, String token) {
+            return stopFunction() + "stop_owned " + WifiCommands.quote(directory)
+                    + " " + WifiCommands.quote(token);
+        }
+
+        @Override public String readerName() { return "wifi-command-output"; }
+
+        @Override public String notReadyMessage() {
+            return "Session supervisor did not respond; its deadline still applies";
+        }
+
+        @Override public String unconfirmedStopMessage(String cause) {
+            return "Could not confirm that session processes stopped; their time limit still applies. "
+                    + "Use Restore interrupted session. " + cause;
+        }
+    };
 
     /** Recover only groups carrying our exact random marker; never kill by tool name. */
     public void recoverOwnedProcesses() throws IOException {
@@ -93,20 +134,6 @@ public class ChrootRunner {
                 + "[ -d \"$d\" ] && [ ! -L \"$d\" ] || continue; token=$(basename -- \"$d\"); "
                 + "case \"$token\" in nethunter-wifi-????????-????-????-????-????????????) ;; *) continue;; esac; "
                 + "stop_owned \"$d\" \"$token\" || failed=1; done; exit \"$failed\"", 20);
-    }
-
-    /** The supervisor stays alive until TERM has had a grace period, then kills its group.
-     * This also covers app death and tools whose descendants ignore TERM. */
-    static String supervisor(String command, int seconds, String directory, String token) {
-        String stop = "trap '' TERM HUP INT; kill -TERM -- -$$ 2>/dev/null; sleep 2; kill -KILL -- -$$";
-        String body = "umask 077; mkdir " + WifiCommands.quote(directory)
-                + " || exit 1; echo $$ > " + WifiCommands.quote(directory + "/pid")
-                + "; trap " + WifiCommands.quote(stop) + " TERM HUP INT; "
-                + "printf '%s\\n' " + WifiCommands.quote(token + ":ready") + "; "
-                + "timeout --foreground --signal=TERM --kill-after=2 " + seconds
-                + " /bin/bash -c " + WifiCommands.quote(command) + "; code=$?; "
-                + "printf '%s%s\\n' " + WifiCommands.quote(token + ":exit:") + " \"$code\"; " + stop;
-        return "exec setsid --wait /bin/bash -c " + WifiCommands.quote(body) + " " + WifiCommands.quote(token);
     }
 
     // Root-only pid records plus an exact argv token prevent PID reuse from killing another job.
@@ -126,60 +153,10 @@ public class ChrootRunner {
                 + "rm -rf -- \"$d\"; }; ";
     }
 
-    public final class OwnedProcess implements AutoCloseable {
-        private final String token = "nethunter-wifi-" + UUID.randomUUID();
-        private final String directory = "/tmp/" + token;
-        private final LogBuffer output = new LogBuffer();
-        private final CountDownLatch ready = new CountDownLatch(1);
-        private boolean closed;
-        private volatile Integer commandResult;
-        private final Process process;
-        private final Thread reader;
-
+    /** Delegates to the shared supervisor in the command package; chroot flavor, wifi tokens. */
+    public final class OwnedProcess extends com.offsec.nethunter.command.OwnedProcess {
         OwnedProcess(String command, int seconds, LineListener listener) throws IOException {
-            if (seconds < 1 || seconds > 620) throw new IllegalArgumentException("Invalid process deadline");
-            process = launch(inside(supervisor(command, seconds, directory, token)));
-            reader = read(process, output, line -> {
-                if (line.equals(token + ":ready")) ready.countDown();
-                else if (line.startsWith(token + ":exit:")) {
-                    try { commandResult = Integer.parseInt(line.substring((token + ":exit:").length())); }
-                    catch (NumberFormatException ignored) { }
-                }
-                else if (listener != null) listener.line(line);
-            });
-        }
-
-        public boolean running() { return exitCode(process) == null; }
-        public String output() {
-            return output.text().replaceAll("(?m)^" + Pattern.quote(token) + ":(?:ready|exit:[0-9]+)\\s*$", "").trim();
-        }
-        public int result() {
-            Integer code = exitCode(process);
-            if (code != null) {
-                try { reader.join(500); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
-            }
-            return commandResult != null ? commandResult : (code == null ? -1 : code);
-        }
-
-        @Override public synchronized void close() throws IOException {
-            if (closed) return;
-            try {
-                if (!ready.await(3, TimeUnit.SECONDS) && running()) {
-                    throw new IOException("Session supervisor did not respond; its deadline still applies");
-                }
-                require(stopFunction() + "stop_owned " + WifiCommands.quote(directory)
-                        + " " + WifiCommands.quote(token), 8);
-                closed = true;
-            } catch (IOException e) {
-                throw new IOException("Could not confirm that session processes stopped; their time limit still applies. "
-                        + "Use Restore interrupted session. " + e.getMessage(), e);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                throw new IOException("Interrupted while stopping session processes", e);
-            } finally {
-                if (closed) process.destroy();
-                try { reader.join(500); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
-            }
+            super(command, seconds, listener, "nethunter-wifi-", ownedEnvironment);
         }
     }
 
@@ -194,7 +171,7 @@ public class ChrootRunner {
                         char c = chars[i];
                         if (c == '\n' || c == '\r' || line.length() >= 4096) {
                             if (line.length() > 0) {
-                                String text = line.toString().replaceAll("\\u001B\\[[0-?]*[ -/]*[@-~]", "");
+                                String text = OwnedProcess.strip(line.toString());
                                 output.append(text);
                                 if (listener != null) listener.line(text);
                                 line.setLength(0);
@@ -203,8 +180,9 @@ public class ChrootRunner {
                     }
                 }
                 if (line.length() > 0) {
-                    output.append(line.toString());
-                    if (listener != null) listener.line(line.toString());
+                    String text = OwnedProcess.strip(line.toString());
+                    output.append(text);
+                    if (listener != null) listener.line(text);
                 }
             } catch (IOException ignored) { }
         }, "wifi-command-output");

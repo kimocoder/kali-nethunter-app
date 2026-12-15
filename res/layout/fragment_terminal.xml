@@ -4,14 +4,14 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/colorSurface">
+    android:background="@color/system_bg">
 
     <LinearLayout
         android:id="@+id/terminal_content_container"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:padding="16dp"
+        android:padding="@dimen/system_space_md"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <FrameLayout
@@ -26,55 +26,73 @@
                 android:layout_height="match_parent"
                 android:overScrollMode="never"
                 android:scrollbars="vertical"
+                android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+                android:scrollbarSize="4dp"
                 android:background="@drawable/bg_card_tech"
                 android:clipToPadding="false"
-                android:paddingBottom="72dp" />
+                android:paddingStart="@dimen/system_space_sm"
+                android:paddingTop="@dimen/system_space_sm"
+                android:paddingEnd="@dimen/system_space_sm"
+                android:accessibilityLiveRegion="polite"
+                android:paddingBottom="@dimen/nh_terminal_fab_clearance" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/terminal_prompt"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|start"
+                android:layout_margin="@dimen/system_space_sm"
+                android:contentDescription="@null"
+                android:importantForAccessibility="no"
+                android:text="@string/nh_term_prompt"
+                android:textAppearance="@style/Tech.Text.Mono.Large"
+                android:textColor="@color/system_tab_text"
+                android:visibility="gone" />
 
             <com.google.android.material.floatingactionbutton.FloatingActionButton
                 android:id="@+id/fab_go_bottom"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="bottom|end"
-                android:layout_margin="12dp"
+                android:layout_margin="@dimen/system_space_md"
                 android:contentDescription="@string/terminal_button_goto_bottom"
                 android:visibility="gone"
                 app:srcCompat="@drawable/ic_arrow_downward"
                 app:useCompatPadding="true"
-                app:backgroundTint="?attr/colorPrimary"
-                app:tint="@android:color/white" />
+                app:backgroundTint="@color/system_accent"
+                app:tint="@color/system_bg" />
 
             <com.google.android.material.floatingactionbutton.FloatingActionButton
                 android:id="@+id/fab_copy_terminal"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="bottom|start"
-                android:layout_margin="12dp"
+                android:layout_margin="@dimen/system_space_md"
                 android:visibility="gone"
-                android:contentDescription="@string/terminal_text_copy"
+                android:contentDescription="@string/terminal_copy_selected"
                 app:srcCompat="@drawable/ic_share_black_24dp"
                 app:useCompatPadding="true"
-                app:backgroundTint="?attr/colorPrimary"
-                app:tint="@android:color/white" />
+                app:backgroundTint="@color/system_accent"
+                app:tint="@color/system_bg" />
         </FrameLayout>
 
-        <!-- High-end keyboard panel -->
+        <!-- Keyboard panel: card surface + hairline, sharp accent keys, button-bg input well -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/keyboard_container_card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            app:cardElevation="6dp"
-            app:cardUseCompatPadding="true"
-            app:strokeColor="?attr/colorPrimary"
-            app:strokeWidth="1dp"
-            app:cardBackgroundColor="@color/system_card_bg"
-            app:shapeAppearanceOverlay="@style/ShapeAppearance.MaterialComponents.MediumComponent">
+            android:layout_marginTop="@dimen/system_space_md"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/md_theme_dark_outlineVariant"
+            app:strokeWidth="@dimen/system_stroke"
+            app:cardBackgroundColor="@color/hightech_card"
+            app:cardCornerRadius="@dimen/system_radius_card">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="12dp">
+                android:padding="@dimen/system_space_md">
 
                 <!-- Row 1: ESC + Up + Down (Left/Right removed) -->
                 <LinearLayout
@@ -87,37 +105,37 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_esc"
-                        style="@style/Tech.Button.Primary.Compact"
+                        style="@style/Tech.Button.Tonal.Compact"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/terminal_button_esc"
-                        android:tooltipText="@string/terminal_button_esc"
-                        app:cornerRadius="12dp"
+                        android:contentDescription="@string/nh_term_key_esc_desc"
+                        android:tooltipText="@string/nh_term_key_esc_desc"
                         app:rippleColor="@color/system_tab_ripple"
                         tools:targetApi="26" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_up"
-                        style="@style/Tech.Button.Primary.Compact"
+                        style="@style/Tech.Button.Tonal.Compact"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/terminal_button_arrow_up"
-                        android:tooltipText="@string/terminal_button_arrow_up"
-                        app:cornerRadius="12dp"
+                        android:contentDescription="@string/nh_term_key_up_desc"
+                        android:tooltipText="@string/nh_term_key_up_desc"
                         app:rippleColor="@color/system_tab_ripple"
                         tools:targetApi="26" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_down"
-                        style="@style/Tech.Button.Primary.Compact"
+                        style="@style/Tech.Button.Tonal.Compact"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/terminal_button_arrow_down"
-                        android:tooltipText="@string/terminal_button_arrow_down"
-                        app:cornerRadius="12dp"
+                        android:contentDescription="@string/nh_term_key_down_desc"
+                        android:tooltipText="@string/nh_term_key_down_desc"
                         app:rippleColor="@color/system_tab_ripple"
                         tools:targetApi="26" />
                 </LinearLayout>
@@ -127,44 +145,44 @@
                     android:id="@+id/key_toolbar_ctrl"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="@dimen/system_space_sm"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
                     android:weightSum="3">
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_tab"
-                        style="@style/Tech.Button.Primary.Compact"
+                        style="@style/Tech.Button.Tonal.Compact"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/terminal_button_tab"
-                        android:tooltipText="@string/terminal_button_tab"
-                        app:cornerRadius="12dp"
+                        android:contentDescription="@string/nh_term_key_tab_desc"
+                        android:tooltipText="@string/nh_term_key_tab_desc"
                         app:rippleColor="@color/system_tab_ripple"
                         tools:targetApi="26" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_ctrl"
-                        style="@style/Tech.Button.Primary.Compact"
+                        style="@style/Tech.Button.Tonal.Compact"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/terminal_button_ctrl"
-                        android:tooltipText="@string/terminal_button_ctrl"
-                        app:cornerRadius="12dp"
+                        android:contentDescription="@string/nh_term_key_ctrl_desc"
+                        android:tooltipText="@string/nh_term_key_ctrl_desc"
                         app:rippleColor="@color/system_tab_ripple"
                         tools:targetApi="26" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/terminal_cmd_clear"
-                        style="@style/Tech.Button.Outlined.Compact"
+                        style="@style/Tech.Button.Tonal.Compact"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/terminal_button_clear"
-                        android:tooltipText="@string/terminal_button_clear"
-                        app:cornerRadius="12dp"
+                        android:contentDescription="@string/nh_term_key_clear_desc"
+                        android:tooltipText="@string/nh_term_key_clear_desc"
                         app:rippleColor="@color/system_tab_ripple"
                         tools:targetApi="26" />
                 </LinearLayout>
@@ -174,26 +192,27 @@
                     android:id="@+id/input_row"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="@dimen/system_space_sm"
                     android:baselineAligned="false"
                     android:orientation="horizontal"
                     android:gravity="center_vertical">
 
                     <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                         android:id="@+id/input_layout"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:layout_marginEnd="8dp"
+                        android:layout_marginEnd="@dimen/system_space_sm"
                         android:hint="@string/terminal_hint_enter_command"
-                        app:boxBackgroundMode="filled"
-                        app:boxBackgroundColor="@color/system_card_bg"
-                        app:boxStrokeColor="?attr/colorPrimary"
-                        app:boxCornerRadiusTopStart="12dp"
-                        app:boxCornerRadiusTopEnd="12dp"
-                        app:boxCornerRadiusBottomStart="12dp"
-                        app:boxCornerRadiusBottomEnd="12dp"
-                        app:hintTextColor="@color/md_theme_dark_onSurfaceVariant"
+                        app:boxBackgroundColor="@color/system_card_button_bg"
+                        app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                        app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                        app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                        app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                        app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                        app:hintTextAppearance="@style/Tech.Text.Label"
+                        app:hintTextColor="@color/system_tab_text"
                         app:endIconMode="custom"
                         app:endIconDrawable="@drawable/ic_send"
                         app:endIconContentDescription="@string/terminal_send_command_desc">

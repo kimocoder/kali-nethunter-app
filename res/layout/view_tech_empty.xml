@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TechEmptyView body: icon + title + detail + optional retry, centered
+     (centered content survives the round screen). Inflated with merge. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/tech_empty_icon"
+        android:layout_width="@dimen/system_touch_target"
+        android:layout_height="@dimen/system_touch_target"
+        android:contentDescription="@null"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter"
+        android:visibility="gone" />
+
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/tech_empty_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/system_space_md"
+        android:gravity="center"
+        android:textAppearance="@style/Tech.Text.Title" />
+
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/tech_empty_detail"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/system_space_xs"
+        android:gravity="center"
+        android:textAppearance="@style/Tech.Text.Body" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/tech_empty_retry"
+        style="@style/Tech.Button.Outlined"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/system_space_md"
+        android:minHeight="@dimen/system_touch_target"
+        android:text="@string/nh_ui_retry"
+        android:visibility="gone" />
+</merge>

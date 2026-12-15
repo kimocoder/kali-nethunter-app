@@ -12,7 +12,6 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.ParcelFileDescriptor;
@@ -37,11 +36,9 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SearchView;
 import androidx.core.content.ContextCompat;
@@ -56,10 +53,19 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
+import com.offsec.nethunter.command.CommandResult;
+import com.offsec.nethunter.command.CommandState;
+import com.offsec.nethunter.command.RootCommand;
+import com.offsec.nethunter.databinding.DialogTerminalInitialCommandBinding;
+import com.offsec.nethunter.databinding.DialogTerminalSetupBinding;
+import com.offsec.nethunter.databinding.DialogTerminalThemeBinding;
+import com.offsec.nethunter.databinding.FragmentTerminalBinding;
 import com.offsec.nethunter.pty.PtyNative;
 import com.offsec.nethunter.service.TerminalService;
+import com.offsec.nethunter.terminal.AnsiStreamParser;
 import com.offsec.nethunter.terminal.TerminalAdapter;
 import com.offsec.nethunter.utils.NhPaths;
 
@@ -76,6 +82,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import com.offsec.nethunter.utils.TechToast;
 
 public class TerminalFragment extends Fragment implements MenuProvider {
     private static final String TAG = "TerminalFragment";
@@ -101,12 +108,10 @@ public class TerminalFragment extends Fragment implements MenuProvider {
     private static final String DEFAULT_HOSTNAME = "kali";
     private static final int PERSISTENT_BUFFER_SIZE = 100;
     private static final List<CharSequence> persistentLines = new ArrayList<>();
-    private TextInputEditText inputEdit;
-    private RecyclerView terminalRecycler;
+    private FragmentTerminalBinding binding;
     private TerminalAdapter terminalAdapter;
-    private View ctrlButton;
-    private com.google.android.material.floatingactionbutton.FloatingActionButton fabGoBottom;
-    private com.google.android.material.floatingactionbutton.FloatingActionButton fabCopySelected;
+    @Nullable
+    private RecyclerView.AdapterDataObserver promptObserver;
     private Process process;
     private volatile OutputStream outputStream;
     private static volatile BufferedWriter writer;
@@ -122,7 +127,21 @@ public class TerminalFragment extends Fragment implements MenuProvider {
     private int currentBgColor = 0x00000000;
     private boolean currentBold = false;
     private boolean currentUnderline = false;
-    private String ansiCarry = "";
+    private boolean lastWasCarriageReturn = false;
+    private boolean currentIsErr = false;
+    // Streaming escape scanner: CSI drives the SGR state, OSC window-title
+    // sequences (the \033]0;root@kali\007 our own launcher commands and the
+    // chroot bash prompt emit) are consumed instead of rendered as text.
+    private final AnsiStreamParser ansiParser = new AnsiStreamParser(new AnsiStreamParser.Sink() {
+        @Override public void text(String run) { appendText(run); }
+        @Override public void csi(String params, char finalByte) {
+            applyCurrentStyle(currentLine, currentLineSegmentStart);
+            if (finalByte == 'm') parseAndApplySgrSequence(params);
+            currentLineSegmentStart = currentLine.length();
+            lastWasCarriageReturn = false;
+        }
+        @Override public void osc(String payload) { lastWasCarriageReturn = false; }
+    });
     private volatile int ptyFd = -1;
     private volatile int ptyPid = -1;
     private volatile ParcelFileDescriptor ptyPfd;
@@ -181,15 +200,15 @@ public class TerminalFragment extends Fragment implements MenuProvider {
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         NhPaths.getInstance(requireContext());
-        requireActivity().addMenuProvider(this);
+        RootCommand.init(requireContext().getApplicationContext());
     }
 
     @SuppressLint("ClickableViewAccessibility")
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_terminal, container, false);
-        terminalRecycler = view.findViewById(R.id.terminal_recycler);
+        binding = FragmentTerminalBinding.inflate(inflater, container, false);
+        final RecyclerView terminalRecycler = binding.terminalRecycler;
         terminalRecycler.setLayoutManager(new LinearLayoutManager(getContext()));
         terminalAdapter = new TerminalAdapter(RING_MAX_LINES);
         terminalAdapter.setTextSizeSp(loadPersistedTextSize());
@@ -203,36 +222,43 @@ public class TerminalFragment extends Fragment implements MenuProvider {
             da.setChangeDuration(0);
         }
 
+        // A fresh buffer is a featureless black block; a dim shell prompt in
+        // the corner reads as a terminal that is waiting, not broken. Hides
+        // the moment the first line lands, and clear() brings it back.
+        binding.terminalPrompt.setVisibility(persistentLines.isEmpty() ? View.VISIBLE : View.GONE);
+        promptObserver = new RecyclerView.AdapterDataObserver() {
+            @Override public void onChanged() { syncPrompt(); }
+            @Override public void onItemRangeInserted(int positionStart, int itemCount) { syncPrompt(); }
+            @Override public void onItemRangeRemoved(int positionStart, int itemCount) { syncPrompt(); }
+        };
+        terminalAdapter.registerAdapterDataObserver(promptObserver);
+
         // Batch-populate any persisted lines to leverage AsyncListDiffer diffs
         if (!persistentLines.isEmpty()) {
             terminalAdapter.addLines(persistentLines, terminalRecycler);
         }
 
-        inputEdit = view.findViewById(R.id.input_edit);
+        final TextInputEditText inputEdit = binding.inputEdit;
         loadAndApplyPersistedTheme();
 
-        fabGoBottom = view.findViewById(R.id.fab_go_bottom);
-        if (fabGoBottom != null) {
+        final com.google.android.material.floatingactionbutton.FloatingActionButton fabGoBottom = binding.fabGoBottom;
+        fabGoBottom.hide();
+        fabGoBottom.setOnClickListener(v -> {
+            if (terminalAdapter != null) {
+                int count = terminalAdapter.getItemCount();
+                if (count > 0 && binding != null) binding.terminalRecycler.smoothScrollToPosition(count - 1);
+            }
             fabGoBottom.hide();
-            fabGoBottom.setOnClickListener(v -> {
-                if (terminalAdapter != null && terminalRecycler != null) {
-                    int count = terminalAdapter.getItemCount();
-                    if (count > 0) terminalRecycler.smoothScrollToPosition(count - 1);
-                }
-                fabGoBottom.hide();
-            });
-        }
+        });
 
-        fabCopySelected = view.findViewById(R.id.fab_copy_terminal);
-        if (fabCopySelected != null) {
+        final com.google.android.material.floatingactionbutton.FloatingActionButton fabCopySelected = binding.fabCopyTerminal;
+        fabCopySelected.hide();
+        fabCopySelected.setOnClickListener(v -> {
+            copySelectedLinesToClipboard();
+            if (terminalAdapter != null) terminalAdapter.clearSelection();
             fabCopySelected.hide();
-            fabCopySelected.setOnClickListener(v -> {
-                copySelectedLinesToClipboard();
-                if (terminalAdapter != null) terminalAdapter.clearSelection();
-                fabCopySelected.hide();
-                if (terminalRecycler != null) terminalRecycler.requestFocus();
-            });
-        }
+            if (binding != null) binding.terminalRecycler.requestFocus();
+        });
 
         terminalRecycler.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) { updateFabVisibilityByScroll(dy); }
@@ -241,50 +267,18 @@ public class TerminalFragment extends Fragment implements MenuProvider {
         updateFabVisibilityByScroll(0);
 
         // Selection listener: show copy FAB when there are selected lines
-        if (terminalAdapter != null) {
-            terminalAdapter.setSelectionListener(new com.offsec.nethunter.terminal.TerminalAdapter.SelectionListener() {
-                @Override
-                public void onSelectionChanged(Set<Integer> selectedLines) {
-                    if (fabCopySelected == null) return;
-                    if (selectedLines != null && !selectedLines.isEmpty()) fabCopySelected.show(); else fabCopySelected.hide();
-                }
-
-                @Override
-                public void onLineLongClicked(int position, CharSequence text) {
-                    // No-op for now; long-click already toggles selection in adapter. Could show a tooltip later.
-                }
-            });
-        }
-
-        // Clear selection when touching the recycler (so tapping outside selection cancels it)
-        terminalRecycler.setOnTouchListener((v, event) -> {
-            if (terminalAdapter != null && !terminalAdapter.getSelectedLines().isEmpty()) {
-                if (event.getAction() == android.view.MotionEvent.ACTION_DOWN) {
-                    terminalAdapter.clearSelection();
-                    if (fabCopySelected != null) fabCopySelected.hide();
-                }
+        terminalAdapter.setSelectionListener(new com.offsec.nethunter.terminal.TerminalAdapter.SelectionListener() {
+            @Override
+            public void onSelectionChanged(Set<Integer> selectedLines) {
+                if (binding == null) return;
+                if (selectedLines != null && !selectedLines.isEmpty()) binding.fabCopyTerminal.show(); else binding.fabCopyTerminal.hide();
             }
-            // allow normal processing (clicks/scrolls) to continue
-            return false;
+
+            @Override
+            public void onLineLongClicked(int position, CharSequence text) {
+                // No-op for now; long-click already toggles selection in adapter. Could show a tooltip later.
+            }
         });
-
-        TextInputLayout inputLayout = view.findViewById(R.id.input_layout);
-        if (inputLayout != null) {
-            inputLayout.setEndIconOnClickListener(v -> sendCommand());
-            boolean hasInitial = inputEdit != null && inputEdit.getText() != null && !inputEdit.getText().toString().trim().isEmpty();
-            inputLayout.setEndIconVisible(hasInitial);
-        }
-
-        View btnTab = view.findViewById(R.id.btn_tab);
-        View btnUp = view.findViewById(R.id.btn_up);
-        View btnDown = view.findViewById(R.id.btn_down);
-        View btnEsc = view.findViewById(R.id.btn_esc);
-        ctrlButton = view.findViewById(R.id.btn_ctrl);
-        View btnClear = view.findViewById(R.id.terminal_cmd_clear);
-        if (btnClear != null) btnClear.setOnClickListener(v -> clearTerminal());
-
-        updateCtrlButtonState();
-        if (inputEdit != null) { defaultFgColor = inputEdit.getCurrentTextColor(); currentFgColor = defaultFgColor; }
 
         scaleDetector = new ScaleGestureDetector(requireContext(), new ScaleGestureDetector.SimpleOnScaleGestureListener() {
             @Override public boolean onScale(@NonNull ScaleGestureDetector detector) {
@@ -296,67 +290,80 @@ public class TerminalFragment extends Fragment implements MenuProvider {
                 return true;
             }
         });
+
+        // One touch listener for both jobs: pinch-zoom the console, and tapping outside
+        // a selection clears it (the previous pair of listeners silently overwrote each other).
         terminalRecycler.setOnTouchListener((v, event) -> {
             if (scaleDetector != null) scaleDetector.onTouchEvent(event);
             boolean scaling = scaleDetector != null && scaleDetector.isInProgress();
+            if (!scaling && event.getAction() == android.view.MotionEvent.ACTION_DOWN
+                    && terminalAdapter != null && !terminalAdapter.getSelectedLines().isEmpty()) {
+                terminalAdapter.clearSelection();
+                if (binding != null) binding.fabCopyTerminal.hide();
+            }
             if (!scaling && event.getAction() == android.view.MotionEvent.ACTION_UP) v.performClick();
             return scaling;
         });
 
-        if (inputEdit != null) {
-            inputEdit.setOnKeyListener((v, keyCode, event) -> {
-                if (event.getAction() == KeyEvent.ACTION_DOWN && keyCode == KeyEvent.KEYCODE_ENTER) { sendCommand(); return true; }
-                if (event.getAction() == KeyEvent.ACTION_DOWN && (event.isCtrlPressed() || ctrlSticky)) {
-                    int ctrlCode = controlCodeForKeyCode(keyCode);
-                    if (ctrlCode > 0) {
-                        sendControlCode(ctrlCode);
-                        if (ctrlSticky) { ctrlSticky = false; updateCtrlVisualState(); }
-                        return true;
-                    }
+        final TextInputLayout inputLayout = binding.inputLayout;
+        inputLayout.setEndIconOnClickListener(v -> sendCommand());
+        boolean hasInitial = inputEdit.getText() != null && !inputEdit.getText().toString().trim().isEmpty();
+        inputLayout.setEndIconVisible(hasInitial);
+
+        updateCtrlButtonState();
+        defaultFgColor = inputEdit.getCurrentTextColor(); currentFgColor = defaultFgColor;
+
+        inputEdit.setOnKeyListener((v, keyCode, event) -> {
+            if (event.getAction() == KeyEvent.ACTION_DOWN && keyCode == KeyEvent.KEYCODE_ENTER) { sendCommand(); return true; }
+            if (event.getAction() == KeyEvent.ACTION_DOWN && (event.isCtrlPressed() || ctrlSticky)) {
+                int ctrlCode = controlCodeForKeyCode(keyCode);
+                if (ctrlCode > 0) {
+                    sendControlCode(ctrlCode);
+                    if (ctrlSticky) { ctrlSticky = false; updateCtrlVisualState(); }
+                    return true;
                 }
-                return false;
-            });
-            if (inputLayout != null) {
-                inputEdit.addTextChangedListener(new TextWatcher() {
-                    @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-                    @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
-                        if (ctrlSticky && count > 0) {
-                            pendingInsertStart = start;
-                            pendingInsertCount = count;
-                            try { pendingInsertChar = s.charAt(start + count - 1); } catch (Throwable ignored) { pendingInsertChar = 0; }
-                        }
-                    }
-                    @Override public void afterTextChanged(Editable s) {
-                        inputLayout.setEndIconVisible(s != null && !s.toString().trim().isEmpty());
-                        if (s == null) return;
-                        if (!ctrlSticky || pendingInsertCount <= 0 || suppressTextWatcher) return;
-                        int code = controlCodeForChar(pendingInsertChar);
-                        if (code > 0) sendControlCode(code);
-                        ctrlSticky = false; updateCtrlVisualState();
-                        try {
-                            suppressTextWatcher = true;
-                            int start = Math.max(0, Math.min(s.length(), pendingInsertStart));
-                            int end = Math.max(start, Math.min(s.length(), start + pendingInsertCount));
-                            if (end > start) s.delete(start, end);
-                        } finally {
-                            suppressTextWatcher = false;
-                            pendingInsertStart = -1; pendingInsertCount = 0; pendingInsertChar = 0;
-                        }
-                    }
-                });
             }
-        }
-        if (btnTab != null) btnTab.setOnClickListener(v -> insertAtCursor());
-        if (btnUp != null) btnUp.setOnClickListener(v -> navigateHistory(-1));
-        if (btnDown != null) btnDown.setOnClickListener(v -> navigateHistory(1));
-        if (btnEsc != null) btnEsc.setOnClickListener(v -> sendControlCode(27));
-        if (ctrlButton != null) ctrlButton.setOnClickListener(v -> { ctrlSticky = !ctrlSticky; updateCtrlVisualState(); });
+            return false;
+        });
+        inputEdit.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                if (ctrlSticky && count > 0) {
+                    pendingInsertStart = start;
+                    pendingInsertCount = count;
+                    try { pendingInsertChar = s.charAt(start + count - 1); } catch (Throwable ignored) { pendingInsertChar = 0; }
+                }
+            }
+            @Override public void afterTextChanged(Editable s) {
+                inputLayout.setEndIconVisible(s != null && !s.toString().trim().isEmpty());
+                if (s == null) return;
+                if (!ctrlSticky || pendingInsertCount <= 0 || suppressTextWatcher) return;
+                int code = controlCodeForChar(pendingInsertChar);
+                if (code > 0) sendControlCode(code);
+                ctrlSticky = false; updateCtrlVisualState();
+                try {
+                    suppressTextWatcher = true;
+                    int start = Math.max(0, Math.min(s.length(), pendingInsertStart));
+                    int end = Math.max(start, Math.min(s.length(), start + pendingInsertCount));
+                    if (end > start) s.delete(start, end);
+                } finally {
+                    suppressTextWatcher = false;
+                    pendingInsertStart = -1; pendingInsertCount = 0; pendingInsertChar = 0;
+                }
+            }
+        });
+        binding.btnTab.setOnClickListener(v -> insertAtCursor());
+        binding.btnUp.setOnClickListener(v -> navigateHistory(-1));
+        binding.btnDown.setOnClickListener(v -> navigateHistory(1));
+        binding.btnEsc.setOnClickListener(v -> sendControlCode(27));
+        binding.btnCtrl.setOnClickListener(v -> { ctrlSticky = !ctrlSticky; updateCtrlVisualState(); });
+        binding.terminalCmdClear.setOnClickListener(v -> clearTerminal());
 
         Bundle args = getArguments();
         if (args != null && args.containsKey(KEY_INITIAL_COMMAND)) {
             final String initCmd = args.getString(KEY_INITIAL_COMMAND);
             if (initCmd != null && !initCmd.trim().isEmpty() && !"uname -a".equals(initCmd.trim())) {
-                handler.postDelayed(() -> sendLine(initCmd), 650);
+                handler.postDelayed(() -> { if (isAdded()) sendLine(initCmd); }, 650);
             }
         }
         terminalRecycler.post(this::updatePtyWindowSize);
@@ -378,42 +385,49 @@ public class TerminalFragment extends Fragment implements MenuProvider {
         handler.postDelayed(this::maybeShowFirstRunSetupDialog, 500);
         // Run saved initial command on open if enabled
         handler.postDelayed(() -> maybeRunSavedInitialCommand(getArguments()), 700);
-        return view;
+        return binding.getRoot();
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        // View-scoped registration: rotation and back-stack returns re-add it, teardown removes it
+        requireActivity().addMenuProvider(this, getViewLifecycleOwner());
     }
 
     private void updateCtrlButtonState() {
-        if (ctrlButton == null) return;
+        if (binding == null) return;
         boolean enabled = (serviceBound && serviceSessionId > 0) || (ptyOut != null || outputStream != null);
-        ctrlButton.setEnabled(enabled);
-        ctrlButton.setAlpha(enabled ? (ctrlSticky ? 1.0f : 0.95f) : 0.5f);
+        binding.btnCtrl.setEnabled(enabled);
+        binding.btnCtrl.setAlpha(enabled ? (ctrlSticky ? 1.0f : 0.95f) : 0.5f);
     }
 
     private void updateCtrlVisualState() {
-        if (ctrlButton == null) return;
-        ctrlButton.setSelected(ctrlSticky);
-        ctrlButton.setAlpha(ctrlButton.isEnabled() ? (ctrlSticky ? 1.0f : 0.95f) : 0.5f);
+        if (binding == null) return;
+        binding.btnCtrl.setSelected(ctrlSticky);
+        binding.btnCtrl.setAlpha(binding.btnCtrl.isEnabled() ? (ctrlSticky ? 1.0f : 0.95f) : 0.5f);
     }
 
     private void insertAtCursor() {
-        if (inputEdit == null) return;
-        int start = inputEdit.getSelectionStart();
-        int end = inputEdit.getSelectionEnd();
-        Editable editable = inputEdit.getText();
+        if (binding == null) return;
+        int start = binding.inputEdit.getSelectionStart();
+        int end = binding.inputEdit.getSelectionEnd();
+        Editable editable = binding.inputEdit.getText();
         if (editable == null) return;
         if (start < 0) start = editable.length(); if (end < 0) end = start;
         editable.replace(Math.min(start, end), Math.max(start, end), "\t");
-        int newPos = Math.min(start, end) + 1; inputEdit.setSelection(newPos);
+        int newPos = Math.min(start, end) + 1; binding.inputEdit.setSelection(newPos);
     }
 
 
     private void navigateHistory(int direction) {
-        if (commandHistory.isEmpty() || inputEdit == null) return;
-        if (historyIndex == -1) { pendingCurrentLine = inputEdit.getText() != null ? inputEdit.getText().toString() : ""; historyIndex = commandHistory.size(); }
+        if (commandHistory.isEmpty() || binding == null) return;
+        if (historyIndex == -1) { pendingCurrentLine = binding.inputEdit.getText() != null ? binding.inputEdit.getText().toString() : ""; historyIndex = commandHistory.size(); }
         historyIndex = Math.max(0, Math.min(commandHistory.size(), historyIndex + direction));
         setInputText(historyIndex == commandHistory.size() ? pendingCurrentLine : commandHistory.get(historyIndex));
     }
 
-    private void setInputText(String text) { if (inputEdit == null) return; inputEdit.setText(text); inputEdit.setSelection(text.length()); }
+    private void setInputText(String text) { if (binding == null) return; binding.inputEdit.setText(text); binding.inputEdit.setSelection(text.length()); }
 
     private void recordHistory(String command) {
         if (command == null) return; String trimmed = command.trim(); if (trimmed.isEmpty()) return;
@@ -478,28 +492,29 @@ public class TerminalFragment extends Fragment implements MenuProvider {
         }).start();
     }
 
-    private void scheduleInitialWindowSizeUpdate() { if (terminalRecycler == null) return; terminalRecycler.post(this::updatePtyWindowSize); }
+    private void scheduleInitialWindowSizeUpdate() { if (binding == null) return; binding.terminalRecycler.post(this::updatePtyWindowSize); }
 
     private void updatePtyWindowSize() {
+        if (binding == null) return;
         if (serviceBound && serviceSessionId > 0) {
             // compute cols/rows and send to service
             TextPaint tp = new TextPaint(); tp.setTypeface(Typeface.MONOSPACE);
             float activeSp = (terminalAdapter != null) ? terminalAdapter.getTextSizeSp() : 12f;
             tp.setTextSize(spToPx(activeSp));
             float charWidth = tp.measureText("M"); float lineHeight = tp.getFontMetrics().bottom - tp.getFontMetrics().top;
-            int w = terminalRecycler.getWidth(); int h = terminalRecycler.getHeight();
+            int w = binding.terminalRecycler.getWidth(); int h = binding.terminalRecycler.getHeight();
             if (w <= 0 || h <= 0 || charWidth <= 0 || lineHeight <= 0) return;
             int cols = Math.max(20, (int)(w / charWidth)); int rows = Math.max(5, (int)(h / lineHeight));
             try { boundService.resizePty(serviceSessionId, cols, rows); } catch (Throwable ignored) {}
             return;
         }
         // legacy path
-        if (!USE_PTY || ptyFd < 0 || !PtyNative.isLoaded() || terminalRecycler == null) return;
+        if (!USE_PTY || ptyFd < 0 || !PtyNative.isLoaded()) return;
         TextPaint tp = new TextPaint(); tp.setTypeface(Typeface.MONOSPACE);
         float activeSp = (terminalAdapter != null) ? terminalAdapter.getTextSizeSp() : 12f;
         tp.setTextSize(spToPx(activeSp));
         float charWidth = tp.measureText("M"); float lineHeight = tp.getFontMetrics().bottom - tp.getFontMetrics().top;
-        int w = terminalRecycler.getWidth(); int h = terminalRecycler.getHeight();
+        int w = binding.terminalRecycler.getWidth(); int h = binding.terminalRecycler.getHeight();
         if (w <= 0 || h <= 0 || charWidth <= 0 || lineHeight <= 0) return;
         int cols = Math.max(20, (int)(w / charWidth)); int rows = Math.max(5, (int)(h / lineHeight));
         try { PtyNative.setWindowSize(ptyFd, cols, rows); } catch (Throwable ignored) {}
@@ -542,17 +557,19 @@ public class TerminalFragment extends Fragment implements MenuProvider {
     private void applyThemeColors(int bgColor, int fgColor) { applyThemeColors(bgColor, fgColor, true); }
 
     private void applyThemeColors(int bgColor, int fgColor, boolean persist) {
-        if (terminalRecycler != null) terminalRecycler.setBackgroundColor(bgColor);
+        if (binding != null) {
+            binding.terminalRecycler.setBackgroundColor(bgColor);
+            binding.inputEdit.setTextColor(fgColor);
+        }
         if (terminalAdapter != null) terminalAdapter.setBaseTextColor(fgColor);
         defaultFgColor = fgColor; currentFgColor = fgColor; currentBgColor = 0x00000000; currentBold = false; currentUnderline = false;
-        if (inputEdit != null) inputEdit.setTextColor(fgColor);
         if (persist) { SharedPreferences prefs = requireContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE); prefs.edit().putInt(KEY_THEME_BG, bgColor).putInt(KEY_THEME_FG, fgColor).apply(); }
     }
 
     private void loadAndApplyPersistedTheme() {
         SharedPreferences prefs = requireContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         int defBg = Color.parseColor("#121212");
-        int defFg = (inputEdit != null) ? inputEdit.getCurrentTextColor() : Color.parseColor("#ECEFF1");
+        int defFg = (binding != null) ? binding.inputEdit.getCurrentTextColor() : Color.parseColor("#ECEFF1");
         int bg = prefs.getInt(KEY_THEME_BG, defBg); int fg = prefs.getInt(KEY_THEME_FG, defFg);
         applyThemeColors(bg, fg);
     }
@@ -572,24 +589,24 @@ public class TerminalFragment extends Fragment implements MenuProvider {
     private float dp(float v) { return v * requireContext().getResources().getDisplayMetrics().density; }
 
     private void showThemePicker() {
-        if (!isAdded()) return;
+        if (!isAdded() || binding == null) return;
         LayoutInflater inflater = LayoutInflater.from(requireContext());
-        View content = inflater.inflate(R.layout.dialog_terminal_theme, (ViewGroup) getView(), false);
-        final ChipGroup chipsThemes = content.findViewById(R.id.chips_themes);
-        final ChipGroup chipsFormat = content.findViewById(R.id.chips_format);
-        final MaterialCardView previewCard = content.findViewById(R.id.preview_card);
-        final TextView previewTitle = content.findViewById(R.id.preview_title);
-        final TextView previewL1 = content.findViewById(R.id.preview_line1);
-        final TextView previewL2 = content.findViewById(R.id.preview_line2);
-        final TextView previewL3 = content.findViewById(R.id.preview_line3);
-        final MaterialButton btnReset = content.findViewById(R.id.btn_reset);
-        final MaterialButton btnCancel = content.findViewById(R.id.btn_cancel);
-        final MaterialButton btnApply = content.findViewById(R.id.btn_apply);
+        DialogTerminalThemeBinding content = DialogTerminalThemeBinding.inflate(inflater, (ViewGroup) getView(), false);
+        final ChipGroup chipsThemes = content.chipsThemes;
+        final ChipGroup chipsFormat = content.chipsFormat;
+        final MaterialCardView previewCard = content.previewCard;
+        final TextView previewTitle = content.previewTitle;
+        final TextView previewL1 = content.previewLine1;
+        final TextView previewL2 = content.previewLine2;
+        final TextView previewL3 = content.previewLine3;
+        final MaterialButton btnReset = content.btnReset;
+        final MaterialButton btnCancel = content.btnCancel;
+        final MaterialButton btnApply = content.btnApply;
 
         final List<Chip> themeChips = new ArrayList<>();
-        int[] themeChipIds = {R.id.chip_theme_0, R.id.chip_theme_1, R.id.chip_theme_2, R.id.chip_theme_3, R.id.chip_theme_4, R.id.chip_theme_5, R.id.chip_theme_6, R.id.chip_theme_7};
+        final Chip[] themeChipViews = { content.chipTheme0, content.chipTheme1, content.chipTheme2, content.chipTheme3, content.chipTheme4, content.chipTheme5, content.chipTheme6, content.chipTheme7 };
         for (int i = 0; i < THEME_PRESETS.length; i++) {
-            Chip chip = content.findViewById(themeChipIds[i]);
+            Chip chip = themeChipViews[i];
             chip.setCheckable(true);
             chip.setChipIconResource(R.drawable.ic_palette); chip.setChipIconTint(android.content.res.ColorStateList.valueOf(THEME_PRESETS[i].fg));
             chip.setTag(i); themeChips.add(chip);
@@ -597,7 +614,7 @@ public class TerminalFragment extends Fragment implements MenuProvider {
 
         SharedPreferences prefs = requireContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         int defBg = Color.parseColor("#121212");
-        int defFg = (inputEdit != null) ? inputEdit.getCurrentTextColor() : Color.parseColor("#ECEFF1");
+        int defFg = binding.inputEdit.getCurrentTextColor();
         int curBg = prefs.getInt(KEY_THEME_BG, defBg); int curFg = prefs.getInt(KEY_THEME_FG, defFg);
         boolean matched = false;
         for (int i = 0; i < THEME_PRESETS.length; i++) {
@@ -620,7 +637,7 @@ public class TerminalFragment extends Fragment implements MenuProvider {
 
         final Runnable updatePreview = () -> {
             int themeIdx = 0; int checkedId = chipsThemes.getCheckedChipId();
-            if (checkedId != View.NO_ID) { Chip c = content.findViewById(checkedId); if (c != null && c.getTag() instanceof Integer) themeIdx = (Integer) c.getTag(); }
+            if (checkedId != View.NO_ID) { Chip c = content.getRoot().findViewById(checkedId); if (c != null && c.getTag() instanceof Integer) themeIdx = (Integer) c.getTag(); }
             ThemePreset sel = THEME_PRESETS[themeIdx];
             String fmt = "Compact"; int checkedFmt = chipsFormat.getCheckedChipId();
             if (checkedFmt == R.id.chip_format_minimal) fmt = "Minimal";
@@ -645,13 +662,13 @@ public class TerminalFragment extends Fragment implements MenuProvider {
         updatePreview.run();
 
         final BottomSheetDialog dialog = new BottomSheetDialog(requireContext(), com.google.android.material.R.style.ThemeOverlay_Material3_BottomSheetDialog);
-        dialog.setContentView(content);
+        dialog.setContentView(content.getRoot());
 
         btnReset.setOnClickListener(v -> { if (!themeChips.isEmpty()) { for (Chip c : themeChips) c.setChecked(false); themeChips.get(0).setChecked(true);} chipsFormat.check(R.id.chip_format_compact); updatePreview.run(); });
         btnCancel.setOnClickListener(v -> { applyThemeColors(originalBg, originalFg, false); applyTextSize(originalSize, false); if (terminalAdapter != null) terminalAdapter.setLineSpacing(originalExtra, originalMult); dialog.dismiss(); });
         btnApply.setOnClickListener(v -> {
             int themeIdx = 0; int checkedId = chipsThemes.getCheckedChipId();
-            if (checkedId != View.NO_ID) { Chip c = content.findViewById(checkedId); if (c != null && c.getTag() instanceof Integer) themeIdx = (Integer) c.getTag(); }
+            if (checkedId != View.NO_ID) { Chip c = content.getRoot().findViewById(checkedId); if (c != null && c.getTag() instanceof Integer) themeIdx = (Integer) c.getTag(); }
             ThemePreset sel = THEME_PRESETS[themeIdx]; applyThemeColors(sel.bg, sel.fg, true);
             int checkedFmt = chipsFormat.getCheckedChipId(); String fmt = "Compact";
             if (checkedFmt == R.id.chip_format_minimal) fmt = "Minimal";
@@ -697,7 +714,7 @@ public class TerminalFragment extends Fragment implements MenuProvider {
     private void applyTextSize(float sizeSp, boolean persist) {
         if (terminalAdapter == null) return; terminalAdapter.setTextSizeSp(sizeSp);
         if (persist) persistTextSize(sizeSp);
-        terminalRecycler.postDelayed(this::updatePtyWindowSize, 100);
+        if (binding != null) binding.terminalRecycler.postDelayed(this::updatePtyWindowSize, 100);
     }
 
     @Override
@@ -707,7 +724,7 @@ public class TerminalFragment extends Fragment implements MenuProvider {
         if (searchItem != null) {
             View actionView = searchItem.getActionView();
             if (actionView instanceof SearchView) {
-                SearchView sv = (SearchView) actionView; sv.setQueryHint("Search output...");
+                SearchView sv = (SearchView) actionView; sv.setQueryHint(getString(R.string.nh_term_search_hint));
                 sv.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
                     @Override public boolean onQueryTextSubmit(String query) { if (terminalAdapter != null) terminalAdapter.setHighlightTerm(query); searchAndScrollTo(query); return true; }
                     @Override public boolean onQueryTextChange(String newText) { if (terminalAdapter != null) terminalAdapter.setHighlightTerm(newText); return true; }
@@ -733,44 +750,82 @@ public class TerminalFragment extends Fragment implements MenuProvider {
 
     private void performSearch() {
         if (terminalAdapter != null) terminalAdapter.setHighlightTerm(null);
-        AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
-        builder.setTitle("Search Terminal Output");
-        final EditText input = new EditText(requireContext()); input.setHint("Enter search term"); builder.setView(input);
-        builder.setPositiveButton("Search", (dialog, which) -> {
-            String term = input.getText().toString().trim();
+        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(requireContext(), R.style.DialogStyleCompat);
+        builder.setTitle(getString(R.string.nh_term_search_title));
+        // Canonical dialog field (view_tech_dialog_field) instead of a bare
+        // platform EditText, so this search box looks like every other input.
+        View field = LayoutInflater.from(requireContext()).inflate(R.layout.view_tech_dialog_field, null, false);
+        View dropdown = field.findViewById(R.id.tech_dialog_dropdown_layout);
+        if (dropdown != null) dropdown.setVisibility(View.GONE);
+        View checkbox = field.findViewById(R.id.tech_dialog_checkbox);
+        if (checkbox != null) checkbox.setVisibility(View.GONE);
+        TextInputLayout fieldLayout = field.findViewById(R.id.tech_dialog_text_layout);
+        fieldLayout.setHint(getString(R.string.nh_term_search_term_hint));
+        final TextInputEditText input = field.findViewById(R.id.tech_dialog_text);
+        builder.setView(field);
+        builder.setPositiveButton(getString(R.string.nh_term_search), (dialog, which) -> {
+            String term = input.getText() == null ? "" : input.getText().toString().trim();
             if (!term.isEmpty()) { searchAndScrollTo(term); if (terminalAdapter != null) terminalAdapter.setHighlightTerm(term); }
-            else { Toast.makeText(requireContext(), "Please enter a search term", Toast.LENGTH_SHORT).show(); }
+            else { TechToast.show(requireContext(), getString(R.string.nh_term_search_empty)); }
         });
-        builder.setNegativeButton("Cancel", null); builder.show();
+        builder.setNegativeButton(getString(R.string.cancel), null); builder.show();
     }
 
     private void searchAndScrollTo(String term) {
-        if (terminalAdapter == null || terminalRecycler == null) return;
+        if (terminalAdapter == null || binding == null) return;
         List<CharSequence> lines = terminalAdapter.getLines();
-        for (int i = 0; i < lines.size(); i++) { if (lines.get(i).toString().toLowerCase().contains(term.toLowerCase())) { terminalRecycler.scrollToPosition(i); return; } }
-        Toast.makeText(requireContext(), "Not found", Toast.LENGTH_SHORT).show();
+        for (int i = 0; i < lines.size(); i++) { if (lines.get(i).toString().toLowerCase().contains(term.toLowerCase())) { binding.terminalRecycler.scrollToPosition(i); return; } }
+        TechToast.show(requireContext(), getString(R.string.nh_term_search_not_found));
     }
 
     private void saveOutput() {
         if (terminalAdapter == null) return;
         List<CharSequence> lines = terminalAdapter.getLines(); StringBuilder sb = new StringBuilder();
         for (CharSequence line : lines) { sb.append(line).append("\n"); }
-        try {
-            File nhFilesDir = new File(Environment.getExternalStorageDirectory(), "nh_files");
-            if (!nhFilesDir.exists()) { boolean created = nhFilesDir.mkdirs(); if (!created && !nhFilesDir.exists()) Log.w(TAG, "Failed to create directory: " + nhFilesDir.getAbsolutePath()); }
-            File outputFile = new File(nhFilesDir, "terminal_output.txt");
-            FileOutputStream fos = new FileOutputStream(outputFile); fos.write(sb.toString().getBytes(StandardCharsets.UTF_8)); fos.close();
-            Toast.makeText(requireContext(), "Output saved to " + outputFile.getAbsolutePath(), Toast.LENGTH_LONG).show();
-        } catch (IOException e) { Toast.makeText(requireContext(), "Failed to save output: " + e.getMessage(), Toast.LENGTH_SHORT).show(); }
+        final String content = sb.toString();
+        final Context appContext = requireContext().getApplicationContext();
+        // Stage the buffer in the app's own cache (no permissions needed), then let root
+        // place the file in nh_files where every NetHunter artifact lives.
+        new Thread(() -> {
+            final File staged = new File(appContext.getCacheDir(), "terminal_output.txt");
+            try (FileOutputStream fos = new FileOutputStream(staged)) {
+                fos.write(content.getBytes(StandardCharsets.UTF_8));
+            } catch (IOException e) {
+                handler.post(() -> { if (isAdded()) TechToast.show(appContext, getString(R.string.nh_term_save_failed, String.valueOf(e.getMessage()))); });
+                return;
+            }
+            final File dest = new File(NhPaths.APP_SD_FILES_PATH, "terminal_output.txt");
+            handler.post(() -> {
+                if (!isAdded()) return;
+                RootCommand.run(
+                        "mkdir -p " + shellQuote(NhPaths.APP_SD_FILES_PATH),
+                        "cp " + shellQuote(staged.getAbsolutePath()) + " " + shellQuote(dest.getAbsolutePath()))
+                        .observe(getViewLifecycleOwner(), state -> handleSaveState(state, dest));
+            });
+        }, "term-save").start();
     }
+
+    private void handleSaveState(CommandState state, File dest) {
+        if (state.isRunning()) return;
+        if (state instanceof CommandState.Succeeded) {
+            TechToast.show(requireContext(), getString(R.string.nh_term_saved_to, dest.getAbsolutePath()), true);
+        } else {
+            CommandResult result = state.result();
+            String failure = (result != null) ? result.describeFailure() : getString(R.string.nh_cmd_failed, -1);
+            TechToast.show(requireContext(), getString(R.string.nh_term_save_failed, failure), true);
+        }
+    }
+
+    private static String shellQuote(String path) { return "'" + path.replace("'", "'\\''") + "'"; }
 
     private void restartTerminal() { stopTerminal(); clearTerminal(); handler.postDelayed(this::startTerminal, 250); }
 
     private void sendCommand() {
-        String command = inputEdit.getText() != null ? inputEdit.getText().toString() : "";
+        if (binding == null) return;
+        String command = binding.inputEdit.getText() != null ? binding.inputEdit.getText().toString() : "";
         String trimmed = command.trim(); boolean isClear = trimmed.equals("clear") || trimmed.equals("reset");
         if (!trimmed.isEmpty()) recordHistory(command);
-        pendingCurrentLine = ""; inputEdit.setText(""); if (isClear) { clearTerminal(); }
+        pendingCurrentLine = ""; binding.inputEdit.setText(""); if (isClear) { clearTerminal(); }
         Log.d(TAG, "Sending command: " + command);
         if (serviceBound && serviceSessionId > 0) {
             boundService.send(serviceSessionId, command + "\n");
@@ -788,15 +843,21 @@ public class TerminalFragment extends Fragment implements MenuProvider {
 
     @Override
     public void onDestroyView() {
-        super.onDestroyView(); requireActivity().removeMenuProvider(this);
+        super.onDestroyView();
         // Detach from service but do NOT stop sessions
         if (serviceBound) {
             try { if (boundService != null && serviceSessionId > 0) boundService.detachListener(serviceSessionId, serviceListener); } catch (Throwable ignored) {}
-            try { requireContext().unbindService(serviceConnection); } catch (Throwable ignored) {}
+            Context ctx = getContext();
+            if (ctx != null) { try { ctx.unbindService(serviceConnection); } catch (Throwable ignored) {} }
             boundService = null; serviceBound = false; serviceSessionId = -1;
         }
         // Keep fallback: stop only legacy local terminal resources
         new Thread(this::stopTerminal).start();
+        if (terminalAdapter != null && promptObserver != null) {
+            terminalAdapter.unregisterAdapterDataObserver(promptObserver);
+            promptObserver = null;
+        }
+        binding = null;
     }
 
     private volatile boolean shuttingDown = false;
@@ -838,7 +899,8 @@ public class TerminalFragment extends Fragment implements MenuProvider {
         // Track if last char was \r without \n
         boolean lastWasCarriageReturn = false;
         resetAllSgr();
-        ansiCarry = "";
+        ansiParser.reset();
+        lastWasCarriageReturn = false;
         // Clear in-memory persistent ring used for quick repopulation
         try { persistentLines.clear(); } catch (Throwable ignored) {}
         // Also clear the bound service's session buffer so history isn't replayed
@@ -910,16 +972,23 @@ public class TerminalFragment extends Fragment implements MenuProvider {
     }
 
     private boolean isAtBottom() {
-        if (terminalRecycler == null || terminalAdapter == null) return true; int count = terminalAdapter.getItemCount(); if (count == 0) return true;
-        RecyclerView.LayoutManager lm = terminalRecycler.getLayoutManager(); if (!(lm instanceof LinearLayoutManager)) return true;
+        if (binding == null || terminalAdapter == null) return true; int count = terminalAdapter.getItemCount(); if (count == 0) return true;
+        RecyclerView.LayoutManager lm = binding.terminalRecycler.getLayoutManager(); if (!(lm instanceof LinearLayoutManager)) return true;
         LinearLayoutManager llm = (LinearLayoutManager) lm; int lastCompletely = llm.findLastCompletelyVisibleItemPosition();
         int last = (lastCompletely != RecyclerView.NO_POSITION) ? lastCompletely : llm.findLastVisibleItemPosition();
         return last >= count - 1;
     }
 
     private void updateFabVisibilityByScroll(int dy) {
-        if (fabGoBottom == null) return; boolean atBottom = isAtBottom();
-        if (atBottom) fabGoBottom.hide(); else { if (dy < 0) fabGoBottom.show(); else if (!fabGoBottom.isShown()) fabGoBottom.show(); }
+        if (binding == null) return; boolean atBottom = isAtBottom();
+        if (atBottom) binding.fabGoBottom.hide(); else { if (dy < 0) binding.fabGoBottom.show(); else if (!binding.fabGoBottom.isShown()) binding.fabGoBottom.show(); }
+    }
+
+    /** Empty buffer shows the shell prompt; any output replaces it. */
+    private void syncPrompt() {
+        if (binding == null || terminalAdapter == null) return;
+        binding.terminalPrompt.setVisibility(
+                terminalAdapter.getItemCount() == 0 ? View.VISIBLE : View.GONE);
     }
 
     private void readStream(InputStream is, boolean isErr) {
@@ -938,37 +1007,42 @@ public class TerminalFragment extends Fragment implements MenuProvider {
     }
 
     private void appendAnsi(String raw, boolean isErr) {
-        if (raw.isEmpty()) return; String text = ansiCarry + raw; ansiCarry = ""; int i = 0; int len = text.length();
-        while (i < len) {
-            char c = text.charAt(i);
-            if (c == '\u001B') {
-                applyCurrentStyle(currentLine, currentLineSegmentStart);
-                if (i + 1 >= len) { ansiCarry = text.substring(i); break; }
-                if (text.charAt(i+1) != '[') { currentLine.append(c); i++; continue; }
-                int seqEnd = -1; for (int j = i + 2; j < len; j++) { char ch = text.charAt(j); if ((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z')) { seqEnd = j; break; } }
-                if (seqEnd == -1) { ansiCarry = text.substring(i); break; }
-                char finalByte = text.charAt(seqEnd); String inside = text.substring(i + 2, seqEnd); i = seqEnd + 1;
-                if (finalByte == 'm') { parseAndApplySgrSequence(inside); }
-                currentLineSegmentStart = currentLine.length();
-            } else if (c == '\n' || c == '\r') {
-                char next = (i + 1 < len) ? text.charAt(i + 1) : 0; applyCurrentStyle(currentLine, currentLineSegmentStart);
-                if (isErr) {
-                    SpannableStringBuilder errPrefix = new SpannableStringBuilder("[err] ");
-                    errPrefix.setSpan(new ForegroundColorSpan(0xFFFF5555), 0, errPrefix.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
-                    errPrefix.append(currentLine);
-                    terminalAdapter.addLine(errPrefix, terminalRecycler);
-                    persistentLines.add(errPrefix);
-                }
-                else {
-                    CharSequence line = new SpannableStringBuilder(currentLine);
-                    terminalAdapter.addLine(line, terminalRecycler);
-                    persistentLines.add(line);
-                }
-                if (persistentLines.size() > PERSISTENT_BUFFER_SIZE) persistentLines.remove(0);
-                currentLine = new SpannableStringBuilder(); currentLineSegmentStart = 0;
-                if (c == '\r' && next == '\n') { i += 2; } else { i++; }
-            } else { currentLine.append(c); i++; }
+        if (raw == null || raw.isEmpty()) return;
+        currentIsErr = isErr;
+        ansiParser.feed(raw);
+    }
+
+    /** Plain text (no escapes survive the parser into here); \r and \n end lines. */
+    private void appendText(String run) {
+        for (int i = 0; i < run.length(); i++) {
+            char c = run.charAt(i);
+            if (c == '\n' && lastWasCarriageReturn) { lastWasCarriageReturn = false; continue; } // \r\n pair, even split across runs
+            applyCurrentStyle(currentLine, currentLineSegmentStart);
+            if (c == '\n' || c == '\r') {
+                emitCurrentLine();
+                currentLine = new SpannableStringBuilder();
+                currentLineSegmentStart = 0;
+                lastWasCarriageReturn = (c == '\r');
+            } else {
+                currentLine.append(c);
+                lastWasCarriageReturn = false;
+            }
         }
+    }
+
+    private void emitCurrentLine() {
+        if (currentIsErr) {
+            SpannableStringBuilder errPrefix = new SpannableStringBuilder("[err] ");
+            errPrefix.setSpan(new ForegroundColorSpan(0xFFFF5555), 0, errPrefix.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+            errPrefix.append(currentLine);
+            terminalAdapter.addLine(errPrefix, binding != null ? binding.terminalRecycler : null);
+            persistentLines.add(errPrefix);
+        } else {
+            CharSequence line = new SpannableStringBuilder(currentLine);
+            terminalAdapter.addLine(line, binding != null ? binding.terminalRecycler : null);
+            persistentLines.add(line);
+        }
+        if (persistentLines.size() > PERSISTENT_BUFFER_SIZE) persistentLines.remove(0);
     }
 
     private void applyCurrentStyle(SpannableStringBuilder sb, int start) {
@@ -1140,12 +1214,12 @@ public class TerminalFragment extends Fragment implements MenuProvider {
     private void showFirstRunSetupDialog() {
         if (!isAdded()) return;
         LayoutInflater inflater = LayoutInflater.from(requireContext());
-        View content = inflater.inflate(R.layout.dialog_terminal_setup, (ViewGroup) getView(), false);
+        DialogTerminalSetupBinding content = DialogTerminalSetupBinding.inflate(inflater, (ViewGroup) getView(), false);
 
-        final MaterialButton btnLater = content.findViewById(R.id.btn_later);
-        final MaterialButton btnSetup = content.findViewById(R.id.btn_setup);
+        final MaterialButton btnLater = content.btnLater;
+        final MaterialButton btnSetup = content.btnSetup;
         final BottomSheetDialog dialog = new BottomSheetDialog(requireContext(), com.google.android.material.R.style.ThemeOverlay_Material3_BottomSheetDialog);
-        dialog.setContentView(content);
+        dialog.setContentView(content.getRoot());
 
         View.OnClickListener markShownAndDismiss = v -> {
             SharedPreferences prefs = requireContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
@@ -1176,6 +1250,7 @@ public class TerminalFragment extends Fragment implements MenuProvider {
     }
 
     private void runWhenShellReady(@NonNull Runnable task) {
+        if (binding == null || !isAdded()) return; // view gone: stop retrying, the next open re-runs
         if (serviceBound && serviceSessionId > 0) { task.run(); return; }
         if (ptyOut != null || writer != null) { task.run(); return; }
         // Try again shortly until shell is up
@@ -1183,6 +1258,7 @@ public class TerminalFragment extends Fragment implements MenuProvider {
     }
 
     private void maybeRunSavedInitialCommand(@Nullable Bundle args) {
+        if (!isAdded()) return;
         // If a one-off initial command was explicitly provided via arguments, prefer that and skip the saved preset.
         if (args != null && args.containsKey(KEY_INITIAL_COMMAND)) return;
         SharedPreferences prefs = requireContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
@@ -1197,13 +1273,13 @@ public class TerminalFragment extends Fragment implements MenuProvider {
     private void showInitialCommandDialog() {
         if (!isAdded()) return;
         LayoutInflater inflater = LayoutInflater.from(requireContext());
-        View content = inflater.inflate(R.layout.dialog_terminal_initial_command, (ViewGroup) getView(), false);
+        DialogTerminalInitialCommandBinding content = DialogTerminalInitialCommandBinding.inflate(inflater, (ViewGroup) getView(), false);
 
-        final com.google.android.material.materialswitch.MaterialSwitch switchEnable = content.findViewById(R.id.switch_enable);
-        final com.google.android.material.textfield.TextInputEditText et = content.findViewById(R.id.input_cmd);
-        final com.google.android.material.chip.ChipGroup chips = content.findViewById(R.id.chips_initial_cmd);
-        final com.google.android.material.button.MaterialButton btnCancel = content.findViewById(R.id.btn_cancel);
-        final com.google.android.material.button.MaterialButton btnSave = content.findViewById(R.id.btn_save);
+        final com.google.android.material.materialswitch.MaterialSwitch switchEnable = content.switchEnable;
+        final com.google.android.material.textfield.TextInputEditText et = content.inputCmd;
+        final com.google.android.material.chip.ChipGroup chips = content.chipsInitialCmd;
+        final com.google.android.material.button.MaterialButton btnCancel = content.btnCancel;
+        final com.google.android.material.button.MaterialButton btnSave = content.btnSave;
 
         SharedPreferences prefs = requireContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         boolean enabled = prefs.getBoolean(KEY_PREF_INITIAL_CMD_ENABLED, false);
@@ -1227,7 +1303,7 @@ public class TerminalFragment extends Fragment implements MenuProvider {
         }
 
         final BottomSheetDialog dialog = new BottomSheetDialog(requireContext(), com.google.android.material.R.style.ThemeOverlay_Material3_BottomSheetDialog);
-        dialog.setContentView(content);
+        dialog.setContentView(content.getRoot());
 
         btnCancel.setOnClickListener(v -> dialog.dismiss());
         btnSave.setOnClickListener(v -> {
@@ -1237,7 +1313,7 @@ public class TerminalFragment extends Fragment implements MenuProvider {
                     .putString(KEY_PREF_INITIAL_CMD_TEXT, cmd)
                     .apply();
             dialog.dismiss();
-            Toast.makeText(requireContext(), getString(R.string.terminal_initial_command_saved), Toast.LENGTH_SHORT).show();
+            TechToast.show(requireContext(), getString(R.string.terminal_initial_command_saved));
         });
 
         dialog.show();
@@ -1258,7 +1334,7 @@ public class TerminalFragment extends Fragment implements MenuProvider {
     private void copySelectedLinesToClipboard() {
         Set<Integer> selected = terminalAdapter.getSelectedLines();
         if (selected == null || selected.isEmpty()) {
-            Toast.makeText(requireContext(), "No lines selected", Toast.LENGTH_SHORT).show();
+            TechToast.show(requireContext(), getString(R.string.nh_term_no_selection));
             return;
         }
         // Preserve original order by sorting the selected indices
@@ -1271,9 +1347,9 @@ public class TerminalFragment extends Fragment implements MenuProvider {
             sb.append('\n');
         }
         ClipboardManager clipboard = (ClipboardManager) requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
-        ClipData clip = ClipData.newPlainText("Terminal Output", sb.toString().trim());
+        ClipData clip = ClipData.newPlainText(getString(R.string.nh_term_clip_label), sb.toString().trim());
         clipboard.setPrimaryClip(clip);
-        Toast.makeText(requireContext(), "Copied " + positions.size() + " lines", Toast.LENGTH_SHORT).show();
+        TechToast.show(requireContext(), getResources().getQuantityString(R.plurals.nh_term_copied_lines, positions.size(), positions.size()));
         // clear selection after copy
         terminalAdapter.clearSelection();
     }
@@ -1300,7 +1376,7 @@ public class TerminalFragment extends Fragment implements MenuProvider {
                 for (TerminalService.TerminalEvent ev : snapshot) { appendAnsi(ev.data, ev.isErr); }
             }
             updateCtrlButtonState();
-            terminalRecycler.post(TerminalFragment.this::updatePtyWindowSize);
+            if (binding != null) binding.terminalRecycler.post(TerminalFragment.this::updatePtyWindowSize);
         }
         @Override public void onServiceDisconnected(ComponentName name) {
             if (boundService != null && serviceSessionId > 0) {

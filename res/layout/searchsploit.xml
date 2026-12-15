@@ -1,116 +1,141 @@
 <?xml version="1.0" encoding="utf-8"?>
-
+<!-- SearchSploit (issue #415): local Exploit-DB search on the Hi-Tech law —
+     search + labeled filter dropdowns in one card, Tech rows in the results
+     list, import console and sticky run bar for the database feed. No
+     layout-watch twin: the round screen rides WatchUi.adapt() like before. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="16dp">
+    android:background="@drawable/bg_tech_gradient"
+    android:orientation="vertical">
 
-    <com.google.android.material.card.MaterialCardView
+    <com.offsec.nethunter.components.TechCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
-        app:cardCornerRadius="8dp"
-        app:cardElevation="4dp">
+        android:layout_marginStart="@dimen/system_screen_pad"
+        android:layout_marginEnd="@dimen/system_screen_pad"
+        android:layout_marginTop="@dimen/system_space_md">
 
-        <RelativeLayout
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:padding="16dp">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
             <androidx.appcompat.widget.SearchView
+                android:id="@+id/searchSploit_searchbar"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:id="@+id/searchSploit_searchbar"
-                android:hint="Filter exploits"
-                android:queryHint="@string/searchsploit_searchbar"
+                android:layout_weight="1"
+                android:minHeight="@dimen/system_touch_target"
+                android:background="@drawable/nh_kernel_input_bg"
                 android:iconifiedByDefault="false"
-                android:baselineAligned="false"
-                android:measureWithLargestChild="false"
-                android:layout_alignParentTop="true"
-                android:layout_toEndOf="@+id/numex"
-                android:layout_alignParentEnd="true" />
+                android:queryHint="@string/searchsploit_searchbar" />
 
-            <TextView
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/numex"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="8dp"
-                android:textAppearance="?android:attr/textAppearanceMedium"
-                android:text="numex"
-                android:id="@+id/numex"
-                android:layout_centerVertical="true"
-                android:layout_alignParentStart="true" />
+                android:layout_marginStart="@dimen/system_space_sm"
+                android:accessibilityLiveRegion="polite"
+                android:textAppearance="@style/Tech.Text.Mono"
+                android:textColor="@color/system_tab_text" />
+        </LinearLayout>
 
-        </RelativeLayout>
-    </com.google.android.material.card.MaterialCardView>
-
-    <com.google.android.material.card.MaterialCardView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
-        app:cardCornerRadius="8dp"
-        app:cardElevation="4dp"
-        android:id="@+id/search_filters">
-
-        <RelativeLayout
+        <!-- Filters: labeled dropdowns; hidden while raw search is on or when
+             the database has never been fed. -->
+        <LinearLayout
+            android:id="@+id/search_filters"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:padding="16dp">
+            android:layout_marginTop="@dimen/system_space_sm"
+            android:orientation="vertical">
 
-            <ProgressBar
-                android:id="@+id/progressBar"
-                style="?android:attr/progressBarStyleLarge"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_centerInParent="true"
-                android:visibility="gone"/>
-
-            <Spinner
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/nh_ss_platform_label"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:labelFor="@+id/exdb_platform_spinner"
+                android:text="@string/nh_ss_filter_platform"
+                android:textAppearance="@style/Tech.Text.Label" />
+
+            <Spinner
                 android:id="@+id/exdb_platform_spinner"
-                android:layout_gravity="center_horizontal"
-                android:layout_toEndOf="@+id/textView17" />
-            <Spinner
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:minHeight="@dimen/system_touch_target"
+                android:prompt="@string/nh_ss_filter_platform"
+                android:spinnerMode="dropdown" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/nh_ss_type_label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/system_space_xs"
+                android:labelFor="@+id/exdb_type_spinner"
+                android:text="@string/nh_ss_filter_type"
+                android:textAppearance="@style/Tech.Text.Label" />
+
+            <Spinner
                 android:id="@+id/exdb_type_spinner"
-                android:layout_gravity="center_horizontal"
-                android:layout_below="@+id/exdb_platform_spinner"
-                android:layout_alignEnd="@+id/exdb_platform_spinner"
-                android:layout_alignStart="@+id/exdb_platform_spinner"
-                android:layout_marginTop="8dp" />
-
-            <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textAppearance="?android:attr/textAppearanceMedium"
-                android:text="Platform"
-                android:id="@+id/textView17"
-                android:layout_alignParentStart="true"
-                android:layout_alignBottom="@+id/exdb_platform_spinner"
-                android:gravity="center_vertical" />
+                android:minHeight="@dimen/system_touch_target"
+                android:prompt="@string/nh_ss_filter_type"
+                android:spinnerMode="dropdown" />
+        </LinearLayout>
+    </com.offsec.nethunter.components.TechCardView>
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textAppearance="?android:attr/textAppearanceMedium"
-                android:text="Type"
-                android:layout_alignTop="@+id/exdb_type_spinner"
-                android:layout_alignParentStart="true"
-                android:layout_alignBottom="@+id/exdb_type_spinner"
-                android:layout_toStartOf="@+id/exdb_type_spinner"
-                android:gravity="center_vertical" />
-        </RelativeLayout>
-    </com.google.android.material.card.MaterialCardView>
-
-    <ListView
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
+        android:layout_marginTop="@dimen/system_space_sm"
         android:layout_weight="1"
-        android:id="@+id/searchResultsList"
-        android:divider="#333"
-        android:dividerHeight="1dp" />
+        android:paddingStart="@dimen/system_screen_pad"
+        android:paddingEnd="@dimen/system_screen_pad">
 
+        <ListView
+        android:scrollbars="vertical"
+            android:id="@+id/searchResultsList"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:divider="@null"
+            android:paddingBottom="@dimen/system_space_sm" 
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp" />
+
+        <com.offsec.nethunter.components.TechEmptyView
+            android:id="@+id/nh_ss_empty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:visibility="gone"
+            app:techTone="empty" />
+
+        <!-- Loading treatment for db queries (loading > empty > content). -->
+        <com.offsec.nethunter.components.TechSkeletonView
+            android:id="@+id/nh_ss_skeleton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <!-- Import / send-to-HID output; appears once there is something to show. -->
+    <com.offsec.nethunter.components.TechConsoleView
+        android:id="@+id/nh_ss_console"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/system_space_sm"
+        android:maxHeight="@dimen/nh_ss_console_max"
+        android:minHeight="@dimen/system_touch_target"
+        android:visibility="gone" />
+
+    <com.offsec.nethunter.components.TechRunBar
+        android:id="@+id/nh_ss_runbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:techRunLabel="@string/nh_ss_reload"
+        app:techSecondaryLabel="@string/nh_ss_clear" />
 </LinearLayout>

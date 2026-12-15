@@ -1,21 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
+    <!-- Setup git-clones dr1408/eviltwin + apt installs; runs in the chroot
+         terminal through the fragment. Kept as real Menu items (watch law:
+         the round screen renders options menus itself). -->
     <item
         android:id="@+id/action_setup"
-        android:title="Setup"
+        android:title="@string/action_setup"
         app:showAsAction="never" />
     <item
         android:id="@+id/action_update"
-        android:title="Update"
+        android:title="@string/action_update"
         app:showAsAction="never" />
     <item
         android:id="@+id/action_documentation"
-        android:title="Documentation"
+        android:title="@string/action_documentation"
         app:showAsAction="never" />
-
     <item
         android:id="@+id/action_description"
-        android:title="Info"
+        android:title="@string/info"
         app:showAsAction="never" />
 </menu>

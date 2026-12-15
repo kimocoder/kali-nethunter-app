@@ -1,71 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
 
+<!-- Watch twin of res/layout/sidenav_header.xml: view ids and types must stay identical
+     (WATCH.md). AppNavHomeActivity hides the first child (logo) on watch and re-pads
+     the root for the round screen; the version text clamps to the watch console text
+     size. The tap-to-open license trigger on the version stamp (AppNavHomeActivity)
+     is what watch keeps — the old header info FAB was hidden here anyway, so the
+     license was unreachable on watch before. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@color/primary_dark_material_dark"
-    android:orientation="vertical"
-    android:weightSum="1">
+    android:background="@color/system_drawer_header_bg"
+    android:orientation="vertical">
 
     <RelativeLayout
         android:layout_width="match_parent"
-        android:layout_height="114dp"
-        android:background="@drawable/nh_cropbg"
-        android:orientation="horizontal">
-
-        <com.google.android.material.floatingactionbutton.FloatingActionButton
-            android:id="@+id/info_fab"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_alignParentTop="true"
-            android:layout_alignParentEnd="true"
-            android:layout_gravity="end"
-            android:layout_marginStart="16dp"
-            android:layout_marginTop="16dp"
-            android:layout_marginEnd="16dp"
-            android:layout_marginBottom="16dp"
-            android:contentDescription="none"
-            android:textSize="10sp"
-            android:src="@drawable/ic_action_information"
-            android:backgroundTint="@color/colorPrimary"
-            app:elevation="6dp"
-            app:fabSize="mini"
-            app:pressedTranslationZ="12dp" />
+        android:layout_height="wrap_content"
+        android:paddingStart="@dimen/system_space_sm"
+        android:paddingTop="@dimen/system_space_xs"
+        android:paddingEnd="@dimen/system_space_sm">
 
         <androidx.appcompat.widget.AppCompatImageView
-            android:layout_width="100dp"
-            android:layout_height="50dp"
-            android:layout_gravity="start"
-            android:layout_margin="5dp"
-            android:background="@drawable/offsec_logo_transparent" />
+            android:layout_width="@dimen/nh_nav_header_logo_width"
+            android:layout_height="@dimen/nh_nav_header_logo_height"
+            android:layout_alignParentStart="true"
+            android:layout_centerVertical="true"
+            android:importantForAccessibility="no"
+            android:src="@drawable/offsec_logo_transparent" />
     </RelativeLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/system_stroke"
+        android:layout_marginTop="@dimen/system_space_xs"
+        android:background="@color/md_theme_dark_outlineVariant" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:clickable="false"
-        android:focusableInTouchMode="false"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:paddingStart="@dimen/system_space_sm"
+        android:paddingTop="@dimen/system_space_xs"
+        android:paddingEnd="@dimen/system_space_sm"
+        android:paddingBottom="@dimen/system_space_sm">
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/buildinfo1"
+            style="@style/Tech.Text.Mono"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal|center"
             android:gravity="center"
-            android:paddingTop="4dp"
-            android:textColor="@android:color/white"
-            android:textSize="10sp" />
+            android:textColor="@color/system_drawer_header_fg"
+            android:textSize="@dimen/nh_ui_console_text_watch" />
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/buildinfo2"
+            style="@style/Tech.Text.Mono"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal|center"
             android:gravity="center"
-            android:paddingBottom="4dp"
-            android:textColor="@android:color/white"
-            android:textSize="10sp" />
+            android:textColor="@color/system_drawer_header_fg"
+            android:textSize="@dimen/nh_ui_console_text_watch" />
     </LinearLayout>
 </LinearLayout>

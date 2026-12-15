@@ -3,7 +3,8 @@
     <item
         android:id="@+id/source_button"
         android:title="@string/source"
-        android:icon="@android:drawable/ic_menu_edit"
+        android:iconTint="@color/system_tab_text"
+            android:icon="@drawable/nh_ic_edit"
         app:showAsAction="ifRoom|withText"  />
     <item
         android:id="@+id/admin"

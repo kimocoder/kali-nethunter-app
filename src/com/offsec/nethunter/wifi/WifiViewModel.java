@@ -77,6 +77,24 @@ public final class WifiViewModel extends AndroidViewModel {
         });
     }
 
+    public boolean hasSavedRadioState() { return InterfaceController.hasSavedState(getApplication()); }
+
+    /** Escape hatch for an unrestorable saved radio record (adapter removed, chroot replaced). */
+    public void discardRadio() {
+        if (!WifiSessionState.begin(selectedInterface(), false)) { message(getApplication().getString(R.string.wifi_busy)); return; }
+        execute(() -> {
+            String status = getApplication().getString(R.string.wifi_radio_forgotten);
+            boolean error = false;
+            try {
+                new InterfaceController(getApplication(), new ChrootRunner(getApplication())).discard();
+            } catch (IOException | RuntimeException e) {
+                error = true;
+                status = e.getMessage();
+                throw e;
+            } finally { WifiSessionState.finish(status, error); }
+        });
+    }
+
     public void restoreRadio() {
         if (!WifiSessionState.begin(selectedInterface(), false)) { message(getApplication().getString(R.string.wifi_busy)); return; }
         execute(() -> {

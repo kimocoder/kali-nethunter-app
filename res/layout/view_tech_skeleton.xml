@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TechSkeletonView row body: label bar (~40% of the row) and a
+     right-aligned value bar, 14dp rounded rects. Inflated once per
+     placeholder row (TechEmptyView's merge idiom); the class repeats it
+     app:techSkeletonRows times. Decorative: a11y skips the whole view. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/system_space_sm"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="14dp"
+            android:layout_weight="4"
+            android:alpha="0.3"
+            android:background="@drawable/bg_tech_skeleton_bar"
+            android:importantForAccessibility="no" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="14dp"
+            android:layout_weight="3" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="14dp"
+            android:layout_weight="3"
+            android:alpha="0.3"
+            android:background="@drawable/bg_tech_skeleton_bar"
+            android:importantForAccessibility="no" />
+    </LinearLayout>
+</merge>

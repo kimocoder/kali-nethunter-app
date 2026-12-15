@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Checkbox ink: unchecked is the neutral hairline (structure, not
+     invitation); checked fills the single accent. The old flat buttonTint
+     painted the UNCHECKED box outline in the accent, which read as every
+     empty box being pre-selected. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/system_accent" android:state_checked="true" />
+    <item android:color="@color/system_accent" android:state_selected="true" />
+    <item android:color="@color/md_theme_dark_outlineVariant" />
+</selector>

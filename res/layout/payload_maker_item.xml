@@ -1,10 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Dropdown row for the payload creator's pickers (msfpc option tokens).
+     Touch-size row, monospace machine values; selection tint comes from the
+     menu's own item background. Replaces the legacy clearTitle spinner row. -->
 <TextView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:paddingTop="8dip"
-    android:paddingBottom="8dip"
-    android:paddingLeft="10dip"
-    android:layout_width="fill_parent"
-    android:textColor="@color/clearTitle"
-    android:layout_centerVertical="true"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:textSize="16sp" />
+    android:background="?attr/selectableItemBackground"
+    android:ellipsize="end"
+    android:gravity="center_vertical"
+    android:maxLines="1"
+    android:minHeight="@dimen/system_touch_target"
+    android:paddingEnd="@dimen/system_space_md"
+    android:paddingStart="@dimen/system_space_md"
+    android:textAppearance="@style/Tech.Text.Mono"
+    tools:text="Windows [.exe/.dll]" />

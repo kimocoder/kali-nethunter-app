@@ -101,7 +101,7 @@
             android:name=".AppNavHomeActivity"
             android:configChanges="orientation|keyboardHidden|screenSize|keyboard"
             android:launchMode="singleTop"
-            android:theme="@style/Theme.Nethunter"
+            android:theme="@style/Theme.Nethunter.Splash"
             android:exported="true">
             <intent-filter android:label="@string/app_nav_home_label">
                 <action android:name="android.intent.action.MAIN" />
@@ -121,14 +121,14 @@
         </activity>
         <activity android:name=".WifiSessionActivity"
             android:label="@string/wifi_capture_session"
-            android:theme="@style/Theme.Nethunter"
+            android:theme="@style/Theme.Nethunter.ActionBar"
             android:launchMode="singleTop"
             android:exported="false"
             android:parentActivityName=".AppNavHomeActivity" />
         <activity
             android:name=".EditSourceActivity"
             android:label="Edit Source"
-            android:theme="@style/Theme.Nethunter"
+            android:theme="@style/Theme.Nethunter.ActionBar"
             android:windowSoftInputMode="stateHidden">
             <meta-data
                 android:name="android.support.PARENT_ACTIVITY"

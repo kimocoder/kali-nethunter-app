@@ -1,86 +1,122 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- BadUSB MITM (issue #415): tool screen — real probe state on top, attack
+     setup form, log-tail console, sticky start/stop bar. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/system_bg"
+    android:orientation="vertical">
 
-    <LinearLayout
+    <!-- row card: card-law padding (md sides align its title with every
+             other card; sm top), rows self-pad md for the one-step indent -->
+    <com.offsec.nethunter.components.TechCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
+        android:layout_marginStart="@dimen/system_space_md"
+        android:layout_marginEnd="@dimen/system_space_md"
+        android:layout_marginTop="@dimen/system_space_md"
+        android:paddingStart="@dimen/system_space_md"
+        android:paddingTop="@dimen/system_space_sm"
+        android:paddingEnd="@dimen/system_space_md"
+        android:paddingBottom="@dimen/system_space_md"
+        app:techTitle="@string/nh_badusb_status_title">
 
-        <com.google.android.material.card.MaterialCardView
+        <com.offsec.nethunter.components.TechStatusRow
+            android:id="@+id/badusb_status"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_margin="8dp"
-            app:cardElevation="4dp"
-            app:cardCornerRadius="8dp">
+            android:text="@string/nh_badusb_status_label" />
+    </com.offsec.nethunter.components.TechCardView>
 
-            <LinearLayout
+    <ScrollView
+        android:scrollbars="vertical"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/system_screen_pad">
+
+            <com.offsec.nethunter.components.TechCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
+                android:layout_marginBottom="@dimen/system_space_md">
 
-                <TextView
-                    android:id="@+id/badusb_desc"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/badusb_description"
-                    android:textAppearance="?attr/textAppearanceBodyMedium"
-                    android:gravity="center"
-                    android:paddingBottom="16dp" />
+                <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/badusb_desc"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/badusb_description"
+                android:textAppearance="@style/Tech.Text.Body" />
+            </com.offsec.nethunter.components.TechCardView>
 
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/iface"
-                    android:textAppearance="?attr/textAppearanceTitleMedium"
-                    android:paddingBottom="8dp" />
+            <com.offsec.nethunter.components.TechFormSection
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:techTitle="@string/nh_badusb_section_config">
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:id="@+id/badusb_iface_layout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/iface"
-                    style="?attr/textInputOutlinedStyle">
+                    app:boxBackgroundColor="@color/system_card_button_bg"
+                    app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                    app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                    app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                    app:hintTextAppearance="@style/Tech.Text.Label"
+                    app:hintTextColor="@color/system_tab_text">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/ifc"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="rndis0"
-                        android:autofillHints="none" />
+                        android:autofillHints="none"
+                        android:inputType="text"
+                        android:maxLength="15"
+                        android:text="@string/nh_badusb_iface_default" />
                 </com.google.android.material.textfield.TextInputLayout>
+            </com.offsec.nethunter.components.TechFormSection>
+        </LinearLayout>
+    </ScrollView>
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginStart="@dimen/system_space_md"
+        android:layout_marginTop="@dimen/system_space_sm"
+        android:layout_marginEnd="@dimen/system_space_md"
+        android:layout_marginBottom="@dimen/system_space_md"
+        android:layout_weight="2">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/Start"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:layout_weight="1"
-                    android:text="Start"
-                    android:textColor="@color/orange"
-                    style="?attr/materialButtonOutlinedStyle" />
+        <com.offsec.nethunter.components.TechConsoleView
+            android:id="@+id/badusb_console"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/Stop"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:layout_weight="1"
-                    android:text="Stop"
-                    android:textColor="@color/orange"
-                    style="?attr/materialButtonOutlinedStyle" />
+        <com.offsec.nethunter.components.TechEmptyView
+            android:id="@+id/badusb_console_empty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:text="@string/nh_badusb_console_empty_title"
+            android:visibility="gone"
+            app:techTone="empty" />
+    </FrameLayout>
 
-                </LinearLayout>
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-    </LinearLayout>
-</ScrollView>
+    <com.offsec.nethunter.components.TechRunBar
+        android:id="@+id/badusb_runbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:techRunLabel="@string/nh_badusb_start"
+        app:techSecondaryLabel="@string/nh_badusb_refresh" />
+</LinearLayout>

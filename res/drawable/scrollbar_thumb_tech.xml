@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Quiet scrollbar thumb: 4dp rail-wide rounded bar in outlineVariant ink,
+     brightening to the accent while dragged (the same voice as focus state). -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/system_accent" />
+            <corners android:radius="2dp" />
+            <size android:width="4dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/md_theme_dark_outlineVariant" />
+            <corners android:radius="2dp" />
+            <size android:width="4dp" />
+        </shape>
+    </item>
+</selector>

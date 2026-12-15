@@ -2,37 +2,19 @@ package com.offsec.nethunter;
 
 import android.app.Activity;
 import android.content.Context;
-import android.content.DialogInterface;
+import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.pm.PackageManager;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
-import android.widget.Button;
-import android.widget.CheckBox;
-import android.widget.EditText;
-import android.widget.Spinner;
-import android.widget.TextView;
-
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.offsec.nethunter.RecyclerViewAdapter.CustomCommandsRecyclerViewAdapter;
-import com.offsec.nethunter.RecyclerViewAdapter.CustomCommandsRecyclerViewAdapterDeleteItems;
-import com.offsec.nethunter.RecyclerViewData.CustomCommandsData;
-import com.offsec.nethunter.SQL.CustomCommandsSQL;
-import com.offsec.nethunter.models.CustomCommandsModel;
-import com.offsec.nethunter.utils.NhPaths;
-import com.offsec.nethunter.viewmodels.CustomCommandsViewModel;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SearchView;
 import androidx.core.view.MenuHost;
 import androidx.core.view.MenuProvider;
@@ -42,23 +24,45 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.offsec.nethunter.RecyclerViewAdapter.CustomCommandsRecyclerViewAdapter;
+import com.offsec.nethunter.RecyclerViewData.CustomCommandsData;
+import com.offsec.nethunter.SQL.CustomCommandsSQL;
+import com.offsec.nethunter.bridge.Bridge;
+import com.offsec.nethunter.command.CommandResult;
+import com.offsec.nethunter.command.CommandState;
+import com.offsec.nethunter.command.RootCommand;
+import com.offsec.nethunter.components.TechListDialogs;
+import com.offsec.nethunter.components.TechStatus;
+import com.offsec.nethunter.databinding.CustomcommandsBinding;
+import com.offsec.nethunter.models.CustomCommandsModel;
+import com.offsec.nethunter.utils.NhPaths;
+import com.offsec.nethunter.utils.WatchUi;
+import com.offsec.nethunter.viewmodels.CustomCommandsViewModel;
+
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Custom Commands screen. Rows are Tech cards: label (long press to edit),
+ * command in monospace, env/mode/boot badges and a Run button. Interactive
+ * commands launch a terminal — the in-app one or the NeoTerm bridge, per the
+ * inapp_terminal_enabled pref SettingsFragment writes (the SearchSploit
+ * helper reads a stale prefs name and always misses that toggle). Background
+ * commands run through RootCommand; the status card and the row follow the
+ * real RUNNING/SUCCEEDED/FAILED result, never a blind success.
+ */
 public class CustomCommandsFragment extends Fragment {
-    private static final String ARG_SECTION_NUMBER = "section_number";
     public static final String TAG = "CustomCommandsFragment";
-    private CustomCommandsRecyclerViewAdapter customCommandsRecyclerViewAdapter;
-    private Context context;
-    private Activity activity;
-    private Button addButton;
-    private Button deleteButton;
-    private Button moveButton;
-    public static int targetPositionId;
+    private static final String ARG_SECTION_NUMBER = "section_number";
+    private static final String DEFAULT_BACKUP_PATH = "%s/FragmentCustomCommands";
+    /** The prefs file SettingsFragment writes; reading any other name silently misses the toggle. */
+    private static final String PREF_FILE = "com.offsec.nethunter";
+    private static final String PREF_INAPP_TERMINAL = "inapp_terminal_enabled";
 
-    public CustomCommandsFragment() {
-        Log.d(TAG, "CustomCommandsFragment: init ");
-    }
+    private CustomcommandsBinding binding;
+    private CustomCommandsRecyclerViewAdapter customCommandsRecyclerViewAdapter;
+    private CustomCommandsViewModel customCommandsViewModel;
 
     public static CustomCommandsFragment newInstance(int sectionNumber) {
         CustomCommandsFragment fragment = new CustomCommandsFragment();
@@ -69,45 +73,57 @@ public class CustomCommandsFragment extends Fragment {
     }
 
     @Override
-    public void onCreate(@Nullable Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        this.context = getContext();
-        this.activity = getActivity();
-    }
-
-    @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        return inflater.inflate(R.layout.customcommands, container, false);
+    public View onCreateView(@NonNull final LayoutInflater inflater, final ViewGroup parent, Bundle savedInstanceState) {
+        binding = CustomcommandsBinding.inflate(inflater, parent, false);
+        return binding.getRoot();
     }
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        TextView customBanner;
         super.onViewCreated(view, savedInstanceState);
+        RootCommand.init(requireContext());
 
-        CustomCommandsViewModel customCommandsViewModel = new ViewModelProvider(this).get(CustomCommandsViewModel.class);
-        customCommandsViewModel.init(context);
-        customCommandsViewModel.getLiveDataCustomCommandsModelList()
-                .observe(getViewLifecycleOwner(), l -> customCommandsRecyclerViewAdapter.notifyDataSetChanged());
+        customCommandsViewModel = new ViewModelProvider(this).get(CustomCommandsViewModel.class);
+        customCommandsViewModel.init(requireContext());
+        customCommandsRecyclerViewAdapter = new CustomCommandsRecyclerViewAdapter(requireContext(),
+                customCommandsViewModel.getLiveDataCustomCommandsModelList().getValue());
+        customCommandsRecyclerViewAdapter.setListener(new CustomCommandsRecyclerViewAdapter.Listener() {
+            @Override
+            public void onRunCommand(CustomCommandsModel model) {
+                runCommand(model);
+            }
 
-        customCommandsRecyclerViewAdapter =
-                new CustomCommandsRecyclerViewAdapter(context, customCommandsViewModel.getLiveDataCustomCommandsModelList().getValue());
-        RecyclerView recyclerView = view.findViewById(R.id.f_customcommands_recyclerview);
-        recyclerView.setLayoutManager(new LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false));
+            @Override
+            public void onEditCommand(CustomCommandsModel model) {
+                showEditDialog(model);
+            }
+        });
+
+        RecyclerView recyclerView = binding.fCustomcommandsRecyclerview;
+        recyclerView.setLayoutManager(new LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false));
         recyclerView.setAdapter(customCommandsRecyclerViewAdapter);
+        customCommandsRecyclerViewAdapter.registerAdapterDataObserver(new RecyclerView.AdapterDataObserver() {
+            @Override
+            public void onChanged() {
+                updateDerivedState();
+            }
+        });
 
-        addButton = view.findViewById(R.id.f_customcommands_addItemButton);
-        deleteButton = view.findViewById(R.id.f_customcommands_deleteItemButton);
-        moveButton = view.findViewById(R.id.f_customcommands_moveItemButton);
-        customBanner = view.findViewById(R.id.f_customcommands_banner);
+        customCommandsViewModel.getLiveDataCustomCommandsModelList().observe(getViewLifecycleOwner(),
+                customCommandsModelList -> {
+                    if (customCommandsRecyclerViewAdapter != null) {
+                        customCommandsRecyclerViewAdapter.notifyDataSetChanged();
+                    }
+                });
 
-        onAddItemSetup();
-        onDeleteItemSetup();
-        onMoveItemSetup();
+        CustomCommandsData.getInstance().getLastRun().observe(getViewLifecycleOwner(), this::onRunStateChanged);
+        binding.fCustomcommandsStatusLastrun.setStatus(TechStatus.UNKNOWN, getString(R.string.nh_ccmd_lastrun_none));
+        binding.fCustomcommandsRunbar.setOnRunListener(this::showAddDialog);
 
-        SharedPreferences sharedpreferences = activity.getSharedPreferences("com.offsec.nethunter", Context.MODE_PRIVATE);
-        boolean iswatchPref = sharedpreferences.getBoolean("running_on_wearos", false);
-        if (iswatchPref) customBanner.setVisibility(View.GONE);
+        // WearOS optimisation: the description does not fit the round screen
+        if (WatchUi.isWatch(requireContext())) {
+            binding.fCustomcommandsBanner.setVisibility(View.GONE);
+        }
 
         MenuHost menuHost = requireActivity();
         menuHost.addMenuProvider(new MenuProvider() {
@@ -115,23 +131,21 @@ public class CustomCommandsFragment extends Fragment {
             public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
                 inflater.inflate(R.menu.custom_commands, menu);
                 MenuItem searchItem = menu.findItem(R.id.f_customcommands_action_search);
-                boolean iswatch = requireActivity().getPackageManager().hasSystemFeature(PackageManager.FEATURE_WATCH);
-                if (iswatch) searchItem.setVisible(false);
-
                 SearchView searchView = (SearchView) searchItem.getActionView();
+                if (WatchUi.isWatch(requireActivity())) searchItem.setVisible(false);
                 if (searchView != null) {
-                    searchView.setOnSearchClickListener(v1 -> menu.setGroupVisible(R.id.f_customcommands_menu_group1, false));
+                    searchView.setQueryHint(getString(R.string.nh_ccmd_search_hint));
+                    searchView.setOnSearchClickListener(v -> menu.setGroupVisible(R.id.f_customcommands_menu_group1, false));
                     searchView.setOnCloseListener(() -> {
                         menu.setGroupVisible(R.id.f_customcommands_menu_group1, true);
                         return false;
                     });
                     searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
-                        @Override public boolean onQueryTextSubmit(String query) {
-                            customCommandsRecyclerViewAdapter.getFilter().filter(query);
-                            return false;
-                        }
+                        @Override public boolean onQueryTextSubmit(String query) { return false; }
                         @Override public boolean onQueryTextChange(String newText) {
-                            customCommandsRecyclerViewAdapter.getFilter().filter(newText);
+                            if (customCommandsRecyclerViewAdapter != null) {
+                                customCommandsRecyclerViewAdapter.getFilter().filter(newText);
+                            }
                             return false;
                         }
                     });
@@ -140,276 +154,313 @@ public class CustomCommandsFragment extends Fragment {
 
             @Override
             public boolean onMenuItemSelected(@NonNull MenuItem item) {
-                LayoutInflater li = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
                 int id = item.getItemId();
-                if (id == R.id.f_customcommands_menu_backupDB) {
-                    View promptViewBackup = li.inflate(R.layout.customcommands_custom_dialog_view, null);
-                    TextView titleTextView = promptViewBackup.findViewById(R.id.f_customcommands_adb_tv_title1);
-                    EditText storedpathEditText = promptViewBackup.findViewById(R.id.f_customcommands_adb_et_storedpath);
-                    titleTextView.setText(R.string.customcommands_full_path_db_save);
-                    storedpathEditText.setText(String.format("%s/FragmentCustomCommands", NhPaths.APP_SD_SQLBACKUP_PATH));
-                    AlertDialog dialog = new MaterialAlertDialogBuilder(activity, R.style.DialogStyleCompat)
-                            .setView(promptViewBackup)
-                            .setNegativeButton("Cancel", (d,w)->d.dismiss())
-                            .setPositiveButton("OK", (d,w)->{})
-                            .create();
-                    dialog.setOnShowListener(dlg -> {
-                        Button ok = dialog.getButton(DialogInterface.BUTTON_POSITIVE);
-                        ok.setOnClickListener(v -> {
-                            String res = CustomCommandsData.getInstance()
-                                    .backupData(CustomCommandsSQL.getInstance(context), storedpathEditText.getText().toString());
-                            if (res == null) {
-                                NhPaths.showMessage(context, "db is successfully backup to " + storedpathEditText.getText());
-                            } else {
-                                new MaterialAlertDialogBuilder(context, R.style.DialogStyleCompat)
-                                        .setTitle("Failed to backup the DB.")
-                                        .setMessage(res)
-                                        .create().show();
-                            }
-                            dialog.dismiss();
-                        });
-                    });
-                    dialog.show();
+                if (id == R.id.f_customcommands_menu_deleteItems) {
+                    showDeleteDialog();
                     return true;
-                } else if (id == R.id.f_customcommands_menu_restoreDB) {
-                    View promptViewRestore = li.inflate(R.layout.customcommands_custom_dialog_view, null);
-                    TextView titleTextView = promptViewRestore.findViewById(R.id.f_customcommands_adb_tv_title1);
-                    EditText storedpathEditText = promptViewRestore.findViewById(R.id.f_customcommands_adb_et_storedpath);
-                    titleTextView.setText(R.string.customcommands_full_path_db_restore);
-                    storedpathEditText.setText(String.format("%s/FragmentCustomCommands", NhPaths.APP_SD_SQLBACKUP_PATH));
-                    AlertDialog dialog = new MaterialAlertDialogBuilder(activity, R.style.DialogStyleCompat)
-                            .setView(promptViewRestore)
-                            .setNegativeButton("Cancel", (d,w)->d.dismiss())
-                            .setPositiveButton("OK", (d,w)->{})
-                            .create();
-                    dialog.setOnShowListener(dlg -> {
-                        Button ok = dialog.getButton(DialogInterface.BUTTON_POSITIVE);
-                        ok.setOnClickListener(v -> {
-                            String res = CustomCommandsData.getInstance()
-                                    .restoreData(CustomCommandsSQL.getInstance(context), storedpathEditText.getText().toString());
-                            if (res == null) {
-                                NhPaths.showMessage(context, "db is successfully restored to " + storedpathEditText.getText());
-                            } else {
-                                new MaterialAlertDialogBuilder(context, R.style.DialogStyleCompat)
-                                        .setTitle("Failed to restore the DB.")
-                                        .setMessage(res)
-                                        .create().show();
-                            }
-                            dialog.dismiss();
-                        });
-                    });
-                    dialog.show();
+                } else if (id == R.id.f_customcommands_menu_moveItem) {
+                    showMoveDialog();
+                    return true;
+                } else if (id == R.id.f_customcommands_menu_backupRestore) {
+                    showBackupRestoreDialog();
                     return true;
                 } else if (id == R.id.f_customcommands_menu_ResetToDefault) {
-                    CustomCommandsData.getInstance().resetData(CustomCommandsSQL.getInstance(context));
+                    confirmReset();
                     return true;
                 }
                 return false;
             }
         }, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
+
+        updateDerivedState();
     }
 
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        addButton = null;
-        deleteButton = null;
-        moveButton = null;
+        binding = null;
         customCommandsRecyclerViewAdapter = null;
     }
 
-    private void onAddItemSetup() {
-        addButton.setOnClickListener(v -> {
-            List<CustomCommandsModel> customCommandsModelList = CustomCommandsData.getInstance().customCommandsModelListFull;
-            if (customCommandsModelList == null) return;
-            final LayoutInflater inflater = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
-            final View promptViewAdd = inflater.inflate(R.layout.customcommands_add_dialog_view, null);
-            final EditText commandLabelEditText = promptViewAdd.findViewById(R.id.f_customcommands_add_adb_et_label);
-            final EditText commandEditText = promptViewAdd.findViewById(R.id.f_customcommands_add_adb_et_command);
-            final Spinner sendToSpinner = promptViewAdd.findViewById(R.id.f_customcommands_add_adb_spr_sendto);
-            final Spinner execModeSpinner = promptViewAdd.findViewById(R.id.f_customcommands_add_adb_spr_execmode);
-            final CheckBox runOnBootCheckbox = promptViewAdd.findViewById(R.id.f_customcommands_add_adb_checkbox_runonboot);
-            final Spinner insertPositions = promptViewAdd.findViewById(R.id.f_customcommands_add_adb_spr_positions);
-            final Spinner insertLabels = promptViewAdd.findViewById(R.id.f_customcommands_add_adb_spr_labels);
+    /** Status card + run bar + row state, all from the command's real outcome. */
+    private void onRunStateChanged(CustomCommandsData.RunInfo runInfo) {
+        if (binding == null) return;
+        CommandState state = runInfo == null ? null : runInfo.state;
+        boolean running = state != null && state.isRunning();
+        binding.fCustomcommandsRunbar.setBusy(running);
+        if (state == null) {
+            binding.fCustomcommandsStatusLastrun.setStatus(TechStatus.UNKNOWN, getString(R.string.nh_ccmd_lastrun_none));
+            binding.fCustomcommandsRunbar.setStatus(TechStatus.UNKNOWN, getString(R.string.nh_ccmd_lastrun_none));
+            return;
+        }
+        if (running) {
+            binding.fCustomcommandsStatusLastrun.setStatus(TechStatus.RUNNING, getString(R.string.nh_ccmd_lastrun_running));
+            binding.fCustomcommandsRunbar.setStatus(TechStatus.RUNNING, getString(R.string.nh_ccmd_lastrun_running));
+        } else if (state instanceof CommandState.Succeeded) {
+            binding.fCustomcommandsStatusLastrun.setStatus(TechStatus.ON, getString(R.string.nh_ccmd_lastrun_success));
+            binding.fCustomcommandsRunbar.setStatus(TechStatus.ON, getString(R.string.nh_ccmd_lastrun_success));
+        } else {
+            CommandResult result = state.result();
+            String failed = getString(R.string.nh_ccmd_lastrun_failed, result == null ? -1 : result.exitCode);
+            binding.fCustomcommandsStatusLastrun.setStatus(TechStatus.ERROR, failed);
+            binding.fCustomcommandsRunbar.setStatus(TechStatus.ERROR, failed);
+        }
+        if (customCommandsRecyclerViewAdapter != null) {
+            customCommandsRecyclerViewAdapter.setRunState(runInfo.model, state);
+        }
+    }
 
-            ArrayList<String> commandLabelArrayList = new ArrayList<>();
-            for (CustomCommandsModel customCommandsModel: customCommandsModelList){
-                commandLabelArrayList.add(customCommandsModel.getCommandLabel());
+    /** Empty state, derived from the live list (search-aware). */
+    private void updateDerivedState() {
+        if (binding == null || customCommandsRecyclerViewAdapter == null) return;
+        boolean empty = customCommandsRecyclerViewAdapter.getItemCount() == 0;
+        binding.fCustomcommandsEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
+        binding.fCustomcommandsRecyclerview.setVisibility(empty ? View.GONE : View.VISIBLE);
+        if (empty && customCommandsRecyclerViewAdapter.isFilterActive()) {
+            binding.fCustomcommandsEmpty.setTitle(getString(R.string.nh_ccmd_empty_search_title));
+            binding.fCustomcommandsEmpty.setDetail(getString(R.string.nh_ccmd_empty_search_detail));
+        } else {
+            binding.fCustomcommandsEmpty.setTitle(getString(R.string.nh_ccmd_empty_title));
+            binding.fCustomcommandsEmpty.setDetail(getString(R.string.nh_ccmd_empty_detail));
+        }
+    }
+
+    // ---- run -----------------------------------------------------------------
+
+    private void runCommand(CustomCommandsModel model) {
+        String command = model == null ? null : model.getCommand();
+        if (command == null || command.trim().isEmpty()) return;
+        if (CustomCommandsData.MODE_INTERACTIVE.equals(model.getExecutionMode())) {
+            launchInteractive(model, command);
+        } else {
+            CustomCommandsData.getInstance().runBackgroundCommand(model, requireContext());
+        }
+    }
+
+    /**
+     * Interactive commands open a terminal. The inapp_terminal_enabled pref
+     * decides between the in-app terminal and the NeoTerm bridge; it lives in
+     * the com.offsec.nethunter prefs file SettingsFragment writes.
+     */
+    private void launchInteractive(CustomCommandsModel model, String command) {
+        SharedPreferences sp = requireContext().getSharedPreferences(PREF_FILE, Context.MODE_PRIVATE);
+        boolean kali = CustomCommandsData.ENV_KALI.equals(model.getRuntimeEnv());
+        // The in-app terminal is always a Kali chroot shell; Android-env commands
+        // keep going to the android-su bridge so they run on the host.
+        if (kali && sp.getBoolean(PREF_INAPP_TERMINAL, false) && runInAppTerminal(command)) return;
+        Intent intent = kali
+                ? Bridge.createExecuteNHIntent(command)
+                : Bridge.createExecuteSuIntent(command);
+        startActivity(intent);
+    }
+
+    /** In-app terminal with the command pre-typed; false when it cannot be opened. */
+    private boolean runInAppTerminal(String command) {
+        Activity act = getActivity();
+        try {
+            if (act instanceof AppCompatActivity) {
+                AppCompatActivity app = (AppCompatActivity) act;
+                TerminalFragment tf = TerminalFragment.newInstanceWithCommand(R.id.terminal_item, command);
+                app.getSupportFragmentManager()
+                        .beginTransaction()
+                        .replace(R.id.container, tf)
+                        .addToBackStack(null)
+                        .commitAllowingStateLoss();
+                return true;
             }
+        } catch (Throwable t) {
+            // fall through to the bridge
+        }
+        return false;
+    }
 
-            ArrayAdapter<String> arrayAdapter = new ArrayAdapter<>(context, android.R.layout.simple_spinner_item, commandLabelArrayList);
-            arrayAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+    // ---- CRUD dialogs (TechListDialogs shells) ------------------------------
 
-            insertPositions.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-                @Override
-                public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                    //if Insert to Top
-                    if (position == 0) {
-                        insertLabels.setVisibility(View.INVISIBLE);
-                        targetPositionId = 1;
-                        //if Insert to Bottom
-                    } else if (position == 1) {
-                        insertLabels.setVisibility(View.INVISIBLE);
-                        targetPositionId = customCommandsModelList.size() + 1;
-                        //if Insert Before
-                    } else if (position == 2) {
-                        insertLabels.setVisibility(View.VISIBLE);
-                        insertLabels.setAdapter(arrayAdapter);
-                        insertLabels.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-                            @Override
-                            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                                targetPositionId = position + 1;
-                            }
-                            @Override
-                            public void onNothingSelected(AdapterView<?> parent) {
-                                Log.d(TAG, "onNothingSelected: Nothing selected.");
-                            }
-                        });
-                        //if Insert After
-                    } else {
-                        insertLabels.setVisibility(View.VISIBLE);
-                        insertLabels.setAdapter(arrayAdapter);
-                        insertLabels.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-                            @Override
-                            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                                targetPositionId = position + 2;
-                            }
-                            @Override
-                            public void onNothingSelected(AdapterView<?> parent) {
-                                Log.d(TAG, "onNothingSelected: Nothing selected.");
-                            }
-                        });
-                    }
-                }
-                @Override
-                public void onNothingSelected(AdapterView<?> parent) {
-                    Log.d(TAG, "onNothingSelected: Nothing Selected");
-                }
-            });
+    private void showAddDialog() {
+        final Context context = getContext();
+        if (context == null || binding == null) return;
+        List<CustomCommandsModel> full = CustomCommandsData.getInstance().customCommandsModelListFull;
+        if (full == null) return;
+        final String[] labels = commandLabels(full);
 
-            MaterialAlertDialogBuilder adbAdd = new MaterialAlertDialogBuilder(activity, R.style.DialogStyleCompat);
-            adbAdd.setPositiveButton("OK", (dialog, which) -> { });
-            final AlertDialog adAdd = adbAdd.create();
-            adAdd.setView(promptViewAdd);
-            adAdd.setCancelable(true);
-            //If you want the dialog to stay open after clicking OK, you need to do it this way...
-            adAdd.setOnShowListener(dialog -> {
-                final Button buttonAdd = adAdd.getButton(DialogInterface.BUTTON_POSITIVE);
-                buttonAdd.setOnClickListener(v1 -> {
-                    if (commandLabelEditText.getText().toString().isEmpty()){
-                        NhPaths.showMessage(context, "Label cannot be empty");
-                    } else if (commandEditText.getText().toString().isEmpty()){
-                        NhPaths.showMessage(context, "Command String cannot be empty");
-                    } else {
-                        ArrayList<String> dataArrayList = new ArrayList<>();
-                        dataArrayList.add(commandLabelEditText.getText().toString());
-                        dataArrayList.add(commandEditText.getText().toString());
-                        dataArrayList.add(sendToSpinner.getSelectedItem().toString());
-                        dataArrayList.add(execModeSpinner.getSelectedItem().toString());
-                        dataArrayList.add(runOnBootCheckbox.isChecked()?"1":"0");
-                        CustomCommandsData.getInstance().addData(targetPositionId, dataArrayList, CustomCommandsSQL.getInstance(context));
-                        adAdd.dismiss();
-                    }
-                });
-            });
-            adAdd.show();
+        List<TechListDialogs.DialogField> fields = new ArrayList<>();
+        fields.add(TechListDialogs.DialogField.text(getString(R.string.nh_ccmd_field_label), getString(R.string.nh_ccmd_field_label_hint)));
+        fields.add(TechListDialogs.DialogField.text(getString(R.string.nh_ccmd_field_command), getString(R.string.nh_ccmd_field_command_hint)));
+        fields.add(TechListDialogs.DialogField.spinner(getString(R.string.nh_ccmd_field_env), envOptions()));
+        fields.add(TechListDialogs.DialogField.spinner(getString(R.string.nh_ccmd_field_mode), modeOptions()));
+        fields.add(TechListDialogs.DialogField.checkbox(getString(R.string.nh_ccmd_field_run_on_boot), false));
+        fields.add(TechListDialogs.DialogField.spinner(getString(R.string.nh_ccmd_field_insert_at), insertOptions(labels.length > 0)));
+        if (labels.length > 0) {
+            fields.add(TechListDialogs.DialogField.spinner(getString(R.string.nh_ccmd_field_relative_to), labels));
+        }
+        final boolean hasRelativeField = labels.length > 0;
+
+        TechListDialogs.add(context, fields.toArray(new TechListDialogs.DialogField[0]), values -> {
+            // label, command, env, mode, runOnBoot, insertAt, [relativeTo]
+            if (isBlank(values.get(0)) || isBlank(values.get(1))) {
+                NhPaths.showMessage(context, getString(R.string.nh_ccmd_error_required));
+                showAddDialog();
+                return;
+            }
+            int targetPositionId = insertPositionId(values, hasRelativeField, full);
+            ArrayList<String> dataArrayList = new ArrayList<>();
+            dataArrayList.add(values.get(0));
+            dataArrayList.add(values.get(1));
+            dataArrayList.add(values.get(2));
+            dataArrayList.add(values.get(3));
+            dataArrayList.add("true".equals(values.get(4)) ? "1" : "0");
+            CustomCommandsData.getInstance().addData(targetPositionId, dataArrayList, CustomCommandsSQL.getInstance(context));
         });
     }
 
-    private void onDeleteItemSetup() {
-        deleteButton.setOnClickListener(v -> {
-            List<CustomCommandsModel> customCommandsModelList = CustomCommandsData.getInstance().customCommandsModelListFull;
-            if (customCommandsModelList == null) return;
-            final LayoutInflater inflater = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
-            final View promptViewDelete = inflater.inflate(R.layout.customcommands_delete_dialog_view, null, false);
-            final RecyclerView recyclerViewDeleteItem = promptViewDelete.findViewById(R.id.f_customcommands_delete_recyclerview);
-            CustomCommandsRecyclerViewAdapterDeleteItems customCommandsRecyclerViewAdapterDeleteItems = new CustomCommandsRecyclerViewAdapterDeleteItems(context, customCommandsModelList);
-
-            LinearLayoutManager linearLayoutManagerDelete = new LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false);
-            recyclerViewDeleteItem.setLayoutManager(linearLayoutManagerDelete);
-            recyclerViewDeleteItem.setAdapter(customCommandsRecyclerViewAdapterDeleteItems);
-
-            MaterialAlertDialogBuilder adbDelete = new MaterialAlertDialogBuilder(activity, R.style.DialogStyleCompat);
-            adbDelete.setNegativeButton("Cancel", (dialog, which) -> dialog.cancel());
-            adbDelete.setPositiveButton("Delete", (dialog, which) -> { });
-            final AlertDialog adDelete = adbDelete.create();
-            adDelete.setMessage("Select the service you want to remove: ");
-            adDelete.setView(promptViewDelete);
-            adDelete.setCancelable(true);
-            //If you want the dialog to stay open after clicking OK, you need to do it this way...
-            adDelete.setOnShowListener(dialog -> {
-                final Button buttonDelete = adDelete.getButton(DialogInterface.BUTTON_POSITIVE);
-                buttonDelete.setOnClickListener(v1 -> {
-                    RecyclerView.ViewHolder viewHolder;
-                    ArrayList<Integer> selectedPosition = new ArrayList<>();
-                    ArrayList<Integer> selectedTargetIds = new ArrayList<>();
-                    for (int i = 0; i < recyclerViewDeleteItem.getChildCount(); i++) {
-                        viewHolder = recyclerViewDeleteItem.findViewHolderForAdapterPosition(i);
-                        if (viewHolder != null){
-                            CheckBox box = viewHolder.itemView.findViewById(R.id.f_customcommands_recyclerview_dialog_chkbox);
-                            if (box.isChecked()){
-                                selectedPosition.add(i);
-                                selectedTargetIds.add(i+1);
-                            }
-                        }
-                    }
-                    if (!selectedPosition.isEmpty()) {
-                        CustomCommandsData.getInstance().deleteData(selectedPosition, selectedTargetIds, CustomCommandsSQL.getInstance(context));
-                        NhPaths.showMessage(context, "Successfully deleted " + selectedPosition.size() + " items.");
-                        adDelete.dismiss();
-                    } else {
-                        NhPaths.showMessage(context, "Nothing to be deleted.");
-                    }
-                });
-            });
-            adDelete.show();
+    private void showEditDialog(final CustomCommandsModel model) {
+        final Context context = getContext();
+        if (context == null) return;
+        TechListDialogs.DialogField[] fields = {
+                TechListDialogs.DialogField.text(getString(R.string.nh_ccmd_field_label), getString(R.string.nh_ccmd_field_label_hint)),
+                TechListDialogs.DialogField.text(getString(R.string.nh_ccmd_field_command), getString(R.string.nh_ccmd_field_command_hint)),
+                TechListDialogs.DialogField.spinner(getString(R.string.nh_ccmd_field_env), envOptions()),
+                TechListDialogs.DialogField.spinner(getString(R.string.nh_ccmd_field_mode), modeOptions()),
+                TechListDialogs.DialogField.checkbox(getString(R.string.nh_ccmd_field_run_on_boot), false)
+        };
+        // env/mode are raw DB tokens; they must round-trip untranslated
+        String[] currentValues = {
+                model.getCommandLabel() == null ? "" : model.getCommandLabel(),
+                model.getCommand() == null ? "" : model.getCommand(),
+                model.getRuntimeEnv() == null ? CustomCommandsData.ENV_ANDROID : model.getRuntimeEnv(),
+                model.getExecutionMode() == null ? CustomCommandsData.MODE_INTERACTIVE : model.getExecutionMode(),
+                "1".equals(model.getRunOnBoot()) ? "true" : "false"
+        };
+        TechListDialogs.edit(context, fields, currentValues, values -> {
+            if (isBlank(values.get(0)) || isBlank(values.get(1))) {
+                NhPaths.showMessage(context, getString(R.string.nh_ccmd_error_required));
+                return;
+            }
+            ArrayList<String> dataArrayList = new ArrayList<>();
+            dataArrayList.add(values.get(0));
+            dataArrayList.add(values.get(1));
+            dataArrayList.add(values.get(2));
+            dataArrayList.add(values.get(3));
+            dataArrayList.add("true".equals(values.get(4)) ? "1" : "0");
+            CustomCommandsData.getInstance().editData(model, dataArrayList, CustomCommandsSQL.getInstance(context));
         });
     }
 
-    private void onMoveItemSetup() {
-        moveButton.setOnClickListener(v -> {
-            List<CustomCommandsModel> customCommandsModelList = CustomCommandsData.getInstance().customCommandsModelListFull;
-            if (customCommandsModelList == null) return;
-            final LayoutInflater inflater = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
-            final View promptViewMove = inflater.inflate(R.layout.customcommands_move_dialog_view, null, false);
-            final Spinner titlesBefore = promptViewMove.findViewById(R.id.f_customcommands_move_adb_spr_labelsbefore);
-            final Spinner titlesAfter = promptViewMove.findViewById(R.id.f_customcommands_move_adb_spr_labelsafter);
-            final Spinner actions = promptViewMove.findViewById(R.id.f_customcommands_move_adb_spr_actions);
+    private void showDeleteDialog() {
+        final Context context = getContext();
+        if (context == null) return;
+        List<CustomCommandsModel> full = CustomCommandsData.getInstance().customCommandsModelListFull;
+        if (full == null || full.isEmpty()) return;
+        TechListDialogs.delete(context, commandLabels(full), selectedIndexes -> {
+            if (selectedIndexes.isEmpty()) return;
+            CustomCommandsData.getInstance().deleteData(selectedIndexes, CustomCommandsSQL.getInstance(context));
+            NhPaths.showMessage(context, getString(R.string.nh_ccmd_deleted, selectedIndexes.size()));
+        });
+    }
 
-            ArrayList<String> commandLabelArrayList = new ArrayList<>();
-            for (CustomCommandsModel customCommandsModel: customCommandsModelList){
-                commandLabelArrayList.add(customCommandsModel.getCommandLabel());
-            }
+    private void showMoveDialog() {
+        final Context context = getContext();
+        if (context == null) return;
+        List<CustomCommandsModel> full = CustomCommandsData.getInstance().customCommandsModelListFull;
+        if (full == null || full.size() < 2) return;
+        TechListDialogs.move(context, commandLabels(full), (from, to) -> {
+            // The dialog reports the item's final index; moveData removes first and then
+            // inserts into the shortened list, so the final index is the insertion index.
+            int target = to;
+            CustomCommandsData.getInstance().moveData(from, target, CustomCommandsSQL.getInstance(context));
+        });
+    }
 
-            ArrayAdapter<String> arrayAdapter = new ArrayAdapter<>(context, android.R.layout.simple_spinner_item, commandLabelArrayList);
-            arrayAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-            titlesBefore.setAdapter(arrayAdapter);
-            titlesAfter.setAdapter(arrayAdapter);
-
-            MaterialAlertDialogBuilder adbMove = new MaterialAlertDialogBuilder(activity, R.style.DialogStyleCompat);
-            adbMove.setNegativeButton("Cancel", (dialog, which) -> dialog.cancel());
-            adbMove.setPositiveButton("Move", (dialog, which) -> { });
-            final AlertDialog adMove = adbMove.create();
-            adMove.setView(promptViewMove);
-            adMove.setCancelable(true);
-            adMove.setOnShowListener(dialog -> {
-                final Button buttonMove = adMove.getButton(DialogInterface.BUTTON_POSITIVE);
-                buttonMove.setOnClickListener(v1 -> {
-                    int originalPositionIndex = titlesBefore.getSelectedItemPosition();
-                    int targetPositionIndex = titlesAfter.getSelectedItemPosition();
-                    if (originalPositionIndex == targetPositionIndex ||
-                            (actions.getSelectedItemPosition() == 0 && targetPositionIndex == (originalPositionIndex + 1)) ||
-                            (actions.getSelectedItemPosition() == 1 && targetPositionIndex == (originalPositionIndex - 1))) {
-                        NhPaths.showMessage(context, "You are moving the item to the same position, nothing to be moved.");
+    private void showBackupRestoreDialog() {
+        final Context context = getContext();
+        if (context == null) return;
+        String backupPath = String.format(DEFAULT_BACKUP_PATH, NhPaths.APP_SD_SQLBACKUP_PATH);
+        TechListDialogs.backupRestore(context, backupPath,
+                path -> {
+                    String res = CustomCommandsData.getInstance().backupData(CustomCommandsSQL.getInstance(context), path);
+                    if (res == null) {
+                        NhPaths.showMessage(context, getString(R.string.nh_ccmd_backup_done, path));
                     } else {
-                        if (actions.getSelectedItemPosition() == 1) targetPositionIndex += 1;
-                        CustomCommandsData.getInstance().moveData(originalPositionIndex, targetPositionIndex, CustomCommandsSQL.getInstance(context));
-                        NhPaths.showMessage(context, "Successfully moved item.");
-                        adMove.dismiss();
+                        showFailureDialog(context, R.string.nh_ccmd_backup_failed_title, res);
+                    }
+                },
+                path -> {
+                    String res = CustomCommandsData.getInstance().restoreData(CustomCommandsSQL.getInstance(context), path);
+                    if (res == null) {
+                        NhPaths.showMessage(context, getString(R.string.nh_ccmd_restore_done, path));
+                    } else {
+                        showFailureDialog(context, R.string.nh_ccmd_restore_failed_title, res);
                     }
                 });
-            });
-            adMove.show();
-        });
+    }
+
+    private void confirmReset() {
+        final Context context = getContext();
+        if (context == null) return;
+        new MaterialAlertDialogBuilder(context, R.style.DialogStyleCompat)
+                .setTitle(R.string.nh_ccmd_reset_confirm_title)
+                .setMessage(R.string.nh_ccmd_reset_confirm_message)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.nh_ccmd_reset, (dialog, which) ->
+                        CustomCommandsData.getInstance().resetData(CustomCommandsSQL.getInstance(context)))
+                .show();
+    }
+
+    private void showFailureDialog(Context context, int titleRes, String detail) {
+        new MaterialAlertDialogBuilder(context, R.style.DialogStyleCompat)
+                .setTitle(titleRes)
+                .setMessage(detail)
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
+    }
+
+    // ---- helpers --------------------------------------------------------------
+
+    private static String[] commandLabels(List<CustomCommandsModel> full) {
+        String[] labels = new String[full.size()];
+        for (int i = 0; i < full.size(); i++) {
+            labels[i] = full.get(i).getCommandLabel() == null ? "" : full.get(i).getCommandLabel();
+        }
+        return labels;
+    }
+
+    /** Raw DB tokens — localizing them would corrupt the RuntimeEnv/ExecutionMode columns. */
+    private String[] envOptions() {
+        return new String[] { CustomCommandsData.ENV_ANDROID, CustomCommandsData.ENV_KALI };
+    }
+
+    private String[] modeOptions() {
+        return new String[] { CustomCommandsData.MODE_INTERACTIVE, CustomCommandsData.MODE_BACKGROUND };
+    }
+
+    private String[] insertOptions(boolean hasCommands) {
+        return hasCommands
+                ? new String[] { getString(R.string.nh_ccmd_insert_top), getString(R.string.nh_ccmd_insert_bottom),
+                        getString(R.string.nh_ccmd_insert_before), getString(R.string.nh_ccmd_insert_after) }
+                : new String[] { getString(R.string.nh_ccmd_insert_top), getString(R.string.nh_ccmd_insert_bottom) };
+    }
+
+    /** 1-based target position for ADDDATA from the dialog's insert choices. */
+    private int insertPositionId(List<String> values, boolean hasRelativeField, List<CustomCommandsModel> full) {
+        String insertAt = values.get(5);
+        String relativeTo = hasRelativeField ? values.get(6) : null;
+        if (getString(R.string.nh_ccmd_insert_bottom).equals(insertAt)) {
+            return full.size() + 1;
+        }
+        if (relativeTo != null) {
+            int relativeIndex = -1;
+            for (int i = 0; i < full.size(); i++) {
+                String label = full.get(i).getCommandLabel() == null ? "" : full.get(i).getCommandLabel();
+                if (label.equals(relativeTo)) { relativeIndex = i; break; }
+            }
+            if (relativeIndex >= 0) {
+                return getString(R.string.nh_ccmd_insert_after).equals(insertAt) ? relativeIndex + 2 : relativeIndex + 1;
+            }
+        }
+        return 1;   // Top
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.trim().isEmpty();
     }
 }

@@ -16,7 +16,6 @@ import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
 import android.util.Log;
-import android.widget.Toast;
 import android.widget.TextView;
 
 import androidx.core.app.ActivityCompat;
@@ -43,6 +42,7 @@ import java.util.Date;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import com.offsec.nethunter.utils.TechToast;
 
 public class CopyBootFilesExecutor {
     public static final String TAG = "CopyBootFilesExecutor";
@@ -80,7 +80,7 @@ public class CopyBootFilesExecutor {
 
     private void logToast(String message) {
         mainHandler.post(() ->
-                Toast.makeText(requireActivity().getApplicationContext(), message, Toast.LENGTH_SHORT).show()
+                TechToast.show(requireActivity(), message)
         );
     }
 
@@ -302,9 +302,8 @@ public class CopyBootFilesExecutor {
                 Runnable launch = () -> {
                     try {
                         boolean iswatch = activity.getPackageManager().hasSystemFeature(PackageManager.FEATURE_WATCH);
-                        Intent intent = new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION);
-                        intent.setData(Uri.parse("package:" + activity.getPackageName()));
                         if (iswatch) {
+                            Intent intent = new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION);
                             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                             if (intent.resolveActivity(activity.getPackageManager()) != null) {
                                 try {
@@ -316,7 +315,9 @@ public class CopyBootFilesExecutor {
                             }
                             mainHandler.post(() -> ActivityCompat.requestPermissions(activity, new String[]{Manifest.permission.READ_MEDIA_IMAGES}, 1001));
                         } else {
-                            Toast.makeText(requireActivity().getApplicationContext(), "Please allow storage access and return to app", Toast.LENGTH_LONG).show();
+                            TechToast.show(requireActivity(), "Please allow storage access and return to app", true);
+                            Intent intent = new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION);
+                            intent.setData(Uri.parse("package:" + activity.getPackageName()));
                             activity.startActivity(intent);
                         }
                     } catch (Exception e) {
@@ -662,6 +663,8 @@ public class CopyBootFilesExecutor {
 
     // Helper to run and log a command inside the chroot, capturing exit code/stdout/stderr
     private void chrootExec(String cmd, String description) {
+        // Bounded: a stalled nested shell or a full stderr pipe must not wedge the
+        // new-build progress dialog (upstream ff525519).
         ShellExecuter.ShellResult res = exe.RunAsChrootWithTimeout(cmd, 15);
         String prefix = (description == null || description.isEmpty()) ? "ChrootExec" : description;
         logDebug(prefix + " => exit=" + res.exitCode);

@@ -2,17 +2,20 @@ package com.offsec.nethunter.Executor;
 
 import android.os.Handler;
 import android.os.Looper;
-import android.widget.TextView;
+import android.util.Log;
 
 import com.offsec.nethunter.ChrootManagerFragment;
+import com.offsec.nethunter.command.CommandConsoleBuffer;
 import com.offsec.nethunter.utils.NhPaths;
 import com.offsec.nethunter.utils.ShellExecuter;
 
+import java.io.BufferedReader;
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.MalformedURLException;
 import java.net.URL;
@@ -24,6 +27,9 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class ChrootManagerExecutor {
+    private static final String TAG = "ChrootMgrExec";
+    /** The operation in flight, so a recreated view can re-attach its listener. */
+    private static volatile ChrootManagerExecutor activeInstance;
     private final ExecutorService executorService = Executors.newSingleThreadExecutor();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private ChrootManagerExecutorListener listener;
@@ -43,35 +49,51 @@ public class ChrootManagerExecutor {
     public ChrootManagerExecutor(Integer ACTIONCODE){
         this.ACTIONCODE = ACTIONCODE;
     }
-    public void execute(Object... objects) {
+
+    /** The running operation, if any — null once everything finished. */
+    public static ChrootManagerExecutor getActiveInstance() {
+        return activeInstance;
+    }
+
+    /**
+     * Runs the action on the executor thread. The console buffer receives the
+     * command output live (it is thread-safe); the fragment's TechConsoleView
+     * mirrors it.
+     */
+    public void execute(CommandConsoleBuffer console, Object... objects) {
         mainHandler.post(this::onPreExecute);
         executorService.submit(() -> {
-            doInBackground(objects);
-            mainHandler.post(this::onPostExecute);
+            try {
+                doInBackground(console, objects);
+            } finally {
+                mainHandler.post(this::onPostExecute);
+            }
         });
     }
 
     private void onPreExecute() {
         ChrootManagerFragment.isExecutorRunning = true;
+        activeInstance = this;
         if (listener != null) {
             listener.onExecutorPrepare();
         }
     }
 
-    protected void doInBackground(Object... objects) {
+    protected void doInBackground(CommandConsoleBuffer console, Object... objects) {
         switch (ACTIONCODE) {
             case ISSUE_BANNER:
-                exe.RunAsRootOutput("echo \"" + objects[1].toString() + "\"", ((TextView) objects[0]));
+                // static informational banner (about text), line-split for the console
+                for (String line : objects[0].toString().split("\n")) {
+                    console.append(line);
+                }
+                resultCode = 0;
                 break;
             case CHECK_CHROOT:
-                resultCode = exe.RunAsRootOutput(NhPaths.APP_SCRIPTS_PATH + "/chrootmgr -c \"status\" -p " + objects[1].toString(), ((TextView) objects[0]));
+                resultCode = runRoot(NhPaths.APP_SCRIPTS_PATH + "/chrootmgr -c \"status\" -p " + objects[0], console);
                 break;
             case MOUNT_CHROOT:
-                resultCode = exe.RunAsRootOutput(
-                        NhPaths.APP_SCRIPTS_PATH + "/bootkali_init",
-                        (TextView) objects[0]);
-                exe.RunAsRootOutput("sleep 1 && " + NhPaths.CHROOT_INITD_SCRIPT_PATH,
-                        (TextView) objects[0]);
+                resultCode = runRoot(NhPaths.APP_SCRIPTS_PATH + "/bootkali_init", console);
+                runRoot("sleep 1 && " + NhPaths.CHROOT_INITD_SCRIPT_PATH, console);
 
                 if (resultCode == 0) {
                     String symlinkCheckCmd =
@@ -88,40 +110,40 @@ public class ChrootManagerExecutor {
                                     "else " +
                                     "  echo \"[i] kalifs symlink OK -> $(readlink -f \"$LINK\")\"; " +
                                     "fi";
-                    exe.RunAsRootOutput(symlinkCheckCmd, (TextView) objects[0]);
+                    runRoot(symlinkCheckCmd, console);
                 }
                 break;
             case UNMOUNT_CHROOT:
-                resultCode = exe.RunAsRootOutput(NhPaths.APP_SCRIPTS_PATH + "/killkali", ((TextView) objects[0]));
+                resultCode = runRoot(NhPaths.APP_SCRIPTS_PATH + "/killkali", console);
                 break;
             case INSTALL_CHROOT:
-                resultCode = exe.RunAsRootOutput(NhPaths.APP_SCRIPTS_PATH + "/chrootmgr -c \"restore " + objects[1] + " " + objects[2] + "\"", ((TextView) objects[0]));
+                resultCode = runRoot(NhPaths.APP_SCRIPTS_PATH + "/chrootmgr -c \"restore " + objects[0] + " " + objects[1] + "\"", console);
                 break;
             case REMOVE_CHROOT:
-                resultCode = exe.RunAsRootOutput(NhPaths.APP_SCRIPTS_PATH + "/chrootmgr -c \"remove " + NhPaths.CHROOT_PATH() + "\"", ((TextView) objects[0]));
+                resultCode = runRoot(NhPaths.APP_SCRIPTS_PATH + "/chrootmgr -c \"remove " + NhPaths.CHROOT_PATH() + "\"", console);
                 break;
             case BACKUP_CHROOT:
-                resultCode = exe.RunAsRootOutput(NhPaths.APP_SCRIPTS_PATH + "/chrootmgr -c \"backup " + objects[1].toString() + " " + objects[2].toString() + "\"", ((TextView) objects[0]));
+                resultCode = runRoot(NhPaths.APP_SCRIPTS_PATH + "/chrootmgr -c \"backup " + objects[0].toString() + " " + objects[1].toString() + "\"", console);
                 break;
             case FIND_CHROOT:
                 resultString.addAll(Arrays.asList(new ShellExecuter().RunAsRootOutput(NhPaths.APP_SCRIPTS_PATH + "/chrootmgr -c \"findchroot\"").split("\\n")));
                 break;
             case DOWNLOAD_CHROOT:
                 try {
-                    exe.RunAsRootOutput("echo \"[!] The Download has been started...Please wait.\"", ((TextView) objects[0]));
+                    console.append("[!] The download has been started. Please wait.");
                     int count;
                     String[] servers = {ChrootManagerFragment.PRIMARY_IMAGE_SERVER, ChrootManagerFragment.SECONDARY_IMAGE_SERVER};
                     boolean success = false;
                     Exception lastException = null;
 
                     for (String server : servers) {
-                        exe.RunAsRootOutput("echo \"[!] Trying to download from: " + server + "\"", ((TextView) objects[0]));
-                        exe.RunAsRootOutput("echo \"[!] Download started ...\"", ((TextView) objects[0]));
+                        console.append("[!] Trying to download from: " + server);
+                        console.append("[!] Download started.");
                         BufferedInputStream reader = null;
                         BufferedOutputStream writer = null;
 
                         try {
-                            String imagePath = objects[2].toString();
+                            String imagePath = objects[1].toString();
                             if (imagePath.contains("minimal") && imagePath.contains("arm64")) {
                                 imagePath = "/nethunter-images/current/rootfs/kali-nethunter-rootfs-minimal-arm64.tar.xz";
                             }
@@ -132,9 +154,9 @@ public class ChrootManagerExecutor {
                             InputStream input = connection.getInputStream();
                             reader = new BufferedInputStream(input);
                             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-                                writer = new BufferedOutputStream(Files.newOutputStream(Paths.get(objects[3].toString())));
+                                writer = new BufferedOutputStream(Files.newOutputStream(Paths.get(objects[2].toString())));
                             } else {
-                                writer = new BufferedOutputStream(new FileOutputStream(objects[3].toString()));
+                                writer = new BufferedOutputStream(new FileOutputStream(objects[2].toString()));
                             }
 
                             byte[] data = new byte[1024];
@@ -142,59 +164,107 @@ public class ChrootManagerExecutor {
 
                             while ((count = reader.read(data)) != -1) {
                                 bytes += count;
-                                int progress = (int) ((bytes / (float) lengthOfFile) * 100);
-                                publishProgress(progress);
+                                if (lengthOfFile > 0) {
+                                    int progress = (int) ((bytes / (float) lengthOfFile) * 100);
+                                    publishProgress(progress);
+                                }
                                 if (writer != null) {
                                     writer.write(data, 0, count);
                                 }
                             }
 
-                            exe.RunAsRootOutput("echo \"[+] Download completed. It's time to install from storage.\"", ((TextView) objects[0]));
+                            console.append("[+] Download completed. It's time to install from storage.");
+                            resultCode = 0;
                             success = true;
                             break;
 
                         } catch (MalformedURLException e) {
-                            exe.RunAsRootOutput("echo \"[-] Invalid URL: " + e.getMessage() + "\"", ((TextView) objects[0]));
+                            console.append("[-] Invalid URL: " + e.getMessage());
                             lastException = e;
                         } catch (IOException e) {
-                            exe.RunAsRootOutput("echo \"[-] I/O Error: " + e.getMessage() + "\"", ((TextView) objects[0]));
+                            console.append("[-] I/O error: " + e.getMessage());
                             lastException = e;
                         } catch (SecurityException e) {
-                            exe.RunAsRootOutput("echo \"[-] Security Error: " + e.getMessage() + "\"", ((TextView) objects[0]));
+                            console.append("[-] Security error: " + e.getMessage());
                             lastException = e;
                         } finally {
                             try {
                                 if (reader != null) reader.close();
                                 if (writer != null) writer.close();
                             } catch (IOException e) {
-                                exe.RunAsRootOutput("echo \"[-] Error closing streams: " + e.getMessage() + "\"", ((TextView) objects[0]));
+                                console.append("[-] Error closing streams: " + e.getMessage());
                             }
                         }
                     }
 
                     if (!success) {
-                        exe.RunAsRootOutput("echo \"[-] Download failed: " + lastException.getMessage() + "\"", ((TextView) objects[0]));
+                        console.append("[-] Download failed: " + (lastException != null ? lastException.getMessage() : "unknown error"));
                         resultCode = 1;
                     }
                 } catch (Exception e) {
-                    exe.RunAsRootOutput("echo \"[-] Unexpected error: " + e.getMessage() + "\"", ((TextView) objects[0]));
+                    console.append("[-] Unexpected error: " + e.getMessage());
                     resultCode = 1;
                 }
                 break;
         }
     }
 
-    private void publishProgress(int progress) {
-        if (listener != null) {
-            listener.onExecutorProgressUpdate(progress);
+    /**
+     * One root command under su, stdout + stderr streamed line by line into the
+     * console buffer (merged, like the old TextView logger but view-free and
+     * thread-safe). Long operations run to completion on purpose — a chroot
+     * restore can outlive any sane deadline.
+     */
+    private int runRoot(String command, CommandConsoleBuffer console) {
+        int code = -1;
+        Process process = null;
+        try {
+            process = new ProcessBuilder("su", "-mm")
+                    .redirectErrorStream(true)
+                    .start();
+            java.io.OutputStream stdin = process.getOutputStream();
+            stdin.write((command + '\n').getBytes());
+            stdin.write("exit\n".getBytes());
+            stdin.flush();
+            stdin.close();
+            BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()));
+            String line;
+            while ((line = reader.readLine()) != null) {
+                console.append(line);
+            }
+            reader.close();
+            process.waitFor();
+            process.destroy();
+            code = process.exitValue();
+        } catch (IOException e) {
+            Log.e(TAG, "IOException while executing: " + command, e);
+            console.append("[-] Failed to run: " + command);
+        } catch (InterruptedException e) {
+            Log.e(TAG, "Interrupted while executing: " + command, e);
+            Thread.currentThread().interrupt();
+        } finally {
+            // chroot restores run for many minutes; never leave their su alive
+            if (process != null) process.destroy();
         }
+        return code;
+    }
+
+    private void publishProgress(int progress) {
+        mainHandler.post(() -> {
+            if (listener != null) {
+                listener.onExecutorProgressUpdate(progress);
+            }
+        });
     }
 
     private void onPostExecute() {
+        // clear the in-flight markers first so a listener re-attached by a
+        // recreated view sees a finished world, not a running one
+        if (activeInstance == this) activeInstance = null;
+        ChrootManagerFragment.isExecutorRunning = false;
         if (listener != null) {
             listener.onExecutorFinished(resultCode, resultString);
         }
-        ChrootManagerFragment.isExecutorRunning = false;
     }
 
     public void setListener(ChrootManagerExecutorListener listener) {

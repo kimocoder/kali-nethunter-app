@@ -1,270 +1,291 @@
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CARsenal Simulator tab (issue #415): status card -> options -> noVNC panes,
+     sticky TechRunBar for start/stop + the floating overlay. Container ids
+     (device_interface, refreshUSB, icsim/controls/udsim_container) are load-bearing
+     for the shared SpinnerUtils refresh handler — keep them. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:layout_margin="16dp"
-    app:cardElevation="4dp"
-    app:cardCornerRadius="12dp">
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_tech_gradient"
+    android:orientation="vertical">
 
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="@dimen/system_space_md"
+        android:scrollbars="none"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:padding="@dimen/system_screen_pad">
 
-            <TextView
-                android:id="@+id/textView1"
-                android:gravity="center"
+            <com.google.android.material.textview.MaterialTextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:text="@string/sim"
-                android:textAppearance="?android:attr/textAppearanceMedium"
-                android:textStyle="bold" />
+                android:layout_marginBottom="@dimen/system_space_sm"
+                android:text="@string/can_sim_desc"
+                android:textAppearance="@style/Tech.Text.Body" />
 
-            <TextView
-                android:id="@+id/can_desc"
+            <!-- Live service state; reads the pgrep probes, never button text.
+                 row card: card-law padding (md sides align its title with every
+             other card; sm top), rows self-pad md for the one-step indent -->
+            <com.offsec.nethunter.components.TechCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="20dp"
-                android:layout_marginEnd="20dp"
-                android:layout_gravity="center_horizontal"
-                android:gravity="center"
-                android:text="@string/can_sim_desc" />
+                android:paddingStart="@dimen/system_space_md"
+                android:paddingTop="@dimen/system_space_sm"
+                android:paddingEnd="@dimen/system_space_md"
+                android:paddingBottom="@dimen/system_space_md"
+                app:techTitle="@string/nh_cansim_status_title">
 
-            <View
-                android:id="@+id/divider1"
+                <com.offsec.nethunter.components.TechStatusRow
+                    android:id="@+id/status_icsim"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nh_cansim_icsim_row" />
+
+                <com.offsec.nethunter.components.TechStatusRow
+                    android:id="@+id/status_udsim"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nh_cansim_udsim_row" />
+            </com.offsec.nethunter.components.TechCardView>
+
+            <com.offsec.nethunter.components.TechFormSection
                 android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginTop="10dp"
-                android:layout_marginBottom="10dp"
-                android:background="?android:attr/listDivider" />
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/system_space_md"
+                app:techTitle="@string/Interface">
 
-            <!-- Spinner and refresh button row -->
-            <LinearLayout
-                android:id="@+id/linearLayout2"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginStart="20dp"
-                android:layout_marginEnd="20dp"
-                android:layout_marginBottom="5dp"
-                android:orientation="horizontal"
-                android:gravity="center_vertical">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:baselineAligned="false"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/spinner_iface_card"
-                    android:layout_width="0dp"
-                    android:layout_height="48dp"
-                    android:layout_weight="1"
-                    app:strokeColor="@color/nh_box_stroke_iface"
-                    app:strokeWidth="2dp"
-                    app:boxStrokeWidthFocused="3dp"
-                    android:padding="4dp">
+                    <com.google.android.material.card.MaterialCardView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        app:cardBackgroundColor="@color/system_card_button_bg"
+                        app:cardCornerRadius="@dimen/nh_ui_corner_sharp"
+                        app:cardElevation="0dp"
+                        app:strokeColor="@color/md_theme_dark_outlineVariant"
+                        app:strokeWidth="@dimen/system_stroke">
 
-                    <Spinner
-                        android:id="@+id/device_interface"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:spinnerMode="dropdown" />
-                </com.google.android.material.card.MaterialCardView>
-
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:layout_marginStart="8dp"
-                    app:strokeColor="@color/nh_box_stroke_iface"
-                    app:strokeWidth="2dp"
-                    app:boxStrokeWidthFocused="3dp"
-                    android:padding="4dp"
-                    android:clickable="true"
-                    android:focusable="true">
+                        <Spinner
+                            android:id="@+id/device_interface"
+                            android:layout_width="match_parent"
+                            android:layout_height="@dimen/system_touch_target"
+                            android:contentDescription="@string/Interface"
+                            android:spinnerMode="dropdown" />
+                    </com.google.android.material.card.MaterialCardView>
 
                     <ImageButton
                         android:id="@+id/refreshUSB"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:src="@drawable/ic_action_refresh"
+                        android:layout_width="@dimen/system_touch_target"
+                        android:layout_height="@dimen/system_touch_target"
+                        android:layout_marginStart="@dimen/system_space_sm"
+                        android:background="?attr/selectableItemBackgroundBorderless"
                         android:contentDescription="@string/Refresh"
-                        android:background="?attr/selectableItemBackgroundBorderless" />
-                </com.google.android.material.card.MaterialCardView>
-            </LinearLayout>
+                        android:src="@drawable/ic_action_refresh"
+                        app:tint="@color/system_accent" />
+                </LinearLayout>
+            </com.offsec.nethunter.components.TechFormSection>
 
-            <!-- ICSIM Configuration -->
-            <LinearLayout
-                android:id="@+id/icsim_configuration"
+            <com.offsec.nethunter.components.TechFormSection
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:layout_marginTop="@dimen/system_space_md"
+                app:techTitle="@string/nh_cansim_options_title">
 
-                <LinearLayout
-                    android:id="@+id/button_row"
+                <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="20dp"
-                    android:layout_marginEnd="20dp"
-                    android:layout_marginTop="8dp"
-                    android:orientation="horizontal"
-                    android:gravity="center"
-                    android:visibility="gone">
+                    app:cardBackgroundColor="@color/system_card_button_bg"
+                    app:cardCornerRadius="@dimen/nh_ui_corner_sharp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/md_theme_dark_outlineVariant"
+                    app:strokeWidth="@dimen/system_stroke">
 
-                    <Button
-                        android:id="@+id/run_icsim"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="Start" />
-
-                    <Button
-                        android:id="@+id/stop_icsim"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="Stop" />
-
-                    <Button
-                        android:id="@+id/floating_icsim"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="Floating" />
-                </LinearLayout>
-
-                <!-- Level Spinner -->
-                <LinearLayout
-                    android:id="@+id/icsim_advanced_options"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
-
-                    <androidx.constraintlayout.widget.ConstraintLayout
-                        android:id="@+id/level_container"
+                    <Spinner
+                        android:id="@+id/level_spinner"
                         android:layout_width="match_parent"
-                        android:layout_height="48dp"
-                        android:layout_marginStart="20dp"
-                        android:layout_marginEnd="20dp">
+                        android:layout_height="@dimen/system_touch_target"
+                        android:contentDescription="@string/nh_cansim_level_label"
+                        android:spinnerMode="dropdown" />
+                </com.google.android.material.card.MaterialCardView>
 
-                        <com.google.android.material.card.MaterialCardView
-                            android:id="@+id/spinner_level_card"
-                            android:layout_width="match_parent"
-                            android:layout_height="48dp"
-                            app:strokeColor="@color/nh_box_stroke_spinner"
-                            app:strokeWidth="2dp"
-                            app:boxStrokeWidthFocused="3dp"
-                            android:padding="4dp"
-                            app:layout_constraintTop_toTopOf="parent"
-                            app:layout_constraintBottom_toBottomOf="parent">
-
-                            <Spinner
-                                android:id="@+id/level_spinner"
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent"
-                                android:spinnerMode="dropdown" />
-                        </com.google.android.material.card.MaterialCardView>
-                    </androidx.constraintlayout.widget.ConstraintLayout>
-                </LinearLayout>
-
-                <!-- Input File Row -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="20dp"
-                    android:layout_marginEnd="20dp"
-                    android:orientation="horizontal"
+                    android:baselineAligned="false"
                     android:gravity="center_vertical"
-                    android:layout_marginTop="8dp"
-                    android:spacing="8dp">
+                    android:orientation="horizontal">
 
                     <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:layout_marginEnd="10dp"
                         android:hint="@string/UDSimConfigFile"
-                        app:strokeWidth="2dp"
-                        app:boxStrokeWidthFocused="3dp"
-                        app:boxStrokeColor="@color/ifc_box_stroke"
-                        app:boxBackgroundColor="@color/transparent"
-                        app:hintTextColor="@color/ifc_hint_text">
+                        app:boxBackgroundColor="@color/system_card_button_bg"
+                        app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+                        app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+                        app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+                        app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+                        app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+                        app:hintTextAppearance="@style/Tech.Text.Label"
+                        app:hintTextColor="@color/system_tab_text">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/udsim_config_path"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:inputType="text"
-                            android:text="@string/UDSimConfigPath"
-                            android:textColor="@color/white" />
+                            android:text="@string/UDSimConfigPath" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <ImageButton
                         android:id="@+id/udsim_config_browse"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:src="@drawable/baseline_folder_open_24"
-                        android:contentDescription="Browse Input"
+                        android:layout_width="@dimen/system_touch_target"
+                        android:layout_height="@dimen/system_touch_target"
+                        android:layout_marginStart="@dimen/system_space_sm"
                         android:background="?attr/selectableItemBackgroundBorderless"
-                        android:padding="8dp"/>
+                        android:contentDescription="@string/nh_cansim_browse"
+                        android:src="@drawable/baseline_folder_open_24"
+                        app:tint="@color/system_accent" />
                 </LinearLayout>
-            </LinearLayout>
+            </com.offsec.nethunter.components.TechFormSection>
 
-            <!-- ICSIM WebView -->
-            <com.google.android.material.card.MaterialCardView
+            <!-- noVNC live output; the empty overlay covers the pane while offline -->
+            <com.google.android.material.textview.MaterialTextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="20dp"
-                android:layout_marginEnd="20dp"
-                android:layout_marginTop="10dp"
-                android:layout_marginBottom="10dp"
-                app:cardCornerRadius="8dp"
-                app:cardElevation="4dp"
-                app:strokeColor="@color/ifc_box_stroke"
-                app:strokeWidth="2dp">
+                android:layout_marginTop="@dimen/system_space_md"
+                android:paddingBottom="@dimen/system_space_xs"
+                android:text="@string/nh_cansim_pane_icsim"
+                android:textAppearance="@style/Tech.Text.Caption" />
 
-                <FrameLayout
-                    android:id="@+id/icsim_container"
-                    android:layout_width="match_parent"
-                    android:layout_height="200dp" />
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- UDSim WebView -->
-            <com.google.android.material.card.MaterialCardView
+            <com.offsec.nethunter.components.TechCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="20dp"
-                android:layout_marginEnd="20dp"
-                android:layout_marginBottom="10dp"
-                app:cardCornerRadius="8dp"
-                app:cardElevation="4dp"
-                app:strokeColor="@color/ifc_box_stroke"
-                app:strokeWidth="2dp">
+                android:padding="@dimen/system_space_xs">
 
                 <FrameLayout
-                    android:id="@+id/udsim_container"
                     android:layout_width="match_parent"
-                    android:layout_height="200dp"/>
-            </com.google.android.material.card.MaterialCardView>
+                    android:layout_height="@dimen/nh_cansim_vnc_pane_height">
 
-            <!-- Controls WebView -->
-            <com.google.android.material.card.MaterialCardView
+                    <FrameLayout
+                        android:id="@+id/icsim_container"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+
+                    <com.offsec.nethunter.components.TechEmptyView
+                        android:id="@+id/icsim_empty"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:text="@string/nh_cansim_pane_empty_title"
+                        app:techTone="empty" />
+                </FrameLayout>
+            </com.offsec.nethunter.components.TechCardView>
+
+            <com.google.android.material.textview.MaterialTextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="20dp"
-                android:layout_marginEnd="20dp"
-                android:layout_marginBottom="10dp"
-                app:cardCornerRadius="8dp"
-                app:cardElevation="4dp"
-                app:strokeColor="@color/ifc_box_stroke"
-                app:strokeWidth="2dp">
+                android:layout_marginTop="@dimen/system_space_md"
+                android:paddingBottom="@dimen/system_space_xs"
+                android:text="@string/nh_cansim_pane_udsim"
+                android:textAppearance="@style/Tech.Text.Caption" />
+
+            <com.offsec.nethunter.components.TechCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="@dimen/system_space_xs">
 
                 <FrameLayout
-                    android:id="@+id/controls_container"
                     android:layout_width="match_parent"
-                    android:layout_height="200dp"
-                    android:visibility="gone" />
-            </com.google.android.material.card.MaterialCardView>
+                    android:layout_height="@dimen/nh_cansim_vnc_pane_height">
+
+                    <FrameLayout
+                        android:id="@+id/udsim_container"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+
+                    <com.offsec.nethunter.components.TechEmptyView
+                        android:id="@+id/udsim_empty"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:text="@string/nh_cansim_pane_empty_title"
+                        app:techTone="empty" />
+                </FrameLayout>
+            </com.offsec.nethunter.components.TechCardView>
+
+            <!-- ICSim controls pane (noVNC 6081). The card stays mounted like the
+                 legacy layout; the host's Controller menu item toggles
+                 controls_container visibility directly. -->
+            <com.google.android.material.textview.MaterialTextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/system_space_md"
+                android:paddingBottom="@dimen/system_space_xs"
+                android:text="@string/nh_cansim_pane_controls"
+                android:textAppearance="@style/Tech.Text.Caption" />
+
+            <com.offsec.nethunter.components.TechCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="@dimen/system_space_xs">
+
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/nh_cansim_vnc_pane_height">
+
+                    <FrameLayout
+                        android:id="@+id/controls_container"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:visibility="gone" />
+                </FrameLayout>
+            </com.offsec.nethunter.components.TechCardView>
         </LinearLayout>
     </ScrollView>
-</com.google.android.material.card.MaterialCardView>
+
+    <com.offsec.nethunter.components.TechRunBar
+        android:id="@+id/runbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:techRunLabel="@string/nh_cansim_start"
+        app:techSecondaryLabel="@string/nh_cansim_floating" />
+
+    <!-- The host's Play/Stop/Floating menu items forward clicks to these ids;
+         the visible actions live on the run bar above. -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/run_icsim"
+        style="@style/Tech.Button.Tonal"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:visibility="gone" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/stop_icsim"
+        style="@style/Tech.Button.Tonal"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:visibility="gone" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/floating_icsim"
+        style="@style/Tech.Button.Tonal"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:visibility="gone" />
+</LinearLayout>

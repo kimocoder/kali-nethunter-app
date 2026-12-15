@@ -1,39 +1,60 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Archive contents bottom sheet (issue #415): title, summary line and
+     monospace path rows for one loot archive. Sheet chrome matches the
+     home sheet family (no inner background, Tech.Text.Title, lg/md/lg). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:paddingStart="@dimen/system_space_lg"
+    android:paddingEnd="@dimen/system_space_lg"
+    android:paddingTop="@dimen/system_space_md"
+    android:paddingBottom="@dimen/system_space_lg">
 
-    <TextView
+    <com.google.android.material.textview.MaterialTextView
         android:id="@+id/tv_archive_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Archive Contents"
-        android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
-        android:paddingBottom="8dp" />
+        android:paddingBottom="@dimen/system_space_xs"
+        android:textAppearance="@style/Tech.Text.Title" />
 
-    <TextView
+    <com.google.android.material.textview.MaterialTextView
         android:id="@+id/tv_archive_info"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-        android:paddingBottom="16dp" />
+        android:paddingBottom="@dimen/system_space_sm"
+        android:textAppearance="@style/Tech.Text.Caption" />
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rv_archive_files"
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:minHeight="300dp"
-        android:maxHeight="500dp" />
+        android:layout_height="@dimen/nh_exfil_sheet_list_height">
 
-    <Button
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rv_archive_files"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingBottom="@dimen/system_space_sm"
+            android:scrollbars="vertical"
+            android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+            android:scrollbarSize="4dp" />
+
+        <com.offsec.nethunter.components.TechEmptyView
+            android:id="@+id/archive_empty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            app:techTone="empty" />
+    </FrameLayout>
+
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/btn_close_archive_viewer"
-        style="?android:attr/buttonStyleSmall"
+        style="@style/Tech.Button.Outlined"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="end"
-        android:layout_marginTop="8dp"
-        android:text="Close" />
+        android:layout_marginTop="@dimen/system_space_sm"
+        android:minHeight="@dimen/system_touch_target"
+        android:text="@string/nh_exfil_loot_close" />
 </LinearLayout>

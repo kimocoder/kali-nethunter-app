@@ -1,11 +1,11 @@
 apply plugin: 'com.android.application'
 
-/* tasks.withType(JavaCompile).configureEach {
+tasks.withType(JavaCompile).configureEach {
     options.compilerArgs += ['-Xlint:deprecation', '-Xlint:unchecked']
     options.deprecation = true
-    Optional: fail the build on warnings
+    // Fail the build on warnings: the app compiles warning-free; keep it that way.
     options.compilerArgs += ['-Werror']
-} */
+}
 
 buildscript {
     repositories {
@@ -34,12 +34,10 @@ android {
     compileSdk 34
 
     buildFeatures {
-        dataBinding true
         aidl true
         buildConfig true
         //compose true
-        // for view binding:
-        // viewBinding true
+        viewBinding true
     }
 
     // Enable CMake/NDK build of libnative-lib.so
@@ -91,6 +89,9 @@ android {
         main {
             manifest.srcFile 'AndroidManifest.xml'
             java.srcDirs = ['src']
+            // src/ is the whole tree in this legacy layout, and the unit tests live
+            // under src/test — keep them out of the app variants (test-only sources).
+            java.excludes = ['test/**']
             aidl.srcDirs = ['src']
             renderscript.srcDirs = ['src']
             res.srcDirs = ['res']
@@ -131,6 +132,7 @@ dependencies {
     implementation 'androidx.lifecycle:lifecycle-viewmodel:2.9.4'
     implementation 'androidx.lifecycle:lifecycle-livedata:2.9.4'
     implementation 'androidx.appcompat:appcompat:1.7.1'
+    implementation 'androidx.core:core-splashscreen:1.0.1'
     implementation 'com.google.android.material:material:1.13.0'
     implementation 'androidx.preference:preference:1.2.1'
     implementation 'androidx.viewpager2:viewpager2:1.1.0'
@@ -140,4 +142,7 @@ dependencies {
     implementation 'com.github.jetradarmobile:android-snowfall:1.2.1'
     //debugImplementation 'com.squareup.leakcanary:leakcanary-android:3.0-alpha-8'
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
+
+    // Unit tests (plain JUnit — JVM logic tests only, no harness)
+    testImplementation 'junit:junit:4.13.2'
 }

@@ -1,18 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Shown inside a BottomSheetDialog: root card flattened (see
+     dialog_terminal_setup.xml) — no card-inside-a-sheet double frame. -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="16dp"
-    app:cardCornerRadius="20dp"
-    app:cardUseCompatPadding="true"
-    app:cardBackgroundColor="?attr/colorSurface">
+    app:cardBackgroundColor="@android:color/transparent"
+    app:cardCornerRadius="0dp"
+    app:cardElevation="0dp"
+    app:strokeWidth="0dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="@dimen/system_space_lg">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -22,51 +24,60 @@
 
             <ImageView
                 android:id="@+id/icon"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="@dimen/system_icon_dialog"
+                android:layout_height="@dimen/system_icon_dialog"
                 android:contentDescription="@string/terminal_initial_command_icon_desc"
-                app:tint="?attr/colorPrimary"
+                app:tint="@color/system_accent"
                 app:srcCompat="@drawable/ic_action_keyboard" />
 
             <TextView
                 android:id="@+id/title"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
+                android:layout_marginStart="@dimen/system_space_md"
                 android:layout_weight="1"
                 android:text="@string/terminal_initial_command"
-                android:textAppearance="@style/TextAppearance.Material3.TitleLarge" />
+                android:textAppearance="@style/Tech.Text.Title" />
         </LinearLayout>
 
         <TextView
             android:id="@+id/desc"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="@dimen/system_space_sm"
             android:text="@string/terminal_initial_command_desc"
-            android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
+            android:textAppearance="@style/Tech.Text.Base" />
 
         <com.google.android.material.materialswitch.MaterialSwitch
             android:id="@+id/switch_enable"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/terminal_initial_command_enable" />
+            android:layout_marginTop="@dimen/system_space_sm"
+            android:minHeight="@dimen/system_touch_target"
+            android:text="@string/terminal_initial_command_enable"
+            app:thumbTint="@color/tech_switch_thumb"
+            app:trackTint="@color/tech_switch_track" />
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/input_layout_cmd"
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="@dimen/system_space_sm"
+            android:hint="@string/terminal_initial_command_hint"
+            app:boxBackgroundColor="@color/system_card_button_bg"
             app:boxBackgroundMode="outline"
-            app:hintEnabled="true">
+            app:boxCornerRadiusTopStart="@dimen/nh_ui_corner_sharp"
+            app:boxCornerRadiusTopEnd="@dimen/nh_ui_corner_sharp"
+            app:boxCornerRadiusBottomStart="@dimen/nh_ui_corner_sharp"
+            app:boxCornerRadiusBottomEnd="@dimen/nh_ui_corner_sharp"
+            app:boxStrokeColor="@color/md_theme_dark_outlineVariant"
+            app:hintTextAppearance="@style/Tech.Text.Label"
+            app:hintTextColor="@color/system_tab_text">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/input_cmd"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="@string/terminal_initial_command_hint"
                 android:imeOptions="actionDone"
                 android:inputType="textVisiblePassword"
                 android:maxLines="3" />
@@ -76,42 +87,47 @@
             android:id="@+id/presets_label"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="@dimen/system_space_md"
             android:text="@string/presets"
-            android:textAppearance="@style/TextAppearance.Material3.LabelLarge" />
+            style="@style/Nh.SectionLabel" />
 
         <com.google.android.material.chip.ChipGroup
             android:id="@+id/chips_initial_cmd"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="@dimen/system_space_sm"
             app:singleLine="false">
 
             <com.google.android.material.chip.Chip
+                style="@style/Tech.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/terminal_preset_uname"
                 app:chipIconVisible="false"/>
 
             <com.google.android.material.chip.Chip
+                style="@style/Tech.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/terminal_preset_neowofetch"
                 app:chipIconVisible="false"/>
 
             <com.google.android.material.chip.Chip
+                style="@style/Tech.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/terminal_preset_clear"
                 app:chipIconVisible="false"/>
 
             <com.google.android.material.chip.Chip
+                style="@style/Tech.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/terminal_preset_ls"
                 app:chipIconVisible="false"/>
 
             <com.google.android.material.chip.Chip
+                style="@style/Tech.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/terminal_preset_whoami"
@@ -120,21 +136,23 @@
 
         <com.google.android.material.divider.MaterialDivider
             android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginTop="16dp"/>
+            android:layout_height="@dimen/system_stroke"
+            android:layout_marginTop="@dimen/system_space_lg"/>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="@dimen/system_space_md"
             android:gravity="end"
             android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_cancel"
-                style="@style/Widget.Material3.Button.TextButton"
+                style="@style/Alert.Button"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="0dp"
+                android:minHeight="@dimen/system_touch_target"
                 android:text="@string/cancel" />
 
             <com.google.android.material.button.MaterialButton
@@ -142,7 +160,8 @@
                 style="@style/Tech.Button.Primary"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
+                android:layout_marginStart="@dimen/system_space_sm"
+                android:minHeight="@dimen/system_touch_target"
                 android:text="@string/terminal_save" />
         </LinearLayout>
 

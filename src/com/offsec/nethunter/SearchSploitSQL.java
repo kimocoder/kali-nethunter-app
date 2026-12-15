@@ -7,9 +7,11 @@ import android.database.sqlite.SQLiteOpenHelper;
 import android.database.sqlite.SQLiteStatement;
 import android.util.Log;
 
+import com.offsec.nethunter.SQL.DbMigrations;
 import com.offsec.nethunter.utils.NhPaths;
 import com.offsec.nethunter.utils.ShellExecuter;
 
+import java.util.Arrays;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -17,28 +19,41 @@ class SearchSploitSQL extends SQLiteOpenHelper {
     private final ShellExecuter exe = new ShellExecuter();
     private static final int DATABASE_VERSION = 1;
     private static final String DATABASE_NAME = "SearchSploit";
+
+    // onCreate() and the migrations below must agree on the schema, so both
+    // build it here instead of each carrying their own copy of the string.
+    private static final String CREATE_SEARCHSPLOIT_TABLE = "CREATE TABLE  IF NOT EXISTS " + SearchSploit.TABLE +
+            " (" + SearchSploit.ID + " INTEGER PRIMARY KEY, " +
+            SearchSploit.FILE + " TEXT," +
+            SearchSploit.DESCRIPTION + " TEXT," +
+            SearchSploit.DATE + " TEXT," +
+            SearchSploit.AUTHOR + " TEXT," +
+            SearchSploit.TYPE + " TEXT," +
+            SearchSploit.PLATFORM + " TEXT," +
+            SearchSploit.PORT + " INTEGER DEFAULT 0)";
+
+    private static final List<String> COLUMNS = Arrays.asList(
+            SearchSploit.ID, SearchSploit.FILE, SearchSploit.DESCRIPTION, SearchSploit.DATE,
+            SearchSploit.AUTHOR, SearchSploit.TYPE, SearchSploit.PLATFORM, SearchSploit.PORT);
+
     SearchSploitSQL(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
     }
 
     public void onCreate(SQLiteDatabase database) {
-        String CREATE_SEARCHSPLOIT_TABLE = "CREATE TABLE  IF NOT EXISTS " + SearchSploit.TABLE +
-                " (" + SearchSploit.ID + " INTEGER PRIMARY KEY, " +
-                SearchSploit.FILE + " TEXT," +
-                SearchSploit.DESCRIPTION + " TEXT," +
-                SearchSploit.DATE + " TEXT," +
-                SearchSploit.AUTHOR + " TEXT," +
-                SearchSploit.TYPE + " TEXT," +
-           		  SearchSploit.PLATFORM + " TEXT," +
-                SearchSploit.PORT + " INTEGER DEFAULT 0)";
-
         database.execSQL(CREATE_SEARCHSPLOIT_TABLE);
         database.disableWriteAheadLogging();
     }
 
+    // Migration history:
+    //  v1: current schema. Only v1 has shipped. The old body here DROPped the
+    //  table, and refilling it needs root + a mounted chroot to re-run
+    //  csv2sqlite.py, so a bump meant an empty Searchsploit until the user
+    //  fed it by hand again. Future bumps: add per-version steps (plain ALTER
+    //  TABLE ADD COLUMN when the bump only adds columns); safeRecreate is the
+    //  backstop that carries the rows over.
     public void onUpgrade(SQLiteDatabase database, int oldVersion, int newVersion) {
-        database.execSQL("DROP TABLE IF EXISTS " + SearchSploit.TABLE);
-        onCreate(database);
+        DbMigrations.safeRecreate(database, SearchSploit.TABLE, CREATE_SEARCHSPLOIT_TABLE, COLUMNS);
     }
 
     public void onDowngrade(SQLiteDatabase database, int oldVersion, int newVersion) {
@@ -82,18 +97,18 @@ class SearchSploitSQL extends SQLiteOpenHelper {
 
     long getCount() {
         String sql = "SELECT COUNT(*) FROM " + SearchSploit.TABLE;
-        SQLiteDatabase db = this.getWritableDatabase();
-        SQLiteStatement statement = db.compileStatement(sql);
-        return statement.simpleQueryForLong();
+        try (SQLiteDatabase db = this.getWritableDatabase();
+             SQLiteStatement statement = db.compileStatement(sql)) {
+            return statement.simpleQueryForLong();
+        }
     }
 
     public List<SearchSploit> getAllExploits() {
         String query = "SELECT  * FROM " + SearchSploit.TABLE + " LIMIT 100";
-        SQLiteDatabase db = this.getWritableDatabase();
-        Cursor cursor = db.rawQuery(query, null);
-        List<SearchSploit> _List = createExploitList(cursor);
-        db.close();
-        return _List;
+        try (SQLiteDatabase db = this.getWritableDatabase();
+             Cursor cursor = db.rawQuery(query, null)) {
+            return createExploitList(cursor);
+        }
     }
 
     List<SearchSploit> getAllExploitsFiltered(String filter, String type, String platform) {
@@ -103,24 +118,22 @@ class SearchSploitSQL extends SQLiteOpenHelper {
                 " and " + SearchSploit.TYPE + "=?" +
 		" and " + SearchSploit.PLATFORM + "=?" +
 		" GROUP BY " + SearchSploit.ID;
-        SQLiteDatabase db = this.getWritableDatabase();
         Log.d("QUERYYY", query);
-        Cursor cursor = db.rawQuery(query, new String[]{wildcard, type, platform});
-        List<SearchSploit> _List = createExploitList(cursor);
-        db.close();
-        return _List;
+        try (SQLiteDatabase db = this.getWritableDatabase();
+             Cursor cursor = db.rawQuery(query, new String[]{wildcard, type, platform})) {
+            return createExploitList(cursor);
+        }
     }
 
     List<SearchSploit> getAllExploitsRaw(String filter) {
         String wildcard = "%" + filter + "%";
         String query = "SELECT * FROM " + SearchSploit.TABLE
                 + " WHERE ( " + SearchSploit.DESCRIPTION + " like ? or " + SearchSploit.AUTHOR + " like ? or " + SearchSploit.TYPE + " like ? or " + SearchSploit.PLATFORM + " like ? ) GROUP BY " + SearchSploit.ID;
-        SQLiteDatabase db = this.getWritableDatabase();
         Log.d("EXPLOIT_QUERY", query);
-        Cursor cursor = db.rawQuery(query, new String[]{wildcard, wildcard, wildcard, wildcard});
-        List<SearchSploit> _List = createExploitList(cursor);
-        db.close();
-        return _List;
+        try (SQLiteDatabase db = this.getWritableDatabase();
+             Cursor cursor = db.rawQuery(query, new String[]{wildcard, wildcard, wildcard, wildcard})) {
+            return createExploitList(cursor);
+        }
     }
 
     private List<SearchSploit> createExploitList(Cursor cursor) {
@@ -147,20 +160,18 @@ class SearchSploitSQL extends SQLiteOpenHelper {
         String query = "SELECT DISTINCT " + SearchSploit.TYPE +
                 " FROM " + SearchSploit.TABLE +
                 " ORDER BY " + SearchSploit.TYPE + " ASC";
-        SQLiteDatabase db = this.getWritableDatabase();
-        Cursor cursor = db.rawQuery(query, null);
-        List<String> _List = createStringList(cursor);
-        db.close();
-        return _List;
+        try (SQLiteDatabase db = this.getWritableDatabase();
+             Cursor cursor = db.rawQuery(query, null)) {
+            return createStringList(cursor);
+        }
     }
 
     List<String> getPlatforms() {
         String query = "SELECT DISTINCT " + SearchSploit.PLATFORM + " FROM " + SearchSploit.TABLE + " ORDER BY " + SearchSploit.PLATFORM + " ASC";
-        SQLiteDatabase db = this.getWritableDatabase();
-        Cursor cursor = db.rawQuery(query, null);
-        List<String> _List = createStringList(cursor);
-        db.close();
-        return _List;
+        try (SQLiteDatabase db = this.getWritableDatabase();
+             Cursor cursor = db.rawQuery(query, null)) {
+            return createStringList(cursor);
+        }
     }
 
     private List<String> createStringList(Cursor cursor) {

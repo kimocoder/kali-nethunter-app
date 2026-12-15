@@ -1,46 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- WearHunter about dialog, restyled only (issue #415): the icon is the
+     easter egg — three taps tease, seven play the alarm; the handler lives in
+     WearHunterFragment.RunAbout. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:padding="@dimen/system_space_lg">
 
-    <!-- Easter Egg Button -->
+    <!-- Easter egg button -->
     <ImageView
         android:id="@+id/easter_egg_button"
-        android:layout_width="52dp"
-        android:layout_height="52dp"
+        android:layout_width="@dimen/system_touch_target"
+        android:layout_height="@dimen/system_touch_target"
         android:layout_gravity="center_horizontal"
-        android:src="@drawable/ic_wearhunter_about"
+        android:background="?attr/selectableItemBackgroundBorderless"
         android:clickable="true"
-        android:focusable="true" />
+        android:contentDescription="@string/nh_wh_about_icon_desc"
+        android:focusable="true"
+        android:src="@drawable/ic_wearhunter_about" />
 
-    <!-- About Card -->
-    <com.google.android.material.card.MaterialCardView
+    <!-- About card -->
+    <com.offsec.nethunter.components.TechCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:layout_marginBottom="12dp"
-        app:cardCornerRadius="12dp"
-        app:cardElevation="4dp">
+        android:layout_marginTop="@dimen/system_space_md">
 
         <ScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:scrollbars="vertical"
             android:fadeScrollbars="false"
-            android:paddingEnd="4dp">
+            android:scrollbars="vertical"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_tech"
+        android:scrollbarSize="4dp">
 
             <TextView
                 android:id="@+id/about_text"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:padding="16dp"
-                android:textSize="14sp"
-                android:lineSpacingExtra="2dp"
                 android:linksClickable="true"
-                android:textColorLink="@color/blue" />
+                android:textAppearance="@style/Tech.Text.Body"
+                android:textColorLink="@color/system_accent" />
         </ScrollView>
-
-    </com.google.android.material.card.MaterialCardView>
+    </com.offsec.nethunter.components.TechCardView>
 </LinearLayout>
