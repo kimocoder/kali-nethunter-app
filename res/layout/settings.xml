@@ -372,6 +372,51 @@
                 android:text="Disable"
                 android:textColor="#ffffffff" />
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="?android:attr/listDivider" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="COLOR THEME"
+                    android:paddingTop="10dp"
+                    android:padding="4dp" />
+
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/accent_color_button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Accent Color"
+                android:layout_weight="1"
+                android:textColor="@color/settings_accent_color" />
+
+            <Button
+                android:id="@+id/font_color_button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Font Color"
+                android:layout_weight="1"
+                android:textColor="@color/settings_font_color" />
+
+        </LinearLayout>
+
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"

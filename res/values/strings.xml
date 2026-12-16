@@ -1551,4 +1551,12 @@
 
     <!-- NH_PATCH_STRINGS -->
     <string name="stop_kismet">Stop Kismet</string>
+    <!-- Watch (Wear OS): the section options item at the end of the section menu -->
+    <string name="watch_settings">Settings</string>
+    <string name="watch_section_settings">%1$s · Settings</string>
+    <string name="watch_no_settings">No settings for %1$s</string>
+    <!-- Watch (Wear OS) Wardriving: short labels for the round screen -->
+    <string name="watch_gps_satellites">satellites</string>
+    <string name="watch_gps_wlan_hint">Wi-Fi</string>
+    <string name="watch_gps_bt_hint">Bluetooth</string>
 </resources>

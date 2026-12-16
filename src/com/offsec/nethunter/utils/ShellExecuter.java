@@ -17,6 +17,7 @@ import java.io.OutputStream;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
+import java.util.concurrent.TimeUnit;
 
 public class ShellExecuter {
     private final SimpleDateFormat timeStamp = new SimpleDateFormat("HH:mm", Locale.getDefault());
@@ -526,6 +527,78 @@ public class ShellExecuter {
             this.stdout = stdout == null ? "" : stdout;
             this.stderr = stderr == null ? "" : stderr;
         }
+    }
+
+    /** Run a short maintenance command without starting a nested login shell. */
+    public ShellResult RunAsChrootWithTimeout(String command, int timeoutSeconds) {
+        String busybox = NhPaths.getBusyboxPath();
+        if (busybox.isEmpty()) {
+            return new ShellResult(-1, "", "busybox_nh not found");
+        }
+        String rootCommand = "exec " + shellEscape(busybox) + " chroot "
+                + shellEscape(NhPaths.CHROOT_PATH())
+                + " /usr/bin/env HOME=/root PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+                + " /usr/bin/timeout -k 2 " + timeoutSeconds
+                + " /bin/sh -c " + shellEscape(command);
+        StringBuffer out = new StringBuffer();
+        StringBuffer err = new StringBuffer();
+        Process process = null;
+        try {
+            process = new ProcessBuilder("su", "-mm", "-c", rootCommand).start();
+            process.getOutputStream().close();
+            Thread stdoutReader = drainStream(process.getInputStream(), out);
+            Thread stderrReader = drainStream(process.getErrorStream(), err);
+
+            // Also bound the wait for su/chroot itself, not just the command inside Kali.
+            // Poll exitValue for compatibility with Android API levels below 26.
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(timeoutSeconds + 5L);
+            int code;
+            while (true) {
+                try {
+                    code = process.exitValue();
+                    break;
+                } catch (IllegalThreadStateException running) {
+                    if (System.nanoTime() >= deadline) {
+                        Log.w(TAG, "Timed out waiting for chroot maintenance command");
+                        err.append("\nTimed out waiting for root/chroot process");
+                        return new ShellResult(-1, out.toString().trim(), err.toString().trim());
+                    }
+                    Thread.sleep(50);
+                }
+            }
+            // A descendant may still hold a pipe open even after the launcher exits.
+            stdoutReader.join(1000);
+            stderrReader.join(1000);
+            if (stdoutReader.isAlive() || stderrReader.isAlive()) {
+                err.append("\nTimed out draining chroot command output");
+            }
+            return new ShellResult(code, out.toString().trim(), err.toString().trim());
+        } catch (IOException e) {
+            Log.e(TAG, "Unable to run chroot maintenance command", e);
+            err.append("\n").append(e.getMessage());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            err.append("\nInterrupted while waiting for chroot maintenance command");
+        } finally {
+            if (process != null) process.destroy();
+        }
+        return new ShellResult(-1, out.toString().trim(), err.toString().trim());
+    }
+
+    private static Thread drainStream(InputStream stream, StringBuffer output) {
+        Thread reader = new Thread(() -> {
+            try (BufferedReader br = new BufferedReader(new InputStreamReader(stream))) {
+                String line;
+                while ((line = br.readLine()) != null) {
+                    output.append(line).append('\n');
+                }
+            } catch (IOException e) {
+                Log.d(TAG, "Unable to read chroot command output", e);
+            }
+        });
+        reader.setDaemon(true);
+        reader.start();
+        return reader;
     }
 
     public ShellResult RunAsChrootWithResult(String command) {
