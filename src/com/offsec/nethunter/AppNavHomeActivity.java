@@ -666,6 +666,9 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
         inappterm = prefs.getBoolean("inapp_terminal_enabled", false);
         if (!inappterm) hideMenuItemById(R.id.terminal_item);
 
+        // Disable deauth tab until offline cracking is added
+        hideMenuItemById(R.id.wifi_item);
+
         Boolean iswatch = getBaseContext().getPackageManager().hasSystemFeature(PackageManager.FEATURE_WATCH);
         String model = Build.HARDWARE;
         Boolean snowfall;
@@ -681,6 +684,7 @@ public class AppNavHomeActivity extends AppCompatActivity implements KaliGPSUpda
             hideMenuItemById(R.id.audio_item);
             hideMenuItemById(R.id.wifipumpkin_item);
             hideMenuItemById(R.id.eviltwin_item);
+            hideMenuItemById(R.id.wifi_item);
             hideMenuItemById(R.id.nfc_item);
             hideMenuItemById(R.id.set_item);
             hideMenuItemById(R.id.mpc_item);
