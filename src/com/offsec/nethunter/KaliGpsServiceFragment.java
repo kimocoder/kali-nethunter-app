@@ -87,6 +87,18 @@ public class KaliGpsServiceFragment extends Fragment implements KaliGPSUpdates.R
     private Context context;
     private boolean wantKismet = false;
     private String nexmonPrefix = "";
+    // Qualcomm qcacld internal Wi-Fi: monitor mode is selected with the driver's con_mode module
+    // parameter. The module name varies per device, so resolve the path like isInternalMonitorModeSupported().
+    private static final String QCA_FIND_CON_MODE =
+            "CM=$(ls /sys/module/*/parameters/con_mode 2>/dev/null | head -n 1); ";
+    private static final String QCA_MONITOR_ON = QCA_FIND_CON_MODE +
+            "if [ -n \"$CM\" ] && [ -w \"$CM\" ] && [ \"$(cat \"$CM\")\" != 4 ]; then " +
+            "ip link set wlan0 down; echo 4 > \"$CM\"; sleep 3; ip link set wlan0 up; fi";
+    private static final String QCA_MONITOR_OFF =
+            "for i in $(seq 1 20); do pidof kismet >/dev/null || break; sleep 1; done; " + QCA_FIND_CON_MODE +
+            "if [ -n \"$CM\" ] && [ -w \"$CM\" ] && [ \"$(cat \"$CM\")\" = 4 ]; then " +
+            "ip link set wlan0 down; echo 0 > \"$CM\"; sleep 3; ip link set wlan0 up; " +
+            "cmd wifi set-wifi-enabled enabled; fi";
     private boolean wantHelpView = true;
     private boolean reattachedToRunningService = false;
     private SwitchCompat switch_gps_provider = null;
@@ -329,13 +341,25 @@ public class KaliGpsServiceFragment extends Fragment implements KaliGPSUpdates.R
                         (sdradsbcheckbox != null && sdradsbcheckbox.isChecked() ? "source=rtladsb-0\n" : "") +
                         (mousejackcheckbox != null && mousejackcheckbox.isChecked() ? "source=mousejack:name=nRF,channel_hoprate=100/sec\n" : "");
 
+                final boolean wantQcaMonitor = nexmonPrefix.isEmpty() && wlaniface.equals("source=wlan0\n");
                 executor.execute(() -> {
+                    // internal Qualcomm Wi-Fi: switch wlan0 to monitor mode (no-op elsewhere)
+                    if (wantQcaMonitor) {
+                        exe.RunAsRoot(new String[]{QCA_MONITOR_ON});
+                    }
                     exe.RunAsRoot(new String[]{"echo \"" + conf + "\" > " + NhPaths.APP_SD_FILES_PATH + "/kismet_site.conf"});
                     exe.RunAsRoot(new String[]{NhPaths.APP_SCRIPTS_PATH + "/bootkali custom_cmd mv /sdcard/nh_files/kismet_site.conf /etc/kismet/"});
+                    // Launch Kismet right away: it adds GPS coordinates as soon as gpsd has a fix.
+                    // Waiting for the first position meant nothing happened at all indoors/without a fix.
+                    android.app.Activity act = getActivity();
+                    if (act != null) act.runOnUiThread(() -> {
+                        if (gpsTextView != null) gpsTextView.append("Launching kismet in NetHunter Terminal\n");
+                        startKismet(nexmonPrefix);
+                    });
                 });
                 Toast.makeText(requireActivity().getApplicationContext(), "Starting terminal.. Web UI will be available in browser at 127.0.0.1:2501\"", Toast.LENGTH_LONG).show();
-                wantKismet = true;
-                gpsTextView.append("Kismet will launch after next position received.  Waiting...\n");
+                wantKismet = false; // launched directly above
+                gpsTextView.append("Kismet is starting; GPS coordinates are added once a fix is available.\n");
                 gpsTextView.append("*** Web UI will be available in browser at 127.0.0.1:2501 ***\n");
 
                 button_launch_app.setText(R.string.stop_kismet);
@@ -392,7 +416,7 @@ public class KaliGpsServiceFragment extends Fragment implements KaliGPSUpdates.R
         List<Integer> snrs = new ArrayList<>();
         String[] lines = nmeaSentences.split("\n");
         for (String line : lines) {
-            if (line.startsWith("$GPGSV") || line.startsWith("$GLGSV")) {
+            if (line.length() > 6 && line.startsWith("$G") && line.startsWith("GSV,", 3)) {
                 String[] parts = line.split(",");
                 // SNR is at index 7, 11, 15, 19 for each satellite in the sentence
                 for (int i = 7; i < parts.length; i += 4) {
@@ -500,7 +524,8 @@ public class KaliGpsServiceFragment extends Fragment implements KaliGPSUpdates.R
 
     // Helper method to extract satellite count from NMEA
     private int extractSatelliteCount(String nmeaSentences) {
-        if (nmeaSentences.contains("GPGGA")) {
+        // accept any GNSS talker ID ($GPGGA, $GNGGA, $GLGGA, ...)
+        if (nmeaSentences.matches("(?s).*\\$G[A-Z]GGA,.*")) {
             String[] parts = nmeaSentences.split(",");
             if (parts.length > 7 && parts[7].matches("\\d+")) {
                 return Integer.parseInt(parts[7]);
@@ -640,6 +665,8 @@ public class KaliGpsServiceFragment extends Fragment implements KaliGPSUpdates.R
         new Thread(() -> {
             try {
                 new ShellExecuter().RunAsRoot(new String[]{"kill -INT `pidof kismet`"});
+                // wait for Kismet to flush its log, then give wlan0 back to Android (managed mode)
+                new ShellExecuter().RunAsRoot(new String[]{QCA_MONITOR_OFF});
             } catch (Throwable t) { /* ignore */ }
             if (_act != null) {
                 _act.runOnUiThread(() -> {

@@ -24,6 +24,10 @@ public class EditSourceActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // watch: no rotation on tilt
+        if (com.offsec.nethunter.utils.WatchUi.isWatch(this)) {
+            setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_NOSENSOR);
+        }
         super.onCreate(savedInstanceState);
         activity = this;
         Bundle b = getIntent().getExtras();

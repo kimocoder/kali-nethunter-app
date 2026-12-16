@@ -261,11 +261,19 @@ public class LocationUpdateService extends Service {
             // for ActivityCompat#requestPermissions for more details.
             return;
         }
-        fusedLocationClient.requestLocationUpdates(lr, locationListener, null);
+        // The fused provider needs Google Play Services; don't let its absence break startup
+        try {
+            fusedLocationClient.requestLocationUpdates(lr, locationListener, null);
+        } catch (Exception e) {
+            Log.d(TAG, "Fused location unavailable (no Google Play Services?): " + e.getMessage());
+        }
 
         // Try to register for actual NMEA data straight from the GPS
         LocationManager locationManager = (LocationManager) getSystemService(Service.LOCATION_SERVICE);
         registerNmeaListener(locationManager);
+        // Also request updates from the platform GPS provider: this is what switches the GNSS
+        // engine on (and makes NMEA flow) on devices without Google Play Services
+        requestPlatformGps(locationManager);
 
         // turn on a Persistent Notification so we can continue to get location updates even when backgrounded
         NotificationManagerCompat notificationManagerCompat = NotificationManagerCompat.from(getApplicationContext());
@@ -405,7 +413,9 @@ public class LocationUpdateService extends Service {
     private final OnNmeaMessageListener nmeaMessageListener = (message, timestamp) -> onNmeaMessage(message);
 
     private void onNmeaMessage(String s) {
-        if (!s.startsWith("$GPGGA")) {
+        // Multi-constellation receivers report $GNGGA (or $GLGGA, $GAGGA, ...) instead of $GPGGA
+        boolean isGga = s.length() > 6 && s.startsWith("$G") && s.startsWith("GGA,", 3);
+        if (!isGga) {
             // if we're using the real GPS as our source, go ahead and send these extra information strings to gpsd
             if ("GPS".equals(lastLocationSourcePublished))
                 queueUdpPacket(s);
@@ -428,7 +438,31 @@ public class LocationUpdateService extends Service {
     }
 
     private boolean firstupdate = true;
-    private final LocationListener locationListener = location -> {
+    // Platform (non-GMS) GPS listener. Real data is published through the NMEA listener;
+    // locations are only used as a fallback, exactly like the fused listener does.
+    private final android.location.LocationListener platformGpsListener = new android.location.LocationListener() {
+        @Override public void onLocationChanged(Location location) { handleConstructedLocation(location); }
+        @Override public void onStatusChanged(String provider, int status, Bundle extras) { }
+        @Override public void onProviderEnabled(String provider) { }
+        @Override public void onProviderDisabled(String provider) { }
+    };
+
+    private void requestPlatformGps(LocationManager locationManager) {
+        if (locationManager == null) return;
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
+                != PackageManager.PERMISSION_GRANTED) return;
+        try {
+            locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f,
+                    platformGpsListener, android.os.Looper.getMainLooper());
+            Log.d(TAG, "Platform GPS provider updates requested");
+        } catch (Exception e) {
+            Log.d(TAG, "Platform GPS request failed: " + e.getMessage());
+        }
+    }
+
+    private final LocationListener locationListener = this::handleConstructedLocation;
+
+    private void handleConstructedLocation(Location location) {
         String nmeaSentence = nmeaSentenceFromLocation(location);
 
         Log.d(TAG, "Constructed NMEA: "+nmeaSentence);
@@ -436,7 +470,7 @@ public class LocationUpdateService extends Service {
         if(lastLocationSourceReceived.equals("LocationListener"))
             publishLocation(nmeaSentence, "Network");
         lastLocationSourceReceived = "LocationListener";
-    };
+    }
 
     private void publishLocation(String nmeaSentence, String source) {
         try {
@@ -541,8 +575,11 @@ public class LocationUpdateService extends Service {
         locationUpdatesStarted = false;
         LocationManager locationManager = (LocationManager) getSystemService(Service.LOCATION_SERVICE);
         unregisterNmeaListener(locationManager);
+        if (locationManager != null) {
+            try { locationManager.removeUpdates(platformGpsListener); } catch (Exception ignored) { }
+        }
         if (fusedLocationClient != null) {
-            fusedLocationClient.removeLocationUpdates(locationListener);
+            try { fusedLocationClient.removeLocationUpdates(locationListener); } catch (Exception ignored) { }
         }
     }
 
