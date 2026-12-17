@@ -61,7 +61,7 @@ android {
         targetSdk 34
         //noinspection HighAppVersionCode
         //version=YYYYMMVVRR (Either "VV" for stable version OR "RR" for pre-release candidate (e.g. 0001 for rc1))
-        versionCode 2026120200   // 2026-12(Dec).02
+        versionCode 2026120300   // 2026-12(Dec).03
         versionName '2026.4'
         multiDexEnabled true
         applicationId "com.offsec.nethunter"
