@@ -19,7 +19,6 @@ import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
-import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.RadioGroup;
@@ -57,7 +56,6 @@ public class EvilTwinFragment extends Fragment {
     private Button scanButton;
     private Spinner targetSpinner;
     private TextView channelText;
-    private CheckBox concurrencyCheckBox;
     private RadioGroup apSourceGroup;
     private EditText apNameInput;
     private RadioGroup internetSourceGroup;
@@ -104,7 +102,6 @@ public class EvilTwinFragment extends Fragment {
         scanButton = view.findViewById(R.id.eviltwin_scan);
         targetSpinner = view.findViewById(R.id.eviltwin_target);
         channelText = view.findViewById(R.id.eviltwin_channel);
-        concurrencyCheckBox = view.findViewById(R.id.eviltwin_concurrency);
         apSourceGroup = view.findViewById(R.id.eviltwin_ap_source);
         apNameInput = view.findViewById(R.id.eviltwin_ap_name);
         internetSourceGroup = view.findViewById(R.id.eviltwin_internet_source);
@@ -497,15 +494,13 @@ if (_iwInfo.contains("type monitor")) {
         
         
         // Build command
-        final String concurrencyFlag = concurrencyCheckBox.isChecked() ? " --concurrency" : "";
         final String command = "cd /eviltwin && python3 module.py --interface " + selectedInterface +
                 " --bssid " + selectedTargetBSSID +
                 " --channel " + selectedTargetChannel +
                 " --ssid \"" + selectedTargetSSID + "\"" +
                 " --ap-source " + apSource +
                 " --ap-name " + apName +
-                " --internet " + internetSource +
-                concurrencyFlag;
+                " --internet " + internetSource;
              
         String finalCommand = command + " > /sdcard/evil_twin.log 2>&1 & echo $! > /sdcard/evil_twin.pid";
         
