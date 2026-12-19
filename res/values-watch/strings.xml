@@ -2,4 +2,8 @@
 <resources>
     <!-- Watch (Wear OS): shorter text so it fits beside the switch on the round screen -->
     <string name="switch_gps_provider">Android GPS</string>
+    <!-- KeX Manager: start and stop side by side inside the circle -->
+    <string name="vnc_start_server_button">Start</string>
+    <string name="vnc_stop_server_button">Stop</string>
+    <string name="vnc_open_kex_client">Open KeX client</string>
 </resources>
